@@ -179,7 +179,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cls:focus-visible
 .tal .mono{font-size:11px;color:#bbb}
 /* touch screens: a long press on an icon shows its tooltip (see buildTrees), not the phone's own image preview / save menu
    or a text selection */
-body.touch img,body.touch .tal{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.touch img,body.touch .tal,body.touch .sb-sp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* As WoW draws a talent: (1) the icon, corners clipped; (2) a dark shadow edge a little larger than everything; (3) on top,
    a thin outline: the silver rim while locked, a glowing green line when available, gold when maxed. */
 .tal .ic{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;border-radius:3px;corner-shape:bevel;object-view-box:inset(2%)}   /* crop the dark edge baked into WoW's icon art (like ElvUI's icon zoom) */
@@ -2069,6 +2069,11 @@ $("sbGrid").addEventListener("mouseover",e=>{ const el=e.target.closest(".sb-sp"
 $("sbGrid").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(".sb-sp")) placeTipAt(e.clientX,e.clientY); });
 $("sbGrid").addEventListener("mouseout",e=>{ const el=e.target.closest(".sb-sp"); if(el&&canHover&&!el.contains(e.relatedTarget)) hideTip(); });
 $("sbGrid").addEventListener("click",e=>{ const el=e.target.closest(".sb-sp"); if(el&&!canHover) sbTip(el); });
+if(!canHover){ let timer=0, x0=0, y0=0;   // phones: a long press shows the spell's tooltip too, not the phone's image preview or text selection
+  $("sbGrid").addEventListener("touchstart",e=>{ clearTimeout(timer); const el=e.target.closest(".sb-sp"); if(!el) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; timer=setTimeout(()=>sbTip(el),450); },{passive:true});
+  $("sbGrid").addEventListener("touchmove",e=>{ if(Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>10) clearTimeout(timer); },{passive:true});
+  ["touchend","touchcancel"].forEach(ev=>$("sbGrid").addEventListener(ev,()=>clearTimeout(timer),{passive:true}));
+  $("sbGrid").addEventListener("contextmenu",e=>{ const el=e.target.closest(".sb-sp"); if(el){ e.preventDefault(); sbTip(el); } }); }
 $("sbRanks").addEventListener("change",()=>{ hideTip(); sbPage=0; renderSpellbook(); });
 $("sbPrev").addEventListener("click",()=>{ if(sbPage>0){ sbPage--; hideTip(); renderSpellbook(); } });
 $("sbNext").addEventListener("click",()=>{ sbPage++; hideTip(); renderSpellbook(); });
