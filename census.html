@@ -244,8 +244,11 @@ document.head.appendChild(t);})();
   .cz td.r img { width: 1.7em; height: 1.7em; vertical-align: middle; margin: -.2em .5em -.2em 1px; border-radius: 4px; }
 
   /* the All Race/Class Combinations list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
-     columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem. */
+     columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem (not on phones). */
   .cz-scroll.tall { max-height: 32rem; }
+  /* touch screens: no scrolling inside the box, the page scrolls it, so the sideways scrollbar sits in the strip under the
+     list as under the table above (inside a 32rem box it ran over whichever row was at the box's bottom, under the pinned names) */
+  @media (hover: none), (max-width: 760px) { .cz-scroll.tall { max-height: none; } }
   .cz-ltools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
   .cz-card.collapsed .cz-ltools { display: none; }
   #czListCount { font-size: 15px; line-height: 24px; }   /* the count at the title's size, as the other boxes' (.cz-crumbs) */
