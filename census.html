@@ -243,7 +243,7 @@ document.head.appendChild(t);})();
   .cz td.r.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
   .cz td.r img { width: 1.7em; height: 1.7em; vertical-align: middle; margin: -.2em .5em -.2em 1px; border-radius: 4px; }
 
-  /* the Every Race and Class list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
+  /* the All Race/Class Combinations list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
      columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem. */
   .cz-scroll.tall { max-height: 32rem; }
   .cz-ltools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
@@ -365,7 +365,7 @@ document.head.appendChild(t);})();
   </section>
 
   <section class="cz-card collapsed" id="czListCard" aria-label="Every race and class">
-    <div class="cz-cardhead"><div class="cz-title"><button type="button" class="cz-fold" aria-expanded="false" aria-label="Expand Every Race and Class"></button><h2>Every Race and Class</h2><span id="czListCount"></span></div>
+    <div class="cz-cardhead"><div class="cz-title"><button type="button" class="cz-fold" aria-expanded="false" aria-label="Expand All Race/Class Combinations"></button><h2>All Race/Class Combinations</h2><span id="czListCount"></span></div>
       <div class="cz-ltools"><input id="czListQ" type="search" placeholder="Search race or class" aria-label="Search race or class"><div class="cz-seg cz-lvl" data-box="list" role="group" aria-label="Levels"></div></div></div>
     <div class="cz-scroll tall"><table class="cz-list" id="czList"><thead></thead><tbody></tbody></table></div>
   </section>
@@ -729,9 +729,13 @@ function draw() {
   ({ g, raceTot, classTot, total } = view(S.level.table));
   table(g, raceTot, classTot, total);
 
-  ({ g, raceTot, classTot, total } = view(S.level.list));
-  $('czListCount').innerHTML = count(total);
-  list(g, raceTot, classTot, total);
+  // the list ignores the region, ruleset and faction filters: always the whole census (only its own All / 60 Only switch)
+  const picks = [S.regions, S.rules, S.faction]; S.regions = []; S.rules = []; S.faction = '';
+  try {
+    ({ g, raceTot, classTot, total } = view(S.level.list));
+    $('czListCount').innerHTML = `<span class="cz-count">${fmt(total)}</span>`;
+    list(g, raceTot, classTot, total);
+  } finally { [S.regions, S.rules, S.faction] = picks; }
 
   segs($('czGMeasure'), [['n', 'Characters'], ['pct', 'Share']], S.gmeasure, (v) => { S.gmeasure = v; draw(); });
   graph();
@@ -980,8 +984,8 @@ function fit() {
 }
 new ResizeObserver(fit).observe(wrap);
 
-// Every Race and Class: one row per race and class that exists, for the region, ruleset and faction picked, at the box's
-// own levels. Ranked by characters (the rank stays when the rows are searched or sorted by another column). Columns:
+// All Race/Class Combinations: one row per race and class that exists, in the whole census (the region, ruleset and
+// faction filters don't apply), at the box's own levels. Ranked by characters (the rank stays when the rows are searched or sorted by another column). Columns:
 // characters, share of everyone, of the class, of the race, and
 // the weekly change: % of all now against the copy 7 days back (6 to 8; census.json's prev.pairs, which only the site's
 // own daily copies have, not Raider.IO's weekly counts: no column without one), as the class and race bars' arrows but
@@ -1029,7 +1033,7 @@ function list(g, raceTot, classTot, total) {
 }
 $('czListQ').addEventListener('input', (e) => { S.lq = e.target.value.trim(); draw(); });
 
-// the boxes that fold (Every Race and Class, Methods and Caveats): the arrow before the title
+// the boxes that fold (All Race/Class Combinations, Methods and Caveats): the arrow before the title
 document.querySelectorAll('.cz-fold').forEach((b) => {
   b.onclick = () => {
     const card = b.closest('.cz-card'), open = !card.classList.toggle('collapsed');
