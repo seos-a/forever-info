@@ -181,6 +181,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cls:focus-visible
 /* touch screens: a long press on an icon shows its tooltip (see buildTrees), not the phone's own image preview / save menu
    or a text selection */
 body.touch img,body.touch .tal,body.touch .sb-sp,body.touch #raid :is(.rc-spec,.rc-slot,.rc-it,.rc-ic){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#raid :is(.rc-it,.rc-ic) img{-webkit-user-drag:none}
 body.touch #raid .rc-sn.edit{-webkit-user-select:text;user-select:text}
 /* As WoW draws a talent: (1) the icon, corners clipped; (2) a dark shadow edge a little larger than everything; (3) on top,
    a thin outline: the silver rim while locked, a glowing green line when available, gold when maxed. */
@@ -2342,8 +2343,9 @@ $("raid").addEventListener("contextmenu",e=>{   // right-click removes, as on th
 if(!canHover) document.addEventListener("click",e=>{ if(Date.now()-rcLP<1000) return; if(!e.target.closest("#raid .rc-it,#raid .rc-ic,#raid .rc-slot.on")&&!$("raid").hidden) hideTip(); });
 // drag a spec into a slot, a member to another slot (the two swap), or a member off the board to take it out
 let rcDrag=null;
-$("raid").addEventListener("dragstart",e=>{ const sp=e.target.closest(".rc-spec"), sl=e.target.closest(".rc-slot.on"); hideTip();
-  if(sp) rcDrag={si:+sp.dataset.si}; else if(sl){ rcDrag={from:+sl.dataset.i}; sl.classList.add("drag"); } else return;
+$("raid").addEventListener("dragstart",e=>{ const sp=e.target.closest(".rc-spec"), sl=e.target.closest(".rc-slot.on");
+  if(!sp&&!sl){ e.preventDefault(); return; }   // a list entry's icon: phones start dragging an image on a long press, which closed its tooltip
+  hideTip(); if(sp) rcDrag={si:+sp.dataset.si}; else { rcDrag={from:+sl.dataset.i}; sl.classList.add("drag"); }
   e.dataTransfer.effectAllowed="move"; try{ e.dataTransfer.setData("text/plain",""); }catch(err){} });
 $("raid").addEventListener("dragover",e=>{ const sl=rcDrag&&e.target.closest(".rc-slot"); if(!sl) return; e.preventDefault(); e.dataTransfer.dropEffect="move";
   document.querySelectorAll(".rc-slot.over").forEach(x=>x!==sl&&x.classList.remove("over")); sl.classList.add("over"); });
