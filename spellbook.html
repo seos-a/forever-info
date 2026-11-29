@@ -179,7 +179,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cls:focus-visible
 .tal .mono{font-size:11px;color:#bbb}
 /* touch screens: a long press on an icon shows its tooltip (see buildTrees), not the phone's own image preview / save menu
    or a text selection */
-body.touch img,body.touch .tal,body.touch .sb-sp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.touch img,body.touch .tal,body.touch .sb-sp,body.touch #raid :is(.rc-spec,.rc-slot,.rc-it,.rc-ic){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.touch #raid .rc-sn.edit{-webkit-user-select:text;user-select:text}
 /* As WoW draws a talent: (1) the icon, corners clipped; (2) a dark shadow edge a little larger than everything; (3) on top,
    a thin outline: the silver rim while locked, a glowing green line when available, gold when maxed. */
 .tal .ic{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;border-radius:3px;corner-shape:bevel;object-view-box:inset(2%)}   /* crop the dark edge baked into WoW's icon art (like ElvUI's icon zoom) */
@@ -2343,7 +2344,8 @@ function rcTipEl(el){
   return null;
 }
 const RC_TIPS=".rc-spec,.rc-slot.on,.rc-it,.rc-ic";
-function rcShowTip(el,ev){ const h=rcTipEl(el); if(!h) return; $("tip").innerHTML=h; tipFor=null;
+let rcTipOn=null, rcLP=0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
+function rcShowTip(el,ev){ const h=rcTipEl(el); if(!h) return; $("tip").innerHTML=h; tipFor=null; rcTipOn=el;
   if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(el); }
 $("raid").addEventListener("mouseover",e=>{ if(!canHover||rcDrag&&e.buttons) return; const el=e.target.closest(RC_TIPS); if(el&&!e.target.closest(".rc-x,.rc-sn.edit")) rcShowTip(el,e); else hideTip(); });
 $("raid").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(RC_TIPS)) placeTipAt(e.clientX,e.clientY); });
@@ -2351,6 +2353,7 @@ $("raid").addEventListener("mouseout",e=>{ const el=e.target.closest(RC_TIPS); i
 
 // click a spec: the next free slot; on a phone, tap a member, a group buff or a list entry for its tooltip
 $("raid").addEventListener("click",e=>{
+  if(!canHover&&Date.now()-rcLP<1000){ e.stopPropagation(); return; }   // the tap ending a long press: tooltip only (and the page's tap-elsewhere doesn't close it)
   const x=e.target.closest(".rc-x"); if(x){ rcSlots[+x.closest(".rc-slot").dataset.i]=-1; hideTip(); rcRender(); return; }
   const sp=e.target.closest(".rc-spec"); if(sp){ rcAdd(+sp.dataset.si); if(canHover) rcShowTip(sp,e); return; }
   const fd=e.target.closest(".rc-sec>.ord-tog"); if(fd){ const sec=fd.parentNode, n=sec.dataset.sec, shut=!sec.classList.contains("collapsed");
@@ -2359,12 +2362,18 @@ $("raid").addEventListener("click",e=>{
   const tb=e.target.closest(".rc-tab"); if(tb){ rcTab=tb.dataset.t; hideTip(); rcRenderSum(); if($("search").value.trim()) runSearch(); return; }
   if(e.target.closest(".rc-sn.edit")) return;
   const sn=e.target.closest(".rc-slot.on .rc-sn"); if(sn){ rcRename(sn.closest(".rc-slot")); return; }
-  const el=e.target.closest(".rc-it,.rc-ic,.rc-slot.on"); if(el) rcShowTip(el,canHover?e:null);
+  const el=e.target.closest(".rc-it,.rc-ic,.rc-slot.on"); if(el){ if(!canHover&&rcTipOn===el&&!$("tip").hidden){ hideTip(); return; } rcShowTip(el,canHover?e:null); }
 });
+if(!canHover){ let timer=0, x0=0, y0=0;   // phones: a long press shows any entry's tooltip, a spec's too (a tap adds it)
+  $("raid").addEventListener("touchstart",e=>{ clearTimeout(timer); const el=e.target.closest(RC_TIPS); if(!el||e.target.closest(".rc-x,.rc-sn.edit")) return;
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY; timer=setTimeout(()=>{ rcLP=Date.now(); rcShowTip(el); },450); },{passive:true});
+  $("raid").addEventListener("touchmove",e=>{ if(Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>10) clearTimeout(timer); },{passive:true});
+  ["touchend","touchcancel"].forEach(ev=>$("raid").addEventListener(ev,()=>clearTimeout(timer),{passive:true})); }
 $("raid").addEventListener("contextmenu",e=>{   // right-click removes, as on the talent trees: a member, or a spec's latest copy
+  if(!canHover){ const el=e.target.closest(RC_TIPS); if(el){ e.preventDefault(); if(Date.now()-rcLP>1000){ rcLP=Date.now(); rcShowTip(el); } } return; }   // Android sends a long press as a right-click: tooltip, never a removal
   const sp=e.target.closest(".rc-spec"); if(sp){ e.preventDefault(); rcDrop(+sp.dataset.si); if(canHover) rcShowTip(sp,e); return; }
   const s=e.target.closest(".rc-slot.on"); if(!s) return; e.preventDefault(); rcSlots[+s.dataset.i]=-1; hideTip(); rcRender(); });
-if(!canHover) document.addEventListener("click",e=>{ if(!e.target.closest("#raid .rc-it,#raid .rc-ic,#raid .rc-slot.on")&&!$("raid").hidden) hideTip(); });
+if(!canHover) document.addEventListener("click",e=>{ if(Date.now()-rcLP<1000) return; if(!e.target.closest("#raid .rc-it,#raid .rc-ic,#raid .rc-slot.on")&&!$("raid").hidden) hideTip(); });
 // drag a spec into a slot, a member to another slot (the two swap), or a member off the board to take it out
 let rcDrag=null;
 $("raid").addEventListener("dragstart",e=>{ const sp=e.target.closest(".rc-spec"), sl=e.target.closest(".rc-slot.on"); hideTip();
