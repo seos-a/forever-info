@@ -2235,11 +2235,11 @@ function drawSetup(p, item, race, minH, headTo) {
   const opts = el('div', 'su-opts');
   for (const [k, v] of suJson(s.options)) { const o = el('span', 'su-opt', k + ': '); o.append(el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
   const setSec = section('Settings', opts);
-  // under the gear, side by side so the whole setup fits on one screen: stats | consumables and settings | buffs and debuffs
-  const cols = el('div', 'su-cols'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
+  // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
+  const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
   if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
   if (statSec && statSec.dataset.groups > 2) cols.style.gridTemplateColumns = 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)';   // a tank's three stat groups (general, melee, defense) need more room
-  c2.append(conSec, setSec); c3.append(buffSec, debSec); cols.append(...(statSec ? [statSec] : []), c2, c3);
+  c1.append(...(statSec ? [statSec] : []), setSec); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
   box.append(wrap);
 }
 
@@ -3777,11 +3777,11 @@ function drawSetup(p, item, race, minH, headTo) {
   const opts = el('div', 'su-opts');
   for (const [k, v] of suJson(s.options)) { const o = el('span', 'su-opt', k + ': '); o.append(el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
   const setSec = section('Settings', opts);
-  // under the gear, side by side so the whole setup fits on one screen: stats | consumables and settings | buffs and debuffs
-  const cols = el('div', 'su-cols'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
+  // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
+  const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
   if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
   if (statSec && statSec.dataset.groups > 2) cols.style.gridTemplateColumns = 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)';   // a tank's three stat groups (general, melee, defense) need more room
-  c2.append(conSec, setSec); c3.append(buffSec, debSec); cols.append(...(statSec ? [statSec] : []), c2, c3);
+  c1.append(...(statSec ? [statSec] : []), setSec); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
   box.append(wrap);
 }
 
