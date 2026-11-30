@@ -195,6 +195,14 @@ SKIN = """
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
+/* breadcrumb titles, alike on both pages: every part in the title's bold, the way back in the title's gold, a bronze
+   chevron, and each part that opens a menu (a spec, build, race, healer, class) followed by a small gold arrow */
+.rr-crumb,.cz-crumb{color:#ffd100;font-weight:700;text-shadow:0 1px 0 #000}
+.rr-crumb:hover,.cz-crumb:hover{color:#ffe14d}
+.rr-crumbsep,.cz-crumbsep{color:#b8913f}
+#dash-root .cz-crumbs,#dash-root .cz-crumbs .cz-crumb,#dash-root .cz-crumbs .cz-pick{font-weight:700}
+.rr-pick,.hr-pick{gap:.3em}
+.rr-pick::after,.hr-pick::after{content:"";flex:none;border:4px solid transparent;border-top:5px solid #ffd100;border-bottom:0;position:relative;top:1px;filter:drop-shadow(0 1px 0 #000)}
 """
 
 # The game greys a scroll arrow once there is nothing more to scroll that way. Chrome doesn't mark those buttons
