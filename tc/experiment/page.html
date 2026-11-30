@@ -50,6 +50,7 @@
   .rr-vgrip:hover::after, .rr-vgrip.drag::after { background: var(--color-fg-muted); }
   .rr-vgrip:focus-visible { outline: none; }
   .rr-vgrip:focus-visible::after { background: var(--color-fg); }
+  .rr-vgrip, .hr-vgrip { display: none !important; }   /* the ranking boxes' drag handles are off: every box sizes itself */
   @media (max-width: 760px) {
     .rr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
     .rr-grid2 > .rr-card { flex: none !important; min-width: 0; }
