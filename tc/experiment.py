@@ -101,8 +101,8 @@ CSS = """
   --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
-  --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);
-  --btn-red-hi:radial-gradient(ellipse 110% 160% at 50% 45%,#d23a24,#8a1408 60%,#3a0602);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
+  --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#a8150f,#690806 60%,#290202);
+  --btn-red-hi:radial-gradient(ellipse 110% 160% at 50% 45%,#c8221a,#84100a 60%,#3a0403);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1600px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
