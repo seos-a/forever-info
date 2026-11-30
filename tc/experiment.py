@@ -101,8 +101,8 @@ CSS = """
   --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
-  --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#a8150f,#690806 60%,#290202);
-  --btn-red-hi:radial-gradient(ellipse 110% 160% at 50% 45%,#c8221a,#84100a 60%,#3a0403);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
+  --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);
+  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1600px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
@@ -140,10 +140,10 @@ SKIN = """
   border-right:1px solid #000;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #5c5a58,inset 0 -1px 0 #1a1a1a}
 .rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
-  box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #000b,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
 .rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr-reset,.hr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
-  box-shadow:inset 0 0 8px #000b,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
+  box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
