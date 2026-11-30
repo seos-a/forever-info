@@ -231,6 +231,12 @@ SIMS_BUILD, SIMS_DATE = '933a712', 'Nov 29 2026'
 HEAL_BUILD, HEAL_DATE = '70707 + Oct 30 hotfix', 'Oct 31 2026'
 
 
+# The home page's Hallow's End theme (its pumpkin button, saved as localStorage "theme" = "w") carries over to the Sims and
+# Census pages: the same graveyard background, placed as template2.html's body.hallow.has-bg rule places it.
+HALLOW_BG = ('html.hallow body{background:linear-gradient(#0000 300px,#000000b8 380px,#000000cc 440px,#000000de 460px,#000 488px) 0 0/100% 540px no-repeat,url("images/hallow-bg2.jpg") center calc(540px - max(100vw,1298px)*.4162)/max(100%,1298px) auto no-repeat,var(--color-bg)}')
+HALLOW_JS = '<script>try{if(localStorage.getItem("theme")==="w")document.documentElement.classList.add("hallow")}catch(e){}</script>'
+
+
 def build(head_extra=''):
     D = 'experiment/'
     # the main site's background (bg.jpg, which build.py embeds there too): along the top, 540px tall, repeated across
@@ -238,6 +244,7 @@ def build(head_extra=''):
     if os.path.exists('bg.jpg'):
         bg = ('body{background:url("data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg', 'rb').read()).decode()
               + '") top center/auto 540px repeat-x,var(--color-bg)}')
+    bg += HALLOW_BG
     page = open(D + 'page.html', encoding='utf-8').read()
     data = {f[:-5]: json.load(open(D + 'data/' + f, encoding='utf-8')) for f in sorted(os.listdir(D + 'data')) if f.endswith('.json')}
     # The sims call the bear tank "Feral Bear"; the Tanks tab names it Feral Druid (its icon stays the bear's: page.html's
@@ -270,7 +277,7 @@ def build(head_extra=''):
 <title>Simulations – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/sims">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<style>{CSS}{bg}</style>
+{HALLOW_JS}<style>{CSS}{bg}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <!-- Wowhead's tooltips on the Character setup's item, enchant and buff links (left as the page draws them) -->
 <script>const whTooltips = {{colorLinks: false, iconizeLinks: false, renameLinks: false}};</script>

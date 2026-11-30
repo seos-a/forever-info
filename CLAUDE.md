@@ -89,7 +89,8 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
   - `experiment.py` + `experiment/`: the Simulations page (`/sims`, linked bottom right on every page by a red WoW "Sims" button): DPS /
     Healing / Tanks race sims. `experiment/` is the only source: the page (`page.html`), its scripts and its datasets
     (`data/<id>.json`); edit them there and rebuild. `experiment.py` stands in for the dashboard runtime the page was first
-    written for and `build.py` writes `web/sims.html` (listed in `sitemap.xml`), plus `web/experiment.html`, which forwards the old `/experiment` address to `/sims`. The page began as the "Forever Race/Spec
+    written for and `build.py` writes `web/sims.html` (listed in `sitemap.xml`), plus `web/experiment.html`, which forwards the old `/experiment` address to `/sims`. The home page's theme carries over: with Hallow's End picked (localStorage `theme` = `w`), Sims and Census show the
+    graveyard background too (`experiment.HALLOW_BG` / `HALLOW_JS`, used by `census.py` as well). The page began as the "Forever Race/Spec
     Comparison" dashboard artifact (https://claude.ai/artifact/KhLhWEBf6f1ceiUyotPXUB), which is now an archive (last
     synced Oct 28, 2026, before the build renames): don't update it or copy from it. Every build is simmed in its WoWSims preset gear only (a "Classic pre-raid" Gear switch
     and its `data/pb_<id>.json` datasets were removed Nov 30, 2026). The datasets come from the race-sims harness

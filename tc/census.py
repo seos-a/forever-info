@@ -42,6 +42,7 @@ def build(head_extra=''):
     if os.path.exists('bg.jpg'):
         bg = ('body{background:url("data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg', 'rb').read()).decode()
               + '") top center/auto 540px repeat-x,var(--color-bg)}')
+    bg += experiment.HALLOW_BG
     y, m, d = (int(x) for x in data['date'].split('-'))
     blob = json.dumps({k: data[k] for k in ('date', 'source', 'races', 'classes', 'counts', 'counts60', 'prev', 'levels')}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     return f"""<!doctype html>
@@ -52,7 +53,7 @@ def build(head_extra=''):
 <title>Population Census – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/census">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<style>{experiment.CSS}{bg}</style>
+{experiment.HALLOW_JS}<style>{experiment.CSS}{bg}</style>
 <script>window.__CENSUS = {blob};</script>
 {head_extra}</head>
 <body>
