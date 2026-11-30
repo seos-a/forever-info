@@ -226,14 +226,18 @@ SIMS_OG=f"""
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a0d04">"""
 assert 'images/og.png?v=4' in HEAD   # keep the picture's ?v= in step with the main pages'
-open('../web/sims.html','w',encoding='utf-8',newline='\n').write(experiment.build(GC).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1))
+# the main page's WoW gauntlet cursor (template2.html's :root --cur and html,body,* rules), for the Sims and Census pages
+_cm=_re.search(r'\n(:root\{--cur:[^\n]*\nhtml,body,\*\{cursor:[^\n]*)\n',open('template2.html',encoding='utf-8').read())
+assert _cm, 'gauntlet cursor rules not found in template2.html'
+CURSOR=f'<style>{_cm.group(1)}</style>\n'
+open('../web/sims.html','w',encoding='utf-8',newline='\n').write(experiment.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1))
 # ---- the Population Census page (foreverinfo.io/census): race and class counts from Raider.IO (census.py) ----
 import census
 CENSUS_DESC='Who plays what in WoW Forever: characters by race and class, per region and ruleset, from Raider.IO\'s census.'
 CENSUS_OG=SIMS_OG.replace(f'{SITE}sims',f'{SITE}census').replace('Simulations – Forever Info','Population Census – Forever Info')\
     .replace('WoW Forever race and spec simulations: DPS, healing and tanking for every race, with each racial\'s bonus.',CENSUS_DESC)
 assert CENSUS_OG.count(CENSUS_DESC)==2 and f'{SITE}census' in CENSUS_OG
-open('../web/census.html','w',encoding='utf-8',newline='\n').write(census.build(GC).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1))
+open('../web/census.html','w',encoding='utf-8',newline='\n').write(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1))
 # the Over Time graph's points, loaded by the page once it shows (census.history())
 open('../web/census-history.json','w',encoding='utf-8',newline='\n').write(json.dumps(census.history(),separators=(',',':')))
 # its old address, /experiment, sends visitors on to /sims (keeping ?... and #healing)
