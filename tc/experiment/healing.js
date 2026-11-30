@@ -708,7 +708,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = textW(d.best); }
+  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // no race name after the portrait, so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(d.name))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -726,7 +726,6 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
-  g.append('text').attr('x', (d) => ex(d) + d.vw + 6 + iz + 6).attr('y', bh / 2 + 4).text((d) => d.best);
   // Hover a row for its numbers; click it to show that healer in the boxes below.
   const tip = el('div', 'hr-tip');
   tip.hidden = true; box.append(tip);

@@ -162,34 +162,33 @@ SKIN = """
 .rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
-.rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:2.5px;stroke-linejoin:round}   /* names and values as the main site's class labels: bold Verdana, outlined in black (the charts measure their labels with this same class) */
+.rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:13px;font-weight:400;paint-order:stroke;stroke:#000;stroke-width:2px;stroke-linejoin:round}   /* names and values as the main site's class labels: bold Verdana, outlined in black (the charts measure their labels with this same class) */
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
-/* scrollbars inside the boxes (tables, lists, menus) as the game's quest log's: a recessed black track, a bevelled
-   steel thumb, and a round gold-rimmed arrow button at each end. Firefox has no such parts: it gets the colours only */
-#dash-root ::-webkit-scrollbar{width:12px;height:12px}
-#dash-root ::-webkit-scrollbar-track{background:#08090a;border:1px solid #2c2d30;border-radius:2px;box-shadow:inset 0 0 4px #000}
-#dash-root ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6a6d72,#45474b 50%,#2f3134);border:1px solid #000;border-radius:3px;
-  box-shadow:inset 1px 1px 0 #a7aab066,inset -1px -1px 0 #0009}
-#dash-root ::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,#6a6d72,#45474b 50%,#2f3134)}
-#dash-root ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7d8086,#55575c 50%,#3a3c40)}
-#dash-root ::-webkit-scrollbar-thumb:vertical:hover{background:linear-gradient(90deg,#7d8086,#55575c 50%,#3a3c40)}
-#dash-root ::-webkit-scrollbar-corner{background:#08090a}
+/* scrollbars inside the boxes (tables, lists, menus) as the game's own (its quest log's): a near-black channel framed in
+   dark olive-grey metal, a small taupe-grey thumb with a soft bevel, and rounded grey metal end buttons with a gold arrow */
+#dash-root ::-webkit-scrollbar{width:14px;height:14px}
+#dash-root ::-webkit-scrollbar-track{background:#0f0f0e;border:2px solid #46453e;border-radius:2px;box-shadow:inset 0 0 0 1px #000,inset 0 0 5px #000}
+#dash-root ::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:4px;background:linear-gradient(180deg,#5f5c53,#524f47 55%,#46443d) padding-box;
+  box-shadow:inset 0 0 0 1px #000,inset 2px 2px 0 -1px #7d796e,inset -2px -2px 0 -1px #2c2a25}
+#dash-root ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#6d6a60,#5e5b52 55%,#504d45) padding-box}
+#dash-root ::-webkit-scrollbar-corner{background:#0f0f0e}
 #dash-root ::-webkit-scrollbar-button{display:none}
-#dash-root ::-webkit-scrollbar-button:single-button{display:block;width:12px;height:12px;background:center/12px 12px no-repeat}
-#dash-root ::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M3.9 6 7.3 3.7v4.6z' fill='%23ffd100'/%3E%3C/svg%3E")}
-#dash-root ::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M8.1 6 4.7 3.7v4.6z' fill='%23ffd100'/%3E%3C/svg%3E")}
-#dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 3.9 8.3 7.3H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
-#dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 8.1 8.3 4.7H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
-@supports not selector(::-webkit-scrollbar){#dash-root *{scrollbar-color:#55575b #08090a}}
+#dash-root ::-webkit-scrollbar-button:single-button{display:block;width:14px;height:14px;background:center/14px 14px no-repeat}
+#dash-root ::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M5 7 8.6 4.8v4.4z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M9 7 5.4 4.8v4.4z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M7 5 9.2 8.6H4.8z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M7 9 9.2 5.4H4.8z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@supports (-moz-appearance:none){#dash-root *{scrollbar-color:#58554c #0f0f0e}}
 /* the ranking boxes' title is their DPS / APM pick: the title, then a gold arrow opening a menu of the two */
 .lx-ttl{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
 .lx-ttl .lx-cmptitle:not(:has(.rr-crumb)){cursor:pointer}
 .lx-ttl .lx-cmptitle:not(:has(.rr-crumb)):hover{color:var(--gold-hi,#ffe14d)}
 .lx-modedd{width:18px;height:18px;padding:0;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:2px}
-.lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:3px;filter:drop-shadow(0 1px 0 #000)}
+.lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:-2px;filter:drop-shadow(0 1px 0 #000)}
 .lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
 .lx-cmpmode{display:none!important}
+.lx-metricnote,.lx-gainnote{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 """
 

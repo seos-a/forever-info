@@ -1602,10 +1602,9 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // SV Melee takes attack power from Nov 23 (Agility before; 0.04 points ahead at 3 min). Nov 30 (933a712): SV Melee and Unsealed Wrath take crit
 // (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too. The Classic pre-raid Dwarf swaps real items instead (the Setup view's "As a Dwarf").
 const DWARF_TRADE = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [1, 'agi'], 'Beast Mastery Hunter|BM': [1, 'agi'], 'Arms Warrior|Arms (Pre-BiS)': [1, 'crit'], 'Fury Warrior|Fury 2H (Pre-BiS)': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Retribution Paladin|Holy Shock': [1, 'crit'] };
-const TRADE_OTHERS = { agi: 'crit, Strength and attack power', crit: 'Strength, attack power and Agility', str: 'crit, attack power and Agility', ap: 'crit, Agility and Strength' };
 const dwarfTrade = (p, spec, build) => (p.gear === 'classic' ? null : DWARF_TRADE[`${spec}|${build}`] || null);
 const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 * amt, amt === 1 ? 0 : 1)} ${stat === 'agi' ? 'Agility' : 'Strength'}`
-  : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, 1)}% crit`);
+  : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, amt === 1 ? 0 : 1)}% crit`);
 function tradeLine(p, plain, cls) {
   const builds = Object.keys(DWARF_TRADE).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
   if (p.gear === 'classic' || !builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
@@ -1616,11 +1615,11 @@ function tradeLine(p, plain, cls) {
     if (groups.has(k)) groups.get(k).builds.push(b); else groups.set(k, { t, builds: [b] });
   }
   const and = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]);
-  const past = (t) => (t[0] === 1 ? 'that 1% of hit' : `the ${fx(t[0], 1)}% past the cap`);
+  // One short sentence: the builds, then what the first group takes, the others in brackets (SV Melee: 1% crit).
+  const [first, ...rest] = [...groups.values()];
   const line = el('span', cls);
-  line.append(el('b', null, 'Dwarf: '), [...groups.values()].map(({ t, builds: bs }, i) => (i
-    ? ` On ${and(bs)} it trades ${past(t)} for ${tradeGets(t)}, which simmed better there than ${TRADE_OTHERS[t[1]]}.`
-    : `its +1% hit would go past the 8% hit cap on ${and(groups.size > 1 ? builds : bs)}, so its gear there trades ${past(t)}${groups.size > 1 ? ` on ${and(bs)}` : ''} for ${tradeGets(t)}, which item budgets price the same and which simmed better there than ${TRADE_OTHERS[t[1]]}.`)).join(''));
+  line.append(el('b', null, 'Dwarf: '), `its +1% hit is over the cap on ${and(builds)}, so it is traded for ${tradeGets(first.t)}`
+    + (rest.length ? ` (${rest.map(({ t, builds: bs }) => `${tradeGets(t)} on ${and(bs)}`).join(', ')})` : '') + '.');
   return line;
 }
 // Specs whose biggest racial bonus is more than 1.5 times any other spec's: their Racial Bonus chart gets its own scale.
@@ -2259,9 +2258,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   $('.lx-cmpgrip').style.display = '';
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  // A phone: short spec names and no race name after the bar (its portrait stays), so the bars keep room.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name), rn = (d) => (narrow ? '' : d.best);
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = textW(rn(d)); }
+  // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
+  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name)
+  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // nothing after the portrait (rn), so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -2279,7 +2278,6 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--rr-horde)' : 'var(--rr-alliance)'));
-  g.append('text').attr('x', (d) => ex(d) + d.vw + 6 + iz + 6).attr('y', bh / 2 + 4).text(rn);
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
@@ -3808,9 +3806,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   $('.lx-cmpgrip').style.display = '';
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  // A phone: short spec names and no race name after the bar (its portrait stays), so the bars keep room.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name), rn = (d) => (narrow ? '' : d.best);
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = textW(rn(d)); }
+  // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
+  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name)
+  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // nothing after the portrait (rn), so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -3828,7 +3826,6 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--rr-horde)' : 'var(--rr-alliance)'));
-  g.append('text').attr('x', (d) => ex(d) + d.vw + 6 + iz + 6).attr('y', bh / 2 + 4).text(rn);
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);

@@ -1159,34 +1159,33 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
-.rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:2.5px;stroke-linejoin:round}   /* names and values as the main site's class labels: bold Verdana, outlined in black (the charts measure their labels with this same class) */
+.rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:13px;font-weight:400;paint-order:stroke;stroke:#000;stroke-width:2px;stroke-linejoin:round}   /* names and values as the main site's class labels: bold Verdana, outlined in black (the charts measure their labels with this same class) */
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
-/* scrollbars inside the boxes (tables, lists, menus) as the game's quest log's: a recessed black track, a bevelled
-   steel thumb, and a round gold-rimmed arrow button at each end. Firefox has no such parts: it gets the colours only */
-#dash-root ::-webkit-scrollbar{width:12px;height:12px}
-#dash-root ::-webkit-scrollbar-track{background:#08090a;border:1px solid #2c2d30;border-radius:2px;box-shadow:inset 0 0 4px #000}
-#dash-root ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6a6d72,#45474b 50%,#2f3134);border:1px solid #000;border-radius:3px;
-  box-shadow:inset 1px 1px 0 #a7aab066,inset -1px -1px 0 #0009}
-#dash-root ::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,#6a6d72,#45474b 50%,#2f3134)}
-#dash-root ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7d8086,#55575c 50%,#3a3c40)}
-#dash-root ::-webkit-scrollbar-thumb:vertical:hover{background:linear-gradient(90deg,#7d8086,#55575c 50%,#3a3c40)}
-#dash-root ::-webkit-scrollbar-corner{background:#08090a}
+/* scrollbars inside the boxes (tables, lists, menus) as the game's own (its quest log's): a near-black channel framed in
+   dark olive-grey metal, a small taupe-grey thumb with a soft bevel, and rounded grey metal end buttons with a gold arrow */
+#dash-root ::-webkit-scrollbar{width:14px;height:14px}
+#dash-root ::-webkit-scrollbar-track{background:#0f0f0e;border:2px solid #46453e;border-radius:2px;box-shadow:inset 0 0 0 1px #000,inset 0 0 5px #000}
+#dash-root ::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:4px;background:linear-gradient(180deg,#5f5c53,#524f47 55%,#46443d) padding-box;
+  box-shadow:inset 0 0 0 1px #000,inset 2px 2px 0 -1px #7d796e,inset -2px -2px 0 -1px #2c2a25}
+#dash-root ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#6d6a60,#5e5b52 55%,#504d45) padding-box}
+#dash-root ::-webkit-scrollbar-corner{background:#0f0f0e}
 #dash-root ::-webkit-scrollbar-button{display:none}
-#dash-root ::-webkit-scrollbar-button:single-button{display:block;width:12px;height:12px;background:center/12px 12px no-repeat}
-#dash-root ::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M3.9 6 7.3 3.7v4.6z' fill='%23ffd100'/%3E%3C/svg%3E")}
-#dash-root ::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M8.1 6 4.7 3.7v4.6z' fill='%23ffd100'/%3E%3C/svg%3E")}
-#dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 3.9 8.3 7.3H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
-#dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 8.1 8.3 4.7H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
-@supports not selector(::-webkit-scrollbar){#dash-root *{scrollbar-color:#55575b #08090a}}
+#dash-root ::-webkit-scrollbar-button:single-button{display:block;width:14px;height:14px;background:center/14px 14px no-repeat}
+#dash-root ::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M5 7 8.6 4.8v4.4z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M9 7 5.4 4.8v4.4z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M7 5 9.2 8.6H4.8z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%235d5b54'/%3E%3Cstop offset='1' stop-color='%2334332e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3' fill='%23000'/%3E%3Crect x='1.5' y='1.5' width='11' height='11' rx='2.5' fill='url%28%23g%29' stroke='%2377746b' stroke-width='.8'/%3E%3Cpath d='M7 9 9.2 5.4H4.8z' fill='%23ffd100' stroke='%233a2a00' stroke-width='.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@supports (-moz-appearance:none){#dash-root *{scrollbar-color:#58554c #0f0f0e}}
 /* the ranking boxes' title is their DPS / APM pick: the title, then a gold arrow opening a menu of the two */
 .lx-ttl{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
 .lx-ttl .lx-cmptitle:not(:has(.rr-crumb)){cursor:pointer}
 .lx-ttl .lx-cmptitle:not(:has(.rr-crumb)):hover{color:var(--gold-hi,#ffe14d)}
 .lx-modedd{width:18px;height:18px;padding:0;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:2px}
-.lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:3px;filter:drop-shadow(0 1px 0 #000)}
+.lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:-2px;filter:drop-shadow(0 1px 0 #000)}
 .lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
 .lx-cmpmode{display:none!important}
+.lx-metricnote,.lx-gainnote{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 </style>
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build 70707 + Oct 30 hotfix (Beta)<br>Oct 31 2026">WoWSims Version 933a712 (Beta)<br>Nov 29 2026</div>
@@ -1969,10 +1968,9 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // SV Melee takes attack power from Nov 23 (Agility before; 0.04 points ahead at 3 min). Nov 30 (933a712): SV Melee and Unsealed Wrath take crit
 // (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too. The Classic pre-raid Dwarf swaps real items instead (the Setup view's "As a Dwarf").
 const DWARF_TRADE = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [1, 'agi'], 'Beast Mastery Hunter|BM': [1, 'agi'], 'Arms Warrior|Arms (Pre-BiS)': [1, 'crit'], 'Fury Warrior|Fury 2H (Pre-BiS)': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Retribution Paladin|Holy Shock': [1, 'crit'] };
-const TRADE_OTHERS = { agi: 'crit, Strength and attack power', crit: 'Strength, attack power and Agility', str: 'crit, attack power and Agility', ap: 'crit, Agility and Strength' };
 const dwarfTrade = (p, spec, build) => (p.gear === 'classic' ? null : DWARF_TRADE[`${spec}|${build}`] || null);
 const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 * amt, amt === 1 ? 0 : 1)} ${stat === 'agi' ? 'Agility' : 'Strength'}`
-  : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, 1)}% crit`);
+  : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, amt === 1 ? 0 : 1)}% crit`);
 function tradeLine(p, plain, cls) {
   const builds = Object.keys(DWARF_TRADE).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
   if (p.gear === 'classic' || !builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
@@ -1983,11 +1981,11 @@ function tradeLine(p, plain, cls) {
     if (groups.has(k)) groups.get(k).builds.push(b); else groups.set(k, { t, builds: [b] });
   }
   const and = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]);
-  const past = (t) => (t[0] === 1 ? 'that 1% of hit' : `the ${fx(t[0], 1)}% past the cap`);
+  // One short sentence: the builds, then what the first group takes, the others in brackets (SV Melee: 1% crit).
+  const [first, ...rest] = [...groups.values()];
   const line = el('span', cls);
-  line.append(el('b', null, 'Dwarf: '), [...groups.values()].map(({ t, builds: bs }, i) => (i
-    ? ` On ${and(bs)} it trades ${past(t)} for ${tradeGets(t)}, which simmed better there than ${TRADE_OTHERS[t[1]]}.`
-    : `its +1% hit would go past the 8% hit cap on ${and(groups.size > 1 ? builds : bs)}, so its gear there trades ${past(t)}${groups.size > 1 ? ` on ${and(bs)}` : ''} for ${tradeGets(t)}, which item budgets price the same and which simmed better there than ${TRADE_OTHERS[t[1]]}.`)).join(''));
+  line.append(el('b', null, 'Dwarf: '), `its +1% hit is over the cap on ${and(builds)}, so it is traded for ${tradeGets(first.t)}`
+    + (rest.length ? ` (${rest.map(({ t, builds: bs }) => `${tradeGets(t)} on ${and(bs)}`).join(', ')})` : '') + '.');
   return line;
 }
 // Specs whose biggest racial bonus is more than 1.5 times any other spec's: their Racial Bonus chart gets its own scale.
@@ -2626,9 +2624,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   $('.lx-cmpgrip').style.display = '';
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  // A phone: short spec names and no race name after the bar (its portrait stays), so the bars keep room.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name), rn = (d) => (narrow ? '' : d.best);
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = textW(rn(d)); }
+  // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
+  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name)
+  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // nothing after the portrait (rn), so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -2646,7 +2644,6 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--rr-horde)' : 'var(--rr-alliance)'));
-  g.append('text').attr('x', (d) => ex(d) + d.vw + 6 + iz + 6).attr('y', bh / 2 + 4).text(rn);
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
@@ -3644,7 +3641,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = textW(d.best); }
+  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // no race name after the portrait, so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(d.name))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -3662,7 +3659,6 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
-  g.append('text').attr('x', (d) => ex(d) + d.vw + 6 + iz + 6).attr('y', bh / 2 + 4).text((d) => d.best);
   // Hover a row for its numbers; click it to show that healer in the boxes below.
   const tip = el('div', 'hr-tip');
   tip.hidden = true; box.append(tip);
@@ -5701,9 +5697,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   $('.lx-cmpgrip').style.display = '';
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  // A phone: short spec names and no race name after the bar (its portrait stays), so the bars keep room.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name), rn = (d) => (narrow ? '' : d.best);
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = textW(rn(d)); }
+  // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
+  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name)
+  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // nothing after the portrait (rn), so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -5721,7 +5717,6 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--rr-horde)' : 'var(--rr-alliance)'));
-  g.append('text').attr('x', (d) => ex(d) + d.vw + 6 + iz + 6).attr('y', bh / 2 + 4).text(rn);
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
