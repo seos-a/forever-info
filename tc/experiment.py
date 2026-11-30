@@ -142,6 +142,13 @@ SKIN = """
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd75a55}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
+.rr-cardhead h2,.hr-cardhead h2{font-size:15px}
+/* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
+.rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:12px;font-weight:700}
+.rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd75a;text-shadow:0 1px 0 #000;font-size:12px}
+.rr-menu button:hover,.rr-menu button:focus-visible,.hr-menu button:hover,.hr-menu button:focus-visible,.cz-menu button:hover,.cz-menu button:focus-visible{
+  background:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);outline:none}
+.rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
