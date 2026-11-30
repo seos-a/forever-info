@@ -202,7 +202,7 @@
 
   /* the All Race/Class Combinations list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
      columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem (not on phones). */
-  .cz-scroll.tall { max-height: min(44rem, 78vh); max-width: none; width: calc(100% + 10px); margin-right: -10px; }   /* as the Sims page's long tables: taller, the scrollbar out at the box's right edge */
+  .cz-scroll.tall { max-height: 32rem; max-width: none; width: calc(100% + 10px); margin-right: -10px; }   /* as the Sims page's long tables: the scrollbar out at the box's right edge */
   /* touch screens: no scrolling inside the box, the page scrolls it, so the sideways scrollbar sits in the strip under the
      list as under the table above (inside a 32rem box it ran over whichever row was at the box's bottom, under the pinned names) */
   @media (hover: none), (max-width: 760px) { .cz-scroll.tall { max-height: none; } }

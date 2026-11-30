@@ -219,12 +219,22 @@ SCROLL_JS = """<script>(() => {
     c.toggle('sb-top', v && el.scrollTop <= 0); c.toggle('sb-bottom', v && el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
     c.toggle('sb-left', h && el.scrollLeft <= 0); c.toggle('sb-right', h && el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
   };
+  // The long tables (Sim Results by Build, All Race/Class Combinations...) end on a row line, so no half-cut row peeks
+  // out under the scrollbar's down arrow: their height is the heading plus as many whole rows as their CSS limit holds.
+  const fit = (el) => {
+    if (el.dataset.cap === undefined) el.dataset.cap = parseFloat(getComputedStyle(el).maxHeight) || 0;
+    const cap = +el.dataset.cap, head = el.querySelector('thead'), row = el.querySelector('tbody tr');
+    if (!cap || !row) return;
+    const hh = head ? head.getBoundingClientRect().height : 0, rh = row.getBoundingClientRect().height;
+    if (rh > 0) el.style.maxHeight = Math.round(hh + Math.max(1, Math.floor((cap - hh) / rh)) * rh) + 'px';
+  };
   const root = document.getElementById('dash-root');
-  const all = () => { for (const el of root.querySelectorAll('div, table, ul, ol, section, pre')) {
+  const all = () => { for (const el of root.querySelectorAll('.rr-scroll.tall, .hr-scroll.tall, .cz-scroll.tall')) fit(el);
+    for (const el of root.querySelectorAll('div, table, ul, ol, section, pre')) {
     const s = getComputedStyle(el); if (/auto|scroll/.test(s.overflowX + s.overflowY)) mark(el); } };
   let t = 0; const later = () => { clearTimeout(t); t = setTimeout(all, 150); };
   document.addEventListener('scroll', (e) => { if (e.target instanceof Element && root.contains(e.target)) mark(e.target); }, true);
-  addEventListener('resize', later); new MutationObserver(later).observe(root, { childList: true, subtree: true }); later();
+  addEventListener('resize', later); new MutationObserver(later).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });   // a box folded open counts too later();
 })();</script>"""
 
 # The WoWSims Forever commit the DPS and tank sims ran on, and its date (shown bottom left). WoWSims has no release
