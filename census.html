@@ -94,7 +94,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     box-shadow: 0 0 0 1px #8a6a2a, 0 3px 8px #000c; transition: box-shadow .15s, filter .15s; }
   .cz-fac button img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cz-fac button:hover { filter: brightness(1.15); }
-  .cz-fac button[aria-pressed="true"] { box-shadow: 0 0 0 2px #ffd75a, 0 0 10px #ffd75a99, 0 3px 8px #000c; }
+  .cz-fac button[aria-pressed="true"] { box-shadow: 0 0 0 2px #ffd100, 0 0 10px #ffd10099, 0 3px 8px #000c; }
   .cz-fac button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
   .cz-fac button:disabled { filter: grayscale(1) brightness(.45); cursor: default; }   /* a ruleset the region has no realms of (Korea, Taiwan: no RP) */
   /* each group (regions, factions, rulesets) in a small panel, styled as the page's cards */
@@ -123,17 +123,18 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
   .cz-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
   .cz-card:not(.collapsed) > .cz-cardhead:first-child { margin-top: -6px; }   /* the title row nearer the box's top edge (a folded box stays centred) */
+  .cz-card:not(.collapsed) > .cz-cardhead:first-child:has(> .cz-seg:first-child, .cz-gpick) { margin-top: 0; }   /* but not a row that starts with a switch or dropdown: their bevelled rims would touch the box's edge */
   /* a box's count line, with the levels switch (All / 60) at its right; every box's switch is the same one */
   .cz-small { color: #e2b23c; }   /* "small sample" after a thin pick's count */
   @media (max-width: 600px) { .cz-card { padding: 10px; } }
 
   /* an open breakdown's breadcrumb: "Classes › Paladin", the first part going back to the whole list */
   .cz-crumbs { display: flex; flex-wrap: wrap; column-gap: .35em; align-items: center; font-size: 13.5px; font-weight: var(--ui-font-weight-medium); line-height: 24px; }   /* every part on one centre line, the All / 60 Only switch's */
-  .cz-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
+  .cz-crumb { font: inherit; border: 0; background: none; padding: 0; color: #ffd100; cursor: pointer; text-shadow: 0 1px 0 #000; }
   .cz-root { color: var(--color-fg); }
   .cz-count { color: var(--color-fg-muted); font-weight: 400; margin-left: .35em; white-space: pre; }   /* "(NA-PvP-Alliance) 473,962" after the title */
-  .cz-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
-  .cz-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; position: relative; top: -.06em; }
+  .cz-crumb:hover { color: #ffe14d; text-decoration: underline; text-underline-offset: 3px; }
+  .cz-crumbsep { color: #b8913f; margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; position: relative; top: -.06em; }
   /* the row's gap spaces its parts (gone where a phone wraps the count to a second line, so it starts flush) */
   .cz-crumbs > .cz-count, .cz-crumbs > .cz-crumbsep { margin-left: 0; margin-right: 0; }
   /* the picked class or race: a button opening a menu of the others (the Sims page's .rr-pick and .rr-menu) */
@@ -147,6 +148,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz .cz-dd:hover, .cz .cz-dd[aria-expanded="true"] { background: #1a1b1f; border-color: #b8913f; }
   .cz-dd img { width: 16px; height: 16px; border-radius: 2px; }
   .cz-pickwrap + .cz-root { margin-left: .4em; }
+  /* the breadcrumb's pick: its name in its colour, a small gold arrow, a faint dark plate on hover */
+  .cz .cz-crumbpick { gap: .3em; text-shadow: 0 1px 0 #000; }
+  .cz .cz-crumbpick::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid #ffd100; border-bottom: 0; position: relative; top: 1px; }
+  .cz .cz-crumbpick:hover, .cz .cz-crumbpick[aria-expanded="true"] { background: #ffffff12; box-shadow: inset 0 0 0 1px #b8913f55; }
+  .cz-crumbpick + .cz-menu, .cz-pickwrap > .cz-menu { z-index: 20; }
   /* an open class or race, at the box's right: its count, the dropdown, a close button */
   #czClassHead, #czRaceHead { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
   .cz-open { display: flex; align-items: center; gap: var(--ui-gap-sm); font-size: 12px; font-weight: 700; }
@@ -247,6 +253,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      slid past: a strip under the table for it to run in */
   @media (hover: none), (max-width: 760px) { .cz-scroll { padding-bottom: 8px; } }
   .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
+  @media (min-width: 900px) { .cz table { font-size: 12.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma) */
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
   .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
@@ -618,14 +625,13 @@ function move(now, nowTot, was, wasTot, date) {
   if (Math.abs(dv) < MV_MIN) return { html: '', row };
   return { html: `<span class="mv ${dv > 0 ? 'up' : 'down'}" aria-label="${dv > 0 ? 'up' : 'down'} ${Math.abs(dv).toFixed(1)} points over the past 7 days">${dv > 0 ? '▲' : '▼'}${Math.abs(dv).toFixed(1)}</span>`, row };
 }
-// An open breakdown: the box keeps its title; at its right, the open class or race's count, a dropdown of all of them in
-// their colours to switch to another, and a close button back to the whole list. items: [{idx, img, name, color}]
+// An open breakdown's title, a breadcrumb: the list's name (back to it) › the picked class or race, which opens a menu of
+// all of them in their colours to switch to another, then the filters and its count. items: [{idx, img, name, color}]
 const crumbs = (head, box, root, items, cur, sel, count) => {
   const it = items.find((d) => d.idx === cur);
-  head.innerHTML = `<div class="cz-crumbs"><span class="cz-root">${root}</span>${sel}</div>`
-    + `<div class="cz-open">${count}<span class="cz-pickwrap"><button type="button" class="cz-pick cz-dd" aria-haspopup="menu" aria-expanded="false">${it.img}<span style="color:${it.color}">${it.name}</span></button></span>`
-    + `<button type="button" class="cz-close" aria-label="Back to all ${root.toLowerCase()}" title="Back to all ${root.toLowerCase()}"></button></div>`;
-  head.querySelector('.cz-close').onclick = () => hide(box);
+  head.innerHTML = `<div class="cz-crumbs"><button type="button" class="cz-crumb" title="Back to all ${root.toLowerCase()}">${root}</button><span class="cz-crumbsep" aria-hidden="true">›</span>`
+    + `<span class="cz-pickwrap"><button type="button" class="cz-pick cz-crumbpick" aria-haspopup="menu" aria-expanded="false"><span style="color:${it.color}">${it.name}</span></button></span>${sel}${count}</div>`;
+  head.querySelector('.cz-crumb').onclick = () => hide(box);
   const pick = head.querySelector('.cz-pick'), wrap = pick.parentElement;
   pick.onclick = (e) => {
     e.stopPropagation();
@@ -1147,6 +1153,7 @@ draw();
 .rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:2.5px;stroke-linejoin:round}   /* names and values as the main site's class labels: bold Verdana, outlined in black (the charts measure their labels with this same class) */
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
 /* scrollbars inside the boxes (tables, lists, menus) as the game's quest log's: a recessed black track, a bevelled
    steel thumb, and a round gold-rimmed arrow button at each end. Firefox has no such parts: it gets the colours only */
@@ -1165,6 +1172,16 @@ draw();
 #dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 3.9 8.3 7.3H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
 #dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 8.1 8.3 4.7H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
 @supports not selector(::-webkit-scrollbar){#dash-root *{scrollbar-color:#55575b #08090a}}
+/* the ranking boxes' title is their DPS / APM pick: the title, then a gold arrow opening a menu of the two */
+.lx-ttl{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+.lx-ttl .lx-cmptitle:not(:has(.rr-crumb)){cursor:pointer}
+.lx-ttl .lx-cmptitle:not(:has(.rr-crumb)):hover{color:var(--gold-hi,#ffe14d)}
+.lx-modedd{width:18px;height:18px;padding:0;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:2px}
+.lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:3px;filter:drop-shadow(0 1px 0 #000)}
+.lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
+.lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
+.lx-cmpmode{display:none!important}
+.lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 </style>
 <div class="xp-stamp">Raider.IO Census<br>Nov 29 2026</div>
 <a class="xp-quit xp-up" href="sims">Sims</a>

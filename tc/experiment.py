@@ -162,6 +162,7 @@ SKIN = """
 .rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:2.5px;stroke-linejoin:round}   /* names and values as the main site's class labels: bold Verdana, outlined in black (the charts measure their labels with this same class) */
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
 /* scrollbars inside the boxes (tables, lists, menus) as the game's quest log's: a recessed black track, a bevelled
    steel thumb, and a round gold-rimmed arrow button at each end. Firefox has no such parts: it gets the colours only */
@@ -180,6 +181,16 @@ SKIN = """
 #dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 3.9 8.3 7.3H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
 #dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 8.1 8.3 4.7H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
 @supports not selector(::-webkit-scrollbar){#dash-root *{scrollbar-color:#55575b #08090a}}
+/* the ranking boxes' title is their DPS / APM pick: the title, then a gold arrow opening a menu of the two */
+.lx-ttl{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+.lx-ttl .lx-cmptitle:not(:has(.rr-crumb)){cursor:pointer}
+.lx-ttl .lx-cmptitle:not(:has(.rr-crumb)):hover{color:var(--gold-hi,#ffe14d)}
+.lx-modedd{width:18px;height:18px;padding:0;display:grid;place-items:center;border:0;background:none;cursor:pointer;border-radius:2px}
+.lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:3px;filter:drop-shadow(0 1px 0 #000)}
+.lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
+.lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
+.lx-cmpmode{display:none!important}
+.lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 """
 
 # The WoWSims Forever commit the DPS and tank sims ran on, and its date (shown bottom left). WoWSims has no release

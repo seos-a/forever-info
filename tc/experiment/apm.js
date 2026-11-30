@@ -77,6 +77,33 @@ function setup(b) {
   const seg = card.querySelector('.lx-cmpmode'), box = card.querySelector('.lx-apm'), note = card.querySelector('.lx-apmnote'), noteText = note.textContent;
   // Show the chosen chart before the page redraws, so the ranking is measured (and drawn) at its real width.
   card.classList.toggle('apm-on', dash.params()[b.mode] === 'apm');
+  // The title picks what the box shows: a gold arrow after it opens a menu of the ranking ("Damage Per Second") and
+  // Actions Per Minute, in place of a DPS / APM switch among the box's buttons (still there, hidden, and clicked by the
+  // menu, so the switch's own handler does the work). A breadcrumb (a spec open) hides the arrow.
+  const ttl = document.createElement('div'); ttl.className = 'lx-ttl';
+  title.before(ttl); ttl.append(title);
+  const dd = document.createElement('button'); dd.type = 'button'; dd.className = 'lx-modedd';
+  dd.setAttribute('aria-haspopup', 'menu'); dd.setAttribute('aria-expanded', 'false'); dd.setAttribute('aria-label', 'Show'); dd.title = 'Show';
+  ttl.append(dd); seg.hidden = true;
+  let ddMenu = null;
+  const ddClose = () => { if (ddMenu) { ddMenu.remove(); ddMenu = null; dd.setAttribute('aria-expanded', 'false'); } };
+  const ddOpen = () => {
+    const on = dash.params()[b.mode] === 'apm';
+    ddMenu = document.createElement('div'); ddMenu.className = 'rr-menu lx-modemenu'; ddMenu.setAttribute('role', 'menu');
+    for (const [v, name] of [['rank', b.title(dash.params())], ['apm', 'Actions Per Minute']]) {
+      const m = document.createElement('button'); m.type = 'button'; m.setAttribute('role', 'menuitemradio');
+      m.setAttribute('aria-checked', String((v === 'apm') === on)); m.textContent = name;
+      m.addEventListener('click', () => { ddClose(); seg.querySelector(`[data-v="${v}"]`).click(); });
+      ddMenu.append(m);
+    }
+    ttl.append(ddMenu); dd.setAttribute('aria-expanded', 'true');
+    (ddMenu.querySelector('[aria-checked="true"]') || ddMenu.firstChild).focus({ preventScroll: true });
+  };
+  const ddToggle = (e) => { e.stopPropagation(); if (ddMenu) ddClose(); else ddOpen(); };
+  dd.addEventListener('click', ddToggle);
+  title.addEventListener('click', (e) => { if (!e.target.closest('button')) ddToggle(e); });   // the plain title opens it too (not a breadcrumb's parts)
+  document.addEventListener('pointerdown', (e) => { if (ddMenu && !ttl.contains(e.target)) ddClose(); });
+  document.addEventListener('keydown', (e) => { if (ddMenu && e.key === 'Escape') { ddClose(); dd.focus(); } });
   seg.addEventListener('click', (e) => {
     const t = e.target.closest('button[data-v]');
     if (!t) return;
