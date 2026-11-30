@@ -320,7 +320,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .su-name:hover { text-decoration: underline; }
   .su-ench a { color: inherit; text-decoration: none; }
   .su-ench a:hover { text-decoration: underline; }
-  .su-opt[title] { cursor: help; text-decoration: underline dotted #ffffff40; text-underline-offset: 3px; }
+  .su-opt[title] { cursor: help; }
+  .su-opt[title] span { text-decoration: underline dotted #ffffff40; text-underline-offset: 3px; }
   .su-ench { font-size: 10px; color: #1eff00; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .su-tag { font-size: .625rem; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 3px; padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
   .su-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -330,9 +331,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   a.su-chip:hover { border-color: #ffffff40; }
   .su-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px 16px; }
   .su-statgh { color: var(--color-fg-muted); font-size: 10px; margin-bottom: 1px; }
-  .su-stat { display: flex; justify-content: space-between; gap: 10px; padding: 0; line-height: 1.45; border-bottom: 1px solid #ffffff0a; font-variant-numeric: tabular-nums; }
+  .su-statgrp > .su-statgh { color: #ffd100b3; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding-bottom: 2px; margin-bottom: 2px; border-bottom: 1px solid #ffffff1a; }   /* the stats' group names (General, Melee...) in muted gold, ruled off from their rows */
+  .su-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 1px 0; line-height: 1.45; border-bottom: 1px solid #ffffff0a; font-variant-numeric: tabular-nums; }
   .su-stat span { color: var(--color-fg-muted); white-space: nowrap; }
-  .su-stat b { text-align: right; }
+  .su-stat b { text-align: right; white-space: nowrap; }
+  .su-stat b small { font-size: 10px; font-weight: 400; color: var(--color-fg-muted); margin-left: 5px; }
   .su-stat b { font-weight: 500; }
   .su-congrp { display: grid; gap: 4px; }  /* its label above its chips, so they start at the left edge like the buffs' */
   .su-congrp + .su-congrp { margin-top: 5px; }
@@ -348,7 +351,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .su-stat.su-hasbd { cursor: help; }
   .su-stat.su-hasbd:hover { background: #ffffff08; }
   .su-tip .su-tipnote { max-width: 240px; white-space: normal; margin-top: 4px; color: var(--color-fg-muted); }
-  .su-opts { display: flex; flex-direction: column; gap: 3px; color: var(--color-fg-muted); }
+  .su-opts { display: grid; max-width: 320px; }   /* settings rows as the stats' rows */
   .su-opts b { color: var(--color-fg); font-weight: 500; }
   /* Settings sit to the right of the stats (a column of their own), wrapping below them on narrow screens. */
   .su-pair { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md) var(--ui-gap-lg); align-items: start; }
@@ -2555,6 +2558,9 @@ const STAT_TIPS = {
   Haste: 'Attack or cast speed added by gear, talents and buffs.',
   'Less chance to be crit': 'How much less likely the boss is to crit this tank, from defense and talents.',
 };
+// A Setup stat's value: its number, then any detail after it ("(80 rating)", "less dodge and parry") smaller and muted,
+// so the numbers line up and a long value doesn't wrap.
+const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.append(m[1], el('small', null, m[2].replace(/^\((.*)\)$/, '$1').replace(' and ', ' & '))); return b; };
 function drawSetup(p, item, race, minH, headTo) {
   const box = $('.lx-speccmp'), S = rrData(dash.data('setup'));
   const s = S.status === 'ok' && S.data.find((r) => r.spec === item.key && r.build === item.build);
@@ -2596,7 +2602,7 @@ function drawSetup(p, item, race, minH, headTo) {
     const line = (k, v) => { const r = el('div', 'row'); r.append(el('span', null, k), el('b', null, v)); return r; };
     for (const [grp, k, v, parts] of sheet) {
       if (!groups.has(grp)) { const g = el('div', 'su-statgrp'); g.append(el('div', 'su-statgh', grp)); groups.set(grp, g); grid.append(g); }
-      const row = el('div', 'su-stat'); row.append(el('span', null, k), el('b', null, v));
+      const row = el('div', 'su-stat'); row.append(el('span', null, k), suVal(v));
       if (parts && parts.length) {
         row.classList.add('su-hasbd');
         row.addEventListener('mousemove', (ev) => {
@@ -2629,7 +2635,7 @@ function drawSetup(p, item, race, minH, headTo) {
   const buffSec = section('Buffs', chips(suJson(s.buffs)));
   const debSec = section('Debuffs on the target', chips(suJson(s.debuffs)));
   const opts = el('div', 'su-opts');
-  for (const [k, v] of suJson(s.options)) { const o = el('span', 'su-opt', k + ': '); o.append(el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
+  for (const [k, v] of suJson(s.options)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
   const setSec = section('Settings', opts);
   // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
   const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
@@ -5627,6 +5633,9 @@ const STAT_TIPS = {
   Haste: 'Attack or cast speed added by gear, talents and buffs.',
   'Less chance to be crit': 'How much less likely the boss is to crit this tank, from defense and talents.',
 };
+// A Setup stat's value: its number, then any detail after it ("(80 rating)", "less dodge and parry") smaller and muted,
+// so the numbers line up and a long value doesn't wrap.
+const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.append(m[1], el('small', null, m[2].replace(/^\((.*)\)$/, '$1').replace(' and ', ' & '))); return b; };
 function drawSetup(p, item, race, minH, headTo) {
   const box = $('.lx-speccmp'), S = rrData(dash.data('tankSetup'));
   const s = S.status === 'ok' && S.data.find((r) => r.spec === item.key && r.build === item.build);
@@ -5666,7 +5675,7 @@ function drawSetup(p, item, race, minH, headTo) {
     const line = (k, v) => { const r = el('div', 'row'); r.append(el('span', null, k), el('b', null, v)); return r; };
     for (const [grp, k, v, parts] of sheet) {
       if (!groups.has(grp)) { const g = el('div', 'su-statgrp'); g.append(el('div', 'su-statgh', grp)); groups.set(grp, g); grid.append(g); }
-      const row = el('div', 'su-stat'); row.append(el('span', null, k), el('b', null, v));
+      const row = el('div', 'su-stat'); row.append(el('span', null, k), suVal(v));
       if (parts && parts.length) {
         row.classList.add('su-hasbd');
         row.addEventListener('mousemove', (ev) => {
@@ -5699,7 +5708,7 @@ function drawSetup(p, item, race, minH, headTo) {
   const buffSec = section('Buffs', chips(suJson(s.buffs)));
   const debSec = section('Debuffs on the target', chips(suJson(s.debuffs)));
   const opts = el('div', 'su-opts');
-  for (const [k, v] of suJson(s.options)) { const o = el('span', 'su-opt', k + ': '); o.append(el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
+  for (const [k, v] of suJson(s.options)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
   const setSec = section('Settings', opts);
   // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
   const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
