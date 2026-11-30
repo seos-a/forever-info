@@ -623,7 +623,7 @@ function drawBoxes(box, rows, H0, { fmt, zero, value, tip, onPick, labelColor, z
   const ends = ['lo', 'hi'].map((end) => pg.append('line').attr('y1', mid - bh * 0.22).attr('y2', mid + bh * 0.22).attr('stroke', (r) => r.color).attr('stroke-width', 1.5).datum((r) => ({ r, end })));
   const boxes = pg.append('rect').attr('y', bh * 0.12).attr('height', bh * 0.76).attr('rx', 3).style('fill', (r) => r.color).attr('fill-opacity', 0.55).style('stroke', (r) => r.color);
   const meds = pg.append('line').attr('y1', bh * 0.12).attr('y2', bh * 0.88).attr('stroke', 'var(--color-fg)').attr('stroke-width', 2);
-  const vals = pg.append('text').attr('y', mid + 4).text(val);
+  const vals = pg.append('text').attr('class', 'val').attr('y', mid + 4).text(val);
   // what the pointer finds over the plot: each row's whiskers and box, end to end
   const hits = pg.append('rect').attr('y', mid - bh * 0.4).attr('height', bh * 0.8).attr('fill', 'transparent');
   const render = (x) => {
@@ -711,7 +711,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; }   // no race name after the portrait, so not its gap either
+  probe.attr('class', 'val'); for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; } probe.attr('class', 'lab');   // no race name after the portrait, so not its gap either
   const ml = iz + 8 + Math.max(...items.map((d) => textW(d.name))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
@@ -725,7 +725,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
   const ex = (d) => x(hi(d)) + 8;
-  g.append('text').attr('class', 'lab').attr('x', ex).attr('y', bh / 2 + 4).text((d) => fmt(d.top));
+  g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text((d) => fmt(d.top));
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
@@ -853,7 +853,7 @@ function drawSituations(p, rows, healers) {
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
   row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', ml).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   row.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
-  row.append('text').attr('class', 'lab').attr('x', (d) => x(hi(d)) + 6).attr('y', bh / 2 + 4).text(lab);
+  row.append('text').attr('class', 'val').attr('x', (d) => x(hi(d)) + 6).attr('y', bh / 2 + 4).text(lab);
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
   const place = (ev) => {
     tip.hidden = false;

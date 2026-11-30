@@ -162,7 +162,7 @@ function draw(b, box, items) {
   // A phone: short spec names, no build and race after the bar (the hover has them), so the bars keep room.
   const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.spec) : d.spec);
   const side = (d) => (b.role && !narrow ? `${d.build} · ${RACE_NAME[d.race] || d.race}` : '');
-  for (const d of items) d.lw = textW(label(d));
+  probe.attr('class', 'val'); for (const d of items) d.lw = textW(label(d)); probe.attr('class', 'lab');
   const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.lw + 8 + textW(side(d)))) + 4;
   probe.remove();
@@ -173,7 +173,7 @@ function draw(b, box, items) {
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec)).attr('fill-opacity', 0.85);
-  g.append('text').attr('class', 'lab').attr('x', (d) => x(d.apm) + 8).attr('y', bh / 2 + 4).text(label);
+  g.append('text').attr('class', 'val').attr('x', (d) => x(d.apm) + 8).attr('y', bh / 2 + 4).text(label);
   g.append('text').attr('x', (d) => x(d.apm) + 8 + d.lw + 8).attr('y', bh / 2 + 4).text(side);
   // Hover a spec's icon, name or bar for its numbers; click it for what it presses.
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
@@ -340,7 +340,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'utility' ? 0.5 : a.kind === 'absorb' ? 0.25 : 0.9))
     .style('stroke', (a) => (a.kind === 'absorb' ? col(a) : 'none')).attr('stroke-width', 1.5);
-  g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2 + 4).text(valText);
+  g.append('text').attr('class', 'val').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2 + 4).text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
   // Hovering the bar (or its value) shows its numbers; the icon has Wowhead's tooltip of its own.
