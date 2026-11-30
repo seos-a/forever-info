@@ -638,6 +638,21 @@ document.addEventListener('keydown', (e) => {
 });
 
 // hide a class's share under the one-faction bar where its slice is narrower than the text (phones, small classes)
+// The name column (--name) is wide enough for the names in most fonts; where the reader's font or zoom makes one longer
+// (Verdana's width varies by system), both bar boxes widen it to the longest name, so no name is cut off and their
+// bars still start at the same place
+const fitNames = () => {
+  const boxes = [$('czClass'), $('czRace')];
+  boxes.forEach((r) => r.style.removeProperty('--name'));
+  let need = 0, have = 0;
+  boxes.forEach((r) => r.querySelectorAll('.cz-row .nm').forEach((n) => {
+    const b = n.querySelector('b'); if (!b) return;
+    have = Math.max(have, n.getBoundingClientRect().width);
+    need = Math.max(need, n.getBoundingClientRect().width + b.scrollWidth - b.clientWidth);
+  }));
+  if (need > have + .5) boxes.forEach((r) => r.style.setProperty('--name', Math.ceil(need + 1) + 'px'));
+};
+addEventListener('resize', () => fitNames());
 const fitSegs = () => document.querySelectorAll('.cz-segl span').forEach((el) => { el.classList.remove('cut'); el.classList.toggle('cut', el.scrollWidth > el.clientWidth); });
 addEventListener('resize', fitSegs);
 function draw() {
@@ -720,6 +735,7 @@ function draw() {
   // within that class or race) keeps its own
   const share = S.cls < 0 && S.race < 0 ? scale(cBox, rBox) : null;
   rank(...cBox, share); rank(...rBox, share);
+  fitNames();
 
   // the faction balance at the box's levels (the region and ruleset apply): both factions, or once a faction is picked
   // (the split already seen), that faction's bar split by class, largest first
