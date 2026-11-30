@@ -86,6 +86,8 @@ let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) 
 """
 
 CSS = """
+/* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
+@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:dark;--rem:1;
   --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#e9e4d6;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
   --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
@@ -116,7 +118,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 @media (max-width:600px){#dash-root{padding-bottom:110px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}}   /* phones: centered above the stamp */
 /* the WoWSims build the sims ran on, in the page's bottom left corner like the main site's beta version (the WoW login screen) */
 body{position:relative;min-height:100vh}
-.xp-stamp{position:absolute;left:0;right:0;bottom:8px;z-index:30;font:11px/1.35 Verdana,Tahoma,sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 3px #000;pointer-events:none;white-space:nowrap;text-align:left;padding-left:10px}
+.xp-stamp{position:absolute;left:0;right:0;bottom:8px;z-index:30;font:11px/1.35 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 3px #000;pointer-events:none;white-space:nowrap;text-align:left;padding-left:10px}
 @media (max-width:600px){.xp-stamp{text-align:center;padding-left:0}}   /* phones: centered, under the Home button */
 """
 

@@ -15,6 +15,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=6">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <style>
+/* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
+@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 /* The 404 page, after the Burning Crusade-era WoW site's: a parchment panel with a red title bar. build.py writes it
    to ../404.html with the main page's textures filled in. Paths are absolute: GitHub serves it at any depth. */
 :root{
