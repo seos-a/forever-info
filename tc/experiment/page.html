@@ -195,12 +195,10 @@
   .su-chipnote { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }   /* a consumable used only some of the time (the Rogues' bomb: 2+ targets) */
   a.su-chip:hover { border-color: #ffffff40; }
   .su-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px 16px; }
-  .su-statgh { color: var(--color-fg-muted); font-size: 10px; margin-bottom: 1px; }
-  .su-statgrp > .su-statgh { color: #ffd100b3; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding-bottom: 2px; margin-bottom: 2px; border-bottom: 1px solid #ffffff1a; }   /* the stats' group names (General, Melee...) in muted gold, ruled off from their rows */
+  .su-statgh { color: #ffd100; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding-bottom: 2px; margin-bottom: 3px; border-bottom: 1px solid #ffffff1a; }   /* every Setup sub-heading (the stats' General, Melee...; the consumables' Before the pull, During the fight) in the site's gold, ruled off */
   .su-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 1px 0; line-height: 1.45; border-bottom: 1px solid #ffffff0a; font-variant-numeric: tabular-nums; }
   .su-stat span { color: var(--color-fg-muted); white-space: nowrap; }
   .su-stat b { text-align: right; white-space: nowrap; }
-  .su-stat b small { font-size: 10px; font-weight: 400; color: var(--color-fg-muted); margin-left: 5px; }
   .su-stat b { font-weight: 500; }
   .su-congrp { display: grid; gap: 4px; }  /* its label above its chips, so they start at the left edge like the buffs' */
   .su-congrp + .su-congrp { margin-top: 5px; }
@@ -212,7 +210,7 @@
   .su-col { display: grid; gap: 12px; align-content: start; }
   .su-col > div + div { border-top: 1px solid #ffffff12; padding-top: 10px; }
   @media (max-width: 899px) { .su-cols { grid-template-columns: minmax(0, 1fr); } .su-cols > div { padding: 0; } .su-cols > div + div { border-left: 0; border-top: 1px solid #ffffff12; padding-top: var(--ui-gap-md); } }   /* phones: one column again */
-  .su-congrp .su-statgh { margin: 0; font-size: var(--ui-font-size-caption); }
+  .su-congrp .su-statgh { margin: 0; }   /* the grid's gap spaces it from its chips */
   .su-stat.su-hasbd { cursor: help; }
   .su-stat.su-hasbd:hover { background: #ffffff08; }
   .su-tip .su-tipnote { max-width: 240px; white-space: normal; margin-top: 4px; color: var(--color-fg-muted); }
@@ -2162,9 +2160,8 @@ const STAT_TIPS = {
   Haste: 'Attack or cast speed added by gear, talents and buffs.',
   'Less chance to be crit': 'How much less likely the boss is to crit this tank, from defense and talents.',
 };
-// A Setup stat's value: its number, then any detail after it ("(80 rating)", "less dodge and parry") smaller and muted,
-// so the numbers line up and a long value doesn't wrap.
-const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.append(m[1], el('small', null, m[2].replace(/^\((.*)\)$/, '$1').replace(' and ', ' & '))); return b; };
+// A Setup stat's value: just its number; any detail after it ("(80 rating)", "less dodge and parry") shows on hover.
+const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.textContent = m[1]; b.title = m[2].replace(/^\((.*)\)$/, '$1'); return b; };
 function drawSetup(p, item, race, minH, headTo) {
   const box = $('.lx-speccmp'), S = rrData(dash.data('setup'));
   const s = S.status === 'ok' && S.data.find((r) => r.spec === item.key && r.build === item.build);
@@ -3709,9 +3706,8 @@ const STAT_TIPS = {
   Haste: 'Attack or cast speed added by gear, talents and buffs.',
   'Less chance to be crit': 'How much less likely the boss is to crit this tank, from defense and talents.',
 };
-// A Setup stat's value: its number, then any detail after it ("(80 rating)", "less dodge and parry") smaller and muted,
-// so the numbers line up and a long value doesn't wrap.
-const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.append(m[1], el('small', null, m[2].replace(/^\((.*)\)$/, '$1').replace(' and ', ' & '))); return b; };
+// A Setup stat's value: just its number; any detail after it ("(80 rating)", "less dodge and parry") shows on hover.
+const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.textContent = m[1]; b.title = m[2].replace(/^\((.*)\)$/, '$1'); return b; };
 function drawSetup(p, item, race, minH, headTo) {
   const box = $('.lx-speccmp'), S = rrData(dash.data('tankSetup'));
   const s = S.status === 'ok' && S.data.find((r) => r.spec === item.key && r.build === item.build);
