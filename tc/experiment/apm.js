@@ -140,7 +140,7 @@ function draw(b, box, items) {
   const mr = 8 + Math.max(...items.map((d) => d.lw + 8 + textW(side(d)))) + 4;
   probe.remove();
   const x = d3.scaleLinear([0, d3.max(items, (d) => d.apm)], [ml, W - mr]).nice();
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => t);
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -293,7 +293,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
   const ml = iz + 6 + Math.max(...rows.map((a) => textW(a.name))) + 14, mr = Math.max(...rows.map((a) => a.vw)) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, rows[0].v], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => t);
   // Stripes for damage and heals over time (diagonal), segments for channels, one pattern per colour shown.
   const defs = svg.append('defs'), uid = Math.random().toString(36).slice(2), colors = [...new Set(rows.map(col))];

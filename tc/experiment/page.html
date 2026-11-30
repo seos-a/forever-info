@@ -1,31 +1,31 @@
 <style>
-  .rr-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin-bottom: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); }
-  .rr-tabs button { font: inherit; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-sm) var(--cds-pad-md); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--color-fg-muted); cursor: pointer; }
+  .rr-tabs { display: flex; gap: var(--ui-gap-xs); border-bottom: 1px solid var(--color-border-line); margin-bottom: var(--ui-gap-lg); font-family: var(--font-sans); }
+  .rr-tabs button { font: inherit; font-size: var(--ui-font-size-body); font-weight: var(--ui-font-weight-medium); padding: var(--ui-pad-sm) var(--ui-pad-md); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--color-fg-muted); cursor: pointer; }
   .rr-tabs button:hover { color: var(--color-fg); }
   .rr-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--rr-gold, #e2b23c); }
   .rr-tabs button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
 
   /* Layout: header + filters, best-race-per-spec cards, then ranking, spec matrix, one spec's charts and its per-build table */
-  .rr { --rr-alliance: #3f7fd9; --rr-horde: #d2423b; --rr-gold: #e2b23c; --rr-up: #4a8fe0; --rr-down: #d2463f; display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-  .rr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
-  .rr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .rr { --rr-alliance: #3f7fd9; --rr-horde: #d2423b; --rr-gold: #e2b23c; --rr-up: #4a8fe0; --rr-down: #d2463f; display: flex; flex-direction: column; gap: var(--ui-gap-lg); font-family: var(--font-sans); color: var(--color-fg); }
+  .rr h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; text-wrap: balance; }
+  .rr h2 { font-size: var(--ui-font-size-heading); font-weight: var(--ui-font-weight-medium); margin: 0; text-wrap: balance; }
   .rr p { margin: 0; }
-  .rr-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .rr-take { font-size: var(--cds-font-size-body); max-width: 70ch; line-height: 1.5; }
+  .rr-head { display: flex; flex-direction: column; gap: var(--ui-gap-sm); }
+  .rr-take { font-size: var(--ui-font-size-body); max-width: 70ch; line-height: 1.5; }
   .rr .rr-take b { font-weight: 600; }
-  .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; }
-  .rr-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
-  .rr-filter { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
-  .rr-filter > span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
-  .rr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
-  .rr-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
+  .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
+  .rr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
+  .rr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
+  .rr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .rr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); overflow: hidden; }
+  .rr-seg button { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
   .rr-seg button:last-child { border-right: 0; }
   .rr-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
   .rr .rr-seg button:focus-visible, .hr .hr-seg button:focus-visible { outline-offset: -3px; }  /* inset: the group clips its corners */
-  .rr select, .rr input[type="search"] { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+  .rr select, .rr input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
   .rr button:focus-visible, .rr select:focus-visible, .rr input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  .rr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
-  .rr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
+  .rr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); padding: var(--ui-pad-lg); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
+  .rr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
   /* The title (a spec's name and the card's name) keeps to one line: the switches sit on its line when both fit, and
      otherwise move to a row of their own under it, right-aligned. The title wraps only if the card itself is narrower
      than it. Phones keep the switches under the title. */
@@ -36,38 +36,38 @@
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
-  .rr-cardhead h2 { font-size: calc(var(--cds-font-size-heading) + 2px); line-height: calc(var(--cds-font-size-caption) * 1.45 + 2 * var(--cds-pad-xs) + 2px); }
-  .rr-card { padding-top: calc(var(--cds-pad-lg) - 4px); }
+  .rr-cardhead h2 { font-size: calc(var(--ui-font-size-heading) + 2px); line-height: calc(var(--ui-font-size-caption) * 1.45 + 2 * var(--ui-pad-xs) + 2px); }
+  .rr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
   .rr-grid2 { display: flex; align-items: flex-start; }
   .rr-grid2 > .rr-card { flex: 1 1 0; min-width: 280px; }
-  .rr-split { flex: none; position: relative; width: var(--cds-gap-md); cursor: ew-resize; touch-action: none; }
+  .rr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
   .rr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
   .rr-split:hover::after, .rr-split.drag::after { background: var(--color-fg-muted); }
   .rr-split:focus-visible { outline: none; }
   .rr-split:focus-visible::after { background: var(--color-fg); }
-  .rr-vgrip { height: 12px; margin: 0 calc(-1 * var(--cds-pad-lg)) calc(-1 * var(--cds-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
+  .rr-vgrip { height: 12px; margin: 0 calc(-1 * var(--ui-pad-lg)) calc(-1 * var(--ui-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
   .rr-vgrip::after { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--color-border-line); }
   .rr-vgrip:hover::after, .rr-vgrip.drag::after { background: var(--color-fg-muted); }
   .rr-vgrip:focus-visible { outline: none; }
   .rr-vgrip:focus-visible::after { background: var(--color-fg); }
   @media (max-width: 760px) {
-    .rr-grid2 { flex-direction: column; gap: var(--cds-gap-md); }
+    .rr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
     .rr-grid2 > .rr-card { flex: none !important; min-width: 0; }
     .rr-split { display: none; }
   }
   .rr-card { position: relative; }
   .rr { position: relative; }
-  .rr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--cds-radius); background: none; cursor: pointer; }
+  .rr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .rr-pick:hover, .rr-pick[aria-expanded="true"] { background: color-mix(in srgb, var(--color-fg) 10%, transparent); }
   .rr-pick2 { color: var(--color-fg); }
-  .rr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); }
-  .rr-menu button { font: inherit; font-size: var(--cds-font-size-body); text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 0; border-radius: var(--cds-radius); background: none; cursor: pointer; }
+  .rr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); }
+  .rr-menu button { font: inherit; font-size: var(--ui-font-size-body); text-align: left; padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .rr-menu button:hover, .rr-menu button:focus-visible { background: color-mix(in srgb, var(--color-fg) 10%, transparent); outline: none; }
   .rr-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
   .rr tr.group td { border-top: 2px solid var(--color-fg-muted); }
-  .rr-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
-  .rr-title { display: flex; align-items: center; gap: var(--cds-gap-xs); min-width: 0; }
-  .rr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--cds-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
+  .rr-tools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm); align-items: center; }
+  .rr-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
+  .rr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
   .rr-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
   .rr-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
   .rr-card.lx-bestcard { align-self: center; width: fit-content; max-width: 100%; } /* only as wide as its cards */
@@ -76,8 +76,8 @@
   .rr-card.collapsed .rr-fold::before { transform: rotate(-45deg); }
   .rr-card.collapsed > :not(.rr-cardhead):not(.rr-title) { display: none; }
   .rr-card.collapsed .rr-cardhead > :not(.rr-title) { display: none; }
-  .rr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--cds-gap-sm); }
-  .rr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); cursor: pointer; }
+  .rr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-gap-sm); }
+  .rr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); cursor: pointer; }
   .rr-spec:hover { border-color: var(--color-fg-muted); }
   .rr-spec[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
   .rr-spec .pic { grid-row: 1 / span 2; position: relative; width: 1.9rem; height: 1.9rem; }
@@ -96,22 +96,22 @@
   .rr [data-fa="Horde"]::before { background: var(--rr-horde); }
   .rr-scroll { overflow: auto; max-width: 100%; }
   .rr-scroll.tall { max-height: 32rem; }
-  .rr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-  .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--cds-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
+  .rr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
+  .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .rr th.t, .rr td.t { text-align: left; }
   .rr .lx-matrix th:not(.t), .rr .lx-matrix td:not(.t) { text-align: center; }
   .rr .lx-matrix td.lx-pickrace { cursor: pointer; }
   .rr .lx-matrix td.lx-pickrace:hover { text-decoration: underline; }
   .rr .lx-matrix td.lx-pickrace.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
   .rr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
-  .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--cds-pad-xs) var(--cds-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
+  .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .rr th button:hover, .rr th[aria-sort] button { color: var(--color-fg); }
   .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
-  .rr td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .rr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
   .rr td.bar { position: relative; min-width: 7rem; }
-  .rr td.bar i { position: absolute; left: var(--cds-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
+  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .rr td.bar span { position: relative; }
   .rr td.top { font-weight: 600; }
   .rr td.best { box-shadow: inset 3px 0 0 var(--rr-gold); }
@@ -123,16 +123,16 @@
   /* the grab hand only where dragging does something: the Race Standings charts, which zoom and pan */
   .rr-chart.lx-lines svg { cursor: grab; }
   .rr-chart.lx-lines svg:active { cursor: grabbing; }
-  .rr-reset { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .rr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
   /* The spec breakdown's breadcrumb title: "Damage Per Second › Combat Rogue", the first part going back to all specs */
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
   .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
   .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
-  .rr-chart text { font-size: var(--cds-font-size-caption); fill: var(--color-fg-muted); }
+  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--color-fg-muted); }
   .rr-chart .lab { fill: var(--color-fg); }
   .rr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
   .rr-chart .fade { opacity: .15; }
-  .rr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+  .rr-tip { position: absolute; pointer-events: none; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); padding: var(--ui-pad-xs) var(--ui-pad-sm); font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
   .rr-tip .h { color: var(--color-fg); font-weight: 600; font-size: .8125rem; margin-bottom: 3px; }
   /* An ability's tooltip: its icon and name over a line, then its numbers in groups. */
   .rr-tip .h.ab { display: flex; align-items: center; gap: 6px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid #ffffff14; }
@@ -142,21 +142,21 @@
   .rr-tip .row > span { color: var(--color-fg-muted); }
   .rr-tip .row b { margin-left: auto; padding-left: .75rem; font-weight: 500; color: var(--color-fg); }
   .rr-sw { width: .6rem; height: .6rem; border-radius: 2px; flex: none; }
-  .rr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-sm); }
-  .rr-legend button { font: inherit; font-size: var(--cds-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--cds-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
+  .rr-legend { display: flex; flex-wrap: wrap; gap: var(--ui-gap-xs) var(--ui-gap-sm); }
+  .rr-legend button { font: inherit; font-size: var(--ui-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--ui-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
   .rr-legend button[aria-pressed="true"] { border-color: var(--color-fg-muted); }
-  .rr-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--cds-gap-md) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
+  .rr-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .rr-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .rr-notes p { margin: 0; }
-  .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+  .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--ui-dur-slow); }
   .rr-chart.lx-speccmp, .rr-chart.lx-gains { min-height: 0; }
   .rr-chart.lx-speccmp svg { cursor: default; }
-  .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+  .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
   .rr-bdbar .rr-bdlegend { flex: 1 1 auto; margin-bottom: 0; }
   .rr-bdbar .rr-seg { margin-left: auto; }
   /* a phone: the view switch (Abilities / Timeline / Casts / Setup) first, across the box, above the legend */
   @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
-  .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-bottom: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .rr-bdkey { display: inline-flex; align-items: center; gap: 6px; }
   .rr-bdsep { width: 1px; align-self: stretch; background: var(--color-border-line); }
   .rr-bdsw { width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
@@ -166,15 +166,15 @@
   .rr-bdsw[data-kind="proc"] { background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
   .rr-bdsw[data-kind="resource"] { background: var(--color-fg-muted); opacity: .5; }
   /* Setup: the gear, talents, consumables and buffs a spec's breakdown was simmed with. */
-  .su { display: grid; align-content: start; gap: var(--cds-gap-lg); font-size: .8125rem; }
+  .su { display: grid; align-content: start; gap: var(--ui-gap-lg); font-size: .8125rem; }
   /* Each section under a faint rule, its heading in the text colour; sub-groups are labelled in muted text beside their chips. */
-  .su > div + div { border-top: 1px solid #ffffff12; padding-top: var(--cds-gap-md); }
+  .su > div + div { border-top: 1px solid #ffffff12; padding-top: var(--ui-gap-md); }
   .su-head { color: var(--color-fg-muted); }
   .su-head b { color: var(--color-fg); font-weight: 600; }
   .su-head a { color: var(--color-fg); }
   td a.lx-tal { color: var(--color-fg); text-underline-offset: 2px; white-space: nowrap; }   /* Sim Results by Build: the talents, linked to the calculator */
-  .su h3 { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg); }
-  .su-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px var(--cds-gap-md); }
+  .su h3 { margin: 0 0 var(--ui-gap-sm); font-size: var(--ui-font-size-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg); }
+  .su-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px var(--ui-gap-md); }
   .su-item { display: grid; grid-template-columns: 32px 1fr; gap: 0 8px; align-items: center; min-width: 0; }
   .su-ico { grid-row: span 3; display: block; line-height: 0; }
   .su-item img { width: 32px; height: 32px; border-radius: 4px; border: 1px solid #ffffff2e; background: #000; }
@@ -191,32 +191,32 @@
   .su-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .su-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; border: 1px solid var(--color-border-line); border-radius: 6px; color: var(--color-fg); text-decoration: none; }
   .su-chip img { width: 22px; height: 22px; border-radius: 4px; background: #000; }
-  .su-chipnote { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }   /* a consumable used only some of the time (the Rogues' bomb: 2+ targets) */
+  .su-chipnote { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }   /* a consumable used only some of the time (the Rogues' bomb: 2+ targets) */
   a.su-chip:hover { border-color: #ffffff40; }
-  .su-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-lg); }
+  .su-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--ui-gap-sm) var(--ui-gap-lg); }
   .su-statgh { color: var(--color-fg-muted); font-size: 11px; margin-bottom: 2px; }
-  .su-stat { display: flex; justify-content: space-between; gap: var(--cds-gap-md); padding: 1px 0; border-bottom: 1px solid #ffffff0a; font-variant-numeric: tabular-nums; }
+  .su-stat { display: flex; justify-content: space-between; gap: var(--ui-gap-md); padding: 1px 0; border-bottom: 1px solid #ffffff0a; font-variant-numeric: tabular-nums; }
   .su-stat span { color: var(--color-fg-muted); }
   .su-stat b { font-weight: 500; }
   .su-congrp { display: grid; gap: 4px; }  /* its label above its chips, so they start at the left edge like the buffs' */
   .su-congrp + .su-congrp { margin-top: 6px; }
-  .su-congrp .su-statgh { margin: 0; font-size: var(--cds-font-size-caption); }
+  .su-congrp .su-statgh { margin: 0; font-size: var(--ui-font-size-caption); }
   .su-stat.su-hasbd { cursor: help; }
   .su-stat.su-hasbd:hover { background: #ffffff08; }
   .su-tip .su-tipnote { max-width: 240px; white-space: normal; margin-top: 4px; color: var(--color-fg-muted); }
-  .su-opts { display: flex; flex-wrap: wrap; gap: 4px var(--cds-gap-md); color: var(--color-fg-muted); }
+  .su-opts { display: flex; flex-wrap: wrap; gap: 4px var(--ui-gap-md); color: var(--color-fg-muted); }
   .su-opts b { color: var(--color-fg); font-weight: 500; }
   /* Settings sit to the right of the stats (a column of their own), wrapping below them on narrow screens. */
-  .su-pair { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md) var(--cds-gap-lg); align-items: start; }
+  .su-pair { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md) var(--ui-gap-lg); align-items: start; }
   .su-pair > div { min-width: 0; }
-  .su-pair > div + div { flex: 1 1 200px; border-left: 1px solid #ffffff12; padding-left: var(--cds-gap-lg); }
+  .su-pair > div + div { flex: 1 1 200px; border-left: 1px solid #ffffff12; padding-left: var(--ui-gap-lg); }
   .su-pair .su-opts { flex-direction: column; }
-  .su-note { margin-top: var(--cds-gap-xs); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .su-note { margin-top: var(--ui-gap-xs); color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }
   /* Casts (a table and a timeline of one run) and Timeline (damage over time), like Warcraft Logs' cast and damage views. */
-  .tl { display: grid; gap: var(--cds-gap-md); font-size: .8125rem; }
-  .tl-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tl { display: grid; gap: var(--ui-gap-md); font-size: .8125rem; }
+  .tl-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }
   .tl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .rr .tl-table th { position: static; background: none; text-align: left; font-weight: 600; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 4px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rr .tl-table th { position: static; background: none; text-align: left; font-weight: 600; font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); padding: 4px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .tl-table td { padding: 3px 8px; border-bottom: 1px solid #ffffff0a; white-space: nowrap; }
   .tl-table tfoot td { border-bottom: 0; }  /* the timeline's own border follows */
   .rr .tl-table th.n, .tl-table td.n { text-align: right; }
@@ -235,44 +235,44 @@
   .tl-amt span { width: 46px; text-align: right; color: var(--color-fg-muted); }
   .tl-amt i { display: block; height: 10px; border-radius: 2px; background: #c9b37e; }
   .tl-tablewrap { overflow-x: auto; }
-  .tl-scroll { margin-top: calc(6px - var(--cds-gap-md)); overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: #0000002e; }
+  .tl-scroll { margin-top: calc(6px - var(--ui-gap-md)); overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: #0000002e; }
   .tl-scroll svg { display: block; }
   .tl-line { display: flex; width: max-content; }   /* the pinned ability names, then the timeline drawn under them */
   .tl-scroll .tl-labels { position: sticky; left: 0; z-index: 1; flex: none; }
   .tl-scroll, .rr-chart .tl-scroll svg { touch-action: pan-x pan-y; }   /* one finger scrolls the timeline either way (not the charts' pan-y); two pinch it, not the page */
   .tl-scroll { cursor: grab; }
   .tl-scroll.drag { cursor: grabbing; user-select: none; }
-  .tl-zoombar { display: flex; align-items: center; justify-content: flex-end; gap: var(--cds-gap-sm); margin-top: calc(6px - var(--cds-gap-md)); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-  .tl-zoombar + .tl-scroll { margin-top: calc(4px - var(--cds-gap-md)); }
+  .tl-zoombar { display: flex; align-items: center; justify-content: flex-end; gap: var(--ui-gap-sm); margin-top: calc(6px - var(--ui-gap-md)); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
+  .tl-zoombar + .tl-scroll { margin-top: calc(4px - var(--ui-gap-md)); }
   .tl-zoombar button { min-width: 2.2em; }
   .rr-tip .row.tl-ticks b { white-space: normal; max-width: 220px; text-align: right; }
   .tl-svg text { fill: var(--color-fg-muted); font-size: 11px; }
   .tl-svg .lab { fill: var(--color-fg); font-size: 12px; }
-  .tl-legend { display: flex; flex-wrap: wrap; gap: 4px var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tl-legend { display: flex; flex-wrap: wrap; gap: 4px var(--ui-gap-md); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .tl-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .tl-legend i { width: 12px; height: 10px; border-radius: 2px; }
   .tl-chart { position: relative; }
 
   /* Layout: patched notice, header + filters, best race per healer, ranking, race-by-healer table, one healer's charts and runs */
-  .hr { --hr-alliance: #3f7fd9; --hr-horde: #d2423b; --hr-none: #8a8a8a; --hr-gold: #e2b23c; --hr-up: #4a8fe0; --hr-down: #d2463f; display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-  .hr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
-  .hr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .hr { --hr-alliance: #3f7fd9; --hr-horde: #d2423b; --hr-none: #8a8a8a; --hr-gold: #e2b23c; --hr-up: #4a8fe0; --hr-down: #d2463f; display: flex; flex-direction: column; gap: var(--ui-gap-lg); font-family: var(--font-sans); color: var(--color-fg); }
+  .hr h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; text-wrap: balance; }
+  .hr h2 { font-size: var(--ui-font-size-heading); font-weight: var(--ui-font-weight-medium); margin: 0; text-wrap: balance; }
   .hr p { margin: 0; }
-  .hr-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .hr-take { font-size: var(--cds-font-size-body); max-width: 72ch; line-height: 1.5; }
+  .hr-head { display: flex; flex-direction: column; gap: var(--ui-gap-sm); }
+  .hr-take { font-size: var(--ui-font-size-body); max-width: 72ch; line-height: 1.5; }
   .hr .hr-take b { font-weight: 600; }
-  .hr-sub, .hr-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; }
-  .hr-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
-  .hr-filter { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
-  .hr-filter > span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
-  .hr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
-  .hr-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
+  .hr-sub, .hr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
+  .hr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
+  .hr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
+  .hr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .hr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); overflow: hidden; }
+  .hr-seg button { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
   .hr-seg button:last-child { border-right: 0; }
   .hr-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
-  .hr select, .hr input[type="search"] { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+  .hr select, .hr input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
   .hr button:focus-visible, .hr select:focus-visible, .hr input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  .hr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
-  .hr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
+  .hr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); padding: var(--ui-pad-lg); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
+  .hr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
   /* The title (a spec's name and the card's name) keeps to one line: the switches sit on its line when both fit, and
      otherwise move to a row of their own under it, right-aligned. The title wraps only if the card itself is narrower
      than it. Phones keep the switches under the title. */
@@ -283,23 +283,23 @@
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
-  .hr-cardhead h2 { font-size: calc(var(--cds-font-size-heading) + 2px); line-height: calc(var(--cds-font-size-caption) * 1.45 + 2 * var(--cds-pad-xs) + 2px); }
-  .hr-card { padding-top: calc(var(--cds-pad-lg) - 4px); }
+  .hr-cardhead h2 { font-size: calc(var(--ui-font-size-heading) + 2px); line-height: calc(var(--ui-font-size-caption) * 1.45 + 2 * var(--ui-pad-xs) + 2px); }
+  .hr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
   .hr-grid2 { display: flex; align-items: flex-start; }
   .hr-grid2 > .hr-card { flex: 1 1 0; min-width: 280px; }
-  .hr-split { flex: none; position: relative; width: var(--cds-gap-md); cursor: ew-resize; touch-action: none; }
+  .hr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
   .hr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
   .hr-split:hover::after, .hr-split.drag::after { background: var(--color-fg-muted); }
   .hr-split:focus-visible { outline: none; }
   .hr-split:focus-visible::after { background: var(--color-fg); }
-  .hr-vgrip { height: 12px; margin: 0 calc(-1 * var(--cds-pad-lg)) calc(-1 * var(--cds-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
+  .hr-vgrip { height: 12px; margin: 0 calc(-1 * var(--ui-pad-lg)) calc(-1 * var(--ui-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
   .hr-vgrip::after { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--color-border-line); }
   .hr-vgrip:hover::after, .hr-vgrip.drag::after { background: var(--color-fg-muted); }
   .hr-vgrip:focus-visible { outline: none; }
   .hr-vgrip:focus-visible::after { background: var(--color-fg); }
-  .hr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+  .hr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
   .hr-bdtitle { font-weight: 600; margin-right: auto; }
-  .hr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-bottom: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .hr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .hr-bdkey { display: inline-flex; align-items: center; gap: 6px; }
   .hr-bdsw { width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
   .hr-bdsw[data-kind="hot"] { background: repeating-linear-gradient(45deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 35%, transparent) 3px 6px); }
@@ -307,22 +307,22 @@
   .hr-bdsw[data-kind="absorb"] { background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
   .hr-bdsw[data-kind="over"] { background: color-mix(in srgb, var(--c) 22%, transparent); }
   @media (max-width: 760px) {
-    .hr-grid2 { flex-direction: column; gap: var(--cds-gap-md); }
+    .hr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
     .hr-grid2 > .hr-card { flex: none !important; min-width: 0; }
     .hr-split { display: none; }
   }
   .hr-card { position: relative; }
   .hr { position: relative; }
-  .hr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--cds-radius); background: none; cursor: pointer; }
+  .hr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .hr-pick:hover, .hr-pick[aria-expanded="true"] { background: color-mix(in srgb, var(--color-fg) 10%, transparent); }
-  .hr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); }
-  .hr-menu button { font: inherit; font-size: var(--cds-font-size-body); text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 0; border-radius: var(--cds-radius); background: none; cursor: pointer; }
+  .hr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); }
+  .hr-menu button { font: inherit; font-size: var(--ui-font-size-body); text-align: left; padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .hr-menu button:hover, .hr-menu button:focus-visible { background: color-mix(in srgb, var(--color-fg) 10%, transparent); outline: none; }
   .hr-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
   .hr tr.group td { border-top: 2px solid var(--color-fg-muted); }
-  .hr-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
-  .hr-title { display: flex; align-items: center; gap: var(--cds-gap-xs); min-width: 0; }
-  .hr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--cds-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
+  .hr-tools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm); align-items: center; }
+  .hr-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
+  .hr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
   .hr-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
   .hr-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
   .hr-card.lx-bestcard { align-self: center; width: fit-content; max-width: 100%; } /* only as wide as its cards */
@@ -330,8 +330,8 @@
   .hr-card.collapsed .hr-fold::before { transform: rotate(-45deg); }
   .hr-card.collapsed > :not(.hr-cardhead):not(.hr-title) { display: none; }
   .hr-card.collapsed .hr-cardhead > :not(.hr-title) { display: none; }
-  .hr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--cds-gap-sm); }
-  .hr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); cursor: pointer; }
+  .hr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-gap-sm); }
+  .hr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); cursor: pointer; }
   .hr-spec:hover { border-color: var(--color-fg-muted); }
   .hr-spec[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
   .hr-spec .pic { grid-row: 1 / span 2; position: relative; width: 1.9rem; height: 1.9rem; }
@@ -352,25 +352,25 @@
   .hr tr.base td { color: var(--color-fg-muted); font-style: italic; }
   .hr-scroll { overflow: auto; max-width: 100%; }
   .hr-scroll.tall { max-height: 32rem; }
-  .hr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-  .hr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--cds-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
+  .hr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
+  .hr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .hr th.t, .hr td.t { text-align: left; }
   .hr .lx-matrix th:not(.t), .hr .lx-matrix td:not(.t) { text-align: center; }
   .hr .lx-matrix td.lx-pickrace { cursor: pointer; }
   .hr .lx-matrix td.lx-pickrace:hover { text-decoration: underline; }
   .hr .lx-matrix td.lx-pickrace.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
   .hr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
-  .hr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--cds-pad-xs) var(--cds-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
+  .hr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .hr th button:hover, .hr th[aria-sort] button { color: var(--color-fg); }
   .hr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .hr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .hr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names; the healers share the rest */
   .hr-chart.lx-sits { min-height: 0; }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
-  .hr td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .hr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
   .hr td.bar { position: relative; min-width: 7rem; }
-  .hr td.bar i { position: absolute; left: var(--cds-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
+  .hr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .hr td.bar span { position: relative; }
   .hr td.top { font-weight: 600; }
   .hr td.best { box-shadow: inset 3px 0 0 var(--hr-gold); }
@@ -379,48 +379,48 @@
   .hr-chart svg { display: block; overflow: visible; }
   .hr-chart.lx-lines svg { touch-action: pan-y; cursor: grab; }
   .hr-chart.lx-lines svg:active { cursor: grabbing; }
-  .hr-reset { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
-  .hr-chart text { font-size: var(--cds-font-size-caption); fill: var(--color-fg-muted); }
+  .hr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .hr-chart text { font-size: var(--ui-font-size-caption); fill: var(--color-fg-muted); }
   .hr-chart .lab { fill: var(--color-fg); }
   .hr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
   .hr-chart .fade { opacity: .15; }
-  .hr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
-  .hr-tip .h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+  .hr-tip { position: absolute; pointer-events: none; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); padding: var(--ui-pad-xs) var(--ui-pad-sm); font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+  .hr-tip .h { color: var(--ui-text-secondary); margin-bottom: 2px; }
   .hr-tip .row { display: flex; gap: .5rem; align-items: center; }
   .hr-tip .row b { margin-left: auto; padding-left: .75rem; font-weight: 500; }
   .hr-sw { width: .6rem; height: .6rem; border-radius: 2px; flex: none; }
-  .hr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-sm); }
-  .hr-legend button { font: inherit; font-size: var(--cds-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--cds-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
+  .hr-legend { display: flex; flex-wrap: wrap; gap: var(--ui-gap-xs) var(--ui-gap-sm); }
+  .hr-legend button { font: inherit; font-size: var(--ui-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--ui-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
   .hr-legend button[aria-pressed="true"] { border-color: var(--color-fg-muted); }
-  .hr-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--cds-gap-md) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
+  .hr-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .hr-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .hr-notes p { margin: 0; }
-  .hr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+  .hr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--ui-dur-slow); }
   .hr-chart.lx-speccmp, .hr-chart.lx-gains { min-height: 0; }
   .hr-chart.lx-speccmp svg { cursor: default; }
 
   /* Layout: header + filters, best-race-per-spec cards, then ranking, spec matrix, one spec's charts and its per-build table */
-  .rr { --rr-alliance: #3f7fd9; --rr-horde: #d2423b; --rr-gold: #e2b23c; --rr-up: #4a8fe0; --rr-down: #d2463f; display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-  .rr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
-  .rr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .rr { --rr-alliance: #3f7fd9; --rr-horde: #d2423b; --rr-gold: #e2b23c; --rr-up: #4a8fe0; --rr-down: #d2463f; display: flex; flex-direction: column; gap: var(--ui-gap-lg); font-family: var(--font-sans); color: var(--color-fg); }
+  .rr h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; text-wrap: balance; }
+  .rr h2 { font-size: var(--ui-font-size-heading); font-weight: var(--ui-font-weight-medium); margin: 0; text-wrap: balance; }
   .rr p { margin: 0; }
-  .rr-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .rr-take { font-size: var(--cds-font-size-body); max-width: 70ch; line-height: 1.5; }
+  .rr-head { display: flex; flex-direction: column; gap: var(--ui-gap-sm); }
+  .rr-take { font-size: var(--ui-font-size-body); max-width: 70ch; line-height: 1.5; }
   .rr .rr-take b { font-weight: 600; }
-  .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.45; }
-  .rr-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
-  .rr-filter { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
-  .rr-filter > span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
-  .rr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
-  .rr-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
+  .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
+  .rr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
+  .rr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
+  .rr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .rr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); overflow: hidden; }
+  .rr-seg button { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
   .rr-seg button:last-child { border-right: 0; }
   .rr-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
   .rr-seg button:disabled { opacity: .45; cursor: default; }
   .rr .rr-seg button:focus-visible, .hr .hr-seg button:focus-visible { outline-offset: -3px; }  /* inset: the group clips its corners */
-  .rr select, .rr input[type="search"] { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
+  .rr select, .rr input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
   .rr button:focus-visible, .rr select:focus-visible, .rr input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  .rr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
-  .rr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
+  .rr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); padding: var(--ui-pad-lg); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
+  .rr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
   /* The title (a spec's name and the card's name) keeps to one line: the switches sit on its line when both fit, and
      otherwise move to a row of their own under it, right-aligned. The title wraps only if the card itself is narrower
      than it. Phones keep the switches under the title. */
@@ -431,38 +431,38 @@
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
-  .rr-cardhead h2 { font-size: calc(var(--cds-font-size-heading) + 2px); line-height: calc(var(--cds-font-size-caption) * 1.45 + 2 * var(--cds-pad-xs) + 2px); }
-  .rr-card { padding-top: calc(var(--cds-pad-lg) - 4px); }
+  .rr-cardhead h2 { font-size: calc(var(--ui-font-size-heading) + 2px); line-height: calc(var(--ui-font-size-caption) * 1.45 + 2 * var(--ui-pad-xs) + 2px); }
+  .rr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
   .rr-grid2 { display: flex; align-items: flex-start; }
   .rr-grid2 > .rr-card { flex: 1 1 0; min-width: 280px; }
-  .rr-split { flex: none; position: relative; width: var(--cds-gap-md); cursor: ew-resize; touch-action: none; }
+  .rr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
   .rr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
   .rr-split:hover::after, .rr-split.drag::after { background: var(--color-fg-muted); }
   .rr-split:focus-visible { outline: none; }
   .rr-split:focus-visible::after { background: var(--color-fg); }
-  .rr-vgrip { height: 12px; margin: 0 calc(-1 * var(--cds-pad-lg)) calc(-1 * var(--cds-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
+  .rr-vgrip { height: 12px; margin: 0 calc(-1 * var(--ui-pad-lg)) calc(-1 * var(--ui-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
   .rr-vgrip::after { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--color-border-line); }
   .rr-vgrip:hover::after, .rr-vgrip.drag::after { background: var(--color-fg-muted); }
   .rr-vgrip:focus-visible { outline: none; }
   .rr-vgrip:focus-visible::after { background: var(--color-fg); }
   @media (max-width: 760px) {
-    .rr-grid2 { flex-direction: column; gap: var(--cds-gap-md); }
+    .rr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
     .rr-grid2 > .rr-card { flex: none !important; min-width: 0; }
     .rr-split { display: none; }
   }
   .rr-card { position: relative; }
   .rr { position: relative; }
-  .rr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--cds-radius); background: none; cursor: pointer; }
+  .rr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .rr-pick:hover, .rr-pick[aria-expanded="true"] { background: color-mix(in srgb, var(--color-fg) 10%, transparent); }
   .rr-pick2 { color: var(--color-fg); }
-  .rr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); }
-  .rr-menu button { font: inherit; font-size: var(--cds-font-size-body); text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border: 0; border-radius: var(--cds-radius); background: none; cursor: pointer; }
+  .rr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); }
+  .rr-menu button { font: inherit; font-size: var(--ui-font-size-body); text-align: left; padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .rr-menu button:hover, .rr-menu button:focus-visible { background: color-mix(in srgb, var(--color-fg) 10%, transparent); outline: none; }
   .rr-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
   .rr tr.group td { border-top: 2px solid var(--color-fg-muted); }
-  .rr-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
-  .rr-title { display: flex; align-items: center; gap: var(--cds-gap-xs); min-width: 0; }
-  .rr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--cds-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
+  .rr-tools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm); align-items: center; }
+  .rr-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
+  .rr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
   .rr-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
   .rr-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
   .rr-card.lx-bestcard { align-self: center; width: fit-content; max-width: 100%; } /* only as wide as its cards */
@@ -471,8 +471,8 @@
   .rr-card.collapsed .rr-fold::before { transform: rotate(-45deg); }
   .rr-card.collapsed > :not(.rr-cardhead):not(.rr-title) { display: none; }
   .rr-card.collapsed .rr-cardhead > :not(.rr-title) { display: none; }
-  .rr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--cds-gap-sm); }
-  .rr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); cursor: pointer; }
+  .rr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-gap-sm); }
+  .rr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); cursor: pointer; }
   .rr-spec:hover { border-color: var(--color-fg-muted); }
   .rr-spec[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
   .rr-spec .pic { grid-row: 1 / span 2; position: relative; width: 1.9rem; height: 1.9rem; }
@@ -491,22 +491,22 @@
   .rr [data-fa="Horde"]::before { background: var(--rr-horde); }
   .rr-scroll { overflow: auto; max-width: 100%; }
   .rr-scroll.tall { max-height: 32rem; }
-  .rr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-  .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--cds-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
+  .rr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
+  .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .rr th.t, .rr td.t { text-align: left; }
   .rr .lx-matrix th:not(.t), .rr .lx-matrix td:not(.t) { text-align: center; }
   .rr .lx-matrix td.lx-pickrace { cursor: pointer; }
   .rr .lx-matrix td.lx-pickrace:hover { text-decoration: underline; }
   .rr .lx-matrix td.lx-pickrace.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
   .rr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
-  .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--cds-pad-xs) var(--cds-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
+  .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .rr th button:hover, .rr th[aria-sort] button { color: var(--color-fg); }
   .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
-  .rr td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .rr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
   .rr td.bar { position: relative; min-width: 7rem; }
-  .rr td.bar i { position: absolute; left: var(--cds-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
+  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .rr td.bar span { position: relative; }
   .rr td.top { font-weight: 600; }
   .rr td.best { box-shadow: inset 3px 0 0 var(--rr-gold); }
@@ -518,16 +518,16 @@
   /* the grab hand only where dragging does something: the Race Standings charts, which zoom and pan */
   .rr-chart.lx-lines svg { cursor: grab; }
   .rr-chart.lx-lines svg:active { cursor: grabbing; }
-  .rr-reset { font: inherit; font-size: var(--cds-font-size-caption); padding: 2px var(--cds-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .rr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
   /* The spec breakdown's breadcrumb title: "Damage Per Second › Combat Rogue", the first part going back to all specs */
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
   .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
   .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
-  .rr-chart text { font-size: var(--cds-font-size-caption); fill: var(--color-fg-muted); }
+  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--color-fg-muted); }
   .rr-chart .lab { fill: var(--color-fg); }
   .rr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
   .rr-chart .fade { opacity: .15; }
-  .rr-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+  .rr-tip { position: absolute; pointer-events: none; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); padding: var(--ui-pad-xs) var(--ui-pad-sm); font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
   .rr-tip .h { color: var(--color-fg); font-weight: 600; font-size: .8125rem; margin-bottom: 3px; }
   /* An ability's tooltip: its icon and name over a line, then its numbers in groups. */
   .rr-tip .h.ab { display: flex; align-items: center; gap: 6px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid #ffffff14; }
@@ -537,21 +537,21 @@
   .rr-tip .row > span { color: var(--color-fg-muted); }
   .rr-tip .row b { margin-left: auto; padding-left: .75rem; font-weight: 500; color: var(--color-fg); }
   .rr-sw { width: .6rem; height: .6rem; border-radius: 2px; flex: none; }
-  .rr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-sm); }
-  .rr-legend button { font: inherit; font-size: var(--cds-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--cds-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
+  .rr-legend { display: flex; flex-wrap: wrap; gap: var(--ui-gap-xs) var(--ui-gap-sm); }
+  .rr-legend button { font: inherit; font-size: var(--ui-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--ui-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
   .rr-legend button[aria-pressed="true"] { border-color: var(--color-fg-muted); }
-  .rr-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--cds-gap-md) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
+  .rr-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .rr-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .rr-notes p { margin: 0; }
-  .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+  .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--ui-dur-slow); }
   .rr-chart.lx-speccmp, .rr-chart.lx-gains { min-height: 0; }
   .rr-chart.lx-speccmp svg { cursor: default; }
-  .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-sm); }
+  .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
   .rr-bdbar .rr-bdlegend { flex: 1 1 auto; margin-bottom: 0; }
   .rr-bdbar .rr-seg { margin-left: auto; }
   /* a phone: the view switch (Abilities / Timeline / Casts / Setup) first, across the box, above the legend */
   @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
-  .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-bottom: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .rr-bdkey { display: inline-flex; align-items: center; gap: 6px; }
   .rr-bdsep { width: 1px; align-self: stretch; background: var(--color-border-line); }
   .rr-bdsw { width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
@@ -568,9 +568,9 @@
   .lx-apmgrip { display: none; }
   .rr-chart.lx-apm, .hr-chart.lx-apm { min-height: 0; }   /* as tall as its bars, not the ranking's minimum */
   .apm-on .lx-apmgrip { display: block; }
-  .rr .lx-matrix, .hr .lx-matrix { font-size: var(--cds-font-size-caption); }   /* the text stays this size; only the cells' spacing grows to fill the box */
-  .rr .lx-matrix td, .hr .lx-matrix td { padding: calc(var(--cds-pad-xs) * var(--mz, 1)) calc(var(--cds-pad-sm) * var(--mz, 1)); }
-  .rr .lx-matrix th button, .hr .lx-matrix th button { padding: calc(var(--cds-pad-xs) * var(--mz, 1)) calc(var(--cds-pad-sm) * var(--mz, 1)); }
+  .rr .lx-matrix, .hr .lx-matrix { font-size: var(--ui-font-size-caption); }   /* the text stays this size; only the cells' spacing grows to fill the box */
+  .rr .lx-matrix td, .hr .lx-matrix td { padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); }
+  .rr .lx-matrix th button, .hr .lx-matrix th button { padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); }
   /* the race/spec tables keep their Race column in view when scrolled sideways */
   .rr .lx-matrix td:first-child, .hr .lx-matrix td:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-panel); }
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
@@ -601,18 +601,18 @@
   @media (max-width: 600px) {
     .rr-card, .hr-card { padding: 10px; }
     .rr-vgrip, .hr-vgrip { margin: 0 -10px -10px; }   /* the drag handles follow the slimmer padding */
-    .rr-specs .rr-spec, .hr-specs .hr-spec { flex: 1 1 calc(50% - var(--cds-gap-sm)); }
+    .rr-specs .rr-spec, .hr-specs .hr-spec { flex: 1 1 calc(50% - var(--ui-gap-sm)); }
     .lx-wide .rr-spec, .lx-wide .hr-spec { flex-basis: 100%; }
   }
   /* Along the top, on the background picture: the role tabs as Classic's round role icons (DPS, Healer, Tank; the game's
      interface/lfgframe/ui-lfg-icon-roles texture), then the faction buttons (the main site's Alliance / Horde crests; pick
      one to show only its races, pick it again for all races). They scroll away with the page. The tabs' own faction buttons (.lx-facsrc) stay hidden: the crests press them, so each tab keeps its own filter. */
-  .rr-top { display: flex; align-items: center; gap: var(--cds-gap-sm); width: fit-content; margin-bottom: var(--cds-gap-md); padding: var(--cds-pad-xs) 2px; }
-  .rr-top .rr-tabs { gap: var(--cds-gap-sm); border: 0; margin: 0; }
+  .rr-top { display: flex; align-items: center; gap: var(--ui-gap-sm); width: fit-content; margin-bottom: var(--ui-gap-md); padding: var(--ui-pad-xs) 2px; }
+  .rr-top .rr-tabs { gap: var(--ui-gap-sm); border: 0; margin: 0; }
   /* both groups in full colour; the picked one gets the main site's theme-button gold ring and glow */
   .rr-top .rr-tabs button, .rr-fac button { width: 32px; height: 32px; padding: 0; margin: 0; cursor: pointer; transition: box-shadow .15s, filter .15s; }
   .rr-top .rr-tabs button { border: 0; border-radius: 50%; background: none; box-shadow: 0 3px 8px #000c; }
-  .rr-fac { display: flex; gap: var(--cds-gap-sm); margin-left: var(--cds-gap-md); }
+  .rr-fac { display: flex; gap: var(--ui-gap-sm); margin-left: var(--ui-gap-md); }
   .rr-fac button { border: 2px solid #000; border-radius: 4px; overflow: hidden; background: #111; box-shadow: 0 0 0 1px #8a6a2a, 0 3px 8px #000c; }
   .rr-top .rr-tabs button img, .rr-fac button img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .rr-top .rr-tabs button:hover, .rr-fac button:hover { filter: brightness(1.15); }
@@ -765,7 +765,7 @@
   </section>
 
   <section class="rr-card" id="notes" data-collapsed>
-    <div class="rr-cardhead"><h2>Methods and Caveats</h2></div>
+    <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever 57df2a7 (23 Nov) on build 71037 item data with hotfixes to 22 Nov, the 3 Nov patch's talent changes, and each Skyborne race's own stat offsets. Since 20 Nov WoWSims has new Rogue, Arms and Fury pre-raid gear, a two-handed Fury build (Fury 2H), the 21 Nov Mutilate hotfix, Ice Lance's new spell power coefficient, Enhancement's Flurry and Clearcasting fixes, more set bonuses, and new proc rates for many weapons. 1, 2, 3 and 5 minute fights against a level 63 boss, 10,000 iterations, every race on the same seed (good to about 0.1%).</p></div>
       <div><b>Builds and gear</b><p>Every WoWSims preset build minus Dragonbreath Chili, in its pre-raid gear where WoWSims also has a raid set (Enhancement and Shadow are its developer test presets), or each spec's Classic Phase 1 pre-raid list, with Forever's stats for every item (Classic stats for Alcor's Sunrazor, which Forever lacks) and no Hand of Justice. Every race wears the same gear, except that a pre-raid Dwarf may swap one hit piece where the sim found that better, and in the preset gear a Dwarf whose +1% hit would go past the 8% hit cap (every Hunter build, Arms, Fury 2H, Unsealed Wrath) trades the hit past the cap for what item budgets price the same, picking the stat that sims best: 14 Agility per 1% for Hunters (28 attack power for SV Melee), 1% crit for Arms and Fury 2H, 14 Strength per 1% for Unsealed Wrath.</p></div>
@@ -864,7 +864,7 @@
   </section>
 
   <section class="hr-card" id="h-notes" data-collapsed>
-    <div class="hr-cardhead"><h2>Methods and Caveats</h2></div>
+    <div class="hr-cardhead"><h2>About the Data</h2></div>
     <div class="hr-notes">
       <div><b>Sim</b><p>ForeverHealing-TC's raid sim on its Oct 30 hotfix data (build 70707 + the Oct 30 hotfix, datamined; data updated Oct 31; racials as of Oct 28), simmed Nov 1, with each healer's default gear and priority list. 40 runs per race, healer and fight length (2, 3, 5 and 7 minutes) on the same seeds; only the measured healer's race changes.</p></div>
       <div><b>Raid</b><p>2 tanks, 6 melee, 8 ranged and 4 healers: the Shaman on the tanks; the Priest, Paladin and Druid on the raid. Healers by Encounter Type uses normal health and damage, no racials, 40 runs per damage preset and 3 minute fights.</p></div>
@@ -966,7 +966,7 @@
   </section>
 
   <section class="rr-card" id="t-notes" data-collapsed>
-    <div class="rr-cardhead"><h2>Methods and Caveats</h2></div>
+    <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever 57df2a7 (23 Nov) on build 71037 item data with hotfixes to 22 Nov, the 3 Nov patch's talent changes, the 6 Nov threat changes, the 13 Nov rage from spell damage taken, and WoWSims' new Protection Warrior pre-raid builds (20 Nov). A level 63 boss hitting every 2 sec, with each spec's default incoming healing, so no tank died; 1, 2, 3 and 5 minutes, 10,000 iterations, every race on the same seed.</p></div>
       <div><b>Setups</b><p>Each tank's WoWSims talents, rotation, consumables, buffs and gear presets (Protection Warrior has two pre-raid builds, each with its own talents: Balanced and Offensive). Every race wears the same gear.</p></div>
@@ -1443,7 +1443,7 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--cds-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
@@ -1492,7 +1492,7 @@ function drawLines(p, rows) {
   const overall = list.filter((r) => r.fight === 'all').sort((a, b) => b.pct - a.pct);
   if (!overall.length) return;
   const fights = ['60', '120', '180', '300'];
-  const color = new Map(overall.map((r, i) => [r.race, i < 8 ? dash.colors[i] : 'var(--cds-chart-muted)']));
+  const color = new Map(overall.map((r, i) => [r.race, i < 8 ? dash.colors[i] : 'var(--ui-chart-muted)']));
   const series = overall.map((o) => ({ race: o.race, all: o.pct, pts: fights.map((f) => list.find((r) => r.race === o.race && r.fight === f)).filter(Boolean) }));
   // Races with the same line (the two Skyborne often tie) share it checkered: each takes its turn along the line.
   const same = (a, b) => a.pts.length && a.pts.length === b.pts.length && a.pts.every((d, i) => d.fight === b.pts[i].fight && Math.abs(d.pct - b.pts[i].pct) < 0.005);
@@ -1539,7 +1539,7 @@ function drawLines(p, rows) {
   let x = x0, y = y0;
   const render = () => {
     const ticks = y.ticks(5), fmt = d3.format('.' + Math.min(3, d3.precisionFixed(ticks[1] - ticks[0] || 1)) + 'f');
-    grid.selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    grid.selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--ui-chart-grid)');
     yLabels.selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text((t) => fmt(t) + '%');
     xLabels.selectAll('text').data(minutes.filter((f) => x(f) >= ml - 1 && x(f) <= W + 1)).join('text')
       .attr('x', (f) => Math.min(W - 16, Math.max(ml + 12, x(xi(f))))).attr('y', H - 4).attr('text-anchor', 'middle').text((f) => f / 60 + ' min');
@@ -1568,7 +1568,7 @@ function drawLines(p, rows) {
   reset.onclick = () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity);
   const apply = () => { paths.classed('fade', (s) => hl && s.race !== hl); leads.classed('fade', (s) => hl && s.race !== hl); dots.classed('fade', (s) => hl && s.race !== hl); legend.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.race === hl))); };
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
-  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-reference)').attr('opacity', 0);
+  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--ui-chart-reference)').attr('opacity', 0);
   svg.append('rect').attr('x', ml).attr('width', W - ml).attr('height', H).attr('fill', 'transparent')
     .on('mousemove', (ev) => {
       const [mx] = d3.pointer(ev);
@@ -1682,7 +1682,7 @@ function drawGains(p, rows) {
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
   const render = (x) => {
     const [d0, d1] = x.domain(), whole = d3.range(Math.ceil(d0), Math.floor(d1) + 1).filter((t) => t !== 0);
-    grid.selectAll('line').data(narrow ? [] : whole).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--cds-chart-grid)');
+    grid.selectAll('line').data(narrow ? [] : whole).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
     // A label at every whole percent where they fit, else every 2nd, 5th or 10th (at least 28px apart), with the 0%
     // line labelled too; phones always label 0% (they have no grid lines).
     const ppu = Math.abs(x(1) - x(0)), step = [1, 2, 5, 10, 20, 50].find((s) => s * ppu >= 28) || 100;
@@ -1859,7 +1859,7 @@ function drawBreakdown(p, item, data, fitH) {
   const mr = Math.max(...list.map((a) => a.vw)) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, list[0].v], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   // One stripe pattern per school shown, for damage over time.
   const defs = svg.append('defs'), uid = Math.random().toString(36).slice(2), stripe = (sc) => `rr-stripe-${uid}-${sc}`;
@@ -1915,7 +1915,7 @@ function drawBreakdown(p, item, data, fitH) {
 let tlSort = { i: 1, dir: -1 };  // the casts table's sort: column index, 1 ascending / -1 descending
 let tlZoom = 1;  // the casts timeline's zoom, as a multiple of its opening scale
 const TL_DATA = 'timeline';
-// Nine colours apart from each other for the stacked damage (the dashboard's eight has two near-oranges).
+// Nine colours apart from each other for the stacked damage (an eight-colour set had two near-oranges).
 const TL_COLORS = ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3b0', '#e0628f', '#8a8fd6', '#a7c95b'];
 const tlIcon = (name) => (window.ABILITY_ICONS || {})[name] || null;
 const mmss = (t) => `${t < 0 ? '-' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.floor(Math.abs(t) % 60)).padStart(2, '0')}`;
@@ -1961,7 +1961,7 @@ function drawTimeline(p, item, minH) {
     const chart = el('div', 'tl-chart');
     wrap.append(chart);
     const svg = d3.select(chart).append('svg').attr('class', 'tl-svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--ui-chart-grid)');
     svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => d3.format(',')(v));
     const xt = d3.range(0, fight + 1, fight > 120 ? 30 : 15);
     svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text(mmss);
@@ -2060,7 +2060,7 @@ function drawTimeline(p, item, minH) {
     const isMajor = (t) => Math.abs(t % major) < 1e-6;
     const grid = d3.range(Math.ceil(start / minor) * minor, fight + 1e-6, minor);
     rows.append('g').selectAll('line').data(grid).join('line').attr('x1', x).attr('x2', x).attr('y1', -4).attr('y2', TH - 20)
-      .attr('stroke', 'var(--cds-chart-grid)').attr('stroke-opacity', (t) => (isMajor(t) ? 1 : 0.45));
+      .attr('stroke', 'var(--ui-chart-grid)').attr('stroke-opacity', (t) => (isMajor(t) ? 1 : 0.45));
     // "Pre-pull" names the stretch before the pull until the zoom gives it labelled seconds of its own.
     const preLabel = start < 0 && Math.ceil(start / major) * major >= 0;
     const tickLabels = grid.filter((t) => isMajor(t) && (t !== 0 || !preLabel || x(0) - x(start) >= 110));
@@ -2266,7 +2266,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
   const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -2993,7 +2993,7 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--cds-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
@@ -3047,7 +3047,7 @@ function drawLines(p, rows) {
   const overall = list.filter((r) => r.fight === 'all').sort((a, b) => b.pct - a.pct);
   if (!overall.length) return;
   const fights = ['60', '120', '180', '300'];
-  const color = new Map(overall.map((r, i) => [r.race, i < 8 ? dash.colors[i] : 'var(--cds-chart-muted)']));
+  const color = new Map(overall.map((r, i) => [r.race, i < 8 ? dash.colors[i] : 'var(--ui-chart-muted)']));
   const series = overall.map((o) => ({ race: o.race, all: o.pct, pts: fights.map((f) => list.find((r) => r.race === o.race && r.fight === f)).filter(Boolean) }));
   // Races with the same line (the two Skyborne often tie) share it checkered: each takes its turn along the line.
   const same = (a, b) => a.pts.length && a.pts.length === b.pts.length && a.pts.every((d, i) => d.fight === b.pts[i].fight && Math.abs(d.pct - b.pts[i].pct) < 0.005);
@@ -3094,7 +3094,7 @@ function drawLines(p, rows) {
   let x = x0, y = y0;
   const render = () => {
     const ticks = y.ticks(5), fmt = d3.format('.' + Math.min(3, d3.precisionFixed(ticks[1] - ticks[0] || 1)) + 'f');
-    grid.selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    grid.selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--ui-chart-grid)');
     yLabels.selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text((t) => fmt(t) + '%');
     xLabels.selectAll('text').data(minutes.filter((f) => x(f) >= ml - 1 && x(f) <= W + 1)).join('text')
       .attr('x', (f) => Math.min(W - 16, Math.max(ml + 12, x(xi(f))))).attr('y', H - 4).attr('text-anchor', 'middle').text((f) => f / 60 + ' min');
@@ -3123,7 +3123,7 @@ function drawLines(p, rows) {
   reset.onclick = () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity);
   const apply = () => { paths.classed('fade', (s) => hl && s.race !== hl); leads.classed('fade', (s) => hl && s.race !== hl); dots.classed('fade', (s) => hl && s.race !== hl); legend.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.race === hl))); };
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
-  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-reference)').attr('opacity', 0);
+  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--ui-chart-reference)').attr('opacity', 0);
   svg.append('rect').attr('x', ml).attr('width', W - ml).attr('height', H).attr('fill', 'transparent')
     .on('mousemove', (ev) => {
       const [mx] = d3.pointer(ev);
@@ -3229,7 +3229,7 @@ function drawGains(p, rows, keepNote) {
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
   const render = (x) => {
     const [d0, d1] = x.domain(), whole = d3.range(Math.ceil(d0), Math.floor(d1) + 1).filter((t) => t !== 0);
-    grid.selectAll('line').data(narrow ? [] : whole).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--cds-chart-grid)');
+    grid.selectAll('line').data(narrow ? [] : whole).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
     // A label at every whole percent where they fit, else every 2nd, 5th or 10th (at least 28px apart), with the 0%
     // line labelled too; phones always label 0% (they have no grid lines).
     const ppu = Math.abs(x(1) - x(0)), step = [1, 2, 5, 10, 20, 50].find((s) => s * ppu >= 28) || 100;
@@ -3406,7 +3406,7 @@ function drawBreakdown(p, item, data, fitH) {
   const mr = Math.max(...list.map((a) => a.vw)) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, list[0].v], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   // One stripe pattern per school shown, for damage over time.
   const defs = svg.append('defs'), uid = Math.random().toString(36).slice(2), stripe = (sc) => `rr-stripe-${uid}-${sc}`;
@@ -3462,7 +3462,7 @@ function drawBreakdown(p, item, data, fitH) {
 let tlSort = { i: 1, dir: -1 };  // the casts table's sort: column index, 1 ascending / -1 descending
 let tlZoom = 1;  // the casts timeline's zoom, as a multiple of its opening scale
 const TL_DATA = 'tankTimeline';
-// Nine colours apart from each other for the stacked damage (the dashboard's eight has two near-oranges).
+// Nine colours apart from each other for the stacked damage (an eight-colour set had two near-oranges).
 const TL_COLORS = ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3b0', '#e0628f', '#8a8fd6', '#a7c95b'];
 const tlIcon = (name) => (window.ABILITY_ICONS || {})[name] || null;
 const mmss = (t) => `${t < 0 ? '-' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.floor(Math.abs(t) % 60)).padStart(2, '0')}`;
@@ -3508,7 +3508,7 @@ function drawTimeline(p, item, minH) {
     const chart = el('div', 'tl-chart');
     wrap.append(chart);
     const svg = d3.select(chart).append('svg').attr('class', 'tl-svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--ui-chart-grid)');
     svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => d3.format(',')(v));
     const xt = d3.range(0, fight + 1, fight > 120 ? 30 : 15);
     svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text(mmss);
@@ -3607,7 +3607,7 @@ function drawTimeline(p, item, minH) {
     const isMajor = (t) => Math.abs(t % major) < 1e-6;
     const grid = d3.range(Math.ceil(start / minor) * minor, fight + 1e-6, minor);
     rows.append('g').selectAll('line').data(grid).join('line').attr('x1', x).attr('x2', x).attr('y1', -4).attr('y2', TH - 20)
-      .attr('stroke', 'var(--cds-chart-grid)').attr('stroke-opacity', (t) => (isMajor(t) ? 1 : 0.45));
+      .attr('stroke', 'var(--ui-chart-grid)').attr('stroke-opacity', (t) => (isMajor(t) ? 1 : 0.45));
     // "Pre-pull" names the stretch before the pull until the zoom gives it labelled seconds of its own.
     const preLabel = start < 0 && Math.ceil(start / major) * major >= 0;
     const tickLabels = grid.filter((t) => isMajor(t) && (t !== 0 || !preLabel || x(0) - x(start) >= 110));
@@ -3815,7 +3815,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
   const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[TANK_ICON[d.icon] || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);

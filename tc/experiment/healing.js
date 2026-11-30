@@ -438,7 +438,7 @@ function drawMatrix(p, rows, overall) {
         // A loss to no racials is red, as on the DPS tab; gains shade from none (0) up.
         const neg = p.metric === 'gain' && v < 0, from = p.metric === 'gain' ? Math.max(lo, 0) : lo;
         const t = hi > from ? Math.max(0, v - from) / (hi - from) : 1;
-        td.style.background = `color-mix(in srgb, ${neg ? 'var(--cds-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+        td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       }
       td.title = `${r.race}, ${c.field}`;
       return td;
@@ -539,7 +539,7 @@ function drawLines(p, rows) {
   let x = x0, y = y0;
   const render = () => {
     const ticks = y.ticks(5), fmt = d3.format('.' + Math.min(3, d3.precisionFixed(ticks[1] - ticks[0] || 1)) + 'f');
-    grid.selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
+    grid.selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--ui-chart-grid)');
     yLabels.selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text((t) => fmt(t) + '%');
     xLabels.selectAll('text').data(minutes.filter((f) => x(f) >= ml - 1 && x(f) <= W + 1)).join('text')
       .attr('x', (f) => Math.min(W - 16, Math.max(ml + 12, x(xi(f))))).attr('y', H - 4).attr('text-anchor', 'middle').text((f) => f / 60 + ' min');
@@ -568,7 +568,7 @@ function drawLines(p, rows) {
   reset.onclick = () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity);
   const apply = () => { paths.classed('fade', (s) => hl && s.race !== hl); leads.classed('fade', (s) => hl && s.race !== hl); dots.classed('fade', (s) => hl && s.race !== hl); legend.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.race === hl))); };
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
-  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--cds-chart-reference)').attr('opacity', 0);
+  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--ui-chart-reference)').attr('opacity', 0);
   svg.append('rect').attr('x', ml).attr('width', W - ml).attr('height', H).attr('fill', 'transparent')
     .on('mousemove', (ev) => {
       const [mx] = d3.pointer(ev);
@@ -624,7 +624,7 @@ function drawBoxes(box, rows, H0, { fmt, zero, value, tip, onPick, labelColor, z
   // what the pointer finds over the plot: each row's whiskers and box, end to end
   const hits = pg.append('rect').attr('y', mid - bh * 0.4).attr('height', bh * 0.8).attr('fill', 'transparent');
   const render = (x) => {
-    grid.selectAll('line').data(x.ticks(narrow ? 3 : 6)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+    grid.selectAll('line').data(x.ticks(narrow ? 3 : 6)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
     ticks.selectAll('text').data(x.ticks(narrow ? 3 : 6)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => fmt(t));
     if (zl) zl.attr('x1', x(0)).attr('x2', x(0));
     whisk.attr('x1', (r) => x(r.lo)).attr('x2', (r) => x(r.hi));
@@ -714,7 +714,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
   const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -836,7 +836,7 @@ function drawSituations(p, rows, healers) {
   const ml = Math.max(...groups.map((g) => textW(g.label))) + 16;
   probe.remove();
   const x = d3.scaleLinear([0, Math.max(1, ...items.map(hi))], [ml + iz + 6, W - mr]).nice();
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 2).attr('text-anchor', 'middle').text((t) => m.fmt(t));
   let y = 2;
   const flat = [], labels = [];
@@ -927,7 +927,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   const iz = Math.min(20, Math.max(14, bh)), ml = iz + 6 + Math.max(...list.map((a) => textW(a.name))) + 14, mr = Math.max(...list.map((a) => textW(valText(a)))) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, Math.max(...list.map((a) => a.hps + a.over))], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const pid = 'hr-hot-' + Math.random().toString(36).slice(2), pat = svg.append('defs').append('pattern').attr('id', pid).attr('patternUnits', 'userSpaceOnUse').attr('width', 8).attr('height', 8).attr('patternTransform', 'rotate(45)');
   pat.append('rect').attr('width', 8).attr('height', 8).style('fill', c).attr('fill-opacity', 0.35);

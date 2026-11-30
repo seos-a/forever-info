@@ -90,16 +90,18 @@ let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) 
 
 CSS = """
 :root{color-scheme:dark;--rem:1;
-  --color-bg:#000000;--color-panel:#141413;--color-fg:#ecebe4;--color-fg-muted:#9a978e;--color-border-line:#ffffff17;
+  --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#e9e4d6;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
   --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
-  --font-anthropic-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:ui-serif,Georgia,"Times New Roman",serif;
-  --cds-border:#ffffff17;--cds-chart-grid:#ffffff14;--cds-chart-muted:#5f5e5a;--cds-chart-reference:#97958d;--cds-chart-status-critical:#d03b3b;
-  --cds-dur-slow:.45s;--cds-font-size-body:.875rem;--cds-font-size-caption:.75rem;--cds-font-size-heading:.9375rem;--cds-font-size-title:1.375rem;
-  --cds-font-weight-medium:500;--cds-gap-xs:.375rem;--cds-gap-sm:.5rem;--cds-gap-md:1rem;--cds-gap-lg:1.75rem;
-  --cds-pad-xs:.25rem;--cds-pad-sm:.5rem;--cds-pad-md:.75rem;--cds-pad-lg:1rem;--cds-radius:.5rem;
-  --cds-shadow-popover:0 8px 24px #00000052,0 2px 6px #0003;--cds-surface-popover:#1f1e1c;--cds-text-secondary:#c3c2b7}
+  --font-sans:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;--font-serif:ui-serif,Georgia,"Times New Roman",serif;
+  --ui-border:#6b6f86;--ui-chart-grid:#ffffff14;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
+  --ui-dur-slow:.45s;--ui-font-size-body:.875rem;--ui-font-size-caption:.75rem;--ui-font-size-heading:.9375rem;--ui-font-size-title:1.375rem;
+  --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
+  --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
+  --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
+  --gold-text:#ffd75a;--gold-hi:#ffe592;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);
+  --btn-red-hi:radial-gradient(ellipse 110% 160% at 50% 45%,#d23a24,#8a1408 60%,#3a0602);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
 html{background:var(--color-bg)}
-body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:14px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1600px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
 @media (max-width:600px){#dash-root{padding:10px 10px 52px}}
 /* the red WoW menu buttons of the main site's "Sims" / "Census" links (template2.html's .xp-link), in the page's bottom right
@@ -119,6 +121,30 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 body{position:relative;min-height:100vh}
 .xp-stamp{position:absolute;left:0;right:0;bottom:8px;z-index:30;font:11px/1.35 Verdana,Tahoma,sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 3px #000;pointer-events:none;white-space:nowrap;text-align:left;padding-left:10px}
 @media (max-width:600px){.xp-stamp{text-align:center;padding-left:0}}   /* phones: centered, under the Home button */
+"""
+
+# The main site's look for both pages' boxes and controls, added after each page's own styles (experiment/page.html,
+# census.html) so it wins: panels as the main site's sidebar boxes (.sgrp: black edge, thin gold trim, drop shadow), gold
+# titles, switches as its red buttons with yellow text (the picked one red, the others iron), fields as its inputs
+SKIN = """
+.rr-card,.hr-card,.cz-card{background:var(--color-panel);border:1px solid #000;border-radius:3px;
+  box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
+.rr-cardhead h2,.hr-cardhead h2,.cz-card h2,.cz-root{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000,0 0 6px #000}
+.rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
+.rr-seg button,.hr-seg button,.cz-seg button{background:var(--btn-iron);color:#c9bd98;font-weight:700;border-right:1px solid #000;text-shadow:0 1px 0 #000}
+.rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:var(--gold-hi);background:linear-gradient(180deg,#3a3b40,#222326)}
+.rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #000b,inset 0 1px 0 #ff7a5a33;text-shadow:0 1px 0 #000,0 0 6px #000}
+.rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+.rr-reset,.hr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
+  box-shadow:inset 0 0 8px #000b,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:0 1px 0 #000}
+.rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+.rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
+.rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd75a55}
+.rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
+/* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
+.rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
 """
 
 # The WoWSims Forever commit the DPS and tank sims ran on, and its date (shown bottom left). WoWSims has no release
@@ -180,6 +206,7 @@ def build(head_extra=''):
 <div id="dash-root">
 {markup}
 </div>
+<style>{SKIN}</style>
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD} (Beta)<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD} (Beta)<br>{SIMS_DATE}</div>
 <a class="xp-quit xp-up" href="census">Census</a>
 <a class="xp-quit" href="/">Home</a>
