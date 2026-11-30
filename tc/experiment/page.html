@@ -14,7 +14,6 @@
   .rr-take { font-size: var(--ui-font-size-body); max-width: 70ch; line-height: 1.5; }
   .rr .rr-take b { font-weight: 600; }
   .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
-  .lx-gearnote:empty { display: none; }   /* no gear note (WoWSims presets): no empty line under the chart */
   .rr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
   .rr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
   .rr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
@@ -692,16 +691,12 @@
           <button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
         </div>
         <div class="rr-seg lx-fight" data-p="specFight" role="group" aria-label="Fight length"></div>
-        <div class="rr-seg lx-gear" role="group" aria-label="Gear">
-          <button type="button" data-v="sims" title="Each build's WoWSims preset gear">WoWSims presets</button><button type="button" data-v="classic" title="Classic Phase 1 pre-raid best in slot, on Forever's engine">Classic pre-raid</button>
-        </div>
       </div>
     </div>
     <p class="rr-note lx-specnote" data-source="breakdown"></p>
     <div class="rr-chart lx-speccmp" data-source="scoped"></div>
     <p class="rr-note lx-apmnote">Best build, best race, perfect rotation. This is not what players typically manage. Click a spec for its ability breakdown.</p>
     <div class="rr-chart lx-apm" data-source="apm"></div>
-    <p class="rr-note lx-gearnote"></p>
     <div class="rr-vgrip lx-apmgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
     <div class="rr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
   </section>
@@ -769,7 +764,7 @@
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever 933a712 (29 Nov), item data from build 71139 with hotfixes to 27 Nov. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
-      <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, or each spec's Classic Phase 1 pre-raid list (the Gear switch), with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: in preset gear it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock); in Classic gear it swaps a hit item.</p></div>
+      <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock); in Classic gear it swaps a hit item.</p></div>
       <div><b>Racials</b><p>Each race against the same build with no racials. Active racials fire on cooldown; situational ones (Big Game Hunter, Beast Slaying, Elemental Insight) aren't counted.</p></div>
       <div><b>Targets</b><p>1 to 5 targets. Presets that ignore extra targets get pack play from 2 or 3 targets: Hunters Multi-Shot, Mages Flamestrike, Arcane Explosion or Blizzard, SM/Ruin Hellfire, Shadow a Shadow Word: Pain on each target, Unsealed Wrath Consecration first.</p></div>
       <div><b>Casts</b><p>Counted from the pull: precasts show on the timeline but aren't counted. Stance changes count as presses.</p></div>
@@ -1024,7 +1019,7 @@ if (TABS.includes(location.hash.slice(1))) dash.setParams({ tab: location.hash.s
 </script>
 <script>
 const ROOT = document.querySelector('[data-tab-panel="dps"]');
-const SETUP_ID = 'setup';   // the builds' setups (the Gear switch reads pb_setup for Classic pre-raid gear)
+const SETUP_ID = 'setup';   // the builds' setups
 
 // The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page.
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
@@ -1246,7 +1241,7 @@ let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
 const seg = (sel, name) => {
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ [name]: b.dataset.v }); });
 };
-seg('.lx-faction', 'faction'); seg('.lx-gear', 'gear'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets');
+seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets');
 // Each box has its own fight length buttons; data-p names the filter it sets.
 const FIGHTS = [['all', 'All'], ...Object.keys(FIGHT).filter((k) => k !== 'all').map((k) => [k, k / 60 + ' min'])];
 // the buttons name the unit once, on the first length ("1 min", then 2, 3, 5), like the target switches; lists keep "2 min"
@@ -1604,12 +1599,12 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // SV Melee takes attack power from Nov 23 (Agility before; 0.04 points ahead at 3 min). Nov 30 (933a712): SV Melee and Unsealed Wrath take crit
 // (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too. The Classic pre-raid Dwarf swaps real items instead (the Setup view's "As a Dwarf").
 const DWARF_TRADE = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [1, 'agi'], 'Beast Mastery Hunter|BM': [1, 'agi'], 'Arms Warrior|Arms (Pre-BiS)': [1, 'crit'], 'Fury Warrior|Fury 2H (Pre-BiS)': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Retribution Paladin|Holy Shock': [1, 'crit'] };
-const dwarfTrade = (p, spec, build) => (p.gear === 'classic' ? null : DWARF_TRADE[`${spec}|${build}`] || null);
+const dwarfTrade = (p, spec, build) => DWARF_TRADE[`${spec}|${build}`] || null;
 const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 * amt, amt === 1 ? 0 : 1)} ${stat === 'agi' ? 'Agility' : 'Strength'}`
   : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, amt === 1 ? 0 : 1)}% crit`);
 function tradeLine(p, plain, cls) {
   const builds = Object.keys(DWARF_TRADE).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
-  if (p.gear === 'classic' || !builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
+  if (!builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
   // Builds trading the same amount for the same stat share a sentence (Survival: SV and SV Weave Agility, SV Melee attack power).
   const groups = new Map();
   for (const b of builds) {
@@ -1910,7 +1905,7 @@ function drawBreakdown(p, item, data, fitH) {
     .on('mouseleave', () => { tip.hidden = true; });
 }
 
-// Timeline (damage over time) and Casts: from the `timeline` dataset (the Gear switch's pb_timeline for Classic pre-raid gear):
+// Timeline (damage over time) and Casts: from the `timeline` dataset:
 // each build's best race at one target (and its other faction's best), run 10 times as single fights with the sim's combat log. Timeline
 // averages the 10 runs' damage per second (in 2-second steps, smoothed over 6 seconds), stacked by ability. Casts
 // counts each pressed ability per fight (averaged) with its buff's uptime, and draws one run's casts as a timeline.
@@ -2131,8 +2126,7 @@ function drawTimeline(p, item, minH) {
   render();
 }
 
-// Setup: what a build was simmed with, from the `setup` dataset (the Gear switch's pb_setup for Classic
-// pre-raid gear): gear and enchants, talents (linked to the talent calculator), consumables, buffs, debuffs on the
+// Setup: what a build was simmed with, from the `setup` dataset: gear and enchants, talents (linked to the talent calculator), consumables, buffs, debuffs on the
 // target and the build's other settings.
 const QUALITY = { 0: '#9d9d9d', 1: '#ffffff', 2: '#1eff00', 3: '#3d9bff', 4: '#b866ff', 5: '#ff8000' };
 const suIcon = (name) => { const i = el('img'); i.alt = ''; i.loading = 'lazy'; if (name) i.src = 'images/icons/' + name + '.jpg'; return i; };
@@ -2163,17 +2157,16 @@ function drawSetup(p, item, race, minH, headTo) {
   if (!s) return;
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
-  const classic = p.gear === 'classic', gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
+  const gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
   const head = el('div', 'su-head'), cal = el('a', null, pts.join(' / '));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(el('b', null, item.build), ` · ${race ? race + ' · ' : ''}${classic ? 'Classic pre-raid gear' : 'WoWSims preset gear'} · Talents `, cal);
+  head.append(el('b', null, item.build), ` · ${race ? race + ' · ' : ''}WoWSims preset gear · Talents `, cal);
   (headTo || wrap).append(head);
   const section = (title, ...kids) => { const sec = el('div'); sec.append(el('h3', null, title), ...kids); wrap.append(sec); return sec; };
   const itemRow = (g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url);
     name.style.color = QUALITY[g.q] || QUALITY[1];
     const slot = el('div', 'su-slot', g.slot);
-    if (g.classic) { const t = el('span', 'su-tag', 'Classic'); t.title = "Not in Forever's item database: simmed with its Classic stats"; slot.append(t); }
     const ico = suLink('su-ico', null, g.url);
     ico.append(suIcon(g.icon));
     row.append(ico, slot, name);
@@ -2398,12 +2391,11 @@ function buildRaces(p, rows, spec, build) {
   return [...acc].sort((a, b) => (up ? b[1].s / b[1].n - a[1].s / a[1].n : a[1].s / a[1].n - b[1].s / b[1].n)).map(([k]) => k);
 }
 let SCOPED = [];
-const CASTERS = new Set(['Balance Druid', 'Arcane Mage', 'Fire Mage', 'Frost Mage', 'Shadow Priest', 'Elemental Shaman', 'Affliction Warlock', 'Demonology Warlock', 'Destruction Warlock']);
 function draw() {
   if (ROOT.hidden) return;
   const p = P();
   const d = { scoped: rrData(dash.data('scoped')), bySpec: rrData(dash.data('bySpec')), overall: rrData(dash.data('overall')), matrix: rrData(dash.data('matrix')), best: rrData(dash.data('bestBySpec')) };
-  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-gear', p.gear], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets]])
+  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
   // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
@@ -2413,12 +2405,6 @@ function draw() {
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
-  // What to keep in mind about the gear shown (the DPS tab's Gear switch).
-  // The Classic gear's caster note shows with every spec, or a caster spec open (in the DPS or the APM view).
-  const open = $('.lx-speccmp').closest('section').classList.contains('apm-on') ? p.apmView : p.specView;
-  if ($('.lx-gear') && $('.lx-gearnote')) $('.lx-gearnote').textContent = p.gear === 'classic'
-    ? (!open || CASTERS.has(open) ? "* Classic caster weapons have far less spell power than Forever's, so casters come out lower with this gear." : '')
-    : '';
   const ok = Object.values(d).every((x) => x.status === 'ok');
   ROOT.querySelectorAll('.lx-cards, .lx-lines, .lx-gains, .lx-speccmp').forEach((e) => e.classList.toggle('dash-skeleton', !ok));
   if (!ok) {
@@ -3711,17 +3697,16 @@ function drawSetup(p, item, race, minH, headTo) {
   if (!s) return;
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
-  const classic = p.gear === 'classic', gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
+  const gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
   const head = el('div', 'su-head'), cal = el('a', null, pts.join(' / '));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(el('b', null, item.build), ` · ${race ? race + ' · ' : ''}${classic ? 'Classic pre-raid gear' : 'WoWSims preset gear'} · Talents `, cal);
+  head.append(el('b', null, item.build), ` · ${race ? race + ' · ' : ''}WoWSims preset gear · Talents `, cal);
   (headTo || wrap).append(head);
   const section = (title, ...kids) => { const sec = el('div'); sec.append(el('h3', null, title), ...kids); wrap.append(sec); return sec; };
   const itemRow = (g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url);
     name.style.color = QUALITY[g.q] || QUALITY[1];
     const slot = el('div', 'su-slot', g.slot);
-    if (g.classic) { const t = el('span', 'su-tag', 'Classic'); t.title = "Not in Forever's item database: simmed with its Classic stats"; slot.append(t); }
     const ico = suLink('su-ico', null, g.url);
     ico.append(suIcon(g.icon));
     row.append(ico, slot, name);
@@ -3964,10 +3949,6 @@ function draw() {
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
-  // What to keep in mind about the gear shown (the DPS tab's Gear switch).
-  if ($('.lx-gear') && $('.lx-gearnote')) $('.lx-gearnote').textContent = p.gear === 'classic'
-    ? "* Classic caster weapons have far less spell power than Forever's, so casters come out lower with this gear."
-    : '';
   const ok = Object.values(d).every((x) => x.status === 'ok');
   ROOT.querySelectorAll('.lx-cards, .lx-lines, .lx-gains, .lx-speccmp').forEach((e) => e.classList.toggle('dash-skeleton', !ok));
   if (!ok) {

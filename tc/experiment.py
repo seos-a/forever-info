@@ -10,7 +10,7 @@ import base64, json, os, re
 
 # the dashboard's params document (dash/params): every filter's starting value
 # (the DPS tab's gainSpec / lineSpec / detailSpec are replaced at build time by the top DPS spec: top_spec_params)
-PARAMS = {"bestFight": "all", "gear": "sims", "specTab": "abilities", "build": "all", "detailFight": "all", "detailMark": "all", "detailRace": "all", "detailSpec": "Beast Mastery Hunter",
+PARAMS = {"bestFight": "all", "specTab": "abilities", "build": "all", "detailFight": "all", "detailMark": "all", "detailRace": "all", "detailSpec": "Beast Mastery Hunter",
           "faction": "All", "gainFight": "all", "gainTargets": "1", "gainSpec": "Beast Mastery Hunter", "hBestFight": "all", "hDetailCls": "priest", "hDetailFight": "all",
           "hDetailMark": "all", "hDetailRace": "all", "hFaction": "All", "hGainCls": "priest", "hGainFight": "all", "hLineCls": "priest",
           "hMatrixFight": "all", "hMetric": "pct", "hRankFight": "all", "lineSpec": "Beast Mastery Hunter", "matrixFight": "all", "matrixTargets": "1", "metric": "pct",
@@ -19,7 +19,7 @@ PARAMS = {"bestFight": "all", "gear": "sims", "specTab": "abilities", "build": "
           "tMatrixFight": "all", "tMeasure": "dps", "tMetric": "pct", "tRankFight": "all", "tab": "dps"}
 
 def top_spec(rows):
-    """The spec at the top of the DPS tab's ranking as the page first opens (sims gear, both factions, 1 target, all
+    """The spec at the top of the DPS tab's ranking as the page first opens (both factions, 1 target, all
     fight lengths): each spec's best race on its best build, averaged over the four fight lengths (page.html's specItems)."""
     runs = {}
     for r in rows:
@@ -57,11 +57,8 @@ addEventListener('DOMContentLoaded', stamp);
 window.dash = {
   colors: ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3b0', '#c9805b', '#8a8fd6'],
   // like the dashboard: nested values reach the page as JSON text
-  // The DPS tab's gear switch: with "Classic pre-raid" picked, each dataset that has a pb_ copy (sims, targets,
-  // breakdown, apm) is read from it instead, and every calc built on them is worked out again.
   data(id) {
-    if (params.gear === 'classic' && raw['pb_' + id]) id = 'pb_' + id;
-    const key = params.gear === 'classic' ? 'classic|' + id : id;
+    const key = id;
     if (cache[key]) return cache[key];
     if (raw[id]) return cache[key] = { status: 'ok', data: raw[id].map((r) => { const o = {}; for (const k in r) o[k] = r[k] !== null && typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]; return o; }),
       columns: Object.keys(raw[id][0] || {}), meta: [], refreshing: false };
@@ -246,7 +243,7 @@ def build(head_extra=''):
     for k, rows in data.items():
         if k.startswith('tank'):
             data[k] = json.loads(json.dumps(rows, ensure_ascii=False).replace('"Feral Bear"', '"Feral Druid"'))
-        elif k in ('apm', 'pb_apm'):
+        elif k == 'apm':
             for r in rows:
                 if r.get('role') == 'tank' and r.get('spec') == 'Feral Bear':
                     r['spec'] = 'Feral Druid'

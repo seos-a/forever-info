@@ -91,14 +91,14 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     (`data/<id>.json`); edit them there and rebuild. `experiment.py` stands in for the dashboard runtime the page was first
     written for and `build.py` writes `web/sims.html` (listed in `sitemap.xml`), plus `web/experiment.html`, which forwards the old `/experiment` address to `/sims`. The page began as the "Forever Race/Spec
     Comparison" dashboard artifact (https://claude.ai/artifact/KhLhWEBf6f1ceiUyotPXUB), which is now an archive (last
-    synced Oct 28, 2026, before the build renames): don't update it or copy from it. The DPS tab's Gear switch
-    ("Classic pre-raid") reads `data/pb_<id>.json` in place of `<id>` (sims, targets, breakdown, apm, regear, setup, timeline); those
-    come from the race-sims harness (`C:\Users\austi\Documents\GitHub\race-sims-harness`, README "Classic pre-raid gear"). `data/setup.json` / `pb_setup.json` (and `tankSetup.json` for the Tanks tab) hold each build's gear, talents, consumables, buffs and
+    synced Oct 28, 2026, before the build renames): don't update it or copy from it. Every build is simmed in its WoWSims preset gear only (a "Classic pre-raid" Gear switch
+    and its `data/pb_<id>.json` datasets were removed Nov 30, 2026). The datasets come from the race-sims harness
+    (`C:\Users\austi\Documents\GitHub\race-sims-harness`). `data/setup.json` (and `tankSetup.json` for the Tanks tab) hold each build's gear, talents, consumables, buffs and
     settings, and each race's character sheet (`stats`, from the harness's `scripts/shape_stats.py`), for the ability breakdown's "Setup" view (item icons saved in `images/icons/`; its links go to
-    Wowhead, classic Wowhead for the Classic pre-raid gear and enchants, and show Wowhead's tooltips, loaded in `experiment.py`'s head), written by the harness's
-    `scripts/shape_setup.py`. `data/timeline.json` / `pb_timeline.json` / `tankTimeline.json` hold the breakdown's "Timeline" (damage over time) and
+    Wowhead and show Wowhead's tooltips, loaded in `experiment.py`'s head), written by the harness's
+    `scripts/shape_setup.py`. `data/timeline.json` / `tankTimeline.json` hold the breakdown's "Timeline" (damage over time) and
     "Casts" views (10 single runs per build and fight length, read from the sim's combat log), written by the harness's
-    `scripts/shape_timeline.py` (README "Casts and damage over time"). The Racial Bonus boxes' target switch (1 to 5 targets) reads `data/simsTargets.json` / `pb_simsTargets.json` and
+    `scripts/shape_timeline.py` (README "Casts and damage over time"). The Racial Bonus boxes' target switch (1 to 5 targets) reads `data/simsTargets.json` and
     `tankRunsTargets.json`: every race and the no-racials baseline at 2 to 5 targets, from the harness's
     `scripts/shape_race_targets.py` (README "Every race at 2 to 5 targets")
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
