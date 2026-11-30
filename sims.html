@@ -4219,7 +4219,7 @@ function setup(b) {
   };
   const ddToggle = (e) => { e.stopPropagation(); if (ddMenu) ddClose(); else ddOpen(); };
   dd.addEventListener('click', ddToggle);
-  title.addEventListener('click', (e) => { if (!e.target.closest('button')) ddToggle(e); });   // the plain title opens it too (not a breadcrumb's parts)
+  title.addEventListener('click', (e) => { if (!title.querySelector('.rr-crumb') && !e.target.closest('button')) ddToggle(e); });   // the plain title opens it too; a breadcrumb (a spec open) never does, not even its race name or its › marks
   document.addEventListener('pointerdown', (e) => { if (ddMenu && !ttl.contains(e.target)) ddClose(); });
   document.addEventListener('keydown', (e) => { if (ddMenu && e.key === 'Escape') { ddClose(); dd.focus(); } });
   seg.addEventListener('click', (e) => {
