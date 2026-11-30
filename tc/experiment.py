@@ -142,7 +142,15 @@ SKIN = """
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd75a55}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
-.rr-cardhead h2,.hr-cardhead h2{font-size:15px}
+/* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
+   spec fits a desktop screen) and the Top Race cards */
+.rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:13px}
+.rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.cz table{font-size:calc(11px * var(--mz, 1));font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr-spec .s,.hr-spec .s{font-size:11.5px}
+.rr-spec .r,.hr-spec .r{font-size:11px}
+.lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:13px}
+.lx-wide .rr-spec .l,.lx-wide .hr-spec .l{font-size:11px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
 .rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:12px;font-weight:700}
 .rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd75a;text-shadow:0 1px 0 #000;font-size:12px}

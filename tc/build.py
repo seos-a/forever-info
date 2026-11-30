@@ -180,6 +180,19 @@ web=web.replace('</head>',HEAD+GC+'</head>',1)
 # the template's inline favicon (for the offline pages) would come first; search engines need the real files above
 web=_re.sub(r'<link rel="icon" type="image/png" href="data:image/png;base64,[^"]*">\n?','',web,count=1)
 assert 'zamimg' not in web, _re.findall(r'.{40}zamimg.{40}',web)[:3]
+# The home screen's icons built into the page, so they show with it: the page's script draws the class icons only once
+# the whole page has loaded, and fetching them then made them pop in a moment after everything else. The class icons
+# (IMG, also the sidebar's), the Quick Info buttons' (whose icons the home screen copies) and the phones' Talents tab.
+# About 45 KB; the Hallow's End versions (data-hw) still load when picked.
+INLINE_ICONS=['classicon_'+k for k,_,_ in CLASSES]+['ability_marksmanship']
+INLINE_STATIC=['inv_misc_screwdriver_02','inv_misc_note_01','inv_misc_book_09','race_human_male','inv_misc_coin_01']
+def _uri(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(f'../images/icons/{n}.jpg','rb').read()).decode()
+_img='const IMG = n => `images/icons/${n}.jpg`;'
+assert web.count(_img)==1
+web=web.replace(_img,'const INL_ICON = '+_json.dumps({n:_uri(n) for n in INLINE_ICONS},separators=(',',':'))+';\nconst IMG = n => INL_ICON[n] || `images/icons/${n}.jpg`;')
+for n in INLINE_STATIC:
+    assert f'src="images/icons/{n}.jpg"' in web, n
+    web=web.replace(f'src="images/icons/{n}.jpg"',f'src="{_uri(n)}"')
 # ---- 404 page (GitHub Pages shows ../404.html for any address that doesn't exist), styled like the
 # Burning Crusade-era WoW site's: a parchment panel with a red title bar. It borrows the page's own textures. ----
 _T=open('template2.html',encoding='utf-8').read()
@@ -255,6 +268,7 @@ used|={r['icon'] for r in RAC}|{t[1] for r in RAC for t in r['traits']}|{p[1] fo
 used|={e[2] for u in CHG['updates'] for ch in u['classes'].values() for e in ch}   # Class Changes icons
 used|={e['i'] for e in RCD['spells']}   # Raid Composition icons
 used|=set(_re.findall(r'images/icons/([a-z0-9_]+)\.jpg',web))   # icons named directly in the page (Quick Info buttons...)
+used|=set(INLINE_ICONS+INLINE_STATIC)   # and the ones built into it
 icons=list(A['icons'])+sorted(i for i in used if i and i not in set(A['icons']))
 lines=[f"https://wow.zamimg.com/images/wow/icons/large/{i}.jpg|images/icons/{i}.jpg" for i in icons]
 lines+=[f"https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/{s}.jpg|images/backgrounds/{s}.jpg" for s in A['specs']]
