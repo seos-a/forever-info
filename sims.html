@@ -1128,8 +1128,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .rr-cardhead h2,.hr-cardhead h2,.cz-card h2,.cz-root{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000,0 0 6px #000}
 .rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
-.rr-seg button,.hr-seg button,.cz-seg button{background:var(--btn-iron);color:#c9bd98;font-weight:700;border-right:1px solid #000;text-shadow:0 1px 0 #000}
-.rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:var(--gold-hi);background:linear-gradient(180deg,#3a3b40,#222326)}
+/* the unpicked ones as the game's greyed-out buttons (the quest log's Share): flat charcoal, a faint light rim along the
+   top, dim grey text; lighter under the pointer */
+.rr-seg button,.hr-seg button,.cz-seg button{background:linear-gradient(180deg,#38373a 0%,#2f2f31 45%,#28282a 100%);color:#8e8e8e;font-weight:700;
+  border-right:1px solid #000;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #5c5a58,inset 0 -1px 0 #1a1a1a}
+.rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
   box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #000b,inset 0 1px 0 #ff7a5a33;text-shadow:0 1px 0 #000,0 0 6px #000}
 .rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
@@ -1157,6 +1160,23 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
+/* scrollbars inside the boxes (tables, lists, menus) as the game's quest log's: a recessed black track, a bevelled
+   steel thumb, and a round gold-rimmed arrow button at each end. Firefox has no such parts: it gets the colours only */
+#dash-root ::-webkit-scrollbar{width:12px;height:12px}
+#dash-root ::-webkit-scrollbar-track{background:#08090a;border:1px solid #2c2d30;border-radius:2px;box-shadow:inset 0 0 4px #000}
+#dash-root ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6a6d72,#45474b 50%,#2f3134);border:1px solid #000;border-radius:3px;
+  box-shadow:inset 1px 1px 0 #a7aab066,inset -1px -1px 0 #0009}
+#dash-root ::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,#6a6d72,#45474b 50%,#2f3134)}
+#dash-root ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7d8086,#55575c 50%,#3a3c40)}
+#dash-root ::-webkit-scrollbar-thumb:vertical:hover{background:linear-gradient(90deg,#7d8086,#55575c 50%,#3a3c40)}
+#dash-root ::-webkit-scrollbar-corner{background:#08090a}
+#dash-root ::-webkit-scrollbar-button{display:none}
+#dash-root ::-webkit-scrollbar-button:single-button{display:block;width:12px;height:12px;background:center/12px 12px no-repeat}
+#dash-root ::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M3.9 6 7.3 3.7v4.6z' fill='%23ffd100'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M8.1 6 4.7 3.7v4.6z' fill='%23ffd100'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 3.9 8.3 7.3H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
+#dash-root ::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.2' fill='%231c1d20' stroke='%23a07a32' stroke-width='1.2'/%3E%3Cpath d='M6 8.1 8.3 4.7H3.7z' fill='%23ffd100'/%3E%3C/svg%3E")}
+@supports not selector(::-webkit-scrollbar){#dash-root *{scrollbar-color:#55575b #08090a}}
 </style>
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build 70707 + Oct 30 hotfix (Beta)<br>Oct 31 2026">WoWSims Version 57df2a7 (Beta)<br>Nov 23 2026</div>
 <a class="xp-quit xp-up" href="census">Census</a>

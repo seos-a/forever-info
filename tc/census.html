@@ -243,10 +243,12 @@
   .cz-graph.zoomed { cursor: grab; }
   .cz-graph.zoomed:active { cursor: grabbing; }
   /* the scrollbar while zoomed: the thumb is the dates in view */
-  .cz-gbar { position: relative; height: 8px; margin: 2px 0 0 46px; border-radius: 4px; background: color-mix(in srgb, var(--color-fg) 8%, transparent); cursor: pointer; touch-action: none; }
+  /* as the boxes' other scrollbars (experiment.SKIN): the game's quest log's recessed black track and bevelled steel thumb */
+  .cz-gbar { position: relative; height: 12px; box-sizing: border-box; margin: 2px 0 0 46px; border: 1px solid #2c2d30; border-radius: 2px; background: #08090a; box-shadow: inset 0 0 4px #000; cursor: pointer; touch-action: none; }
   .cz-gbar[hidden] { display: none; }
-  .cz-gbar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: color-mix(in srgb, var(--color-fg) 40%, transparent); cursor: grab; min-width: 12px; }
-  .cz-gbar i:hover { background: color-mix(in srgb, var(--color-fg) 55%, transparent); }
+  .cz-gbar i { position: absolute; top: -1px; bottom: -1px; box-sizing: border-box; border: 1px solid #000; border-radius: 3px; cursor: grab; min-width: 14px;
+    background: linear-gradient(180deg, #6a6d72, #45474b 50%, #2f3134); box-shadow: inset 1px 1px 0 #a7aab066, inset -1px -1px 0 #0009; }
+  .cz-gbar i:hover { background: linear-gradient(180deg, #7d8086, #55575c 50%, #3a3c40); }
   .cz-graph .guide { stroke: color-mix(in srgb, var(--color-fg) 45%, transparent); stroke-width: 1; }
   .cz-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--ui-font-size-caption); }
   .cz-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -623,7 +625,7 @@ function draw() {
     return num ? `<span class="cz-count">${fmt(n)}${small}</span>` : `<span class="cz-count">${w ? `(${w})` : ''}</span>`;
   };
   { const t = view(S.level.cls).total;
-    $('czTotal').innerHTML = `<b>${fmt(t)}</b><span class="cz-count">${S.level.cls === '60' ? 'level 60 characters' : 'characters'}${t && t < 1000 ? ' · <span class="cz-small">small sample</span>' : ''}</span>`; }
+    $('czTotal').innerHTML = `<b>${fmt(t)}</b><span class="cz-count">characters${t && t < 1000 ? ' · <span class="cz-small">small sample</span>' : ''}</span>`; }
 
   // the classes box: every class, or one class's races (drawn once both boxes are worked out, see below)
   let cBox, rBox;
