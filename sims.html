@@ -893,7 +893,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever 933a712 (29 Nov), item data from build 71139 with hotfixes to 27 Nov. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
-      <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock); in Classic gear it swaps a hit item.</p></div>
+      <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock).</p></div>
       <div><b>Racials</b><p>Each race against the same build with no racials. Active racials fire on cooldown; situational ones (Big Game Hunter, Beast Slaying, Elemental Insight) aren't counted.</p></div>
       <div><b>Targets</b><p>1 to 5 targets. Presets that ignore extra targets get pack play from 2 or 3 targets: Hunters Multi-Shot, Mages Flamestrike, Arcane Explosion or Blizzard, SM/Ruin Hellfire, Shadow a Shadow Word: Pain on each target, Unsealed Wrath Consecration first.</p></div>
       <div><b>Casts</b><p>Counted from the pull: precasts show on the timeline but aren't counted. Stance changes count as presses.</p></div>
@@ -1578,7 +1578,7 @@ const UNIT = () => 'DPS';
 // spec and race, or spec, measure and race for the tank tab. Others get a sentence built from the base stats.
 // The two Skyborne share their stats and Wind Blessed, so a note about either names them as one (and shows once).
 const SKY = (race) => race.replace(/^(Alliance|Horde) Skyborne$/, 'Skyborne');
-const WEAVE_NOTE = (spec, gain, loss) => `Skyborne’s 2% haste is worth ${gain} on the other ${spec} builds, but WoWSims’ melee-weave rotation loses ${loss} when Auto Shot speeds up, and that pulls the average down. It’s a quirk of the sim’s weave timing, not a real cost: in the Classic pre-raid gear the same weave gains.`;
+const WEAVE_NOTE = (spec, gain, loss) => `Skyborne’s 2% haste is worth ${gain} on the other ${spec} builds, but WoWSims’ melee-weave rotation loses ${loss} when Auto Shot speeds up, and that pulls the average down. It’s a quirk of the sim’s weave timing, not a real cost.`;
 const BASE_DIFF = { Orc: '−3 Agility, −3 Intellect', Dwarf: '−4 Agility', Undead: '−2 Agility, −2 Intellect', Tauren: '−5 Agility, −5 Intellect', Troll: '−4 Intellect', Gnome: '−5 Strength', 'Night Elf': '−3 Strength', '(A) Skyborne': '−1 Strength, −1 Stamina', '(H) Skyborne': '−1 Strength, −1 Stamina' };
 const BELOW = {
   'Feral Druid|Tauren': 'Tauren racials provide no value to Feral DPS. Its innate −5 Agility outweighs its +5 Strength, and that is all that shows.',
@@ -1987,7 +1987,7 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // Enhancement (0.9% past on Nov 4) lost DPS that way, since its hit rating is spell hit for its shocks too, so it keeps the
 // plain Dwarf; Unsealed Wrath (1% past, also spell hit) gains, Strength best (Nov 4). Arms sits at the cap since Nov 13 (1% past) and takes crit (Strength Nov 13 to 17). Fury 2H (new Nov 23, 1% past) takes crit;
 // SV Melee takes attack power from Nov 23 (Agility before; 0.04 points ahead at 3 min). Nov 30 (933a712): SV Melee and Unsealed Wrath take crit
-// (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too. The Classic pre-raid Dwarf swaps real items instead (the Setup view's "As a Dwarf").
+// (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too.
 const DWARF_TRADE = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [1, 'agi'], 'Beast Mastery Hunter|BM': [1, 'agi'], 'Arms Warrior|Arms (Pre-BiS)': [1, 'crit'], 'Fury Warrior|Fury 2H (Pre-BiS)': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Retribution Paladin|Holy Shock': [1, 'crit'] };
 const dwarfTrade = (p, spec, build) => DWARF_TRADE[`${spec}|${build}`] || null;
 const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 * amt, amt === 1 ? 0 : 1)} ${stat === 'agi' ? 'Agility' : 'Strength'}`
@@ -4643,7 +4643,7 @@ const UNIT = (p) => MEASURE[p.measure].label;
 // spec and race, or spec, measure and race for the tank tab. Others get a sentence built from the base stats.
 // The two Skyborne share their stats and Wind Blessed, so a note about either names them as one (and shows once).
 const SKY = (race) => race.replace(/^(Alliance|Horde) Skyborne$/, 'Skyborne');
-const WEAVE_NOTE = (spec, gain, loss) => `Skyborne’s 2% haste is worth ${gain} on the other ${spec} builds, but WoWSims’ melee-weave rotation loses ${loss} when Auto Shot speeds up, and that pulls the average down. It’s a quirk of the sim’s weave timing, not a real cost: in the Classic pre-raid gear the same weave gains.`;
+const WEAVE_NOTE = (spec, gain, loss) => `Skyborne’s 2% haste is worth ${gain} on the other ${spec} builds, but WoWSims’ melee-weave rotation loses ${loss} when Auto Shot speeds up, and that pulls the average down. It’s a quirk of the sim’s weave timing, not a real cost.`;
 const BASE_DIFF = { Orc: '−3 Agility, −3 Intellect', Dwarf: '−4 Agility', Undead: '−2 Agility, −2 Intellect', Tauren: '−5 Agility, −5 Intellect', Troll: '−4 Intellect', Gnome: '−5 Strength', 'Night Elf': '−3 Strength', '(A) Skyborne': '−1 Strength, −1 Stamina', '(H) Skyborne': '−1 Strength, −1 Stamina' };
 const BELOW = {
   'Feral Druid|Tauren': 'Tauren racials provide no value to Feral DPS. Its innate −5 Agility outweighs its +5 Strength, and that is all that shows.',
