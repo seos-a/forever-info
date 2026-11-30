@@ -27,7 +27,7 @@
   --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
-  --gold-text:#ffd75a;--gold-hi:#ffe592;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);
+  --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);
   --btn-red-hi:radial-gradient(ellipse 110% 160% at 50% 45%,#d23a24,#8a1408 60%,#3a0602);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
 html{background:var(--color-bg)}
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -102,8 +102,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 760px) { .cz-top { justify-content: center; } }
   /* right of the filters: the characters they pick and the page's one All / 60 Only switch (every box, the list too) */
   .cz-topr { margin-left: auto; display: flex; align-items: center; gap: var(--ui-gap-md); }
-  #czTotal { font-size: 15px; line-height: 24px; font-weight: var(--ui-font-weight-medium); white-space: nowrap; }
-  #czTotal b { color: #ffd75a; font-weight: 700; font-size: 15px; text-shadow: 0 1px 0 #000, 0 0 6px #000; font-variant-numeric: tabular-nums; }   /* the main site's gold */
+  #czTotal { font-size: 12.5px; line-height: 24px; font-weight: var(--ui-font-weight-medium); white-space: nowrap; }
+  #czTotal b { color: #ffd100; font-weight: 700; font-size: 13.5px; text-shadow: 0 1px 0 #000, 0 0 6px #000; font-variant-numeric: tabular-nums; }   /* WoW's own interface gold, as the old WoW site */
   #czTotal .cz-count { margin-left: .4em; color: var(--color-fg); text-shadow: 0 1px 0 #000; }
   @media (max-width: 760px) { .cz-topr { margin-left: 0; flex-basis: 100%; justify-content: center; } }
   .cz-top > .cz-fac { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); padding: 6px; }
@@ -140,10 +140,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-pickwrap { position: relative; display: flex; }
   .cz-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .3em; margin: 0 -.3em; border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
   .cz-pick:hover, .cz-pick[aria-expanded="true"] { background: color-mix(in srgb, var(--color-fg) 10%, transparent); }
-  .cz-gpick { color: #ffd75a; text-shadow: 0 1px 0 #000; }   /* the graph title's Class / Race / Faction picker, in the title's gold */
+  .cz-gpick { color: #ffd100; text-shadow: 0 1px 0 #000; }   /* the graph title's Class / Race / Faction picker, in the title's gold */
   /* a dropdown as the main site's (its class / race pickers): near-black, a bronze edge, a small arrow */
   .cz .cz-dd { gap: .35em; margin: 0; padding: 0 .4em 0 .35em; height: 22px; background: #0c0d0f; border: 1px solid #8a6a2a; border-radius: 2px; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #000; }
-  .cz .cz-dd::after { content: ""; width: 0; height: 0; margin-left: .15em; border: 4px solid transparent; border-top: 5px solid #ffd75a; border-bottom: 0; }
+  .cz .cz-dd::after { content: ""; width: 0; height: 0; margin-left: .15em; border: 4px solid transparent; border-top: 5px solid #ffd100; border-bottom: 0; }
   .cz .cz-dd:hover, .cz .cz-dd[aria-expanded="true"] { background: #1a1b1f; border-color: #b8913f; }
   .cz-dd img { width: 16px; height: 16px; border-radius: 2px; }
   .cz-pickwrap + .cz-root { margin-left: .4em; }
@@ -154,7 +154,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-open .cz-menu { left: auto; right: 0; }
   .cz-close { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 1px solid #000; border-radius: 2px;
     background: radial-gradient(ellipse 110% 160% at 50% 45%, #b8260f, #6e0e04 60%, #2a0301); box-shadow: inset 0 0 6px #000b, 0 0 0 1px #7a5618, 0 0 0 2px #000; }
-  .cz-close::before { content: "\00d7"; color: #ffd75a; font: 700 15px/1 Verdana, sans-serif; text-shadow: 0 1px 0 #000; }
+  .cz-close::before { content: "\00d7"; color: #ffd100; font: 700 15px/1 Verdana, sans-serif; text-shadow: 0 1px 0 #000; }
   .cz-close:hover { background: radial-gradient(ellipse 110% 160% at 50% 45%, #d23a24, #8a1408 60%, #3a0602); }
   #czGHead .cz-crumbs { display: block; }   /* one line of text, wrapping as one on a phone */
   #czGHead .cz-pickwrap { display: inline-flex; }
@@ -240,13 +240,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-row .nm img.race { margin-left: 2.5px; }
   .cz-bal > img:first-child { margin-left: 2px; }
 
-  /* the race x class table: the Sims page's .lx-matrix. Its text and cells grow to fill the box (--mz, up to 1.15 times,
+  /* the race x class table: the Sims page's .lx-matrix. Its cells (not its text) grow to fill the box (--mz, up to 1.15 times,
      as matrix_fit.js) */
   .cz-scroll { overflow: auto; max-width: 100%; }
   /* touch screens draw the scrollbar over the table's last row, where the pinned race column (above the cells) hid it as it
      slid past: a strip under the table for it to run in */
   @media (hover: none), (max-width: 760px) { .cz-scroll { padding-bottom: 8px; } }
-  .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: calc(12px * var(--mz, 1)); font-variant-numeric: tabular-nums; }
+  .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
   .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
@@ -544,21 +544,32 @@ const scale = (...boxes) => {
   if (ax.some((a) => a.max !== ax[0].max || a.step !== ax[0].step)) return null;
   return { maxPct: Math.max(...tops), mv: sh.some((it) => it.some((d) => d.mv)) };
 };
-function rank(el, items, sum, share) {
+function rank(el, items, sum, share, forceMax) {
   const shown = items.filter((d) => d.ok !== false).sort((a, b) => b.n - a.n);
   if (!shown.length || !sum) { el.innerHTML = '<p class="cz-empty">No characters for this pick.</p>'; el.onclick = null; return; }
   const maxPct = share && share.maxPct ? share.maxPct : Math.max(...shown.map((d) => pct(d.n, sum)));
-  const { step, max: axisMax } = axis(maxPct);
-  // gridlines past the axis's end too, at the same spacing (up to 100%): fitTicks() keeps those whose label fits in the box,
-  // so the lines run across the whole chart rather than stopping at the step past the longest bar
-  const ticks = []; for (let t = 0; t <= 100 + 1e-9; t += step) ticks.push(t);
-  // the plot as wide as leaves the longest bar --lab of room for its label (as when the axis ended at that bar), short of
-  // the box's edge by room for the last tick's label
-  const plot = `min(100% - 1.2rem, (100% - var(--lab) - var(--mvw, 0rem)) * ${(axisMax / maxPct).toFixed(4)})`;
-  const x = (v) => `calc(${plot} * ${(v / axisMax).toFixed(4)})`;
+  const { step, max: firstMax } = axis(maxPct);
   el.classList.toggle('cz-hastop', shown.some((d) => d.top));
   el.classList.toggle('cz-hasmv', share ? share.mv : shown.some((d) => d.mv));   // more room for the bar's label when it names the top pick (a class, not an inline
   // style, so the phone widths' smaller room still applies)
+  // Every chart runs the box's full width, so the Classes and Races boxes end on the same line whatever their scales.
+  // Where the longest bar would then leave too little room for its label (--lab, and --mvw for an arrow), the axis runs
+  // a step further (40% to 50%) instead of the chart getting narrower.
+  let axisMax = forceMax || firstMax;
+  const W = el.clientWidth;
+  if (W && !forceMax) {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, cs = getComputedStyle(el);
+    const px = (v) => { v = (v || '').trim(); return v.endsWith('rem') ? parseFloat(v) * rem : parseFloat(v) || 0; };
+    const room = W - px(cs.getPropertyValue('--name')), plotW = room - 1.2 * rem, lab = px(cs.getPropertyValue('--lab')) + px(cs.getPropertyValue('--mvw'));
+    while (axisMax < 100 && maxPct / axisMax * plotW + lab > room) axisMax += step;
+  }
+  el.dataset.ax = axisMax;
+  // gridlines past the axis's end too, at the same spacing (up to 100%): fitTicks() keeps those whose label fits in the box,
+  // so the lines run across the whole chart rather than stopping at the step past the longest bar
+  const ticks = []; for (let t = 0; t <= 100 + 1e-9; t += step) ticks.push(t);
+  // the plot: the box's width, short of its edge by room for the last tick's label
+  const plot = '(100% - 1.2rem)';
+  const x = (v) => `calc(${plot} * ${(v / axisMax).toFixed(4)})`;
   el.innerHTML = '<div class="cz-grid">' + ticks.map((t) => `<i style="left:${x(t)}"></i><span style="left:${x(t)}">${t}%</span>`).join('') + '</div>'
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
@@ -653,6 +664,8 @@ const fitNames = () => {
   if (need > have + .5) boxes.forEach((r) => r.style.setProperty('--name', Math.ceil(need + 1) + 'px'));
 };
 addEventListener('resize', () => fitNames());
+// the bars' axes depend on the box's width (rank()): drawn again once the window stops changing width
+{ let w = innerWidth, t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; draw(); } }, 150); }); }
 const fitSegs = () => document.querySelectorAll('.cz-segl span').forEach((el) => { el.classList.remove('cut'); el.classList.toggle('cut', el.scrollWidth > el.clientWidth); });
 addEventListener('resize', fitSegs);
 function draw() {
@@ -735,6 +748,8 @@ function draw() {
   // within that class or race) keeps its own
   const share = S.cls < 0 && S.race < 0 ? scale(cBox, rBox) : null;
   rank(...cBox, share); rank(...rBox, share);
+  // sharing a scale: both on the axis the roomier-needing box picked, so their gridlines line up
+  if (share) { const m = Math.max(+$('czClass').dataset.ax, +$('czRace').dataset.ax); [cBox, rBox].forEach((b) => { if (+b[0].dataset.ax !== m) rank(...b, share, m); }); }
   fitNames();
 
   // the faction balance at the box's levels (the region and ruleset apply): both factions, or once a faction is picked
@@ -775,13 +790,10 @@ function draw() {
   ({ g, raceTot, classTot, total } = view(S.level.table));
   table(g, raceTot, classTot, total);
 
-  // the list ignores the region, ruleset and faction filters: always the whole census (the page's All / 60 Only switch applies)
-  const picks = [S.regions, S.rules, S.faction]; S.regions = []; S.rules = []; S.faction = '';
-  try {
-    ({ g, raceTot, classTot, total } = view(S.level.list));
-    $('czListCount').innerHTML = `<span class="cz-count">${fmt(total)}</span>`;
-    list(g, raceTot, classTot, total);
-  } finally { [S.regions, S.rules, S.faction] = picks; }
+  // the list, for the region, ruleset, faction and levels picked, as the boxes above; its title names the picks and counts them
+  ({ g, raceTot, classTot, total } = view(S.level.list));
+  $('czListCount').innerHTML = `<span class="cz-count">${sel.length ? `(${sel.join('-')}) ` : ''}${fmt(total)}</span>`;
+  list(g, raceTot, classTot, total);
 
   segs($('czGMeasure'), [['n', 'Characters'], ['pct', 'Share']], S.gmeasure, (v) => { S.gmeasure = v; draw(); });
   graph();
@@ -1030,8 +1042,7 @@ function fit() {
 }
 new ResizeObserver(fit).observe(wrap);
 
-// All Race/Class Combinations: one row per race and class that exists, in the whole census (the region, ruleset and
-// faction filters don't apply), at the box's own levels. Ranked by characters (the rank stays when the rows are searched or sorted by another column). Columns:
+// All Race/Class Combinations: one row per race and class that exists, for the region, ruleset, faction and levels picked. Ranked by characters (the rank stays when the rows are searched or sorted by another column). Columns:
 // characters, share of everyone, of the class, of the race, and
 // the weekly change: % of all now against the copy 7 days back (6 to 8; census.json's prev.pairs, which only the site's
 // own daily copies have, not Raider.IO's weekly counts: no column without one), as the class and race bars' arrows but
@@ -1112,20 +1123,20 @@ draw();
   box-shadow:inset 0 0 8px #000b,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:0 1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
-.rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd75a55}
+.rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:13px}
 .rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
-.cz table{font-size:calc(11px * var(--mz, 1));font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .rr-spec .s,.hr-spec .s{font-size:11.5px}
 .rr-spec .r,.hr-spec .r{font-size:11px}
 .lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:13px}
 .lx-wide .rr-spec .l,.lx-wide .hr-spec .l{font-size:11px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
 .rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:12px;font-weight:700}
-.rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd75a;text-shadow:0 1px 0 #000;font-size:12px}
+.rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd100;text-shadow:0 1px 0 #000;font-size:12px}
 .rr-menu button:hover,.rr-menu button:focus-visible,.hr-menu button:hover,.hr-menu button:focus-visible,.cz-menu button:hover,.cz-menu button:focus-visible{
   background:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);outline:none}
 .rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}

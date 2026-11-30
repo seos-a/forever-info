@@ -98,7 +98,7 @@ CSS = """
   --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
-  --gold-text:#ffd75a;--gold-hi:#ffe592;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);
+  --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);
   --btn-red-hi:radial-gradient(ellipse 110% 160% at 50% 45%,#d23a24,#8a1408 60%,#3a0602);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
 html{background:var(--color-bg)}
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -140,20 +140,20 @@ SKIN = """
   box-shadow:inset 0 0 8px #000b,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:0 1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
-.rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd75a55}
+.rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:13px}
 .rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
-.cz table{font-size:calc(11px * var(--mz, 1));font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .rr-spec .s,.hr-spec .s{font-size:11.5px}
 .rr-spec .r,.hr-spec .r{font-size:11px}
 .lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:13px}
 .lx-wide .rr-spec .l,.lx-wide .hr-spec .l{font-size:11px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
 .rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:12px;font-weight:700}
-.rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd75a;text-shadow:0 1px 0 #000;font-size:12px}
+.rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd100;text-shadow:0 1px 0 #000;font-size:12px}
 .rr-menu button:hover,.rr-menu button:focus-visible,.hr-menu button:hover,.hr-menu button:focus-visible,.cz-menu button:hover,.cz-menu button:focus-visible{
   background:radial-gradient(ellipse 110% 160% at 50% 45%,#b8260f,#6e0e04 60%,#2a0301);outline:none}
 .rr-menu button[aria-checked="true"],.hr-menu button[aria-checked="true"],.cz-menu button[aria-checked="true"]{background:#ffffff12}

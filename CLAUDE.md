@@ -118,7 +118,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     week before that), published next to `census.html` and loaded once the page shows (Factions /
     Classes / Races, Characters / Share; time ranges 7D / 1M / 3M / 1Y / All, each
     greyed out until the history is longer; zoom by scrolling over the graph (which never scrolls the page) or a pinch, then drag or use the scrollbar under it).
-    Under the race x class table, "All Race/Class Combinations" (folded at first, like the Sims page's "Sim Results by Build"; always the whole census, the region / ruleset / faction filters don't apply to it, the All / 60 Only switch does): one row per
+    Under the race x class table, "All Race/Class Combinations" (folded at first, like the Sims page's "Sim Results by Build"; for the region, ruleset, faction and levels picked, as the boxes above): one row per
     race and class, ranked by characters, searchable and sortable, with % of all / class / race and the 7-day change in % of all. Framed like the Sims page (`experiment.CSS`, then `experiment.SKIN` after each page's own styles: the main site's look, Verdana, near-black boxes with a thin gold trim, gold titles, red / iron switches; keep both pages free of the Claude dashboard's warm greys, white pills and token names); `build.py` writes
     `web/census.html`. Links pick filters: `/census?mage,eu,pvp,horde,60` (a class, a race slug such as `nightelf`, one or more regions (`us,eu`: their counts are added up),
     one or more rulesets (`pvp,rppvp`, the same), a faction, `60` for level 60 only; the older per-box `classes60` / `races60` / `factions60` / `table60` / `list60` / `graph60` turn it on too)
