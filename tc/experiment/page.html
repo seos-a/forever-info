@@ -14,6 +14,7 @@
   .rr-take { font-size: var(--ui-font-size-body); max-width: 70ch; line-height: 1.5; }
   .rr .rr-take b { font-weight: 600; }
   .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
+  .lx-gearnote:empty { display: none; }   /* no gear note (WoWSims presets): no empty line under the chart */
   .rr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
   .rr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
   .rr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
@@ -2417,7 +2418,7 @@ function draw() {
   const open = $('.lx-speccmp').closest('section').classList.contains('apm-on') ? p.apmView : p.specView;
   if ($('.lx-gear') && $('.lx-gearnote')) $('.lx-gearnote').textContent = p.gear === 'classic'
     ? (!open || CASTERS.has(open) ? "* Classic caster weapons have far less spell power than Forever's, so casters come out lower with this gear." : '')
-    : "* WoWSims' preset gear is very uneven across specs (the Warlocks' sets have no epics, Feral's have nine), so gaps between specs partly reflect gear.";
+    : '';
   const ok = Object.values(d).every((x) => x.status === 'ok');
   ROOT.querySelectorAll('.lx-cards, .lx-lines, .lx-gains, .lx-speccmp').forEach((e) => e.classList.toggle('dash-skeleton', !ok));
   if (!ok) {
@@ -3966,7 +3967,7 @@ function draw() {
   // What to keep in mind about the gear shown (the DPS tab's Gear switch).
   if ($('.lx-gear') && $('.lx-gearnote')) $('.lx-gearnote').textContent = p.gear === 'classic'
     ? "* Classic caster weapons have far less spell power than Forever's, so casters come out lower with this gear."
-    : "* WoWSims' preset gear is very uneven across specs (the Warlocks' sets have no epics, Feral's have nine), so gaps between specs partly reflect gear.";
+    : '';
   const ok = Object.values(d).every((x) => x.status === 'ok');
   ROOT.querySelectorAll('.lx-cards, .lx-lines, .lx-gains, .lx-speccmp').forEach((e) => e.classList.toggle('dash-skeleton', !ok));
   if (!ok) {
