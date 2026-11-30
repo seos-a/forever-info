@@ -1,9 +1,12 @@
 const ROOT = document.querySelector('[data-tab-panel="healing"]');
 
-// The sims call the Skyborne races High Order and Windshaper; the page names them by faction.
-const RACE_NAME = { 'High Order Skyborne': 'Alliance Skyborne', 'Windshaper Skyborne': 'Horde Skyborne' };
+// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page.
+const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
 const RACE_RE = new RegExp(Object.keys(RACE_NAME).join('|'), 'g'), renamed = new WeakMap();
-const renameRow = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' ? v.replace(RACE_RE, (m) => RACE_NAME[m]) : v]));
+// every string and key in a row, nested ones too (the Setup view's character sheets are keyed by race)
+const renameAny = (v) => (typeof v === 'string' ? v.replace(RACE_RE, (m) => RACE_NAME[m]) : Array.isArray(v) ? v.map(renameAny)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [renameAny(k), renameAny(x)])) : v);
+const renameRow = renameAny;
 function rrData(res) {
   if (!res || !Array.isArray(res.data)) return res;
   if (!renamed.has(res.data)) renamed.set(res.data, res.data.map(renameRow));
@@ -456,7 +459,7 @@ function drawMatrix(p, rows, overall) {
 const runnerUp = (r) => {
   const l = el('span', 'l');
   if (!r.second) return l;
-  const who = el('span', 'ru', r.second.replace(/^(Alliance|Horde) Skyborne$/, (m, f) => 'Skyborne (' + f[0] + ')'));
+  const who = el('span', 'ru', r.second);
   // Horde red, Alliance blue; the two Skyborne tied keep the plain text colour.
   if (r.secondFaction !== 'Tie') who.style.color = r.secondFaction === 'Horde' ? 'var(--hr-down)' : 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)';
   l.append(r.lead > 0 ? `+${r.lead.toFixed(2)}% over ` : 'Tied with ', who);
@@ -473,8 +476,8 @@ function drawCards(p, rows, healers) {
     b.append(pic, sn);
     if (!r) { pic.append(specIcon(name)); b.append(el('span', 'l', 'No race of this faction')); b.disabled = true; return b; }
     const where = 'key=' + encodeURIComponent(r.key);
-    pic.append(specIcon(name), raceIcon(r.best === 'Skyborne' ? 'Horde Skyborne' : r.best, r.faction)); // the two Skyborne tied get a plain border
-    const best = el('span', 'r', r.best.replace(/^(Alliance|Horde) Skyborne$/, (m, f) => 'Skyborne (' + f[0] + ')')); // short enough for the card
+    pic.append(specIcon(name), raceIcon(r.best === 'Skyborne' ? '(H) Skyborne' : r.best, r.faction)); // the two Skyborne tied get a plain border
+    const best = el('span', 'r', r.best); // short enough for the card
     best.dataset.source = 'healBest'; best.dataset.field = 'best'; best.dataset.where = where;
     // Alliance a light blue; Horde the red of the Racial Bonus box's negative bars
     if (r.faction === 'Alliance') best.style.color = 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)';
