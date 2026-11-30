@@ -198,7 +198,8 @@
   .cz td.r:hover { text-decoration: underline; }
   .cz td.r.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
   .cz td.r.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
-  .cz td.r img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; border-radius: 4px; }   /* the Sims race x spec table's portrait size */
+  .cz td.r .nmw { display: inline-flex; align-items: center; vertical-align: middle; }   /* the portrait centred on the row */
+  .cz td.r img { width: 1.5em; height: 1.5em; margin: -.2em .5em -.2em 1px; border-radius: 4px; }   /* the Sims race x spec table's portrait size */
 
   /* the All Race/Class Combinations list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
      columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem (not on phones). */
@@ -216,7 +217,9 @@
   .cz-list th.t, .cz-list td.nm { text-align: left; }
   .cz-list th.t { left: 0; }
   .cz-list td.nm { position: sticky; left: 0; z-index: 2; background: var(--color-panel); font-weight: 500; }
-  .cz-list td.nm img { width: 1.7em; height: 1.7em; vertical-align: middle; margin: -.2em .3em -.2em 0; border-radius: 4px; }
+  .cz-list td.nm { vertical-align: middle; }
+  .cz-list td.nm .nmw { display: inline-flex; align-items: center; vertical-align: middle; }   /* the portraits centred on the row, as much space above as below */
+  .cz-list td.nm img { width: 1.7em; height: 1.7em; margin: -.2em .3em -.2em 0; border-radius: 4px; }
   .cz-list td.nm img.race { margin-left: 1.5px; }
   .cz-list td.nm img + img { margin-right: .55em; }
   .cz-list td.rk { color: var(--color-fg-muted); width: 1%; }
@@ -938,7 +941,7 @@ function table(g, raceTot, classTot, total) {
   $('czTable').tHead.innerHTML = `<tr><th class="t"${sortAttr('race')}><button type="button" data-sort="race">Race</button></th>`
     + cols.map((j) => `<th${sortAttr(j)}><button type="button" data-sort="${j}" style="color:${soft(CLASS_COLOR[CLASSES[j]])}">${CLASSES[j]}</button></th>`).join('')
     + `<th${sortAttr('all')}><button type="button" data-sort="all">All</button></th></tr>`;
-  $('czTable').tBodies[0].innerHTML = rows.map((i) => `<tr><td class="r${S.colRace === i ? ' picked' : ''}" data-race="${i}" tabindex="0" role="button">${raceImg(i)}${RACES[i]}</td>`
+  $('czTable').tBodies[0].innerHTML = rows.map((i) => `<tr><td class="r${S.colRace === i ? ' picked' : ''}" data-race="${i}" tabindex="0" role="button"><span class="nmw">${raceImg(i)}${RACES[i]}</span></td>`
     + cols.map((j) => {
       if (!EXISTS[j][i]) return '<td></td>';
       const v = val(j, i), n = g[j][i], [lo, hi] = ext[j] || [0, 0], t = hi > lo ? (v - lo) / (hi - lo) : 1;
@@ -1006,7 +1009,7 @@ function list(g, raceTot, classTot, total) {
   $('czList').tHead.innerHTML = '<tr>' + cols.map(([c, t]) => `<th class="${c === 'name' ? 't' : c === 'rk' ? 'rk' : ''}"${sortAttr(c)}${c === 'mv' ? ' data-tip="lmv"' : ''}><button type="button" data-sort="${c}">${t}</button></th>`).join('') + '</tr>';
   $('czList').tBodies[0].innerHTML = shown.length ? shown.map((d) => {
     return `<tr${d.n ? '' : ' class="dim"'}><td class="rk">${d.rk}</td>`
-      + `<td class="nm">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span> <span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></td>`
+      + `<td class="nm"><span class="nmw">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span>&nbsp;<span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></span></td>`
       + `<td${d.n ? '' : ' class="zero"'}>${fmt(d.n)}</td>`
       + `<td style="background:color-mix(in srgb, var(--accent) ${Math.round(4 + (maxAll ? d.all / maxAll : 0) * 36)}%, transparent)">${pctTxt(d.all)}</td>`
       + `<td>${pctTxt(d.cls)}</td><td>${pctTxt(d.race)}</td>`
