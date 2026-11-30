@@ -104,7 +104,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census
     (https://forever.raiderio.com/population: the characters Raider.IO tracks, levels 10-60). `census.json` is a hand-saved snapshot (`date`,
-    `counts[region or region|ruleset][class][race]`, `counts60` the same at level 60 only (the All / 60 Only switch in each box, each box on its own), `prev` the class and race counts of the copy taken 7 days earlier, from `census_history.json` (the green / red arrows on the class and race bars: change in share over those 7 days; the nearest copy 6 to 8 days back if that day was skipped, else Raider.IO's latest weekly count at least 7 days old; shown from 0.2 points, never under 1,000 characters), and `levels`: characters, level 60 and median level per key), refreshed by
+    `counts[region or region|ruleset][class][race]`, `counts60` the same at level 60 only (the page's one All / 60 Only switch, top right next to the filtered character count; the boxes' titles show only the filters picked), `prev` the class and race counts of the copy taken 7 days earlier, from `census_history.json` (the green / red arrows on the class and race bars: change in share over those 7 days; the nearest copy 6 to 8 days back if that day was skipped, else Raider.IO's latest weekly count at least 7 days old; shown from 0.2 points, never under 1,000 characters), and `levels`: characters, level 60 and median level per key), refreshed by
     hand in two steps: paste `census_snippet.js` into the browser console on forever.raiderio.com/population (150 requests, about
     2.5 minutes; it downloads `census-raiderio.json` with the data their page loads), then `py sync_census.py` (reads it from Downloads, `--dry` to
     preview) and rebuild. Their site refuses scripts (HTTP 403), so the fetching stays in the browser; nothing refreshes it
@@ -116,12 +116,12 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     list's 7-day change column (shown only when a refresh 6 to 8 days back has them); it feeds the arrows and the "Over Time" graph. The graph's
     points aren't in the page: `build.py` writes `web/census-history.json` (`census.history()`: every point of the last 90 days, one a
     week before that), published next to `census.html` and loaded once the page shows (Factions /
-    Classes / Races, Characters / Share, its own All / 60 Only switch, `graph60` in a link; time ranges 7D / 1M / 3M / 1Y / All, each
+    Classes / Races, Characters / Share; time ranges 7D / 1M / 3M / 1Y / All, each
     greyed out until the history is longer; zoom by scrolling over the graph (which never scrolls the page) or a pinch, then drag or use the scrollbar under it).
-    Under the race x class table, "All Race/Class Combinations" (folded at first, like the Sims page's "Sim Results by Build"; always the whole census, the region / ruleset / faction filters don't apply to it): one row per
+    Under the race x class table, "All Race/Class Combinations" (folded at first, like the Sims page's "Sim Results by Build"; always the whole census, the region / ruleset / faction filters don't apply to it, the All / 60 Only switch does): one row per
     race and class, ranked by characters, searchable and sortable, with % of all / class / race and the 7-day change in % of all. Framed like the Sims page (`experiment.CSS`); `build.py` writes
     `web/census.html`. Links pick filters: `/census?mage,eu,pvp,horde,60` (a class, a race slug such as `nightelf`, one or more regions (`us,eu`: their counts are added up),
-    one or more rulesets (`pvp,rppvp`, the same), a faction, `60` for level 60 only in every box, or `classes60` / `races60` / `factions60` / `table60` / `list60` / `graph60` for one box: each box has its own All / 60 Only switch)
+    one or more rulesets (`pvp,rppvp`, the same), a faction, `60` for level 60 only; the older per-box `classes60` / `races60` / `factions60` / `table60` / `list60` / `graph60` turn it on too)
   - `bg.jpg`: page background, embedded as base64 (`bg.orig.jpg` and `bg_source.png` are originals)
   - `art/`: logo/banner, fonts, cursors and favicon source files. `build.py` does
     not read these; they are already inlined in `template2.html` as data URIs.
