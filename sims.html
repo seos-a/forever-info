@@ -63,14 +63,18 @@ body{background:url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMC
 const raw = window.__DATA, cache = {}, calcs = {}, subs = [], TABS = ['dps', 'healing', 'tanks'];
 const params = Object.assign({}, window.__PARAMS);
 const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /sims#healing opens the Healing tab
-const VIEWS = ['specView', 'tSpecView', 'hCmpView'], viewOpen = () => VIEWS.some((k) => params[k]);
-// Each opened breakdown's history entry carries its own id; a reload (which keeps the entry's marker) starts clean.
-let skipPop = false, viewId = 0;
-if (history.state && history.state.view) history.replaceState(null, '', location.href);
+// The browser's Back and Forward step through the breakdowns opened (a DPS or tank spec, a healer, or one of their APM
+// views; picking another from the breadcrumb's menus counts too): each opened view is a history entry holding these
+// parameters, and the page's first entry the view it opened on (none), so Back from the first breakdown returns to all
+// specs and only then leaves the page.
+const VIEW_KEYS = ['specView', 'specBuild', 'specRace', 'tSpecView', 'tSpecBuild', 'tSpecRace', 'hCmpView', 'apmView', 'tApmView', 'hApmView'];
+const STEP_KEYS = ['specView', 'tSpecView', 'hCmpView', 'apmView', 'tApmView', 'hApmView', 'cmpMode', 'tCmpMode', 'hCmpMode'];   // a change to one of these is a step of its own
+const snap = () => { const o = {}; for (const k of VIEW_KEYS.concat(STEP_KEYS)) o[k] = params[k] || ''; return o; };
+history.replaceState({ sims: snap() }, '', location.href);   // a reload starts on the page's default view, as before
 addEventListener('popstate', (e) => {
-  if (skipPop) { skipPop = false; return; }
-  if (viewId && e.state && e.state.view === viewId) return;
-  if (viewOpen()) { Object.assign(params, { specView: '', specBuild: '', specRace: '', tSpecView: '', tSpecBuild: '', tSpecRace: '', hCmpView: '' }); redraw(); }
+  const v = e.state && e.state.sims;
+  Object.assign(params, v || Object.fromEntries(VIEW_KEYS.map((k) => [k, ''])));
+  redraw();
 });
 const run = (fn) => { try { fn(); } catch (e) { console.error(e); } };
 // the corner stamp names the Healing tab's own sim while that tab is open
@@ -93,13 +97,13 @@ window.dash = {
   loader() {},
   onData(fn) { subs.push(fn); run(fn); },
   params() { return params; },
-  // Opening a breakdown (a DPS or tank spec, a healer) adds a history entry, so the browser's Back closes it rather than
-  // leaving the page; closing it from the page (breadcrumb, role icon) uses that entry up again.
+  // Opening a breakdown, or another from its menus, adds a history entry (above); a change within one (its build, race,
+  // fight or view switch) updates the current entry, so Back goes to the previous breakdown, not the previous click.
   setParams(p) {
-    const was = viewOpen(); Object.assign(params, p); const now = viewOpen();
-    if (p.tab) history.replaceState(history.state, '', p.tab === 'dps' ? location.pathname + location.search : '#' + p.tab);
-    if (!was && now) history.pushState({ view: viewId = Date.now() }, '', location.href);
-    else if (was && !now && history.state && history.state.view === viewId) { skipPop = true; history.back(); }
+    const before = snap(); Object.assign(params, p); const after = snap();
+    const url = p.tab ? (p.tab === 'dps' ? location.pathname + location.search : '#' + p.tab) : location.href;
+    const step = STEP_KEYS.some((k) => before[k] !== after[k]);
+    if (step) history.pushState({ sims: after }, '', url); else history.replaceState({ sims: after }, '', url);
     redraw();
   },
   resetParams() { Object.keys(params).forEach((k) => delete params[k]); Object.assign(params, window.__PARAMS); redraw(); },
