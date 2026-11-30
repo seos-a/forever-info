@@ -1,6 +1,6 @@
 """Refresh the Population Census page's numbers (census.json) from Raider.IO's WoW Forever census, by hand.
 
-Step 1, in your browser: open https://forever.raider.io/population, open the console (F12 > Console), paste
+Step 1, in your browser: open https://forever.raiderio.com/population, open the console (F12 > Console), paste
 census_snippet.js and press Enter. It asks the page's own data address for each region and ruleset, about a second
 apart, at all levels and at level 60, each also for Alliance and Horde alone, and downloads census-raiderio.json.
 Step 2, from inside tc/:  py sync_census.py              (reads Downloads/census-raiderio.json)
@@ -146,7 +146,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     path = args[0] if args else os.path.join(os.path.expanduser('~'), 'Downloads', 'census-raiderio.json')
     if not os.path.exists(path):
-        sys.exit(f'{path} not found: run census_snippet.js on forever.raider.io/population first (see the top of this file).')
+        sys.exit(f'{path} not found: run census_snippet.js on forever.raiderio.com/population first (see the top of this file).')
     raw = json.load(open(path, encoding='utf-8'))
     # Raider.IO publishes hourly (at :15), but each address is cached on its own (some for over an hour), so one run
     # often mixes two snapshots: fine when they are close (an hour moves shares by hundredths of a point)

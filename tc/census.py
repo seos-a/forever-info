@@ -1,11 +1,11 @@
 """Builds the Population Census page (foreverinfo.io/census): who plays which race and class in WoW Forever, from
-Raider.IO's census (https://forever.raider.io/population: the characters Raider.IO tracks, levels 10 to 60).
+Raider.IO's census (https://forever.raiderio.com/population: the characters Raider.IO tracks, levels 10 to 60).
 
 census.html is the page (markup, style, script); census.json the numbers, by region and ruleset; census_history.json
 the counts over time, which history() thins into census-history.json, a file the page loads after it shows (the Over Time
 graph). It is framed like the
 Sims page: experiment.CSS (colours, fonts, the background along the top, the Home and Sims buttons and the corner stamp). Called by
-build.py, which adds the analytics snippet and the link-preview tags. To update the numbers, run census_snippet.js in the browser on forever.raider.io/population, then
+build.py, which adds the analytics snippet and the link-preview tags. To update the numbers, run census_snippet.js in the browser on forever.raiderio.com/population, then
 sync_census.py (it says how at its top), and rebuild."""
 import base64, json, os
 from datetime import date, timedelta

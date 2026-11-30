@@ -103,9 +103,9 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     `scripts/shape_race_targets.py` (README "Every race at 2 to 5 targets")
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census
-    (https://forever.raider.io/population: the characters Raider.IO tracks, levels 10-60). `census.json` is a hand-saved snapshot (`date`,
+    (https://forever.raiderio.com/population: the characters Raider.IO tracks, levels 10-60). `census.json` is a hand-saved snapshot (`date`,
     `counts[region or region|ruleset][class][race]`, `counts60` the same at level 60 only (the All / 60 Only switch in each box, each box on its own), `prev` the class and race counts of the copy taken 7 days earlier, from `census_history.json` (the green / red arrows on the class and race bars: change in share over those 7 days; the nearest copy 6 to 8 days back if that day was skipped, else Raider.IO's latest weekly count at least 7 days old; shown from 0.2 points, never under 1,000 characters), and `levels`: characters, level 60 and median level per key), refreshed by
-    hand in two steps: paste `census_snippet.js` into the browser console on forever.raider.io/population (150 requests, about
+    hand in two steps: paste `census_snippet.js` into the browser console on forever.raiderio.com/population (150 requests, about
     2.5 minutes; it downloads `census-raiderio.json` with the data their page loads), then `py sync_census.py` (reads it from Downloads, `--dry` to
     preview) and rebuild. Their site refuses scripts (HTTP 403), so the fetching stays in the browser; nothing refreshes it
     automatically. Refreshed daily (from Nov 23, 2026). `census_history.json` (written by `sync_census.py`, embedded in the page) keeps

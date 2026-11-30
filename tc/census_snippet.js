@@ -1,5 +1,5 @@
 // Population Census refresh, step 1 of 2 (step 2: py sync_census.py). Paste into the browser console (F12 > Console)
-// on https://forever.raider.io/population. It asks the page's own data address for each region and ruleset, at all
+// on https://forever.raiderio.com/population. It asks the page's own data address for each region and ruleset, at all
 // levels and at level 60, each also for Alliance and Horde alone (the weekly class history per faction), about a
 // second apart (about 2.5 minutes), and downloads census-raiderio.json. See sync_census.py.
 (async () => {
