@@ -1155,6 +1155,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:13px}
 .rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+/* phones: the race / spec tables a step smaller (iPhones have no Tahoma, so they show the wider Verdana), with tighter
+   cells, so more specs fit the screen and the numbers sit under the note's size */
+@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:9.5px}
+.rr .lx-matrix td,.hr .lx-matrix td{padding:3px 5px}.rr .lx-matrix th button,.hr .lx-matrix th button{padding:3px 5px}}   /* the portraits are 1.5em, so they shrink too */
 .rr-spec .s,.hr-spec .s{font-size:11.5px}
 .rr-spec .r,.hr-spec .r{font-size:11px}
 .lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:13px}
