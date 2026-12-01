@@ -13,6 +13,12 @@ import experiment
 
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+# the Census page's own sizes, after experiment.SKIN (which sets the Sims page's): a narrower page (1200px, the Sims page
+# 1600) with the box titles a step under the Sims page's (12px, not 13) and the class and race names 11px (were 12)
+CENSUS_SKIN = ('#dash-root{max-width:1200px}'
+               '.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:12px}'
+               '.cz .cz-rank{font-size:11px}')
+
 DAILY_DAYS = 90   # the page's history: every day for this many days back from the latest, then one point a week
 
 
@@ -60,7 +66,7 @@ def build(head_extra=''):
 <div id="dash-root">
 {page}
 </div>
-<style>{experiment.SKIN}</style>
+<style>{experiment.SKIN}{CENSUS_SKIN}</style>
 {experiment.SCROLL_JS}
 <div class="xp-stamp">Raider.IO Census<br>{MONTHS[m - 1]} {d} {y}</div>
 <a class="xp-quit xp-up" href="sims">Sims</a>
