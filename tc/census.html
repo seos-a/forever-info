@@ -115,7 +115,7 @@
   .cz-row .nm { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 10px; }
   .cz-row .nm img { width: 20px; height: 20px; border-radius: 3px; flex: none; }
   .cz-row .nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-  .cz-row .bar { display: flex; align-items: center; gap: 7px; height: 100%; min-width: 0; font-size: 11px; }   /* the share, arrow and count after the bar */
+  .cz-row .bar { display: flex; align-items: center; gap: 7px; height: 100%; min-width: 0; font-size: 10px; }   /* the share, arrow and count after the bar (10px, as the Sims bars' values) */
   .cz-row .bar > i { flex: none; height: 100%; border-radius: 3px; min-width: 2px; }
   .cz-row .p { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
   .cz-row .c { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
@@ -146,7 +146,7 @@
   .cz-balbar i { height: 100%; transition: width .25s; }
   .cz-balbar i.seg { box-shadow: inset -1px 0 #0009; }   /* one class's share of the picked faction */
   /* each class's share under its slice, white as the bars' own shares; hidden (fitSegs) where the slice is too narrow for it */
-  .cz-segl { grid-column: 2; display: flex; margin-top: -12px; color: #fff; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }   /* as the class bars' own shares (.cz-row .p) */
+  .cz-segl { grid-column: 2; display: flex; margin-top: -12px; color: #fff; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }   /* as the class bars' own shares (.cz-row .p) */
   .cz-segl span { flex: none; text-align: center; overflow: hidden; white-space: nowrap; padding: 0 2px; box-sizing: border-box; }
   .cz-segl span.cut { visibility: hidden; }
   .cz-balbar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #000c; transition: left .25s; }
