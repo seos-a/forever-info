@@ -167,9 +167,9 @@ SKIN = """
 .rr .lx-detail th,.hr .lx-detail th{vertical-align:bottom}
 .rr .lx-detail th button,.hr .lx-detail th button{white-space:normal;padding:3px 5px;min-width:5.5em}   /* two lines at most */
 .rr-card select,.hr-card select,.rr-card input[type=search],.hr-card input[type=search]{font-size:11px;padding:3px 6px}}
-.rr-spec .s,.hr-spec .s{font-size:11.5px}
-.rr-spec .r,.hr-spec .r{font-size:11px}
-.lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:13px}
+.rr-spec .s,.hr-spec .s{font-size:10.5px}
+.rr-spec .r,.hr-spec .r{font-size:10px}
+.lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:12px}
 .lx-wide .rr-spec .l,.lx-wide .hr-spec .l{font-size:11px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
 .rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:12px;font-weight:700}
