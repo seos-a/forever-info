@@ -487,21 +487,22 @@ function rank(el, items, sum, share, forceMax) {
   const shown = items.filter((d) => d.ok !== false).sort((a, b) => b.n - a.n);
   if (!shown.length || !sum) { el.innerHTML = '<p class="cz-empty">No characters for this pick.</p>'; el.onclick = null; return; }
   const maxPct = share && share.maxPct ? share.maxPct : Math.max(...shown.map((d) => pct(d.n, sum)));
-  const { step, max: firstMax } = axis(maxPct);
   el.classList.toggle('cz-hastop', shown.some((d) => d.top));
   el.classList.toggle('cz-hasmv', share ? share.mv : shown.some((d) => d.mv));   // more room for the bar's label when it names the top pick (a class, not an inline
   // style, so the phone widths' smaller room still applies)
   // Every chart runs the box's full width, so the Classes and Races boxes end on the same line whatever their scales.
-  // Where the longest bar would then leave too little room for its label (--lab, and --mvw for an arrow), the axis runs
-  // a step further (40% to 50%) instead of the chart getting narrower.
-  let axisMax = forceMax || firstMax, every = 1;
+  // The scale isn't rounded up to a gridline (15% on a 0-20% scale left a quarter of the box empty): the longest bar ends
+  // about 85% of the way across, or sooner where its label (--lab, and --mvw for an arrow) needs more room.
+  let axisMax = forceMax || Math.min(100, maxPct / .85), every = 1;
   const W = el.clientWidth;
   if (W && !forceMax) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, cs = getComputedStyle(el);
     const px = (v) => { v = (v || '').trim(); return v.endsWith('rem') ? parseFloat(v) * rem : parseFloat(v) || 0; };
     const room = W - px(cs.getPropertyValue('--name')), plotW = room - 1.2 * rem, lab = px(cs.getPropertyValue('--lab')) + px(cs.getPropertyValue('--mvw'));
-    while (axisMax < 100 && maxPct / axisMax * plotW + lab > room) axisMax += step;
+    axisMax = room > lab ? Math.min(100, Math.max(axisMax, maxPct * plotW / (room - lab))) : 100;
   }
+  // gridlines: a round step giving about four or five of them up to the scale's end (0 4 8 12 16% for a 15% top class)
+  const step = [1, 2, 4, 5, 10, 20, 25, 50].find((s) => axisMax / s <= 5) || 50;
   // a phone: when the labels would touch ("5%10%15%"), only every second (or fourth) is shown; every line stays
   if (W) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, nameW = parseFloat(getComputedStyle(el).getPropertyValue('--name')) || 0;
