@@ -712,20 +712,6 @@
     <div class="rr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
   </section>
 
-  <section class="rr-card" id="matrix" data-label="DPS by Race and Spec">
-    <div class="rr-cardhead">
-      <div class="rr-seg lx-metric" role="group" aria-label="Measure">
-        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="gapDps">DPS behind best</button>
-      </div>
-      <div class="rr-tools">
-        <div class="rr-seg lx-mtargets" data-p="matrixTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
-        <div class="rr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
-      </div>
-    </div>
-    <div class="rr-scroll"><table class="lx-matrix" data-source="matrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-metricnote"></p>
-  </section>
-
   <section class="rr-card lx-bestcard" id="best">
     <div class="rr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="rr-tools"><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
@@ -751,6 +737,20 @@
       <div class="rr-chart lx-lines" data-source="bySpec"></div>
     </section>
   </div>
+
+  <section class="rr-card" id="matrix" data-label="DPS by Race and Spec">
+    <div class="rr-cardhead">
+      <div class="rr-seg lx-metric" role="group" aria-label="Measure">
+        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="gapDps">DPS behind best</button>
+      </div>
+      <div class="rr-tools">
+        <div class="rr-seg lx-mtargets" data-p="matrixTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+        <div class="rr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
+      </div>
+    </div>
+    <div class="rr-scroll"><table class="lx-matrix" data-source="matrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <p class="rr-note lx-metricnote"></p>
+  </section>
 
   <section class="rr-card" id="detail" data-collapsed>
     <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build</h2>
@@ -813,19 +813,6 @@
     <p class="hr-note lx-sitfoot" hidden></p>
   </section>
 
-  <section class="hr-card" id="h-matrix" data-label="HPS by Race and Spec">
-    <div class="hr-cardhead">
-      <div class="hr-seg lx-metric" role="group" aria-label="Measure">
-        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="manaEnd">Mana left at end</button>
-      </div>
-      <div class="hr-tools">
-        <div class="hr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
-      </div>
-    </div>
-    <div class="hr-scroll"><table class="lx-matrix" data-source="healMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="hr-note lx-metricnote"></p>
-  </section>
-
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
     <div class="hr-cardhead"><h2>Top Race for Each Healer</h2>
       <div class="hr-tools"><div class="hr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
@@ -851,6 +838,19 @@
       <div class="hr-chart lx-lines" data-source="healSummary"></div>
     </section>
   </div>
+
+  <section class="hr-card" id="h-matrix" data-label="HPS by Race and Spec">
+    <div class="hr-cardhead">
+      <div class="hr-seg lx-metric" role="group" aria-label="Measure">
+        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="manaEnd">Mana left at end</button>
+      </div>
+      <div class="hr-tools">
+        <div class="hr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
+      </div>
+    </div>
+    <div class="hr-scroll"><table class="lx-matrix" data-source="healMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <p class="hr-note lx-metricnote"></p>
+  </section>
 
   <section class="hr-card" id="h-detail" data-collapsed>
     <div class="hr-cardhead"><h2 class="lx-dethead">Sim Results by Fight</h2>
@@ -910,19 +910,6 @@
     <div class="rr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
   </section>
 
-  <section class="rr-card" id="t-matrix" data-label="Tank Results by Race and Spec">
-    <div class="rr-cardhead">
-      <div class="rr-seg lx-metric" role="group" aria-label="Measure">
-        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="gapDps">Behind best</button>
-      </div>
-      <div class="rr-tools">
-        <div class="rr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
-      </div>
-    </div>
-    <div class="rr-scroll"><table class="lx-matrix" data-source="tankMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-metricnote"></p>
-  </section>
-
   <section class="rr-card lx-bestcard lx-wide" id="t-best">
     <div class="rr-cardhead"><h2>Top Race for Each Tank</h2>
       <div class="rr-tools"><div class="rr-seg lx-measure" data-p="bestMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
@@ -948,6 +935,19 @@
       <div class="rr-chart lx-lines" data-source="tankBySpec"></div>
     </section>
   </div>
+
+  <section class="rr-card" id="t-matrix" data-label="Tank Results by Race and Spec">
+    <div class="rr-cardhead">
+      <div class="rr-seg lx-metric" role="group" aria-label="Measure">
+        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="gapDps">Behind best</button>
+      </div>
+      <div class="rr-tools">
+        <div class="rr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
+      </div>
+    </div>
+    <div class="rr-scroll"><table class="lx-matrix" data-source="tankMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <p class="rr-note lx-metricnote"></p>
+  </section>
 
   <section class="rr-card" id="t-detail" data-collapsed>
     <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build</h2>
