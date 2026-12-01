@@ -2562,6 +2562,16 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
   split.addEventListener('dblclick', () => { left.style.flex = ''; queueDraw(); });
   let lastW = 0;
   new ResizeObserver(() => { if (row.clientWidth !== lastW) { lastW = row.clientWidth; left.style.flex = ''; queueDraw(); } }).observe(row);
+  // Any chart drawn while its box had no width (a hidden tab, a page restored from the browser's history) falls back to
+  // 280 px, the phone layout, and its picture is then stretched to the box (giant "Survival", "BM"...): redraw whenever a
+  // chart's box is not the width its picture was drawn for.
+  const drawnFor = new ResizeObserver((es) => {
+    for (const e of es) {
+      const w = e.target.clientWidth, s = e.target.querySelector(':scope > svg');
+      if (w && s && s.viewBox.baseVal && s.viewBox.baseVal.width && Math.abs(s.viewBox.baseVal.width - Math.max(280, w)) > 1) { queueDraw(); return; }
+    }
+  });
+  ROOT.querySelectorAll('.rr-chart, .hr-chart').forEach((b) => drawnFor.observe(b));
 }
 const named = document.getElementById(location.hash.slice(1));
 if (named) setTimeout(() => named.scrollIntoView(), 0);
@@ -4127,6 +4137,16 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
   split.addEventListener('dblclick', () => { left.style.flex = ''; queueDraw(); });
   let lastW = 0;
   new ResizeObserver(() => { if (row.clientWidth !== lastW) { lastW = row.clientWidth; left.style.flex = ''; queueDraw(); } }).observe(row);
+  // Any chart drawn while its box had no width (a hidden tab, a page restored from the browser's history) falls back to
+  // 280 px, the phone layout, and its picture is then stretched to the box (giant "Survival", "BM"...): redraw whenever a
+  // chart's box is not the width its picture was drawn for.
+  const drawnFor = new ResizeObserver((es) => {
+    for (const e of es) {
+      const w = e.target.clientWidth, s = e.target.querySelector(':scope > svg');
+      if (w && s && s.viewBox.baseVal && s.viewBox.baseVal.width && Math.abs(s.viewBox.baseVal.width - Math.max(280, w)) > 1) { queueDraw(); return; }
+    }
+  });
+  ROOT.querySelectorAll('.rr-chart, .hr-chart').forEach((b) => drawnFor.observe(b));
 }
 const named = document.getElementById(location.hash.slice(1));
 if (named) setTimeout(() => named.scrollIntoView(), 0);
