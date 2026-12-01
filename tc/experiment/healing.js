@@ -716,7 +716,8 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
-  const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]);
+  // the scale ends on its last labelled gridline (the longest bar inside it), not just past the last label
+  const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]).nice(5);
   svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
