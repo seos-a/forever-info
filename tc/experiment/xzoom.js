@@ -75,8 +75,9 @@ window.rankNames = (names) => {
 };
 // A ranking chart's scale: it ends on a labelled gridline (the longest bar inside it) and is as wide as it can be while
 // each bar's value and portrait (tail(d) px after the bar) still fit, so the top bars' values may pass the last line.
+// The last gridline stays far enough in for its label ("1,500", centred on it) to fit too.
 window.rankScale = (items, hi, ml, W, tail, ticks) => {
   const end = d3.scaleLinear().domain([0, Math.max(...items.map(hi))]).nice(ticks).domain()[1] || 1;
-  const k = Math.min((W - 2 - ml) / end, ...items.map((d) => (hi(d) > 0 ? (W - 2 - ml - tail(d)) / hi(d) : Infinity)));
+  const k = Math.min((W - 4 - ml - 3.5 * String(d3.format(',')(end)).length) / end, ...items.map((d) => (hi(d) > 0 ? (W - 2 - ml - tail(d)) / hi(d) : Infinity)));
   return d3.scaleLinear([0, end], [ml, ml + end * k]);
 };
