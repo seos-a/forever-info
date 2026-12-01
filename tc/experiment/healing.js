@@ -701,9 +701,9 @@ const pickHealer = (c, scroll = true) => { unfold('#h-healer'); setP({ lineCls: 
 function drawSpecCompare(p, items, up, unit, onPick) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
-  $('.lx-specnote').textContent = items.length > 1 ? (up
-    ? `Each healer with its best race${items.some((d) => d.builds > 1) ? ' on its best build' : ''}. The solid bar is the weakest race; the lighter end is what the best race adds. Hover for the numbers, click to open the healer below.`
-    : `Each healer with its best race${items.some((d) => d.builds > 1) ? ' on its best build' : ''}; lower is better. The solid bar is the best race; the lighter end is the extra the weakest race takes. Hover for the numbers, click to open the healer below.`) : '';
+  const hint = touchScreen() ? 'Tap a healer to open it below.' : 'Hover for the numbers, click to open the healer below.';
+  $('.lx-specnote').textContent = items.length > 1 ? `${up ? 'Solid bar: weakest race; the lighter end is what the best race adds.'
+    : 'Lower is better. Solid bar: best race; the lighter end is the extra the weakest race takes.'} ${hint}` : '';
   if (!items.length) return;
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
@@ -711,24 +711,26 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  probe.attr('class', 'val'); for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; } probe.attr('class', 'lab');   // no race name after the portrait, so not its gap either
-  const ml = iz + 8 + Math.max(...items.map((d) => textW(d.name))) + 12;
-  const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
+  // A phone: the healer's spec alone when that tells them apart (else "Resto Druid") and tighter gaps, as the DPS chart.
+  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
+  probe.attr('class', 'val'); for (const d of items) d.vw = textW(fmt(d.top)); probe.attr('class', 'lab');   // no race name after the portrait
+  const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
-  // the scale ends on its last labelled gridline (the longest bar inside it), not just past the last label
-  const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]).nice(5);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
-  svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
+  // the scale ends on a labelled gridline (the longest bar inside it); the top bars' values may run past it
+  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + sp + iz, narrow ? 3 : 5);
+  svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
+  svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text((d) => d.name);
+  g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
-  const ex = (d) => x(hi(d)) + 8;
+  const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text((d) => fmt(d.top));
-  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
+  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  g.append('rect').attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
   // Hover a row for its numbers; click it to show that healer in the boxes below.
   const tip = el('div', 'hr-tip');
@@ -1004,7 +1006,7 @@ function draw() {
     // The card's title: a breadcrumb while a healer's breakdown is open (drawHealBreakdown), plain again when none is.
     const h2 = $('.lx-cmptitle');
     if (h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
-    $('.lx-specnote').textContent = rows.length ? 'Hover for spec info, click for ability breakdown.' : '';
+    $('.lx-specnote').textContent = rows.length ? (touchScreen() ? 'Tap a healer for its ability breakdown.' : 'Hover for spec info, click for ability breakdown.') : '';
     // As tall as the longest spell breakdown needs, or as tall as the box was dragged, so opening one doesn't move the page.
     const SP = rrData(dash.data('healSpells')), spellRows = SP.status === 'ok' ? SP.data : [];
     const most = Math.max(0, ...spellRows.map((r) => (typeof r.spells === 'string' ? JSON.parse(r.spells) : r.spells).length));

@@ -2249,12 +2249,11 @@ let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the 
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
-  $('.lx-specnote').textContent = note || (items.length > 1 ? (up
-    ? 'Solid bar is the weakest race. Hover for spec info, click for ability breakdown.'
-    : 'Lower is better. Solid bar is the best race. Hover for spec info, click for ability breakdown.') : '');
+  const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
+  $('.lx-specnote').textContent = note || (items.length > 1 ? `${up ? 'Solid bar: weakest race.' : 'Lower is better. Solid bar: best race.'} ${hint}` : '');
   if (!items.length) return;
   // 2 to 5 targets: some presets ignore extra targets, so their AoE was added by hand (the harness's pack play)
-  if (+p.specTargets > 1 && $('.lx-targets')) $('.lx-specnote').append(' Some sims did not account for multiple targets; this was manually patched in.');
+  if (+p.specTargets > 1 && $('.lx-targets')) $('.lx-specnote').append(' Some sims’ AoE was added by hand.');
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
   // Rows are 18 px bars with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
@@ -2270,25 +2269,26 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name)
-  probe.attr('class', 'val'); for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; } probe.attr('class', 'lab');   // nothing after the portrait (rn), so not its gap either
-  const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
-  const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
+  // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
+  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
+  probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab');   // no race name after the portrait
+  const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
-  // the scale ends on its last labelled gridline (the longest bar inside it), not just past the last label
-  const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]).nice(narrow ? 3 : 5);
+  // the scale ends on a labelled gridline (the longest bar inside it); the top bars' values may run past it
+  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + sp + iz, narrow ? 3 : 5);
   svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
+  g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
-  const ex = (d) => x(hi(d)) + 8;
-  g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text((d) => fmt(d.top));
-  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
+  const ex = (d) => x(hi(d)) + ig;
+  g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
+  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  g.append('rect').attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--rr-horde)' : 'var(--rr-alliance)'));
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
@@ -2468,7 +2468,7 @@ function draw() {
       for (const r of SCOPED) if (r.scope === 'All' && r.spec === view.key && (!r.measure || r.measure === p.measure) && (sp.fight === 'all' || String(r.fight) === sp.fight)) bs.set(r.build, Math.max(bs.get(r.build) ?? -Infinity, HIGHER(p) ? VAL(r) : -VAL(r)));
       view.builds = [...bs].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     }
-    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => dash.setParams(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Each spec's best race on its best build at ${sp.targets} targets. Hover for DPS at every target count, click a spec for its ability breakdown.`);
+    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => dash.setParams(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Best race and build at ${sp.targets} targets. ${touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for every target count, click for the ability breakdown.'}`);
     // The card's title (apm.js names it, in dataset.base): a breadcrumb while a spec's breakdown is open (drawBreakdown),
     // plain again when none is, and left alone in the APM view, which shows its own.
     const h2 = $('.lx-cmptitle');
@@ -3801,9 +3801,8 @@ let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the 
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
-  $('.lx-specnote').textContent = note || (items.length > 1 ? (up
-    ? 'Solid bar is the weakest race. Hover for spec info, click for ability breakdown.'
-    : `${p.measure === 'tmi' ? 'How spiky a tank’s incoming damage is. ' : ''}Lower is better. Solid bar is the best race. Hover for spec info, click for ability breakdown.`) : '');
+  const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
+  $('.lx-specnote').textContent = note || (items.length > 1 ? `${up ? 'Solid bar: weakest race.' : `${p.measure === 'tmi' ? 'How spiky a tank’s incoming damage is. ' : ''}Lower is better. Solid bar: best race.`} ${hint}` : '');
   if (!items.length) return;
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
@@ -3820,25 +3819,26 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.name) : d.name)
-  probe.attr('class', 'val'); for (const d of items) { d.vw = textW(fmt(d.top)); d.rw = -6; } probe.attr('class', 'lab');   // nothing after the portrait (rn), so not its gap either
-  const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
-  const mr = 8 + Math.max(...items.map((d) => d.vw + 6 + iz + 6 + d.rw)) + 4;
+  // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
+  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
+  probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab');   // no race name after the portrait
+  const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
-  // the scale ends on its last labelled gridline (the longest bar inside it), not just past the last label
-  const x = d3.scaleLinear([0, Math.max(...items.map(hi))], [ml, W - mr]).nice(narrow ? 3 : 5);
+  // the scale ends on a labelled gridline (the longest bar inside it); the top bars' values may run past it
+  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + sp + iz, narrow ? 3 : 5);
   svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[TANK_ICON[d.icon] || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
+  g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
-  const ex = (d) => x(hi(d)) + 8;
-  g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text((d) => fmt(d.top));
-  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('rect').attr('x', (d) => ex(d) + d.vw + 6).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
+  const ex = (d) => x(hi(d)) + ig;
+  g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
+  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  g.append('rect').attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
     .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--rr-horde)' : 'var(--rr-alliance)'));
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
@@ -4033,7 +4033,7 @@ function draw() {
       for (const r of SCOPED) if (r.scope === 'All' && r.spec === view.key && (!r.measure || r.measure === p.measure) && (sp.fight === 'all' || String(r.fight) === sp.fight)) bs.set(r.build, Math.max(bs.get(r.build) ?? -Infinity, HIGHER(p) ? VAL(r) : -VAL(r)));
       view.builds = [...bs].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     }
-    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => setP(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Each spec's best race on its best build at ${sp.targets} targets. The extra mobs deal no damage, so they change threat but hardly damage taken. Hover for every target count, click a spec for its ability breakdown.`);
+    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => setP(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Best race and build at ${sp.targets} targets. The extra mobs deal no damage, so mostly threat changes. ${touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for every target count, click for the ability breakdown.'}`);
     // The card's title (apm.js names it, in dataset.base): a breadcrumb while a spec's breakdown is open (drawBreakdown),
     // plain again when none is, and left alone in the APM view, which shows its own.
     const h2 = $('.lx-cmptitle');

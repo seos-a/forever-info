@@ -64,3 +64,19 @@ window.shortSpec = (n) => n.replace(/^Protection /, 'Prot ').replace(/^Restorati
   .replace(/^Marksmanship /, 'MM ').replace(/^Enhancement /, 'Enh ').replace(/^Assassination /, 'Assassin ').replace(/^Demonology /, 'Demo ')
   .replace(/^Destruction /, 'Destro ').replace(/^Affliction /, 'Affli ').replace(/^Elemental /, 'Ele ').replace(/^Retribution /, 'Ret ').replace(/^Subtlety /, 'Sub ');
 window.narrowChart = (W) => W < 560;
+// A touch screen has no hover, so the charts' notes say "tap" and leave out what hovering shows.
+window.touchScreen = () => matchMedia('(hover: none)').matches;
+// A ranking chart's spec names on a phone: the spec alone ("Survival", "Fury") when no two rows would then read the
+// same, since the icon and class colour already say the class; else shortSpec's "Prot Warrior".
+const CLASS_WORD = / (Warrior|Paladin|Hunter|Rogue|Priest|Shaman|Mage|Warlock|Druid)$/;
+window.rankNames = (names) => {
+  const short = names.map(shortSpec), bare = short.map((n) => n.replace(CLASS_WORD, ''));
+  return new Set(bare).size === bare.length ? bare : short;
+};
+// A ranking chart's scale: it ends on a labelled gridline (the longest bar inside it) and is as wide as it can be while
+// each bar's value and portrait (tail(d) px after the bar) still fit, so the top bars' values may pass the last line.
+window.rankScale = (items, hi, ml, W, tail, ticks) => {
+  const end = d3.scaleLinear().domain([0, Math.max(...items.map(hi))]).nice(ticks).domain()[1] || 1;
+  const k = Math.min((W - 2 - ml) / end, ...items.map((d) => (hi(d) > 0 ? (W - 2 - ml - tail(d)) / hi(d) : Infinity)));
+  return d3.scaleLinear([0, end], [ml, ml + end * k]);
+};
