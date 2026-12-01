@@ -1132,9 +1132,12 @@ draw();
 .rr-seg button,.hr-seg button,.cz-seg button{background:linear-gradient(180deg,#38373a 0%,#2f2f31 45%,#28282a 100%);color:#8e8e8e;font-weight:700;
   border-right:1px solid #000;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #5c5a58,inset 0 -1px 0 #1a1a1a}
 .rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
-.rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
-  box-shadow:inset 0 0 0 1px #000,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
-.rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+/* compact: 10px on 14px lines (was 11 on 16, 8px sides) */
+.rr-seg button,.hr-seg button,.cz-seg button{font-size:10px;line-height:14px;padding:1px 6px}
+/* the picked one lit: a brighter red with a thin gold rim inside (in place of the black ring, which read as a border) */
+.rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:linear-gradient(180deg,#c0231a,#a3180f 55%,#86110b);color:var(--gold-text);
+  box-shadow:inset 0 0 0 1px #e6b540,inset 0 0 4px #ffd10055;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
+.rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:linear-gradient(180deg,#d02a20,#b31d15 55%,#951410);color:var(--gold-hi)}
 .rr-reset,.hr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
