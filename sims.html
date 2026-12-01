@@ -1055,7 +1055,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   <div class="rr-grid2" id="t-spec">
     <section class="rr-card">
       <div class="rr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
-        <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div><div class="rr-seg lx-measure" data-p="gainMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div></div>
+        <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div><div class="rr-seg lx-measure" data-p="gainMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps" title="Damage per second">DPS</button><button type="button" data-v="tps" title="Threat per second">TPS</button><button type="button" data-v="dtps" title="Damage taken per second">DTPS</button><button type="button" data-v="tmi" title="Spikes: the worst bursts against the tank's health (TMI)">TMI</button></div></div>
       </div>
       <p class="rr-note">How much each race improves the chosen measure over the same builds with no race at all, stat differences included. For damage taken and spikes, a drop counts as a gain.</p>
       <div class="rr-chart lx-gains" data-source="tankBySpec"></div>
@@ -1063,7 +1063,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     </section>
     <section class="rr-card">
       <div class="rr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
-        <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-measure" data-p="lineMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div></div>
+        <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-measure" data-p="lineMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps" title="Damage per second">DPS</button><button type="button" data-v="tps" title="Threat per second">TPS</button><button type="button" data-v="dtps" title="Damage taken per second">DTPS</button><button type="button" data-v="tmi" title="Spikes: the worst bursts against the tank's health (TMI)">TMI</button></div></div>
       </div>
       <p class="rr-note">How close each race comes to the top race (100%) at each fight length, averaged across this spec's builds.</p>
       <div class="rr-legend lx-legend"></div>
@@ -1140,6 +1140,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
 /* compact: 10px on 14px lines (was 11 on 16, 8px sides) */
 .rr-seg button,.hr-seg button,.cz-seg button{font-size:10px;line-height:14px;padding:1px 6px}
+/* the Tanks tab's two side-by-side boxes: three switch groups each (targets, fight length, measure, the measure as DPS /
+   TPS / DTPS / TMI), a step smaller so they share the title's line */
+[data-tab-panel="tanks"] .rr-grid2 .rr-tools{gap:4px}
+[data-tab-panel="tanks"] .rr-grid2 .rr-seg button{font-size:9px;padding:1px 3px}
 /* the picked one: the site's red, with a faint gold rim inside (in place of the black ring, which read as a border) */
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
   box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
@@ -4142,26 +4146,38 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
 </script>
 <script>
 (() => {
-// The race-by-spec tables' size: each table's cell spacing (not its text, which page.html keeps at one size) is as big as its box's width allows without a sideways
-// scrollbar (1.2 times at most, so the narrow Tanks and Healing tables don't get huge, and down to half where the box is too narrow for every spec), and follow the window as it
-// changes. The size is a CSS variable (--mz) on the table's box, so it stays through the table's redraws.
+// The race-by-spec tables' size: each table's cell spacing is as big as its box's width allows without a sideways
+// scrollbar (1.2 times at most, so the narrow Tanks and Healing tables don't get huge, down to half), and where even
+// half spacing is too wide (the DPS table's 21 specs on a 1200px page) its text steps down too, half a pixel at a time
+// to 9px at the least. It follows the window as it changes and the table as it is redrawn. The spacing is a CSS
+// variable (--mz) on the table's box, the text size the table's own font-size, so both stay through the redraws.
 document.querySelectorAll('.lx-matrix').forEach((table) => {
   const card = table.closest('section'), wrap = table.parentElement;
-  const scale = () => parseFloat(card.style.getPropertyValue('--mz')) || 1;
-  // The table's width grows with the size, so the biggest size that fits is the box's width over the table's own width
-  // at size 1 (measured at its natural width: it is otherwise stretched to fill the box).
-  const apply = () => {
-    if (!wrap.clientWidth) return; // its tab is hidden
+  // the table at its natural width (it is otherwise stretched to fill the box) fits the box
+  const fits = () => {
     const prev = table.style.width;
     table.style.width = 'max-content';
-    const w = table.offsetWidth / scale();
+    const ok = table.offsetWidth <= wrap.clientWidth - 2;
     table.style.width = prev;
-    if (!w) return;
-    const v = Math.max(0.5, Math.min(1.2, Math.floor(((wrap.clientWidth - 2) / w) * 100) / 100));
-    if (Math.abs(v - scale()) > 0.005) card.style.setProperty('--mz', String(v));
+    return ok;
   };
-  new ResizeObserver(apply).observe(wrap);
-  new ResizeObserver(apply).observe(table);
+  const apply = () => {
+    if (!wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return; // its tab is hidden, or no data yet
+    table.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(table).fontSize) || 11;
+    // the biggest text first, then the widest spacing that fits at that size
+    for (let f = base; f >= Math.min(base, 9) - 1e-9; f -= 0.5) {
+      table.style.fontSize = f === base ? '' : f + 'px';
+      for (let v = 1.2; v >= 0.5 - 1e-9; v -= 0.05) {
+        card.style.setProperty('--mz', v.toFixed(2));
+        if (fits()) return;
+      }
+    }
+  };
+  let lastW = -1;
+  new ResizeObserver(() => { if (wrap.clientWidth !== lastW) { lastW = wrap.clientWidth; apply(); } }).observe(wrap);
+  // a redraw (another target count, fight length or measure; a sort) can change the columns
+  new MutationObserver(apply).observe(table, { childList: true, subtree: true, characterData: true });
 });
 
 })();
