@@ -1159,6 +1159,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
    cells, so more specs fit the screen and the numbers sit under the note's size */
 @media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:9.5px}
 .rr .lx-matrix td,.hr .lx-matrix td{padding:3px 5px}.rr .lx-matrix th button,.hr .lx-matrix th button{padding:3px 5px}}   /* the portraits are 1.5em, so they shrink too */
+/* phones: the Sim Results by Build table the same (its long headers, "Gain over no racials", may wrap), and the filters
+   above the tables a step smaller */
+@media (max-width:600px){.rr .lx-detail,.hr .lx-detail{font-size:9.5px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-detail td,.hr .lx-detail td{padding:3px 5px}
+.rr .lx-detail th,.hr .lx-detail th{vertical-align:bottom}
+.rr .lx-detail th button,.hr .lx-detail th button{white-space:normal;padding:3px 5px;min-width:5.5em}   /* two lines at most */
+.rr-card select,.hr-card select,.rr-card input[type=search],.hr-card input[type=search]{font-size:11px;padding:3px 6px}}
 .rr-spec .s,.hr-spec .s{font-size:11.5px}
 .rr-spec .r,.hr-spec .r{font-size:11px}
 .lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:13px}
