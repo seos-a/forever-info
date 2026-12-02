@@ -324,6 +324,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-tip .h { font-weight: 700; font-size: 12px; line-height: 1.35; margin: 0 0 2px; }
   .cz-tip .h:only-child { margin: 0; font-size: 11px; }   /* a name alone (the filter icons): */
   .cz-tip:has(> .h:only-child) { min-width: 0; padding: 3px 8px; white-space: nowrap; }   /* a small box around just the name */
+  .cz-tip .d { max-width: 220px; color: #ffd100; }   /* a measure's explanation (the table's switch), WoW's yellow tooltip text */
   .cz-tip .row { display: flex; gap: .5rem; padding: 0; }
   .cz-tip .row > span { color: #fff; }
   .cz-tip .row b { margin-left: auto; padding-left: 1rem; font-weight: 400; color: #ffd100; }
@@ -450,7 +451,7 @@ const soft = (c) => `color-mix(in srgb, ${c} 85%, var(--color-fg))`;
 const FAC_COLOR = { Alliance: 'var(--al)', Horde: 'var(--ho)' }, FAC_TEXT = { Alliance: '#74a9ff', Horde: '#ff6d5f' };
 const REGIONS = [['all', 'All regions'], ['us', 'Americas'], ['eu', 'Europe'], ['kr', 'Korea'], ['tw', 'Taiwan']];
 const RULES = [['', 'All rulesets', 'all'], ['Normal', 'Normal', 'normal'], ['PvP', 'PvP', 'pvp'], ['Roleplay', 'RP', 'rp'], ['Roleplay PvP', 'RP-PvP', 'rppvp']];
-// the table's measures, each with the line under the table explaining it (as the Sims page's tables)
+// the table's measures, each explained in its button's tooltip
 const METRICS = [['col', '% of class', 'Each class adds up to 100%: how each class splits across the races.'],
   ['row', '% of race', 'Each race adds up to 100%: how each race splits across the classes.'],
   ['all', '% of all', "Each race and class's share of every character counted."],
@@ -520,8 +521,10 @@ const grid = (lv) => counts(lv).map((row) => row.map((n, i) => raceOn(i) ? n : 0
 const EXISTS = CLASSES.map((_, j) => RACES.map((_, i) => C.counts.all[j][i] > 0));
 const argmax = (a) => a.reduce((b, v, i) => v > a[b] ? i : b, 0);
 
+// an item's optional third field explains it in the button's tooltip (the table's measures)
 function segs(el, items, cur, onPick, disabled = () => false) {
-  el.innerHTML = items.map(([v, label]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}"${disabled(v) ? ' disabled' : ''}>${label}</button>`).join('');
+  items.forEach(([v, label, about]) => { if (about) tips['seg-' + v] = `<div class="h">${label}</div><div class="d">${about}</div>`; });
+  el.innerHTML = items.map(([v, label, about]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}"${about ? ` data-tip="seg-${v}"` : ''}${disabled(v) ? ' disabled' : ''}>${label}</button>`).join('');
   el.onclick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) onPick(b.dataset.v); };
 }
 
@@ -1056,7 +1059,7 @@ function table(g, raceTot, classTot, total) {
     if (v.length) { best[j] = Math.max(...v); ext[j] = [Math.min(...v), Math.max(...v)]; }
   }
   const sortAttr = (k) => S.sort === k ? ` aria-sort="${S.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
-  $('czMetricNote').textContent = METRICS.find((m) => m[0] === S.metric)[2] + " A gold edge marks each class's highest. Click a class to sort by it, or a race to order the classes by it.";
+  $('czMetricNote').textContent = "A gold edge marks each class's highest. Click a class to sort by it, or a race to order the classes by it.";
   $('czTable').tHead.innerHTML = `<tr><th class="t"${sortAttr('race')}><button type="button" data-sort="race">Race</button></th>`
     + cols.map((j) => `<th${sortAttr(j)}><button type="button" data-sort="${j}" style="color:${soft(CLASS_COLOR[CLASSES[j]])}">${CLASSES[j]}</button></th>`).join('')
     + `<th${sortAttr('all')}><button type="button" data-sort="all">All</button></th></tr>`;
