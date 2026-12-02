@@ -56,3 +56,22 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
   });
   new MutationObserver(show).observe(table, { childList: true, subtree: true, characterData: true });
 });
+
+// Hovering a value: the cell framed, its row and column a shade lighter, and its race and spec heading lit, so it is
+// plain which race and spec a number belongs to.
+document.querySelectorAll('.lx-matrix').forEach((table) => {
+  const clear = () => table.querySelectorAll('.lx-hcell, .lx-hline, .lx-hlab').forEach((c) => c.classList.remove('lx-hcell', 'lx-hline', 'lx-hlab'));
+  table.addEventListener('mouseover', (e) => {
+    const td = e.target.closest('td');
+    clear();
+    if (!td || td.cellIndex === 0 || !table.tBodies[0].contains(td)) return;
+    const i = td.cellIndex, tr = td.parentElement;
+    for (const c of tr.cells) if (c.cellIndex > 0) c.classList.add('lx-hline');
+    for (const r of table.tBodies[0].rows) if (r.cells[i]) r.cells[i].classList.add('lx-hline');
+    td.classList.add('lx-hcell');
+    tr.cells[0].classList.add('lx-hlab');
+    const th = table.tHead.rows[0] && table.tHead.rows[0].cells[i];
+    if (th) th.classList.add('lx-hlab');
+  });
+  table.addEventListener('mouseleave', clear);
+});

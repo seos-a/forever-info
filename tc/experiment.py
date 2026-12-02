@@ -174,7 +174,9 @@ SKIN = """
 .rr-spec .s,.hr-spec .s{font-size:10.5px}
 .rr-spec .r,.hr-spec .r{font-size:10px}
 .rr-spec,.hr-spec{height:auto;min-height:2.9rem;padding-top:4px;padding-bottom:4px}
-.lx-matrix td:not(:first-child):not(.na){cursor:pointer}.lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
+.lx-matrix td:not(:first-child):not(.na){cursor:pointer}
+.lx-matrix td.lx-hline{filter:brightness(1.3)}.lx-matrix td.lx-hcell{filter:brightness(1.6);outline:1px solid #ffffffa0;outline-offset:-1px}.lx-matrix td.lx-hlab{background:#ffffff1a;color:#fff}.lx-matrix th.lx-hlab{background:#ffffff1a}.lx-matrix th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}
+.lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
 .rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
 .rr-spec .pic,.hr-spec .pic{margin-bottom:4px}.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon,.hr-spec .pic .rr-ricon{bottom:-4px}
