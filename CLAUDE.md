@@ -64,7 +64,10 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `.../spellbook/...`), which hold every build's tooltips, and marks each change a buff, nerf or other change as a
       best guess from the numbers. It also keeps `version.json` (beta version, build and the date it appeared, shown
       bottom left like WoW's login screen) in step with Blizzard's patch server. `--dry` previews;
-      `--rebuild --date=YYYY-MM-DD` rebuilds the whole history (the date is the latest build's, which Wowhead doesn't list).
+      `--rebuild --date=YYYY-MM-DD` rebuilds the history (the date is the latest build's, which Wowhead doesn't list) as far back
+      as Wowhead still has builds (only its last four or so, from the oldest one an update of ours ends on); older updates are
+      kept as recorded. Builds released the same day are one update (`merged` lists the day's earlier builds, whose old
+      `/changes?<class>:<build>` links still open it).
       Its "Needs a look" scan flags changes that look like data errors (a number changing 3x or more, every rank suddenly
       showing the same number, values becoming 0, leftover formulas, removals); the daily job puts that list at the top
       of the pull request. Wowhead's data is sometimes wrong (Thick Hide, Oct 8: 180 armor per level at every rank, in

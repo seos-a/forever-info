@@ -2,7 +2,8 @@
 
 Run from inside tc/ (needs internet):
     py changelog.py              add the newest beta build's changes, if it isn't recorded yet (what the daily job does)
-    py changelog.py --rebuild    rebuild the whole history, one update per day with a beta build
+    py changelog.py --rebuild    rebuild the history, one update per day with a beta build: as far back as Wowhead
+                                 still has builds (its last few); older updates are kept as recorded
     py changelog.py --dry        just print what it would record (works with --rebuild too)
     --date=YYYY-MM-DD            with --rebuild: the latest build's date (Wowhead only dates the older builds)
 
@@ -480,11 +481,20 @@ def main():
     today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
     known = {u['build']: u for u in log['updates']}
     if rebuild:
-        # the oldest build Wowhead has is the starting point; every later day with a build is one update (builds
-        # released the same day are one update, the day's last build compared with the build before the first)
+        # Wowhead keeps only its last few builds, so the starting point is the oldest one it has that an update of ours
+        # ends on; the updates up to it are kept as recorded (no longer re-diffable). Every later day with a build is one
+        # update (builds released the same day are one update, the day's last build compared with the build before the first)
+        ends = {int(u['build']) for u in log['updates'] if u.get('source') != 'client'}
+        start = next((b for b, _, _ in old if b in ends), None) if log['updates'] else old[0][0]
+        if start is None:
+            print('no build Wowhead still has ends a recorded update: a rebuild would leave a gap, so nothing is done'); return
+        kept = [u for u in log['updates'] if int(u['build']) <= start]
+        print(f'starting from build {start}; {len(kept)} older updates kept as recorded')
         live_d = live_date or next((u['date'] for u in log['updates'] if lb == u['build'] or lb in u.get('merged', [])), today)
-        targets = old[1:] + [(int(lb), live, live_d)]
-        updates, base, merged = [], old[0][0], []
+        targets = [t for t in old if t[0] > start] + [(int(lb), live, live_d)]
+        if any(u['date'] == targets[0][2] for u in kept):
+            print(f'note: build {targets[0][0]} came out the same day as a kept update; it stays an update of its own')
+        updates, base, merged = [], start, []
         for i, (build, label, date) in enumerate(targets):
             if i + 1 < len(targets) and targets[i + 1][2] == date: merged.append(str(build)); continue
             u = {'date': date, 'version': label.rsplit('.', 1)[0], 'build': str(build),
@@ -496,7 +506,7 @@ def main():
         # updates are kept
         olds = {}   # build -> the old updates whose client entries are the fallback when wago.tools can't be read
         for k in log['updates']:
-            if not k.get('client'): continue
+            if not k.get('client') or k in kept: continue
             u = next((u for u in updates if k['build'] == u['build'] or k['build'] in u.get('merged', [])), None)
             if u is None:
                 if k.get('source') != 'client': continue
@@ -510,6 +520,7 @@ def main():
             if ce is not None: cc.merge(u['classes'], ce)
             else:
                 for k in olds[u['build']]: cc.merge(u['classes'], client_only(k))
+        updates += kept
         updates.sort(key=lambda u: (u['date'], int(u['build'])), reverse=True)
         log['updates'] = updates
     else:
