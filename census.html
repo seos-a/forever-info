@@ -177,25 +177,25 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* the ranking charts: the name column (icon and name), then the bar column with its gridlines and axis; each bar is
      followed by its share in bold, the character count, and (the classes) the most played race. The longest bar leaves
      --lab of room for that label. */
-  .cz-rank { --name: 8.5rem; --lab: 8rem; position: relative; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .cz-rank { --name: 8.5rem; --lab: 8rem; position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
   .cz-rank.cz-hastop { --lab: 17rem; }   /* the classes' bars also carry the most played race */
   .cz-grid { position: absolute; top: 0; bottom: 0; left: var(--name); right: 0; pointer-events: none; }
   .cz-grid i { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--ui-chart-grid); }
   .cz-grid span { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; line-height: 14px; }
-  .cz-row { font: inherit; position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; height: 24px; padding: 0; border: 0;
+  .cz-row { font: inherit; position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; height: 20px; padding: 0; border: 0;
     background: none; color: var(--color-fg); text-align: left; white-space: nowrap; }
   button.cz-row { cursor: pointer; }
   button.cz-row:hover .bar > i { filter: brightness(1.12); }
   button.cz-row:hover .nm b { text-decoration: underline; text-underline-offset: 2px; }
   .cz-row .nm { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 10px; }
-  .cz-row .nm img { width: 20px; height: 20px; border-radius: 3px; flex: none; }
+  .cz-row .nm img { width: 18px; height: 18px; border-radius: 3px; flex: none; }
   .cz-row .nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
   .cz-row .bar { display: flex; align-items: center; gap: 7px; height: 100%; min-width: 0; font-size: 10px; }   /* the share, arrow and count after the bar (10px, as the Sims bars' values) */
   .cz-row .bar > i { flex: none; height: 100%; border-radius: 3px; min-width: 2px; }
   .cz-row .p { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
   .cz-row .c { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
   .cz-row .top { display: inline-flex; align-items: center; gap: 6px; color: var(--color-fg-muted); }
-  .cz-row .top img { width: 20px; height: 20px; border-radius: 4px; }
+  .cz-row .top img { width: 18px; height: 18px; border-radius: 4px; }
   .cz-row.dim { opacity: .45; }
   /* rising / falling over the past week (or a little more): a green or red triangle and the change in points, after the share */
   .cz-rank.cz-hasmv { --mvw: 3.2rem; }   /* room for it, only when some bar has one */
@@ -569,15 +569,10 @@ function rank(el, items, sum, share, forceMax) {
   // style, so the phone widths' smaller room still applies)
   // Every chart runs the box's full width, so the Classes and Races boxes end on the same line whatever their scales.
   // The scale isn't rounded up to a gridline (15% on a 0-20% scale left a quarter of the box empty): the longest bar ends
-  // about 85% of the way across, or sooner where its label (--lab, and --mvw for an arrow) needs more room.
-  let axisMax = forceMax || Math.min(100, maxPct / .85), every = 1;
+  // 95% of the way across, or as far as its label (share, arrow, count, the top pick) still fits: drawn once, then each
+  // row's label is measured and the chart drawn again on the scale that fits them all (below).
+  let axisMax = forceMax || Math.min(100, maxPct / .95), every = 1;
   const W = el.clientWidth;
-  if (W && !forceMax) {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, cs = getComputedStyle(el);
-    const px = (v) => { v = (v || '').trim(); return v.endsWith('rem') ? parseFloat(v) * rem : parseFloat(v) || 0; };
-    const room = W - px(cs.getPropertyValue('--name')), plotW = room - 1.2 * rem, lab = px(cs.getPropertyValue('--lab')) + px(cs.getPropertyValue('--mvw'));
-    axisMax = room > lab ? Math.min(100, Math.max(axisMax, maxPct * plotW / (room - lab))) : 100;
-  }
   // gridlines: a round step giving about four or five of them up to the scale's end (0 4 8 12 16% for a 15% top class)
   const step = [1, 2, 4, 5, 10, 20, 25, 50].find((s) => axisMax / s <= 5) || 50;
   // a phone: when the labels would touch ("5%10%15%"), only every second (or fourth) is shown; every line stays
@@ -600,6 +595,23 @@ function rank(el, items, sum, share, forceMax) {
         + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span>`
         + (d.top ? `<span class="top">${d.top.img}<span>${d.top.name}</span></span>` : '') + `</span></${tag}>`;
     }).join('') + '<div class="cz-axis"></div>';
+  if (W && !forceMax) {
+    // each row's label, from the bar's end to its last word, must end inside the box
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const rows = [...el.querySelectorAll('.cz-row')], first = rows[0] && rows[0].querySelector('.bar');
+    if (first) {
+      const room = first.getBoundingClientRect().width, plotW = room - 1.2 * rem;
+      let need = axisMax;
+      rows.forEach((r, k) => {
+        const bar = r.querySelector('.bar > i'), last = r.querySelector('.bar').lastElementChild;
+        const lab = last.getBoundingClientRect().right - bar.getBoundingClientRect().right;
+        const p = pct(shown[k].n, sum);
+        if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 100);
+      });
+      need = Math.min(100, need);
+      if (need > axisMax + 1e-6) { rank(el, items, sum, share, need); el.dataset.ax = need; return; }
+    }
+  }
   const click = Object.fromEntries(shown.filter((d) => d.onClick).map((d) => [d.key, d.onClick]));
   el.onclick = (e) => { const r = e.target.closest('button.cz-row'); if (r && click[r.dataset.k]) click[r.dataset.k](); };
   fitTicks(el);
@@ -770,9 +782,11 @@ function draw() {
   // the two whole lists share one scale when their axes match (see scale()); a class's races or a race's classes (shares
   // within that class or race) keeps its own
   const share = S.cls < 0 && S.race < 0 ? scale(cBox, rBox) : null;
-  rank(...cBox, share); rank(...rBox, share);
-  // sharing a scale: both on the axis the roomier-needing box picked, so their gridlines line up
-  if (share) { const m = Math.max(+$('czClass').dataset.ax, +$('czRace').dataset.ax); [cBox, rBox].forEach((b) => { if (+b[0].dataset.ax !== m) rank(...b, share, m); }); }
+  rank(...cBox); rank(...rBox);   // each on its own scale first (its own longest bar and labels)
+  // sharing a scale: both on the axis the roomier-needing box picked, so their gridlines line up, unless that would cut the
+  // other box's longest bar short by more than a tenth (Races' long Human and Undead labels put the scale at 21%, where
+  // the Classes box's top class, at 15%, would stop under three quarters of the way across)
+  if (share) { const m = Math.max(+$('czClass').dataset.ax, +$('czRace').dataset.ax); [cBox, rBox].forEach((b) => { if (+b[0].dataset.ax !== m && m <= +b[0].dataset.ax * 1.1) rank(...b, null, m); }); }
   fitNames();
 
   // the faction balance at the box's levels (the region and ruleset apply): both factions, or once a faction is picked
