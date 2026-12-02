@@ -1302,12 +1302,11 @@ draw();
     const cell = t.closest && t.closest('td, th');
     const table = cell && cell.closest(TABLES);
     if (table) {
-      const i = cell.cellIndex, head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
       if (cell.tagName === 'TH') { if (cell.closest('thead')) light(cell, 'lx-hlab'); return; }
-      // the row's name: its first cell that isn't just a number (the combinations list starts with the rank)
+      // a value lights itself only; the row's name (its first cell that isn't just a number: the combinations list
+      // starts with the rank) lights as a name
       const tr = cell.parentElement, name = [...tr.cells].find((c) => !/^[\d.,%+−\-\s#]*$/.test(c.textContent)) || tr.cells[0];
-      light(name, 'lx-hlab');
-      if (cell !== name) { light(cell, 'lx-hcell'); if (head && head.cells[i]) light(head.cells[i], 'lx-hlab'); }
+      light(cell, cell === name ? 'lx-hlab' : 'lx-hcell');
       return;
     }
     let svg = t.ownerSVGElement;

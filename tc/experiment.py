@@ -245,8 +245,8 @@ SKIN = """
 # page redraws (a new table or list), a moment later.
 # One hover look for both pages (Sims and Census), so whatever the cursor is over shows:
 # - a table (the race x spec tables, Sim Results by Build, the census race x class table and combinations list): the value
-#   under the cursor lit and framed, and its row's name (first cell) and column heading lit; a heading or name alone
-#   lights itself. Not the whole row or column.
+#   under the cursor lit and framed, nothing else (not its row's name or column heading); a heading or name lights
+#   itself.
 # - a chart bar (any SVG shape with a hover or click handler, not a chart-wide hit area): the bar brighter, and the
 #   labels and icons on its line (the spec name, the value, the race portrait) brighter, the text underlined.
 HOVER_JS = """<script>(() => {
@@ -261,12 +261,11 @@ HOVER_JS = """<script>(() => {
     const cell = t.closest && t.closest('td, th');
     const table = cell && cell.closest(TABLES);
     if (table) {
-      const i = cell.cellIndex, head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
       if (cell.tagName === 'TH') { if (cell.closest('thead')) light(cell, 'lx-hlab'); return; }
-      // the row's name: its first cell that isn't just a number (the combinations list starts with the rank)
+      // a value lights itself only; the row's name (its first cell that isn't just a number: the combinations list
+      // starts with the rank) lights as a name
       const tr = cell.parentElement, name = [...tr.cells].find((c) => !/^[\d.,%+−\-\s#]*$/.test(c.textContent)) || tr.cells[0];
-      light(name, 'lx-hlab');
-      if (cell !== name) { light(cell, 'lx-hcell'); if (head && head.cells[i]) light(head.cells[i], 'lx-hlab'); }
+      light(cell, cell === name ? 'lx-hlab' : 'lx-hcell');
       return;
     }
     let svg = t.ownerSVGElement;
