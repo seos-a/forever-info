@@ -1061,7 +1061,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   <div class="rr-grid2" id="t-spec">
     <section class="rr-card">
       <div class="rr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
-        <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div><div class="rr-seg lx-measure" data-p="gainMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps" title="Damage per second">DPS</button><button type="button" data-v="tps" title="Threat per second">TPS</button><button type="button" data-v="dtps" title="Damage taken per second">DTPS</button><button type="button" data-v="tmi" title="Spikes: the worst bursts against the tank's health (TMI)">TMI</button></div></div>
+        <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div></div>
       </div>
       <p class="rr-note">How much each race improves the chosen measure over the same builds with no race at all, stat differences included. For damage taken and spikes, a drop counts as a gain.</p>
       <div class="rr-chart lx-gains" data-source="tankBySpec"></div>
@@ -1069,7 +1069,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     </section>
     <section class="rr-card">
       <div class="rr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
-        <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-measure" data-p="lineMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps" title="Damage per second">DPS</button><button type="button" data-v="tps" title="Threat per second">TPS</button><button type="button" data-v="dtps" title="Damage taken per second">DTPS</button><button type="button" data-v="tmi" title="Spikes: the worst bursts against the tank's health (TMI)">TMI</button></div></div>
+        <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
       </div>
       <p class="rr-note">How close each race comes to the top race (100%) at each fight length, averaged across this spec's builds.</p>
       <div class="rr-legend lx-legend"></div>
@@ -1146,10 +1146,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
 /* compact: 10px on 14px lines (was 11 on 16, 8px sides) */
 .rr-seg button,.hr-seg button,.cz-seg button{font-size:10px;line-height:14px;padding:1px 6px}
-/* the Tanks tab's two side-by-side boxes: three switch groups each (targets, fight length, measure, the measure as DPS /
-   TPS / DTPS / TMI), a step smaller so they share the title's line */
-[data-tab-panel="tanks"] .rr-grid2 .rr-tools{gap:4px}
-[data-tab-panel="tanks"] .rr-grid2 .rr-seg button{font-size:9px;padding:1px 3px}
 /* the picked one: the site's red, with a faint gold rim inside (in place of the black ring, which read as a border) */
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
   box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
@@ -4904,9 +4900,10 @@ const METRIC = {
 };
 const P = () => {
   const q = dash.params(), d = 'Protection Warrior';
-  // The Top Race, Racial Bonus and Race Standings boxes each have their own measure; the filter row's sets the rest.
+  // The Top Race box has its own measure; the top chart's (DPS / Threat / Damage taken / Spikes) sets the rest, the Racial
+  // Bonus and Race Standings boxes included.
   return { faction: q.tFaction ?? 'All', metric: q.tMetric ?? 'pct', measure: q.tMeasure ?? 'dps', build: q.tBuild ?? 'all',
-    bestMeasure: q.tBestMeasure ?? 'dps', gainMeasure: q.tGainMeasure ?? 'dps', lineMeasure: q.tLineMeasure ?? 'dps',
+    bestMeasure: q.tBestMeasure ?? 'dps', gainMeasure: q.tMeasure ?? 'dps', lineMeasure: q.tMeasure ?? 'dps',
     bestFight: q.tBestFight ?? 'all', rankFight: q.tRankFight ?? 'all', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
     detailFight: q.tDetailFight ?? 'all', detailTargets: q.tDetailTargets ?? '1', detailRace: q.tDetailRace ?? 'all', detailMark: q.tDetailMark ?? 'all',
     lineSpec: q.tLineSpec ?? d, gainSpec: q.tGainSpec ?? d, detailSpec: q.tDetailSpec ?? d };

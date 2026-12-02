@@ -1187,10 +1187,6 @@ draw();
 .rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
 /* compact: 10px on 14px lines (was 11 on 16, 8px sides) */
 .rr-seg button,.hr-seg button,.cz-seg button{font-size:10px;line-height:14px;padding:1px 6px}
-/* the Tanks tab's two side-by-side boxes: three switch groups each (targets, fight length, measure, the measure as DPS /
-   TPS / DTPS / TMI), a step smaller so they share the title's line */
-[data-tab-panel="tanks"] .rr-grid2 .rr-tools{gap:4px}
-[data-tab-panel="tanks"] .rr-grid2 .rr-seg button{font-size:9px;padding:1px 3px}
 /* the picked one: the site's red, with a faint gold rim inside (in place of the black ring, which read as a border) */
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
   box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
