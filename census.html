@@ -612,8 +612,10 @@ function rank(el, items, sum, share, forceMax) {
       const room = first.getBoundingClientRect().width, plotW = room - 1.2 * rem;
       let need = axisMax;
       rows.forEach((r, k) => {
-        const bar = r.querySelector('.bar > i'), last = r.querySelector('.bar').lastElementChild;
-        const lab = last.getBoundingClientRect().right - bar.getBoundingClientRect().right;
+        // the label's rightmost shown piece (phones hide the count and top pick: a hidden one measures 0 wide at 0)
+        const bar = r.querySelector('.bar > i');
+        const end = Math.max(...[...r.querySelector('.bar').children].map((c) => { const b = c.getBoundingClientRect(); return b.width ? b.right : 0; }));
+        const lab = end - bar.getBoundingClientRect().right;
         const p = pct(shown[k].n, sum);
         if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 100);
       });
