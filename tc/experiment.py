@@ -106,7 +106,7 @@ CSS = """
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1200px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
-@media (max-width:600px){#dash-root{padding:10px 10px 52px}}
+@media (max-width:600px){#dash-root{padding:26px 10px 52px}}   /* phones: the top clear of the iPhone's blurred status bar */
 /* the red WoW menu buttons of the main site's "Sims" / "Census" links (template2.html's .xp-link), in the page's bottom right
    corner: "Home" back to the main site, and above it the other page (Census on the Sims page, Sims on the Census page),
    stacked as the main site stacks them */

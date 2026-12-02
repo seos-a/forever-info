@@ -34,7 +34,7 @@
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1200px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
-@media (max-width:600px){#dash-root{padding:10px 10px 52px}}
+@media (max-width:600px){#dash-root{padding:26px 10px 52px}}   /* phones: the top clear of the iPhone's blurred status bar */
 /* the red WoW menu buttons of the main site's "Sims" / "Census" links (template2.html's .xp-link), in the page's bottom right
    corner: "Home" back to the main site, and above it the other page (Census on the Sims page, Sims on the Census page),
    stacked as the main site stacks them */
@@ -100,17 +100,21 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-fac button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
   .cz-fac button:disabled { filter: grayscale(1) brightness(.45); cursor: default; }   /* a ruleset the region has no realms of (Korea, Taiwan: no RP) */
   /* each group (regions, factions, rulesets) in a small panel, styled as the page's cards */
-  /* phones: the filters wrap (regions and rulesets, then the factions below), each line centred */
-  @media (max-width: 760px) { .cz-top { justify-content: center; } }
+  /* phones: three rows, centred: the regions and rulesets, then the faction crests on their own, then the count and the
+     All / 60 Only switch in a panel as wide as the first row */
+  @media (max-width: 760px) { .cz-top { display: grid; grid-template-columns: auto auto; justify-content: center; }
+    #czFaction { grid-column: 1 / -1; justify-self: center; }
+    .cz-top > .cz-topr { grid-column: 1 / -1; justify-content: space-between; min-height: 32px;
+      border: 1px solid #000; box-shadow: inset 0 0 0 1px #b8913f66, 0 0 0 1px #3a2a10; } }   /* framed as the filter panels above */
   /* right of the filters: the characters they pick and the page's one All / 60 Only switch (every box, the list too), in
      a panel as the filter groups, as tall as them */
   .cz-topr { margin-left: auto; display: flex; align-items: center; gap: var(--ui-gap-md); align-self: stretch; padding: 0 10px;
     background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); }
   #czTotal { font-size: 10.5px; line-height: 24px; font-weight: var(--ui-font-weight-medium); white-space: nowrap; }
-  #czTotal b { color: #ffd100; font-weight: 700; font-size: 11.5px; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }   /* WoW's own interface gold, as the old WoW site */
+  #czTotal b { color: #ffd100; font-weight: 700; font-size: 1em; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }   /* WoW's own interface gold, as the old WoW site */
   #czTotal .cz-count { margin-left: .4em; color: var(--color-fg); text-shadow: 0 1px 0 #000; }
-  @media (max-width: 760px) { .cz-topr { margin-left: 0; } }   /* phones: beside the faction crests, the row centred */
-  @media (max-width: 600px) { .cz-topr { gap: 8px; padding: 0 8px; } #czTotal { font-size: 10px; } #czTotal b { font-size: 11px; } }
+  @media (max-width: 760px) { .cz-topr { margin-left: 0; } }
+  @media (max-width: 600px) { .cz-topr { gap: 8px; padding: 0 8px; } #czTotal { font-size: 10px; } }
   @media (min-width: 761px) { .cz-topr { background: none; border: 0; box-shadow: none; padding-right: 0; }   /* desktop: no panel around the count and switch, only a small one behind the count */
     #czTotal { background: var(--color-panel); border: 1px solid #000; box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000; border-radius: 2px; padding: 0 8px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; line-height: 1; } }   /* framed as the switch beside it, as tall */
   .cz-top > .cz-fac { background: var(--color-panel); border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 0 0 1px #b8913f66, 0 0 0 1px #3a2a10; padding: 6px; }   /* framed as the boxes below (experiment.SKIN), their left edges in line */
@@ -533,15 +537,16 @@ function segs(el, items, cur, onPick, disabled = () => false) {
 // tooltips: each row and cell keeps its tooltip's HTML in tips[key]
 const tips = {}, tip = $('czTip');
 const tipRows = (rows) => rows.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
-// On a phone a tap fires one mousemove: a tapped bar or cell shows its tooltip until the next touch or scroll, and the
-// filter icons show none (the icon's own look already says it's picked)
-let touched = 0;
-document.addEventListener('touchstart', () => { touched = Date.now(); tip.hidden = true; }, { passive: true });
+// On a phone a tap fires one mousemove: a tapped bar or cell shows its tooltip until the next touch or scroll (a second
+// tap on the same bar or cell hides it), and the filter icons show none (the icon's own look already says it's picked)
+let touched = 0, tipKey = null, tapKey = null;
+document.addEventListener('touchstart', () => { touched = Date.now(); tapKey = tip.hidden ? null : tipKey; tip.hidden = true; }, { passive: true });
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
 document.addEventListener('mousemove', (e) => {
   const el = e.target.closest('[data-tip]');
-  if (!el || !tips[el.dataset.tip] || (Date.now() - touched < 1500 && el.closest('.cz-top'))) { tip.hidden = true; return; }
-  tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false;
+  const tap = Date.now() - touched < 1500;
+  if (!el || !tips[el.dataset.tip] || (tap && (el.closest('.cz-top') || el.dataset.tip === tapKey))) { tip.hidden = true; tapKey = null; return; }
+  tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = el.dataset.tip;
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
   // right of its point, then never covers it); to the right with no room on the left, below with none above
