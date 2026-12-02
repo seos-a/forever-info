@@ -1483,6 +1483,25 @@ window.tipAt = (tip, box, mx, my) => {
   if (box.getBoundingClientRect().top + y < 4) y = my + 20;
   tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';
 };
+// A button's explanation (data-about: the tables' measure switches) in a tooltip beside the cursor, as the census page's
+// buttons; a tap on a phone shows it until the next touch or scroll
+{
+  const tip = document.createElement('div'); tip.className = 'rr-tip'; tip.hidden = true;
+  tip.style.cssText = 'position:fixed;z-index:60'; document.body.append(tip);
+  const hide = () => { tip.hidden = true; };
+  document.addEventListener('mousemove', (e) => {
+    const b = e.target.closest && e.target.closest('[data-about]');
+    if (!b) { hide(); return; }
+    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: b.textContent.trim() }),
+      Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about }));
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1, y = e.clientY - h + 1;
+    tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
+    tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
+  });
+  addEventListener('scroll', hide, { passive: true });
+  document.addEventListener('mouseleave', hide);
+}
 // Tabs: one panel at a time, chosen by the `tab` filter; the link follows the tab.
 const TABS = ['dps', 'healing', 'tanks'];
 // Scrolling a spec menu never scrolls the page, even at the menu's top or bottom (or when it is too short to scroll).
@@ -1739,9 +1758,9 @@ const specColor = (s) => { const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
 const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assassin', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
-  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s DPS for each spec, averaged over its builds. Bold is the best race in each column.' },
-  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage. Bold is the largest gain in each column.' },
-  gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), high: false, note: 'Average DPS behind the best race on each build. 0 is the best race; bold is the smallest gap in each column.' },
+  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s DPS for each spec, averaged over its builds.' },
+  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
+  gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
 };
 const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailRace: 'all', detailMark: 'all', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
@@ -1752,6 +1771,8 @@ const seg = (sel, name) => {
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ [name]: b.dataset.v }); });
 };
 seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets');
+// each measure's explanation in its button's tooltip (data-about)
+ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 // Each box has its own fight length buttons; data-p names the filter it sets.
 const FIGHTS = [['all', 'All'], ...Object.keys(FIGHT).filter((k) => k !== 'all').map((k) => [k, k / 60 + ' min'])];
 // the buttons name the unit once, on the first length ("1 min", then 2, 3, 5), like the target switches; lists keep "2 min"
@@ -1954,7 +1975,7 @@ function drawMatrix(p, rows, specs, overall) {
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = m.note + ' Click a spec to sort by it, or a race to order the specs by its results.';
+  $('.lx-metricnote').textContent = "A gold edge marks each spec's best. Click a spec to sort by it, or a race to order the specs by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };
@@ -3324,10 +3345,12 @@ const healerColor = (h) => (HEALER_COLOR[h] ? `color-mix(in srgb, ${HEALER_COLOR
 const healerSpan = (h) => { const e = el('span', null, h); e.style.color = healerColor(h); return e; };
 const SHORT = { 'Holy Priest': 'Priest', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
 const METRIC = {
-  pct: { fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s effective healing for each healer. Bold is the best race in each column.' },
-  gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials, as a percentage. Bold is the largest gain in each column.' },
-  manaEnd: { fmt: num, high: true, note: 'Mana left when the fight ends, averaged over runs. Mostly 0 in long fights, where every healer runs out. Bold is the most in each column.' },
+  pct: { fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s effective healing for each healer.' },
+  gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials, as a percentage.' },
+  manaEnd: { fmt: num, high: true, note: 'Mana left when the fight ends, averaged over runs. Mostly 0 in long fights, where every healer runs out.' },
 };
+// each measure's explanation in its button's tooltip (data-about)
+ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 const P = () => {
   const q = dash.params();
   return { faction: q.hFaction ?? 'All', metric: q.hMetric ?? 'pct', lineCls: q.hLineCls ?? 'priest', gainCls: q.hGainCls ?? 'priest', detailCls: q.hDetailCls ?? 'priest',
@@ -3528,7 +3551,7 @@ function drawMatrix(p, rows, overall) {
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = m.note + ' Click a healer to sort by it, or a race to order the healers by its results.';
+  $('.lx-metricnote').textContent = "A gold edge marks each healer's best. Click a healer to sort by it, or a race to order the healers by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };
@@ -4871,9 +4894,9 @@ const specColor = (s) => { const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
 const SHORT = { 'Protection Warrior': 'Prot Warrior', 'Protection Paladin': 'Prot Paladin', 'Feral Bear': 'Bear', 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assassin', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
-  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Each race against the best race for each spec, averaged over its builds (for damage taken and spikes, the lowest value counts as 100%). Bold is the best race in each column.' },
-  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'Improvement over the same builds with no race, as a percentage (for damage taken and spikes, a drop counts as a gain). Bold is the largest gain in each column.' },
-  gapDps: { label: 'Behind best', fmt: (v) => fx(v, 2), high: false, note: 'How far each race is from the best race on each build, in the measure’s own units. 0 is the best race; bold is the smallest gap in each column.' },
+  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Each race against the best race for each spec, averaged over its builds (for damage taken and spikes, the lowest value counts as 100%).' },
+  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'Improvement over the same builds with no race, as a percentage (for damage taken and spikes, a drop counts as a gain).' },
+  gapDps: { label: 'Behind best', fmt: (v) => fx(v, 2), high: false, note: 'How far each race is from the best race on each build, in the measure’s own units. 0 is the best race.' },
 };
 const P = () => {
   const q = dash.params(), d = 'Protection Warrior';
@@ -4894,6 +4917,8 @@ const seg = (sel, name) => {
   ROOT.querySelectorAll(sel).forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [name]: b.dataset.v }); }));
 };
 seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets');
+// each measure's explanation in its button's tooltip (data-about)
+ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 // Each measure button row sets its own filter (data-p).
 ROOT.querySelectorAll('.lx-measure').forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [g.dataset.p]: b.dataset.v }); }));
 // Each box has its own fight length buttons; data-p names the filter it sets.
@@ -5094,7 +5119,7 @@ function drawMatrix(p, rows, specs, overall) {
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = m.note + ' Click a spec to sort by it, or a race to order the specs by its results.';
+  $('.lx-metricnote').textContent = "A gold edge marks each spec's best. Click a spec to sort by it, or a race to order the specs by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };

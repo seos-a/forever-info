@@ -242,10 +242,12 @@ const healerColor = (h) => (HEALER_COLOR[h] ? `color-mix(in srgb, ${HEALER_COLOR
 const healerSpan = (h) => { const e = el('span', null, h); e.style.color = healerColor(h); return e; };
 const SHORT = { 'Holy Priest': 'Priest', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
 const METRIC = {
-  pct: { fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s effective healing for each healer. Bold is the best race in each column.' },
-  gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials, as a percentage. Bold is the largest gain in each column.' },
-  manaEnd: { fmt: num, high: true, note: 'Mana left when the fight ends, averaged over runs. Mostly 0 in long fights, where every healer runs out. Bold is the most in each column.' },
+  pct: { fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s effective healing for each healer.' },
+  gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials, as a percentage.' },
+  manaEnd: { fmt: num, high: true, note: 'Mana left when the fight ends, averaged over runs. Mostly 0 in long fights, where every healer runs out.' },
 };
+// each measure's explanation in its button's tooltip (data-about)
+ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 const P = () => {
   const q = dash.params();
   return { faction: q.hFaction ?? 'All', metric: q.hMetric ?? 'pct', lineCls: q.hLineCls ?? 'priest', gainCls: q.hGainCls ?? 'priest', detailCls: q.hDetailCls ?? 'priest',
@@ -446,7 +448,7 @@ function drawMatrix(p, rows, overall) {
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = m.note + ' Click a healer to sort by it, or a race to order the healers by its results.';
+  $('.lx-metricnote').textContent = "A gold edge marks each healer's best. Click a healer to sort by it, or a race to order the healers by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };
