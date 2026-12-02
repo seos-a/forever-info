@@ -2,7 +2,7 @@
 
 Run from inside tc/ (needs internet):
     py changelog.py              add the newest beta build's changes, if it isn't recorded yet (what the daily job does)
-    py changelog.py --rebuild    rebuild the whole history, one update per beta build
+    py changelog.py --rebuild    rebuild the whole history, one update per day with a beta build
     py changelog.py --dry        just print what it would record (works with --rebuild too)
     --date=YYYY-MM-DD            with --rebuild: the latest build's date (Wowhead only dates the older builds)
 
@@ -26,6 +26,9 @@ one that got worse (red). Buff / nerf is a best guess from the wording (a higher
 bigger "reduces ... by" is better, other numbers going up are better); anything mixed or reworded goes to
 "other". The daily job opens a pull request, so the guesses can be fixed in changes.json before merging.
 "build" is Wowhead's build number for the data, which can trail the game client's build in version.json.
+Builds released the same day are one update (Nov 3: 70753 and 70756): the day's last build compared with the build
+before the day's first, so a talent changed twice that day is one entry. "merged" lists the day's earlier builds
+(the page opens their old /changes?<class>:<build> links on the merged update; changes_fixes.json may name them too).
 
 It also keeps version.json (beta version, build number and the date that build first appeared) up to date from
 Blizzard's patch server.
@@ -396,7 +399,7 @@ def apply_fixes(log):
     for u in log['updates']: u.pop('hand', None)
     for fx in fixes:
         for u in log['updates']:
-            if u['build'] != fx['build']: continue
+            if fx['build'] != u['build'] and fx['build'] not in u.get('merged', []): continue
             if 'add' in fx:
                 ch = u['classes'].setdefault(fx['class'], [])
                 if not any(e[1] == fx['name'] for e in ch): ch.append(fx['add'])
@@ -451,6 +454,8 @@ def client_only(log):
     """The client-table entries an update already has (those with a client sentence), to carry into another"""
     return {c: [e for e in ch if cc.MARK in e[4]] for c, ch in log['classes'].items()}
 
+def cbuild(v): return int(v.rsplit('.', 1)[1])   # '1.60.1.70753' -> 70753
+
 def save_version(ver):
     with open('version.json', 'w', encoding='utf-8', newline='\n') as f: json.dump(ver, f, indent=1); f.write('\n')
 
@@ -475,24 +480,36 @@ def main():
     today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
     known = {u['build']: u for u in log['updates']}
     if rebuild:
-        # the oldest build Wowhead has is the starting point; every later build is one update
-        steps = [(old[i][0], old[i + 1]) for i in range(len(old) - 1)] + [(old[-1][0], None)]
-        updates = []
-        for prev_vs, nb in steps:
-            build, label, date = (nb[0], nb[1], nb[2]) if nb else (int(lb), live, live_date or (known.get(lb) or {}).get('date', today))
-            updates.insert(0, {'date': date, 'version': label.rsplit('.', 1)[0], 'build': str(build),
-                               'classes': update(prev_vs, nb[0] if nb else None)})
-            show(updates[0]); print(needs_a_look(str(build)) or 'Needs a look: nothing')
-        # each update's client-table changes are worked out again, and the client-only updates are kept
+        # the oldest build Wowhead has is the starting point; every later day with a build is one update (builds
+        # released the same day are one update, the day's last build compared with the build before the first)
+        live_d = live_date or next((u['date'] for u in log['updates'] if lb == u['build'] or lb in u.get('merged', [])), today)
+        targets = old[1:] + [(int(lb), live, live_d)]
+        updates, base, merged = [], old[0][0], []
+        for i, (build, label, date) in enumerate(targets):
+            if i + 1 < len(targets) and targets[i + 1][2] == date: merged.append(str(build)); continue
+            u = {'date': date, 'version': label.rsplit('.', 1)[0], 'build': str(build),
+                 'classes': update(base, None if i == len(targets) - 1 else build)}
+            if merged: u['merged'] = merged
+            updates.insert(0, u); base, merged = build, []
+            show(u); print(needs_a_look(str(build)) or 'Needs a look: nothing')
+        # each update's client-table changes are worked out again (one range for a merged day), and the client-only
+        # updates are kept
+        olds = {}   # build -> the old updates whose client entries are the fallback when wago.tools can't be read
         for k in log['updates']:
             if not k.get('client'): continue
-            u = next((u for u in updates if u['build'] == k['build']), None)
+            u = next((u for u in updates if k['build'] == u['build'] or k['build'] in u.get('merged', [])), None)
             if u is None:
                 if k.get('source') != 'client': continue
                 u = dict(k, classes={}); updates.append(u)
-            u['client'] = k['client']
-            ce = client_entries(k['client'])
-            cc.merge(u['classes'], client_only(k) if ce is None else ce)
+            c = u.get('client') or k['client']
+            u['client'] = [min(c[0], k['client'][0], key=cbuild), max(c[1], k['client'][1], key=cbuild)]
+            olds.setdefault(u['build'], []).append(k)
+        for u in updates:
+            if u['build'] not in olds: continue
+            ce = client_entries(u['client'])
+            if ce is not None: cc.merge(u['classes'], ce)
+            else:
+                for k in olds[u['build']]: cc.merge(u['classes'], client_only(k))
         updates.sort(key=lambda u: (u['date'], int(u['build'])), reverse=True)
         log['updates'] = updates
     else:
@@ -519,7 +536,19 @@ def main():
             recorded = [int(u['build']) for u in log['updates'] if u['build'].isdigit() and u.get('source') != 'client']
             avail = [b for b, _, _ in old]
             prev_vs = max([b for b in recorded if b in avail] or [max(avail)])   # the newest build we recorded that Wowhead can still compare with
+            # a second build on the same day joins that day's update: compared from the build before the day's first
+            day = next((x for x in log['updates'] if x.get('source') != 'client' and int(x['build']) == prev_vs and x['date'] == today), None)
+            if day: prev_vs = max([b for b in recorded if b in avail and b < prev_vs] or [min(avail)])
             u = {'date': today, 'version': lv, 'build': lb, 'classes': update(prev_vs, None)}
+            if day:
+                u['merged'] = day.get('merged', []) + [day['build']]
+                log['updates'] = [x for x in log['updates'] if x is not day]
+                if day.get('client'):   # the day's client range is compared again as one (below), or its entries carried over
+                    end = pair[1] if pair else day['client'][1]
+                    ce = client_entries((day['client'][0], end))
+                    cc.merge(u['classes'], client_only(day) if ce is None else ce)
+                    u['client'] = [day['client'][0], end]
+                    if pair and ce is not None: ver['client'], pair = pair[1], None
             if mine:   # Wowhead now has the build a client-only update was made for: they become one update
                 u['date'], u['client'] = mine['date'], mine['client']
                 cc.merge(u['classes'], client_only(mine))

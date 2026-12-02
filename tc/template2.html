@@ -2086,7 +2086,7 @@ function showChanges(k,build){
   else { $("app").dataset.mode="changes"; $("racials").hidden=true; $("spellbook").hidden=true; $("raid").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===chgBtn?"true":"false")); }
   chgClass=MODEL[k]&&!MODEL[k].legacy?k:null;
   chgClassBtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===chgClass?"true":"false"));
-  if(build!=null){ const i=CHANGES.updates.findIndex(u=>u.build===String(build)); if(i>=0) chgUpd=i; }
+  if(build!=null){ const i=CHANGES.updates.findIndex(u=>u.build===String(build)||(u.merged||[]).includes(String(build))); if(i>=0) chgUpd=i; }
   const m=chgClass&&MODEL[chgClass], upd=CHANGES.updates[chgUpd], up=chgClass&&upd&&upd.classes[chgClass]?upd:null;
   if(!chgClass||!upd) $("chgPrompt").textContent=!CHANGES.updates.length?"No updates recorded yet.":"Choose a class to see what each update changed.";
   else $("chgPrompt").innerHTML=`${esc(m.name)} changes from the <select id="chgUpd" class="chg-sel" aria-label="Update">`
