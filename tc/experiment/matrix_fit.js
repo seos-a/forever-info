@@ -31,3 +31,28 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
   // a redraw (another target count, fight length or measure; a sort) can change the columns
   new MutationObserver(apply).observe(table, { childList: true, subtree: true, characterData: true });
 });
+
+// A cell clicked is marked (a white frame) and stays marked through every redraw: another sort, measure, target count or
+// fight length, so the eye can follow where it moves. It is found again by its race (the row's first cell) and spec (its
+// column's heading); clicking it again clears the mark.
+document.querySelectorAll('.lx-matrix').forEach((table) => {
+  let mark = null;   // [race, spec]
+  const raceOf = (tr) => tr.cells[0].textContent.replace(/▸/g, '').trim();
+  const specOf = (i) => { const th = table.tHead.rows[0] && table.tHead.rows[0].cells[i]; return th ? th.textContent.replace(/[▲▼]/g, '').trim() : ''; };
+  const show = () => {
+    table.querySelectorAll('td.lx-mark').forEach((td) => td.classList.remove('lx-mark'));
+    if (!mark) return;
+    const head = table.tHead.rows[0]; if (!head) return;
+    const col = [...head.cells].findIndex((th, i) => i > 0 && specOf(i) === mark[1]);
+    const tr = [...table.tBodies[0].rows].find((r) => raceOf(r) === mark[0]);
+    if (col > 0 && tr && tr.cells[col]) tr.cells[col].classList.add('lx-mark');
+  };
+  table.tBodies[0].addEventListener('click', (e) => {
+    const td = e.target.closest('td');
+    if (!td || td.cellIndex === 0 || td.classList.contains('na')) return;
+    const key = [raceOf(td.parentElement), specOf(td.cellIndex)];
+    mark = mark && mark[0] === key[0] && mark[1] === key[1] ? null : key;
+    show();
+  });
+  new MutationObserver(show).observe(table, { childList: true, subtree: true, characterData: true });
+});
