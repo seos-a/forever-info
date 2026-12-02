@@ -414,7 +414,7 @@ function drawMatrix(p, rows, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...HEALERS].sort((a, b) => (by[a] == null) - (by[b] == null) || (true ? by[b] - by[a] : by[a] - by[b])) : HEALERS;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((h) => ({ field: h, label: SHORT[h], title: h, num: true, fmt: (v) => m.fmt(v).replace(/%$/, ''), color: healerColor(h) })));   // no % sign in the cells, as the DPS and Tanks tables
+  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((h) => ({ field: h, label: SHORT[h], title: h, num: true, fmt: m.fmt, color: healerColor(h) })));
   const best = {}, ext = {};
   for (const h of HEALERS) {
     const v = list.filter((r) => r.race !== 'No racials').map((r) => r[h]).filter((x) => x != null);
