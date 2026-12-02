@@ -1105,7 +1105,11 @@ new ResizeObserver(fit).observe(wrap);
 // the weekly change: % of all now against the copy 7 days back (6 to 8; census.json's prev.pairs, which only the site's
 // own daily copies have, not Raider.IO's weekly counts: no column without one), as the class and race bars' arrows but
 // to two decimals, since a pair's share is small. A column's header sorts by it; clicking it again flips it, every time.
-const LCOLS = [['rk', '#'], ['name', 'Race and Class'], ['n', 'Characters'], ['all', '% of all'], ['cls', '% of class'], ['race', '% of race'], ['mv', '7-day change']];
+// The third field explains the column in its heading's tooltip, as the table's measure buttons.
+const LCOLS = [['rk', '#', 'Rank by number of characters.'], ['name', 'Race and Class'], ['n', 'Characters', 'How many characters of this race and class.'],
+  ['all', '% of all', "This race and class's share of every character counted."], ['cls', '% of class', 'Its share of the class: how much of the class plays this race.'],
+  ['race', '% of race', 'Its share of the race: how much of the race plays this class.'], ['mv', '7-day change', 'How much its % of all has moved in the past 7 days.']];
+LCOLS.forEach(([c, t, about]) => { if (about) tips['lc-' + c] = `<div class="h">${t}</div><div class="d">${about}</div>`; });
 function list(g, raceTot, classTot, total) {
   const P = lastWeek(S.level.list), was = P && P.pairs && P.pairs.map((row) => row.map((n, i) => raceOn(i) ? n : 0));
   const wasTot = was ? was.reduce((a, row) => a + row.reduce((x, y) => x + y, 0), 0) : 0, showMv = !!was && total >= MV_N && wasTot >= MV_N;
@@ -1126,9 +1130,9 @@ function list(g, raceTot, classTot, total) {
   else if (S.ldir === 'asc') shown.reverse();
   const maxAll = Math.max(0, ...rows.map((d) => d.all));
   const cols = LCOLS.filter(([c]) => c !== 'mv' || showMv);
-  if (showMv) tips.lmv = `<div class="h">7-day change</div>` + tipRows([['% of all since', agoTxt(P.date)]]);
+  if (showMv) tips['lc-mv'] = `<div class="h">7-day change</div><div class="d">${LCOLS.find(([c]) => c === 'mv')[2]}</div>` + tipRows([['% of all since', agoTxt(P.date)]]);
   const sortAttr = (c) => S.lsort === c ? ` aria-sort="${S.ldir === 'asc' ? 'ascending' : 'descending'}"` : '';
-  $('czList').tHead.innerHTML = '<tr>' + cols.map(([c, t]) => `<th class="${c === 'name' ? 't' : c === 'rk' ? 'rk' : ''}"${sortAttr(c)}${c === 'mv' ? ' data-tip="lmv"' : ''}><button type="button" data-sort="${c}">${t}</button></th>`).join('') + '</tr>';
+  $('czList').tHead.innerHTML = '<tr>' + cols.map(([c, t]) => `<th class="${c === 'name' ? 't' : c === 'rk' ? 'rk' : ''}"${sortAttr(c)}${tips['lc-' + c] ? ` data-tip="lc-${c}"` : ''}><button type="button" data-sort="${c}">${t}</button></th>`).join('') + '</tr>';
   $('czList').tBodies[0].innerHTML = shown.length ? shown.map((d) => {
     return `<tr${d.n ? '' : ' class="dim"'}><td class="rk">${d.rk}</td>`
       + `<td class="nm"><span class="nmw">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span>&nbsp;<span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></span></td>`
