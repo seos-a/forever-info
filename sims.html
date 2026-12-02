@@ -787,9 +787,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr-tip .su-tipnote { color: #ffd100; }
   .rr-tip .fa-Alliance, .hr-tip .fa-Alliance { color: #74a9ff; }
   .rr-tip .fa-Horde, .hr-tip .fa-Horde { color: #ff6d5f; }
-  /* the re-geared Dwarf sentence in Prot Warrior's Racial Bonus note (Tanks tab): hover it to see that run in the chart */
-  .lx-regear { text-decoration: underline; text-underline-offset: 2px; cursor: help; }
-  .lx-regear.on { color: var(--color-fg); }
   /* the Racial Bonus "Below zero" note: each race's explanation on its own line */
   .lx-gnext { display: block; margin-top: 2px; }
   .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }   /* the notes kept close: they sit under the chart, one after another */
@@ -1063,7 +1060,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       <div class="rr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
         <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div></div>
       </div>
-      <p class="rr-note">How much each race improves the chosen measure over the same builds with no race at all, stat differences included. For damage taken and spikes, a drop counts as a gain.</p>
+      <p class="rr-note lx-gainabout"></p>
       <div class="rr-chart lx-gains" data-source="tankBySpec"></div>
       <p class="rr-note lx-gainnote" hidden></p>
     </section>
@@ -1071,7 +1068,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       <div class="rr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
         <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
       </div>
-      <p class="rr-note">How close each race comes to the top race (100%) at each fight length, averaged across this spec's builds.</p>
+      <p class="rr-note lx-lineabout"></p>
       <div class="rr-legend lx-legend"></div>
       <div class="rr-chart lx-lines" data-source="tankBySpec"></div>
     </section>
@@ -5166,6 +5163,7 @@ function drawCards(p, rows, specs) {
 function drawLines(p, rows) {
   const box = $('.lx-lines'), legend = $('.lx-legend');
   box.replaceChildren(); legend.replaceChildren();
+  $('.lx-lineabout').textContent = `How close each race comes to the top race (100%) in ${MEASURE_NAME[p.measure] || 'the chosen measure'} at each fight length, averaged across this spec's builds.`;
   const list = rows.filter((r) => r.scope === p.faction && r.spec === p.spec);
   const overall = list.filter((r) => r.fight === 'all').sort((a, b) => b.pct - a.pct);
   if (!overall.length) return;
@@ -5272,13 +5270,13 @@ function drawLines(p, rows) {
 // Racial Bonus bars: the top race gold, other gains blue, losses red, no change grey.
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
 // Both Prot Warrior builds are already at the 8% melee hit cap (Balanced 8.3%, Offensive 8.0%; Nov 20), so Dwarf's 1% hit
-// gains nothing there. Hovering the sentence about a Dwarf geared for it shows that run in the chart (a click keeps it),
-// from the "tankRegear" dataset: both builds with 1% hit traded for 1% crit.
-const REGEAR_TEXT = 'Geared with 1% less hit and 1% more crit, as a Dwarf would gear, its bonus here is about 1 percentage point higher.';
-const REGEAR_LEAD = 'both builds are already at the 8% hit cap, so Dwarf’s 1% hit (Artisan’s Precision) gains nothing there. ';
+// gains nothing there. Its bar is always the run geared as a Dwarf would gear (1% hit traded for 1% crit), from the
+// "tankRegear" dataset, labelled "Dwarf (re-geared)" and explained in its tooltip.
 // (at 1 target: the re-geared runs are one-target runs)
 const hasRegear = (p) => p.spec === 'Protection Warrior' && (p.measure === 'tps' || p.measure === 'dps') && p.targets === 1;
-let regearOn = false, regearLock = false, gainArgs = null;
+const REGEAR_TIP = 'Geared with 1% less hit and 1% more crit, as a Dwarf would gear: both builds are already at the 8% hit cap, so Dwarf’s 1% hit (Artisan’s Precision) gains nothing there.';
+// the measure picked at the top of the tab, as the Racial Bonus and Race Standings notes name it
+const MEASURE_NAME = { dps: 'DPS', tps: 'threat (TPS)', dtps: 'damage taken (DTPS)', tmi: 'spikes (TMI)' };
 function withRegear(p, list) {
   const R = rrData(dash.data('tankRegear'));
   const runs = R.status === 'ok' ? R.data.filter((r) => r.spec === p.spec && r.measure === p.measure && (p.fight === 'all' || String(r.fight) === p.fight)) : [];
@@ -5288,35 +5286,20 @@ function withRegear(p, list) {
   const swap = { ...d, regear: true, gain, dps, gainDps: avg((r) => r.value - r.base), gapDps: d.gapDps - (dps - d.dps) };
   return list.map((r) => (r === d ? swap : r)).sort((a, b) => b.gain - a.gain);
 }
-function regearSpan() {
-  const span = el('span', 'lx-regear', REGEAR_TEXT);
-  span.classList.toggle('on', regearOn);
-  span.title = 'Hover to show the re-geared Dwarf in the chart; click to keep it';
-  const show = (on) => { regearOn = on; span.classList.toggle('on', on); if (gainArgs) drawGains(gainArgs[0], gainArgs[1], true); };
-  span.addEventListener('mouseenter', () => { if (!regearLock) show(true); });
-  span.addEventListener('mouseleave', () => { if (!regearLock) show(false); });
-  span.addEventListener('click', () => { regearLock = !regearLock; show(regearLock); });
-  return span;
-}
-function drawGains(p, rows, keepNote) {
-  gainArgs = [p, rows];
+function drawGains(p, rows) {
   const box = $('.lx-gains');
+  $('.lx-gainabout').textContent = `How much each race improves ${MEASURE_NAME[p.measure] || 'the chosen measure'} over the same builds with no race at all, stat differences included.`
+    + (p.measure === 'dtps' || p.measure === 'tmi' ? ' A drop counts as a gain.' : '');
   box.replaceChildren();
   // Phones: no grid lines, a scale fitted to this view's races (not the one shared by every spec) and no Dwarf note.
   // (The page's phone width, not the chart's: two charts side by side are as narrow on a desktop.)
   const narrow = matchMedia('(max-width: 600px)').matches;
   const plain = rows.filter((r) => r.scope === p.faction && r.spec === p.spec && r.fight === p.fight && (r.targets || 1) === p.targets).sort((a, b) => b.gain - a.gain);
-  // Explain each race that lands below "no racials" in this view, and Dwarf's hit on Prot Warrior; hidden when neither applies.
-  const below = plain.filter((r) => r.gain < 0), note = $('.lx-gainnote');
-  const dwarf = !narrow && hasRegear(p) && plain.some((r) => r.race === 'Dwarf');
-  if (!dwarf) regearOn = regearLock = false;
-  note.hidden = !below.length && !dwarf;
-  if (!keepNote) {
-    const parts = below.length ? [el('b', null, 'Below zero: '), ...[...new Set(below.map((r) => belowNote(p, r.race)))].map((t, i) => (i ? el('span', 'lx-gnext', t) : t))] : [];
-    if (dwarf) { const d = el('span', below.length ? 'lx-gnext' : null); d.append(el('b', null, 'Dwarf: '), REGEAR_LEAD, regearSpan()); parts.push(d); }
-    note.replaceChildren(...parts);
-  }
-  const list = regearOn ? withRegear(p, plain) : plain;
+  const list = hasRegear(p) ? withRegear(p, plain) : plain;
+  // Explain each race that lands below "no racials" in this view (the re-geared Dwarf's own tooltip explains it); hidden when none does.
+  const below = list.filter((r) => r.gain < 0 && !r.regear), note = $('.lx-gainnote');
+  note.hidden = !below.length;
+  note.replaceChildren(...(below.length ? [el('b', null, 'Below zero: '), ...[...new Set(below.map((r) => belowNote(p, r.race)))].map((t, i) => (i ? el('span', 'lx-gnext', t) : t))] : []));
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the bars takes its room from the bars.
   const gap = 6, noteH = note.hidden ? 0 : note.getBoundingClientRect().height + (parseFloat(getComputedStyle(box.parentElement).rowGap) || 0);
@@ -5372,7 +5355,7 @@ function drawGains(p, rows, keepNote) {
     .attr('width', function () { return ix + this.parentNode.querySelector('text.lab').getComputedTextLength() + 4; });
   for (const sel of [names, hits]) sel.on('mousemove', (ev, r) => {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
-        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`));
+        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', REGEAR_TIP)] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
       tipAt(tip, box, mx, my);
