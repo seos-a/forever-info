@@ -58,20 +58,24 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
 });
 
 // Hovering a value: the cell framed, its row and column a shade lighter, and its race and spec heading lit, so it is
-// plain which race and spec a number belongs to.
+// plain which race and spec a number belongs to. Hovering a spec heading or a race name lights its column or row.
 document.querySelectorAll('.lx-matrix').forEach((table) => {
   const clear = () => table.querySelectorAll('.lx-hcell, .lx-hline, .lx-hlab').forEach((c) => c.classList.remove('lx-hcell', 'lx-hline', 'lx-hlab'));
-  table.addEventListener('mouseover', (e) => {
-    const td = e.target.closest('td');
-    clear();
-    if (!td || td.cellIndex === 0 || !table.tBodies[0].contains(td)) return;
-    const i = td.cellIndex, tr = td.parentElement;
-    for (const c of tr.cells) if (c.cellIndex > 0) c.classList.add('lx-hline');
-    for (const r of table.tBodies[0].rows) if (r.cells[i]) r.cells[i].classList.add('lx-hline');
-    td.classList.add('lx-hcell');
-    tr.cells[0].classList.add('lx-hlab');
+  // a spec heading lights its column, a race name its row, a value both (and itself)
+  const row = (tr) => { tr.cells[0].classList.add('lx-hlab'); for (const c of tr.cells) if (c.cellIndex > 0) c.classList.add('lx-hline'); };
+  const col = (i) => {
     const th = table.tHead.rows[0] && table.tHead.rows[0].cells[i];
     if (th) th.classList.add('lx-hlab');
+    for (const r of table.tBodies[0].rows) if (r.cells[i]) r.cells[i].classList.add('lx-hline');
+  };
+  table.addEventListener('mouseover', (e) => {
+    const cell = e.target.closest('td, th');
+    clear();
+    if (!cell || !table.contains(cell)) return;
+    const i = cell.cellIndex;
+    if (cell.tagName === 'TH') { if (i > 0) col(i); return; }
+    row(cell.parentElement);
+    if (i > 0) { col(i); cell.classList.add('lx-hcell'); }
   });
   table.addEventListener('mouseleave', clear);
 });
