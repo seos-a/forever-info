@@ -580,8 +580,8 @@
   .rr-chart.lx-apm, .hr-chart.lx-apm { min-height: 0; }   /* as tall as its bars, not the ranking's minimum */
   .apm-on .lx-apmgrip { display: block; }
   .rr .lx-matrix, .hr .lx-matrix { font-size: var(--ui-font-size-caption); }   /* the text stays this size; only the cells' spacing grows to fill the box */
-  .rr .lx-matrix td, .hr .lx-matrix td { padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); }
-  .rr .lx-matrix th button, .hr .lx-matrix th button { padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); }
+  .rr .lx-matrix td, .hr .lx-matrix td { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }   /* rows at least 5px above and below the text, however tight the columns get */
+  .rr .lx-matrix th button, .hr .lx-matrix th button { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }
   /* the race/spec tables keep their Race column in view when scrolled sideways */
   .rr .lx-matrix td:first-child, .hr .lx-matrix td:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-panel); }
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
