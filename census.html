@@ -262,13 +262,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (min-width: 900px) { .cz table { font-size: 12.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma) */
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
-  .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
+  .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: 3px calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .cz th button:hover, .cz th[aria-sort] button { filter: brightness(1.25); }
   .cz th.t button { padding-left: calc(var(--ui-pad-sm) * var(--mz, 1) - 1.5px); }   /* "Race" starts at the race portraits' outer rim, not 1.5px in from it */
   .cz th.t button:hover, .cz th.t[aria-sort] button { color: var(--color-fg); filter: none; }
   .cz th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .cz th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
-  .cz td { text-align: center; padding: calc(var(--ui-pad-xs) * var(--mz, 1)) calc(var(--ui-pad-sm) * var(--mz, 1)); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .cz td { text-align: center; padding: 2px calc(var(--ui-pad-sm) * var(--mz, 1)); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .cz tbody tr:hover td { box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--color-fg) 5%, transparent); }
   .cz td.top { font-weight: 600; }
   .cz td.best { box-shadow: inset 3px 0 0 var(--gold); }
