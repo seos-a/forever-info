@@ -324,6 +324,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-tip .h { font-weight: 700; font-size: 12px; line-height: 1.35; margin: 0 0 2px; }
   .cz-tip .h:only-child { margin: 0; font-size: 11px; }   /* a name alone (the filter icons): */
   .cz-tip:has(> .h:only-child) { min-width: 0; padding: 3px 8px; white-space: nowrap; }   /* a small box around just the name */
+  .cz-tip .h:has(+ .d) { font-size: 11px; }   /* a title over an explanation (the table's buttons, the list's headings): its text's size */
   .cz-tip .d { max-width: 220px; color: #ffd100; }   /* a measure's explanation (the table's switch), WoW's yellow tooltip text */
   .cz-tip .row { display: flex; gap: .5rem; padding: 0; }
   .cz-tip .row > span { color: #fff; }
