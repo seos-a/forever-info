@@ -190,6 +190,23 @@
        ]
       ]
      ]
+    ],
+    "shaman": [
+     [
+      "nerf",
+      "Frostbrand Weapon",
+      "spell_frost_frostbrand",
+      "Spell",
+      "Imbue the Shaman's weapon with frost. Each hit has a chance of causing {-32} (down from 45) additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+      "",
+      [
+       [
+        1,
+        "Imbue the Shaman's weapon with frost. Each hit has a chance of causing {-32} (down from 45) additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+        ""
+       ]
+      ]
+     ]
     ]
    },
    "client": [
@@ -202,14 +219,21 @@
    "version": "1.60.1",
    "build": "70959",
    "classes": {
-    "priest": [
+    "druid": [
      [
-      "other",
-      "Vampiric Embrace",
-      "spell_shadow_unsummonbuilding",
-      "Shadow talent · reworked",
-      "Afflicts your target with Shadow energy that causes all party members to be healed for {*10*}% of any Shadow spell damage you deal for 30 sec. {*You receive 100% increased healing on yourself from this effect.*}",
-      "Afflicts your target with Shadow energy that causes all party members to be healed for {~20~}% of any Shadow spell damage you deal for 30 sec."
+      "nerf",
+      "Hurricane",
+      "spell_nature_cyclone",
+      "Spell",
+      "Creates a violent storm in the target area causing {-68} (down from 69) Nature damage to enemies every 1 sec, and increasing the time between attacks of enemies by 20%. Lasts 10 sec. Druid must channel to maintain the spell.",
+      "",
+      [
+       [
+        1,
+        "Creates a violent storm in the target area causing {-68} (down from 69) Nature damage to enemies every 1 sec, and increasing the time between attacks of enemies by 20%. Lasts 10 sec. Druid must channel to maintain the spell.",
+        ""
+       ]
+      ]
      ]
     ],
     "paladin": [
@@ -220,6 +244,16 @@
       "Retribution talent",
       "Internal cooldown increased from none to {-0.1 sec}.†",
       ""
+     ]
+    ],
+    "priest": [
+     [
+      "other",
+      "Vampiric Embrace",
+      "spell_shadow_unsummonbuilding",
+      "Shadow talent · reworked",
+      "Afflicts your target with Shadow energy that causes all party members to be healed for {*10*}% of any Shadow spell damage you deal for 30 sec. {*You receive 100% increased healing on yourself from this effect.*}",
+      "Afflicts your target with Shadow energy that causes all party members to be healed for {~20~}% of any Shadow spell damage you deal for 30 sec."
      ]
     ]
    },
