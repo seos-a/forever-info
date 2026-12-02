@@ -110,7 +110,9 @@
   .cz-row { font: inherit; position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; height: 20px; padding: 0; border: 0;
     background: none; color: var(--color-fg); text-align: left; white-space: nowrap; }
   button.cz-row { cursor: pointer; }
-  button.cz-row:hover .bar > i { filter: brightness(1.12); }
+  /* hovered bars as the tables' hovered cells: brighter, in a thin white frame */
+  button.cz-row:hover .bar > i { filter: brightness(1.35); box-shadow: inset 0 0 0 1px #ffffffb0; }
+  button.cz-row:hover .nm img { filter: brightness(1.25); }
   button.cz-row:hover .nm b { text-decoration: underline; text-underline-offset: 2px; }
   .cz-row .nm { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 10px; }
   .cz-row .nm img { width: 18px; height: 18px; border-radius: 3px; flex: none; }
@@ -157,8 +159,12 @@
   .cz-ballab em { font-style: normal; }
   /* both factions shown: each side (crest, bar, label) opens that faction's classes, hovered as the class and race rows */
   .cz-bal [data-fac] { cursor: pointer; }
-  .cz-balbar i[data-fac]:hover { filter: brightness(1.12); }
-  .cz-ballab span[data-fac]:hover b[style] { text-decoration: underline; text-underline-offset: 2px; }
+  /* hovering any part of a side (crest, bar, label) lights all of it: the bar brighter in a white frame, the crest
+     brighter with a gold rim, the name underlined */
+  .cz-bal:has([data-fac="Alliance"]:hover) i[data-fac="Alliance"], .cz-bal:has([data-fac="Horde"]:hover) i[data-fac="Horde"],
+  .cz-balbar i.seg:hover { filter: brightness(1.35); box-shadow: inset 0 0 0 1px #ffffffb0; }
+  .cz-bal:has([data-fac="Alliance"]:hover) img[data-fac="Alliance"], .cz-bal:has([data-fac="Horde"]:hover) img[data-fac="Horde"] { filter: brightness(1.3); box-shadow: 0 0 0 1px #ffd100; }
+  .cz-bal:has([data-fac="Alliance"]:hover) span[data-fac="Alliance"] b[style], .cz-bal:has([data-fac="Horde"]:hover) span[data-fac="Horde"] b[style] { text-decoration: underline; text-underline-offset: 2px; filter: brightness(1.25); }
   /* on a phone the two counts would run together in the middle: each side's count goes under its name and share, muted */
   @media (max-width: 600px) {
     .cz-ballab span { display: grid; grid-auto-flow: column; justify-content: start; column-gap: .45em; }
