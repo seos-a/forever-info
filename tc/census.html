@@ -241,13 +241,13 @@
   /* tooltips in the game's own style: navy-black, a silver frame, white text with a hard shadow, the name in its colour
      and the numbers in the gold the game uses for values */
   .cz-tip { position: fixed; z-index: 50; pointer-events: none; background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px;
-    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a; padding: 5px 8px 6px; font-size: 11px; line-height: 1.4; color: #fff;
-    text-shadow: 1px 1px 0 #000; min-width: 140px; }
+    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a; padding: 4px 7px 5px; font-size: 10px; line-height: 1.35; color: #fff;
+    text-shadow: 1px 1px 0 #000; min-width: 120px; }
   .cz-tip[hidden] { display: none; }
-  .cz-tip .h { font-weight: 700; font-size: 12px; line-height: 1.35; margin: 0 0 2px; }
-  .cz-tip .h:only-child { margin: 0; font-size: 11px; }   /* a name alone (the filter icons): */
+  .cz-tip .h { font-weight: 700; font-size: 11px; line-height: 1.35; margin: 0 0 2px; }
+  .cz-tip .h:only-child { margin: 0; font-size: 10px; }   /* a name alone (the filter icons): */
   .cz-tip:has(> .h:only-child) { min-width: 0; padding: 3px 8px; white-space: nowrap; }   /* a small box around just the name */
-  .cz-tip .h:has(+ .d) { font-size: 11px; }   /* a title over an explanation (the table's buttons, the list's headings): its text's size */
+  .cz-tip .h:has(+ .d) { font-size: 10.5px; }   /* a title over an explanation (the table's buttons, the list's headings): its text's size */
   .cz-tip .d { max-width: 220px; color: #ffd100; }   /* a measure's explanation (the table's switch), WoW's yellow tooltip text */
   .cz-tip .row { display: flex; gap: .5rem; padding: 0; }
   .cz-tip .row > span { color: #fff; }
