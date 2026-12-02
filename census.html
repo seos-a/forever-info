@@ -266,8 +266,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      slid past: a strip under the table for it to run in */
   @media (hover: none), (max-width: 760px) { .cz-scroll { padding-bottom: 8px; } }
   .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
-  @media (min-width: 900px) { .cz table { font-size: 12.5px; } #czTable, #czList { font-size: 11.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma); the race x class table's and the combinations list's numbers a little smaller */
-  #czTable td.r, #czList td.nm { font-size: 11px; }   /* their race (and class) names at a whole 11px, as the Sims tables' (Tahoma looks soft and wide at in-between sizes) */
+  @media (min-width: 900px) { .cz table { font-size: 12.5px; } #czTable, #czList { font-size: 10px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma); the race x class table's and the combinations list's numbers at the Sims tables' 10px */
+  #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 11px; }   /* their race (and class) names at a whole 11px, as the Sims tables' (Tahoma looks soft and wide at in-between sizes) */
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
   .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: 3px calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
