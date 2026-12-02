@@ -1177,7 +1177,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-spec .r,.hr-spec .r{font-size:10px}
 .rr-spec,.hr-spec{height:auto;min-height:2.9rem;padding-top:4px;padding-bottom:4px}
 .lx-matrix td:not(:first-child):not(.na){cursor:pointer}
-.lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}td.lx-hlab,th.lx-hlab button{color:#fff!important}th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}.lx-hbar{filter:brightness(1.4)}rect.lx-hbar{stroke:#ffffffb0;stroke-width:1px}.lx-htxt{filter:brightness(1.4);text-decoration:underline}
+.lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}td.lx-hlab,th.lx-hlab button{color:#fff!important}th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}.lx-hbar{filter:brightness(1.4)}.lx-htxt{filter:brightness(1.4);text-decoration:underline}
 .lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
 .rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
@@ -1286,11 +1286,15 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     if (!svg || !/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
     const r = t.getBoundingClientRect(), s = (svg.getBoundingClientRect().height ? svg : svg.parentElement).getBoundingClientRect();
     if (!r.height || (s.height && r.height > s.height * 0.6)) return;   // a chart-wide hit area (the line charts' guide), not a bar
-    light(t, 'lx-hbar');
+    // a see-through hit area (a row's whole width) isn't lit itself: the drawn bars, labels and icons on its line are
+    const seen = (x) => { const f = getComputedStyle(x).fill; return f !== 'none' && f !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(f); };
     const top = r.top - 1, bot = r.bottom + 1;
-    svg.querySelectorAll('text, image').forEach((x) => {
+    svg.querySelectorAll('text, image, rect, path').forEach((x) => {
       const q = x.getBoundingClientRect(), mid = (q.top + q.bottom) / 2;
-      if (q.height && (!s.height || q.height < s.height * 0.6) && mid >= top && mid <= bot) light(x, x.tagName === 'text' ? 'lx-htxt' : 'lx-hbar');
+      if (!q.height || (s.height && q.height >= s.height * 0.6) || mid < top || mid > bot) return;
+      if (x.tagName === 'text') light(x, 'lx-htxt');
+      else if (x.tagName === 'image') light(x, 'lx-hbar');
+      else if ((x === t || q.top >= top && q.bottom <= bot) && seen(x)) light(x, 'lx-hbar');
     });
   });
   document.addEventListener('mouseleave', clear);
