@@ -457,8 +457,11 @@ document.addEventListener('mousemove', (e) => {
   if (!el || !tips[el.dataset.tip] || (Date.now() - touched < 1500 && el.closest('.cz-top'))) { tip.hidden = true; return; }
   tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 14) + 'px';
-  tip.style.top = (e.clientY + 16 + h > innerHeight ? e.clientY - h - 12 : e.clientY + 16) + 'px';
+  // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
+  // right of its point, then never covers it); to the right with no room on the left, below with none above
+  const x = e.clientX - w - 4, y = e.clientY - h - 4;
+  tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
+  tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
 });
 document.addEventListener('mouseleave', () => { tip.hidden = true; });
 // the filter icons along the top: an instant tooltip with the icon's name in white, in place of the browser's slow title text

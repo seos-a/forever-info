@@ -645,7 +645,7 @@ function drawBoxes(box, rows, H0, { fmt, zero, value, tip, onPick, labelColor, z
     .on('mousemove', (ev, r) => {
       t.replaceChildren(...tip(r)); t.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = t.offsetWidth;
-      t.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; t.style.top = my + 14 + 'px';
+      tipAt(t, box, mx, my);
     })
     .on('mouseleave', () => { t.hidden = true; })
     .on('click', (ev, r) => onPick && onPick(r));
@@ -743,8 +743,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
         line(up ? 'Best race adds' : 'Weakest race takes', `${fx(spread, 2)}%${up ? '' : ' more'}`), ...(d.build ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build)] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; })
     .on('click', (ev, d) => onPick(d.key));
@@ -860,7 +859,7 @@ function drawSituations(p, rows, healers) {
   const place = (ev) => {
     tip.hidden = false;
     const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-    tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+    tipAt(tip, box, mx, my);
   };
   // An encounter's name says what the encounter is; a healer's numbers are on its bar.
   svg.append('g').selectAll('rect').data(labels).join('rect').attr('x', 0).attr('y', (g) => g.y - gap / 2).attr('width', ml).attr('height', (g) => g.gh + gap).attr('fill', 'transparent')
@@ -959,7 +958,7 @@ function drawHealBreakdown(p, view, data, fitH) {
         ...(a.hits > 0 && !isAbsorb(a) ? [tipLine('Crit rate', fx((a.crits / a.hits) * 100, 1) + '%')] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }

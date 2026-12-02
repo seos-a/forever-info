@@ -986,6 +986,16 @@
 <script src="xzoom.js"></script>
 <script src="ability_icons.js"></script>
 <script>
+// A tooltip beside the cursor (mx, my: in the tooltip's box): above and to the left, the cursor at its bottom-right
+// corner, so the gauntlet cursor (its hand drawn down and right of the point) never covers it; to the right where the box
+// has no room on the left, below where the window has none above.
+window.tipAt = (tip, box, mx, my) => {
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = mx - tw - 4, y = my - th - 4;
+  if (x < 0) x = Math.min(box.clientWidth - tw, mx + 14);
+  if (box.getBoundingClientRect().top + y < 4) y = my + 20;
+  tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';
+};
 // Tabs: one panel at a time, chosen by the `tab` filter; the link follows the tab.
 const TABS = ['dps', 'healing', 'tanks'];
 // Scrolling a spec menu never scrolls the page, even at the menu's top or bottom (or when it is too short to scroll).
@@ -1711,8 +1721,7 @@ function drawGains(p, rows) {
         line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }
@@ -1909,7 +1918,7 @@ function drawBreakdown(p, item, data, fitH) {
         ...(more.length ? [el('div', 'sep'), ...more] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }
@@ -2088,7 +2097,7 @@ function drawTimeline(p, item, minH) {
             })() : dmg ? [line('Damage', fmtN(dmg))] : []), ...(out ? [line('Result', out)] : []));
           tip.hidden = false;
           const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-          tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+          tipAt(tip, box, mx, my);
         })
         .on('mouseleave', () => { tip.hidden = true; });
     }
@@ -2209,7 +2218,7 @@ function drawSetup(p, item, race, minH, headTo) {
           tip.replaceChildren(el('div', 'h', `${k} · ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
           tip.hidden = false;
           const bx = box.getBoundingClientRect(), tw = tip.offsetWidth, mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
-          tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+          tipAt(tip, box, mx, my);
         });
         row.addEventListener('mouseleave', () => { tip.hidden = true; });
       } else if (STAT_TIPS[k]) row.title = STAT_TIPS[k];
@@ -2305,8 +2314,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
         ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; })
     .on('click', (ev, d) => onPick(d.key));
@@ -3270,8 +3278,7 @@ function drawGains(p, rows, keepNote) {
         line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }
@@ -3468,7 +3475,7 @@ function drawBreakdown(p, item, data, fitH) {
         ...(more.length ? [el('div', 'sep'), ...more] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }
@@ -3647,7 +3654,7 @@ function drawTimeline(p, item, minH) {
             })() : dmg ? [line('Damage', fmtN(dmg))] : []), ...(out ? [line('Result', out)] : []));
           tip.hidden = false;
           const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-          tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+          tipAt(tip, box, mx, my);
         })
         .on('mouseleave', () => { tip.hidden = true; });
     }
@@ -3766,7 +3773,7 @@ function drawSetup(p, item, race, minH, headTo) {
           tip.replaceChildren(el('div', 'h', `${k} · ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
           tip.hidden = false;
           const bx = box.getBoundingClientRect(), tw = tip.offsetWidth, mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
-          tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+          tipAt(tip, box, mx, my);
         });
         row.addEventListener('mouseleave', () => { tip.hidden = true; });
       } else if (STAT_TIPS[k]) row.title = STAT_TIPS[k];
@@ -3865,8 +3872,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
         ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; })
     .on('click', (ev, d) => onPick(d.key));
