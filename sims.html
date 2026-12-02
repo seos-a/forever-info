@@ -1434,7 +1434,7 @@ window.rankScale = (items, hi, ml, W, tail, ticks) => {
 // has no room on the left, below where the window has none above.
 window.tipAt = (tip, box, mx, my) => {
   const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let x = mx - tw - 1, y = my - th - 1;
+  let x = mx - tw + 2, y = my - th + 2;   // 2px under the point: the rounded corner reaches the fingertip
   if (x < 0) x = Math.min(box.clientWidth - tw, mx + 14);
   if (box.getBoundingClientRect().top + y < 4) y = my + 20;
   tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';

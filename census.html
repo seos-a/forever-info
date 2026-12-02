@@ -536,7 +536,7 @@ document.addEventListener('mousemove', (e) => {
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
   // right of its point, then never covers it); to the right with no room on the left, below with none above
-  const x = e.clientX - w - 1, y = e.clientY - h - 1;
+  const x = e.clientX - w + 2, y = e.clientY - h + 2;   // 2px under the point: the rounded corner reaches the fingertip
   tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
   tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
 });
