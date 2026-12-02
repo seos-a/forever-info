@@ -520,7 +520,7 @@ function drawLines(p, rows) {
   box.style.minHeight = '0'; box.style.height = '0px';
   let boxH = Math.round(Math.min(400, Math.max(220, box.clientWidth * 0.38)));
   if (gainCard.parentElement === card.parentElement && getComputedStyle(card.parentElement).flexDirection === 'row' && !gainCard.classList.contains('collapsed'))
-    boxH = Math.max(180, gainCard.offsetHeight - card.offsetHeight);
+    boxH = Math.max(180, gainCard.getBoundingClientRect().height - card.getBoundingClientRect().height);   // exact heights, not whole pixels: else the box's bottom lands on another pixel as its legend wraps
   box.style.height = boxH + 'px';
   const W = Math.max(280, box.clientWidth), H = Math.max(120, Math.floor(box.clientHeight) || 240), top = 8, bottom = H - 24;
   const lo = Math.min(...series.flatMap((s) => s.pts.map((d) => d.pct)));

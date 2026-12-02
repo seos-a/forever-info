@@ -634,21 +634,22 @@
   .rr-top .rr-tabs button:focus-visible, .rr-fac button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
   .lx-facsrc { display: none !important; }
   @media (max-width: 600px) { .rr-top .rr-tabs button, .rr-fac button { width: 28px; height: 28px; } }
-  /* Tooltips, one look across the page: a near-black card with a faint rim; the title bold (in the class's colour, or the
-     faction's for a race) over a thin line; then labels muted on the left and values bright on the right. */
-  .rr-tip, .hr-tip { background: #0c0c0bf5; border: 1px solid #ffffff26; border-radius: 6px; box-shadow: 0 10px 28px #000d, 0 0 0 1px #000; padding: 4px 7px 5px;
-    font-size: 9.5px; line-height: 1.35; color: var(--color-fg); min-width: 100px; }
-  .rr-tip .h, .hr-tip .h { color: #fff; font-weight: 700; font-size: 10.5px; line-height: 1.3; margin: 0 0 3px; padding-bottom: 3px; border-bottom: 1px solid #ffffff1f; }
-  .rr-tip .h:has(+ .sub), .hr-tip .h:has(+ .sub), .rr-tip .h:has(+ .about), .hr-tip .h:has(+ .about) { margin-bottom: 1px; padding-bottom: 0; border-bottom: 0; }
-  .rr-tip .h:last-child, .hr-tip .h:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
-  .rr-tip .sub, .hr-tip .sub { font-weight: 600; color: var(--color-fg); }
-  .rr-tip .h:has(+ .about), .hr-tip .h:has(+ .about) { font-size: 10px; }   /* a title over an explanation (measure buttons, healing scenarios): about its text's size */
-  .rr-tip .about, .hr-tip .about { color: #9c998f; font-size: 9.5px; max-width: 32ch; white-space: normal; margin: 0 0 3px; padding-bottom: 3px; border-bottom: 1px solid #ffffff1f; }
-  .rr-tip .about:last-child, .hr-tip .about:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
-  .rr-tip .row, .hr-tip .row { display: flex; gap: .4rem; align-items: center; padding: 0; }
-  .rr-tip .row > span, .hr-tip .row > span { color: #a7a49b; }
-  .rr-tip .row b, .hr-tip .row b { margin-left: auto; padding-left: .6rem; font-weight: 600; color: #f4f2ea; }
-  .rr-tip .sep, .hr-tip .sep { background: #ffffff1f; margin: 3px 0; }
+  /* Tooltips as the Census page's (.cz-tip), in the game's own style: navy-black, a silver frame, white text with a hard
+     shadow; the title bold (in the class's colour, or the faction's for a race), labels white on the left and values in
+     the game's gold on the right, an explanation in WoW's yellow tooltip text. */
+  .rr-tip, .hr-tip { background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a;
+    padding: 4px 7px 5px; font-size: 10px; line-height: 1.35; color: #fff; text-shadow: 1px 1px 0 #000; min-width: 120px; }
+  .rr-tip .h, .hr-tip .h { color: #fff; font-weight: 700; font-size: 11px; line-height: 1.35; margin: 0 0 2px; padding-bottom: 0; border-bottom: 0; }
+  .rr-tip .h:last-child, .hr-tip .h:last-child { margin-bottom: 0; }
+  .rr-tip .sub, .hr-tip .sub { font-weight: 600; color: #fff; }
+  .rr-tip .h:has(+ .about), .hr-tip .h:has(+ .about) { font-size: 10.5px; }   /* a title over an explanation: about its text's size */
+  .rr-tip .about, .hr-tip .about { color: #ffd100; font-size: 10px; max-width: 220px; white-space: normal; margin: 0 0 3px; padding-bottom: 0; border-bottom: 0; }
+  .rr-tip .about:last-child, .hr-tip .about:last-child { margin-bottom: 0; }
+  .rr-tip .row, .hr-tip .row { display: flex; gap: .5rem; align-items: center; padding: 0; }
+  .rr-tip .row > span, .hr-tip .row > span { color: #fff; }
+  .rr-tip .row b, .hr-tip .row b { margin-left: auto; padding-left: 1rem; font-weight: 400; color: #ffd100; }
+  .rr-tip .sep, .hr-tip .sep { background: #9c9ca659; margin: 3px 0; }
+  .rr-tip .su-tipnote { color: #ffd100; }
   .rr-tip .fa-Alliance, .hr-tip .fa-Alliance { color: #74a9ff; }
   .rr-tip .fa-Horde, .hr-tip .fa-Horde { color: #ff6d5f; }
   /* the re-geared Dwarf sentence in Prot Warrior's Racial Bonus note (Tanks tab): hover it to see that run in the chart */
@@ -1556,7 +1557,7 @@ function drawLines(p, rows) {
   box.style.minHeight = '0'; box.style.height = '0px';
   let boxH = Math.round(Math.min(400, Math.max(220, box.clientWidth * 0.38)));
   if (gainCard.parentElement === card.parentElement && getComputedStyle(card.parentElement).flexDirection === 'row' && !gainCard.classList.contains('collapsed'))
-    boxH = Math.max(180, gainCard.offsetHeight - card.offsetHeight);
+    boxH = Math.max(180, gainCard.getBoundingClientRect().height - card.getBoundingClientRect().height);   // exact heights, not whole pixels: else the box's bottom lands on another pixel as its legend wraps
   box.style.height = boxH + 'px';
   const W = Math.max(280, box.clientWidth), H = Math.max(120, Math.floor(box.clientHeight) || 260), top = 8, bottom = H - 24;
   const lo = Math.min(...series.flatMap((s) => s.pts.map((d) => d.pct)));
@@ -3123,7 +3124,7 @@ function drawLines(p, rows) {
   box.style.minHeight = '0'; box.style.height = '0px';
   let boxH = Math.round(Math.min(400, Math.max(220, box.clientWidth * 0.38)));
   if (gainCard.parentElement === card.parentElement && getComputedStyle(card.parentElement).flexDirection === 'row' && !gainCard.classList.contains('collapsed'))
-    boxH = Math.max(180, gainCard.offsetHeight - card.offsetHeight);
+    boxH = Math.max(180, gainCard.getBoundingClientRect().height - card.getBoundingClientRect().height);   // exact heights, not whole pixels: else the box's bottom lands on another pixel as its legend wraps
   box.style.height = boxH + 'px';
   const W = Math.max(280, box.clientWidth), H = Math.max(120, Math.floor(box.clientHeight) || 260), top = 8, bottom = H - 24;
   const lo = Math.min(...series.flatMap((s) => s.pts.map((d) => d.pct)));
