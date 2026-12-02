@@ -585,7 +585,8 @@
   .rr .lx-matrix th button, .hr .lx-matrix th button { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }
   /* the race/spec tables keep their Race column in view when scrolled sideways */
   .rr .lx-matrix td:first-child, .hr .lx-matrix td:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-panel); }
-  .rr .lx-matrix td:not(:first-child), .hr .lx-matrix td:not(:first-child) { font-size: .91em; }   /* the values a step smaller than the race names and spec headers (10px at 11px) */
+  .rr .lx-matrix td:not(:first-child), .hr .lx-matrix td:not(:first-child),
+  .rr .lx-detail td:not(.t), .hr .lx-detail td:not(.t) { font-size: calc(1em - .5px); }   /* the values half a pixel under the race names and headers (10.5px at 11px), as the Census tables' */
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
   /* touch screens draw the scrollbar over a table's last row, where the pinned first column (above the cells) hid it as it
      slid past: a strip under the table for it to run in (as on the Census page) */
