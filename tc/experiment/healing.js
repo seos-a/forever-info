@@ -702,8 +702,7 @@ function drawSpecCompare(p, items, up, unit, onPick) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
   const hint = touchScreen() ? 'Tap a healer to open it below.' : 'Hover for the numbers, click to open the healer below.';
-  $('.lx-specnote').textContent = items.length > 1 ? `${up ? 'Solid bar: weakest race; the lighter end is what the best race adds.'
-    : 'Lower is better. Solid bar: best race; the lighter end is the extra the weakest race takes.'} ${hint}` : '';
+  $('.lx-specnote').textContent = items.length > 1 && !up ? 'Lower is better.' : '';
   if (!items.length) return;
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
