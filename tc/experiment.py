@@ -153,6 +153,7 @@ SKIN = """
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
+.rr-spec:hover,.hr-spec:hover{background:#ffffff0f;border-color:#8a6a2a}.rr-legend button:hover,.hr-legend button:hover{background:#ffffff14;border-color:#ffffff30}.cz-fac button:hover{filter:brightness(1.3)}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
@@ -175,7 +176,7 @@ SKIN = """
 .rr-spec .r,.hr-spec .r{font-size:10px}
 .rr-spec,.hr-spec{height:auto;min-height:2.9rem;padding-top:4px;padding-bottom:4px}
 .lx-matrix td:not(:first-child):not(.na){cursor:pointer}
-.lx-matrix td.lx-hline,.lx-matrix .lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}.lx-matrix td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}.lx-matrix td.lx-hlab,.lx-matrix th.lx-hlab button{color:#fff!important}.lx-matrix th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}
+.lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}td.lx-hlab,th.lx-hlab button{color:#fff!important}th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}.lx-hbar{filter:brightness(1.3)}.lx-htxt{filter:brightness(1.3);text-decoration:underline}
 .lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
 .rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
@@ -242,6 +243,47 @@ SKIN = """
 # (:disabled only means the whole scrollbar is off), so this marks each scrolling box in #dash-root at its ends
 # (sb-top / sb-bottom / sb-left / sb-right), which SKIN's arrow rules read. Run on scroll, on resize and when the
 # page redraws (a new table or list), a moment later.
+# One hover look for both pages (Sims and Census), so whatever the cursor is over shows:
+# - a table (the race x spec tables, Sim Results by Build, the census race x class table and combinations list): the value
+#   under the cursor lit and framed, and its row's name (first cell) and column heading lit; a heading or name alone
+#   lights itself. Not the whole row or column.
+# - a chart bar (any SVG shape with a hover or click handler, not a chart-wide hit area): the bar brighter, and the
+#   labels and icons on its line (the spec name, the value, the race portrait) brighter, the text underlined.
+HOVER_JS = """<script>(() => {
+  const TABLES = '.lx-matrix, .lx-detail, #czTable, #czList';
+  let lit = [];
+  const light = (el, c) => { el.classList.add(c); lit.push([el, c]); };
+  const clear = () => { for (const [el, c] of lit) el.classList.remove(c); lit = []; };
+  const handled = (el) => el.__on && el.__on.some((o) => /^(mouse(move|over|enter)|click)$/.test(o.type));
+  document.addEventListener('mouseover', (e) => {
+    clear();
+    const t = e.target;
+    const cell = t.closest && t.closest('td, th');
+    const table = cell && cell.closest(TABLES);
+    if (table) {
+      const i = cell.cellIndex, head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+      if (cell.tagName === 'TH') { if (cell.closest('thead')) light(cell, 'lx-hlab'); return; }
+      // the row's name: its first cell that isn't just a number (the combinations list starts with the rank)
+      const tr = cell.parentElement, name = [...tr.cells].find((c) => !/^[\d.,%+−\-\s#]*$/.test(c.textContent)) || tr.cells[0];
+      light(name, 'lx-hlab');
+      if (cell !== name) { light(cell, 'lx-hcell'); if (head && head.cells[i]) light(head.cells[i], 'lx-hlab'); }
+      return;
+    }
+    let svg = t.ownerSVGElement;
+    while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement;   // the outer drawing (a bar can sit in a nested svg)
+    if (!svg || !/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
+    const r = t.getBoundingClientRect(), s = (svg.getBoundingClientRect().height ? svg : svg.parentElement).getBoundingClientRect();
+    if (!r.height || (s.height && r.height > s.height * 0.6)) return;   // a chart-wide hit area (the line charts' guide), not a bar
+    light(t, 'lx-hbar');
+    const top = r.top - 1, bot = r.bottom + 1;
+    svg.querySelectorAll('text, image').forEach((x) => {
+      const q = x.getBoundingClientRect(), mid = (q.top + q.bottom) / 2;
+      if (q.height && (!s.height || q.height < s.height * 0.6) && mid >= top && mid <= bot) light(x, x.tagName === 'text' ? 'lx-htxt' : 'lx-hbar');
+    });
+  });
+  document.addEventListener('mouseleave', clear);
+})();</script>"""
+
 SCROLL_JS = """<script>(() => {
   const mark = (el) => {
     const v = el.scrollHeight > el.clientHeight + 1, h = el.scrollWidth > el.clientWidth + 1, c = el.classList;
@@ -334,6 +376,7 @@ def build(head_extra=''):
 </div>
 <style>{SKIN}</style>
 {SCROLL_JS}
+{HOVER_JS}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD} (Beta)<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD} (Beta)<br>{SIMS_DATE}</div>
 <a class="xp-quit xp-up" href="census">Census</a>
 <a class="xp-quit" href="/">Home</a>

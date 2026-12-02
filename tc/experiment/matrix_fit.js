@@ -57,22 +57,3 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
   new MutationObserver(show).observe(table, { childList: true, subtree: true, characterData: true });
 });
 
-// Hovering a value: the cell framed and lit, and its race and spec heading lit, so it is plain which race and spec a
-// number belongs to. Hovering a spec heading or a race name lights it alone.
-document.querySelectorAll('.lx-matrix').forEach((table) => {
-  const clear = () => table.querySelectorAll('.lx-hcell, .lx-hline, .lx-hlab').forEach((c) => c.classList.remove('lx-hcell', 'lx-hline', 'lx-hlab'));
-  // a spec heading or race name lights itself; a value lights itself and its race and spec heading (not the whole row or
-  // column)
-  const row = (tr) => tr.cells[0].classList.add('lx-hlab');
-  const col = (i) => { const th = table.tHead.rows[0] && table.tHead.rows[0].cells[i]; if (th) th.classList.add('lx-hlab'); };
-  table.addEventListener('mouseover', (e) => {
-    const cell = e.target.closest('td, th');
-    clear();
-    if (!cell || !table.contains(cell)) return;
-    const i = cell.cellIndex;
-    if (cell.tagName === 'TH') { if (i > 0) col(i); return; }
-    row(cell.parentElement);
-    if (i > 0) { col(i); cell.classList.add('lx-hcell'); }
-  });
-  table.addEventListener('mouseleave', clear);
-});

@@ -245,7 +245,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .rr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
   .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .rr td.bar span { position: relative; }
@@ -515,7 +515,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .hr-chart.lx-sits { min-height: 0; }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .hr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  /* (row hover: experiment.HOVER_JS) */
   .hr td.bar { position: relative; min-width: 7rem; }
   .hr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .hr td.bar span { position: relative; }
@@ -651,7 +651,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .rr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
   .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .rr td.bar span { position: relative; }
@@ -1154,6 +1154,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
+.rr-spec:hover,.hr-spec:hover{background:#ffffff0f;border-color:#8a6a2a}.rr-legend button:hover,.hr-legend button:hover{background:#ffffff14;border-color:#ffffff30}.cz-fac button:hover{filter:brightness(1.3)}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
@@ -1176,7 +1177,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-spec .r,.hr-spec .r{font-size:10px}
 .rr-spec,.hr-spec{height:auto;min-height:2.9rem;padding-top:4px;padding-bottom:4px}
 .lx-matrix td:not(:first-child):not(.na){cursor:pointer}
-.lx-matrix td.lx-hline,.lx-matrix .lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}.lx-matrix td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}.lx-matrix td.lx-hlab,.lx-matrix th.lx-hlab button{color:#fff!important}.lx-matrix th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}
+.lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}td.lx-hlab,th.lx-hlab button{color:#fff!important}th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}.lx-hbar{filter:brightness(1.3)}.lx-htxt{filter:brightness(1.3);text-decoration:underline}
 .lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
 .rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
@@ -1260,6 +1261,40 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   let t = 0; const later = () => { clearTimeout(t); t = setTimeout(all, 150); };
   document.addEventListener('scroll', (e) => { if (e.target instanceof Element && root.contains(e.target)) mark(e.target); }, true);
   addEventListener('resize', later); new MutationObserver(later).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });   // a box folded open counts too later();
+})();</script>
+<script>(() => {
+  const TABLES = '.lx-matrix, .lx-detail, #czTable, #czList';
+  let lit = [];
+  const light = (el, c) => { el.classList.add(c); lit.push([el, c]); };
+  const clear = () => { for (const [el, c] of lit) el.classList.remove(c); lit = []; };
+  const handled = (el) => el.__on && el.__on.some((o) => /^(mouse(move|over|enter)|click)$/.test(o.type));
+  document.addEventListener('mouseover', (e) => {
+    clear();
+    const t = e.target;
+    const cell = t.closest && t.closest('td, th');
+    const table = cell && cell.closest(TABLES);
+    if (table) {
+      const i = cell.cellIndex, head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+      if (cell.tagName === 'TH') { if (cell.closest('thead')) light(cell, 'lx-hlab'); return; }
+      // the row's name: its first cell that isn't just a number (the combinations list starts with the rank)
+      const tr = cell.parentElement, name = [...tr.cells].find((c) => !/^[\d.,%+−\-\s#]*$/.test(c.textContent)) || tr.cells[0];
+      light(name, 'lx-hlab');
+      if (cell !== name) { light(cell, 'lx-hcell'); if (head && head.cells[i]) light(head.cells[i], 'lx-hlab'); }
+      return;
+    }
+    let svg = t.ownerSVGElement;
+    while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement;   // the outer drawing (a bar can sit in a nested svg)
+    if (!svg || !/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
+    const r = t.getBoundingClientRect(), s = (svg.getBoundingClientRect().height ? svg : svg.parentElement).getBoundingClientRect();
+    if (!r.height || (s.height && r.height > s.height * 0.6)) return;   // a chart-wide hit area (the line charts' guide), not a bar
+    light(t, 'lx-hbar');
+    const top = r.top - 1, bot = r.bottom + 1;
+    svg.querySelectorAll('text, image').forEach((x) => {
+      const q = x.getBoundingClientRect(), mid = (q.top + q.bottom) / 2;
+      if (q.height && (!s.height || q.height < s.height * 0.6) && mid >= top && mid <= bot) light(x, x.tagName === 'text' ? 'lx-htxt' : 'lx-hbar');
+    });
+  });
+  document.addEventListener('mouseleave', clear);
 })();</script>
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build 70707 + Oct 30 hotfix (Beta)<br>Oct 31 2026">WoWSims Version 9bf6d0b (Beta)<br>Nov 30 2026</div>
 <a class="xp-quit xp-up" href="census">Census</a>
@@ -4220,25 +4255,6 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
   new MutationObserver(show).observe(table, { childList: true, subtree: true, characterData: true });
 });
 
-// Hovering a value: the cell framed and lit, and its race and spec heading lit, so it is plain which race and spec a
-// number belongs to. Hovering a spec heading or a race name lights it alone.
-document.querySelectorAll('.lx-matrix').forEach((table) => {
-  const clear = () => table.querySelectorAll('.lx-hcell, .lx-hline, .lx-hlab').forEach((c) => c.classList.remove('lx-hcell', 'lx-hline', 'lx-hlab'));
-  // a spec heading or race name lights itself; a value lights itself and its race and spec heading (not the whole row or
-  // column)
-  const row = (tr) => tr.cells[0].classList.add('lx-hlab');
-  const col = (i) => { const th = table.tHead.rows[0] && table.tHead.rows[0].cells[i]; if (th) th.classList.add('lx-hlab'); };
-  table.addEventListener('mouseover', (e) => {
-    const cell = e.target.closest('td, th');
-    clear();
-    if (!cell || !table.contains(cell)) return;
-    const i = cell.cellIndex;
-    if (cell.tagName === 'TH') { if (i > 0) col(i); return; }
-    row(cell.parentElement);
-    if (i > 0) { col(i); cell.classList.add('lx-hcell'); }
-  });
-  table.addEventListener('mouseleave', clear);
-});
 
 })();
 </script>

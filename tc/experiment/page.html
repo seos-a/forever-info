@@ -110,7 +110,7 @@
   .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .rr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
   .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .rr td.bar span { position: relative; }
@@ -380,7 +380,7 @@
   .hr-chart.lx-sits { min-height: 0; }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .hr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  /* (row hover: experiment.HOVER_JS) */
   .hr td.bar { position: relative; min-width: 7rem; }
   .hr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .hr td.bar span { position: relative; }
@@ -516,7 +516,7 @@
   .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .rr tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
   .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
   .rr td.bar span { position: relative; }
