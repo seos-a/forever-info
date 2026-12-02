@@ -1422,7 +1422,7 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric && atTargets(r)).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
+  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: (v) => m.fmt(v).replace(/%$/, ''), color: specColor(s) })));   // no % sign in the cells: the switch above names the unit, and 21 columns need the room
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
@@ -2984,7 +2984,7 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
+  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: (v) => m.fmt(v).replace(/%$/, ''), color: specColor(s) })));   // no % sign in the cells: the switch above names the unit, and 21 columns need the room
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);

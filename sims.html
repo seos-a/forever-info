@@ -1869,7 +1869,7 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric && atTargets(r)).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
+  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: (v) => m.fmt(v).replace(/%$/, ''), color: specColor(s) })));   // no % sign in the cells: the switch above names the unit, and 21 columns need the room
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
@@ -3272,7 +3272,7 @@ const healerSpan = (h) => { const e = el('span', null, h); e.style.color = heale
 const SHORT = { 'Holy Priest': 'Priest', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
 const METRIC = {
   pct: { fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s effective healing for each healer. Bold is the best race in each column.' },
-  gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials. Bold is the largest gain in each column.' },
+  gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials, as a percentage. Bold is the largest gain in each column.' },
   manaEnd: { fmt: num, high: true, note: 'Mana left when the fight ends, averaged over runs. Mostly 0 in long fights, where every healer runs out. Bold is the most in each column.' },
 };
 const P = () => {
@@ -3443,7 +3443,7 @@ function drawMatrix(p, rows, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...HEALERS].sort((a, b) => (by[a] == null) - (by[b] == null) || (true ? by[b] - by[a] : by[a] - by[b])) : HEALERS;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((h) => ({ field: h, label: SHORT[h], title: h, num: true, fmt: m.fmt, color: healerColor(h) })));
+  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((h) => ({ field: h, label: SHORT[h], title: h, num: true, fmt: (v) => m.fmt(v).replace(/%$/, ''), color: healerColor(h) })));   // no % sign in the cells, as the DPS and Tanks tables
   const best = {}, ext = {};
   for (const h of HEALERS) {
     const v = list.filter((r) => r.race !== 'No racials').map((r) => r[h]).filter((x) => x != null);
@@ -4987,7 +4987,7 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
+  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: (v) => m.fmt(v).replace(/%$/, ''), color: specColor(s) })));   // no % sign in the cells: the switch above names the unit, and 21 columns need the room
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
