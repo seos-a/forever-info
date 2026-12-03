@@ -52,13 +52,13 @@ dash.calc('healSoloStats', {
 dash.calc('healTeamStats', {
   inputs: ['healTeam'],
   title: 'Each healer in every team of 2, 3 or 4 healers',
-  description: 'Every team of healers (repeats allowed): 2 in a 10-man, 2, 3 or 4 in a 20-man, no racials, the damage the solo level times the number of healers, 40 runs each. Each healer averaged over the teams it is in: share of the team’s healing, healing per second, overhealing, time idle and mana left, and the raid deaths, wipes and lowest health of those teams.',
+  description: 'Every team of healers (repeats allowed): 2 in a 10-man, 2, 3 or 4 in a 20-man, no racials, the raid damage the same whatever the number of healers, 40 runs each. Each healer averaged over the teams it is in: share of the team’s healing, healing per second, overhealing, time idle and mana left, and the raid deaths, wipes and lowest health of those teams.',
   fn: (runs) => runs.map((r) => ({ key: [r.cls, r.size, r.n, r.enc, r.fight, r.level].join('|'), cls: r.cls, size: +r.size, n: +r.n, enc: r.enc, fight: +r.fight, level: +r.level, dps: +r.dps, teams: +r.teams,
     hps: Math.round(+r.eff / +r.fight), share: +r.share, overPct: +r.overPct, idle: Math.round((+r.idle / +r.fight) * 1000) / 10, manaEnd: +r.manaEnd, deaths: +r.deaths, wipes: +r.wipes, minHp: Math.round(+r.minHp * 1000) / 10, tank: +r.tank })),
 });
 // What each race adds, from each healer alone with each race: its healing over the same healer with no racials, in the fights
 // where healing is the limit (Heavy and Extreme damage), every encounter, raid size and fight length; and per encounter.
-const RACE_LEVELS = [3, 4];
+const RACE_LEVELS = [3, 4];   // the race runs' two hardest levels: 1,000 and 1,300 damage per second (700 and 900 on the tanks)
 dash.calc('healRaceStats', {
   inputs: ['healRace'],
   title: 'What each race adds to each healer',
@@ -166,10 +166,10 @@ function drawRaidBox(sec, f, solo, team) {
     const role = e.id === 'tank' ? 'tank' : 'raid';
     return { ...e, items: items.map((r) => ({ ...r, name: HEALER_NAME[r.cls], value: r[key], role })).sort((a, b) => (m.low ? a.value - b.value : b.value - a.value)) };
   }).filter((g) => g.items.length);
-  const dpsOf = (enc) => { const r = pick.find((x) => x.enc === enc); return r ? (n === 1 ? r.dps : r.dps / n) : null; }, tankDps = dpsOf('tank'), raidDps = dpsOf('rot');
+  const dpsOf = (enc) => { const r = pick.find((x) => x.enc === enc); return r ? r.dps : null; }, tankDps = dpsOf('tank'), raidDps = dpsOf('rot');
   const note = sec.querySelector('.lx-boxnote'), chart = sec.querySelector('.lx-boxchart'), h2 = sec.querySelector('.lx-boxtitle');
   if (h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
-  note.textContent = groups.length ? `${n === 1 ? `One healer for ${size} players` : `Every team of ${n} healers (repeats allowed), each healer averaged over the teams it is in`}, ${LEVEL[level]} damage (${num(raidDps)} per second${n > 1 ? ' per healer' : ''}, ${num(tankDps)} on the tanks alone${n > 1 ? '; every hit is ' + n + '× as big as alone' : ''}), ${fight / 60} min fights, no racials, 40 fights each. ${m.about}${n === 1 ? ` ${touchScreen() ? 'Tap' : 'Click'} a healer for its spells and setup.` : ''} Hover an encounter for what it is.` : 'No runs for this choice yet.';
+  note.textContent = groups.length ? `${n === 1 ? `One healer for ${size} players` : `Every team of ${n} healers (repeats allowed), each healer averaged over the teams it is in`}, ${LEVEL[level]} damage (${num(raidDps)} per second on the raid, ${num(tankDps)} in Tank damage only, whatever the number of healers), ${fight / 60} min fights, no racials, 40 fights each. ${m.about}${n === 1 ? ` ${touchScreen() ? 'Tap' : 'Click'} a healer for its spells and setup.` : ''} Hover an encounter for what it is.` : 'No runs for this choice yet.';
   drawGroups(chart, groups, m, { n, size, fight, line: key === 'share' ? 100 / n : null, onPick: n === 1 });
   // the breakdown: the healer's spells in the encounter whose bar was clicked (kept in the view as cls:enc)
   const [vc, ve] = String(f.view || '').split(':');
@@ -248,7 +248,7 @@ const facColor = (f) => (f === 'Alliance' ? 'color-mix(in srgb, var(--hr-allianc
 const encGains = (r) => { const o = typeof r.byEnc === 'string' ? JSON.parse(r.byEnc) : r.byEnc || {}; return ENC.filter((e) => o[e.id] != null).map((e) => tipLine(e.label, sign(o[e.id], 2) + '%')); };
 function drawRaces(p, rows) {
   const scope = rows.filter((r) => p.faction === 'All' || r.faction === p.faction);
-  $('.lx-bestnote').textContent = `Each healer alone with each of its races, against no racials (a Human’s base stats), at Heavy and Extreme damage, where healing is the limit (at Light and Normal damage race makes almost no difference): every encounter, both raid sizes and every fight length, 40 same-seed fights each. Hover for each encounter.`;
+  $('.lx-bestnote').textContent = `Each healer alone with each of its races, against no racials (a Human’s base stats), at 1,000 and 1,300 damage per second (700 and 900 in Tank damage only), where healing is the limit (at lower damage race makes almost no difference): every encounter, both raid sizes and every fight length, 40 same-seed fights each. Hover for each encounter.`;
   $('.lx-cards').replaceChildren(...CLASS_ORDER.map((cls) => {
     const name = HEALER_NAME[cls], list = scope.filter((r) => r.cls === cls).sort((a, b) => b.gain - a.gain), r = list[0], r2 = list[1];
     const b = el('div', 'hr-spec'), sn = el('span', 's', CARD_NAME[name] || name), pic = el('span', 'pic'); sn.style.color = healerColor(name); sn.title = name;
@@ -288,7 +288,7 @@ function drawRaces(p, rows) {
     }
     return tr;
   }));
-  $('.lx-racenote').textContent = 'Extra effective healing over the same healer with no racials, averaged over the Heavy and Extreme fights. A gold edge marks each healer’s best race; hover a cell for each encounter. Differences under about half a percent are within the runs’ noise.';
+  $('.lx-racenote').textContent = 'Extra effective healing over the same healer with no racials, averaged over the fights where healing is the limit. A gold edge marks each healer’s best race; hover a cell for each encounter. Differences under about half a percent are within the runs’ noise.';
 }
 
 function draw() {
