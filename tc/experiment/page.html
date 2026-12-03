@@ -807,15 +807,29 @@
     <div class="hr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
   </section>
 
+  <!-- Healers by encounter type, two ways (owner, 2026-12-02): in their usual roles (the Paladin on the tanks), and each
+       healer in each role (once as the only tank healer, and on the raid). Both from the role runs (healRoleRuns). -->
   <section class="hr-card lx-sitcard" id="h-situations">
-    <div class="hr-cardhead"><h2>Healers by Encounter Type</h2>
+    <div class="hr-cardhead"><h2>Healers in Their Usual Roles</h2>
       <div class="hr-tools"><div class="hr-seg lx-sitmetric" role="group" aria-label="Measure">
-        <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="share">Share of raid healing</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left at end</button>
+        <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="tankHps">Healing on tanks</button><button type="button" data-v="share">Share of raid healing</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left at end</button>
       </div></div>
     </div>
     <p class="hr-note lx-sitnote"></p>
-    <div class="hr-chart lx-sits" data-source="healSitStats"></div>
-    <p class="hr-note lx-sitfoot" hidden></p>
+    <div class="hr-chart lx-sits" data-source="healRoleStats"></div>
+  </section>
+
+  <section class="hr-card lx-rolecard" id="h-roles">
+    <div class="hr-cardhead"><h2>Each Healer as Tank Healer and Raid Healer</h2>
+      <div class="hr-tools"><div class="hr-seg lx-roleview" role="group" aria-label="Role">
+        <button type="button" data-v="tank">Tank healer</button><button type="button" data-v="raid">Raid healer</button>
+      </div><div class="hr-seg lx-rolemetric" role="group" aria-label="Measure">
+        <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="manaEnd">Mana left at end</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="deaths">Raid deaths</button><button type="button" data-v="minHp">Lowest health</button>
+      </div></div>
+    </div>
+    <p class="hr-note lx-rolenote"></p>
+    <div class="hr-chart lx-roles" data-source="healRoleStats"></div>
+    <p class="hr-note lx-rolefoot">At these normal settings the four healers heal about 95% of what the raid takes in every encounter but Heavy raid hits, so healing per second mostly shows who reached each heal first, not who heals best: raid deaths, lowest health and mana left tell them apart. The sim's tank damage is steady (a hit every 2 sec, ±25%), with no crushing blows or boss abilities, which suits heals over time more than big reactive heals such as Holy Light.</p>
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
@@ -875,8 +889,8 @@
     <div class="hr-cardhead"><h2>About the Data</h2></div>
     <div class="hr-notes">
       <div><b>Sim</b><p>ForeverHealing-TC's raid sim, brought up to build 71091 (Nov 26) and the Dec 1 hotfix (15 health per Stamina) by us. Each healer wears Wowhead's Phase 1 best-in-slot gear with its enchants and set bonuses, uses Wowhead's raid talent build, and has its race's base stats. 40 runs per race, healer and fight length (2, 3, 5 and 7 minutes), on the same seeds.</p></div>
-      <div><b>Raid</b><p>2 tanks, 6 melee, 8 ranged and 4 healers: the Shaman on the tanks, the others on the raid. Raid healers back the tanks up only once one drops below half health; between heals the Paladin melees and keeps Judgement of Wisdom up.</p></div>
-      <div><b>Healing-limited</b><p>At normal settings race differences vanish into overhealing, so raid health is ×100 and damage ×2.5 (Holy Paladin's health thresholds rescaled to match). Healers by Encounter Type uses normal settings and no racials.</p></div>
+      <div><b>Raid</b><p>2 tanks, 6 melee, 8 ranged and 4 healers: the Shaman on the tanks, the others on the raid (the encounter boxes swap the tank healer). Raid healers back the tanks up only once one drops below half health; between heals a raid Paladin melees and keeps Judgement of Wisdom up.</p></div>
+      <div><b>Healing-limited</b><p>At normal settings race differences vanish into overhealing, so raid health is ×100 and damage ×2.5 (Holy Paladin's health thresholds rescaled to match). The two encounter boxes use normal settings and no racials.</p></div>
       <div><b>Racials</b><p>Used on cooldown (Eureka! saved for Prayer of Healing).</p></div>
       <div><b>Not measured</b><p>Haste: the sim steps in 0.05 seconds, so 2% mostly rounds away (read Skyborne and Troll as not measured, not worthless). Also Read Leyline, Cannibalize and emergency heals.</p></div>
     </div>
