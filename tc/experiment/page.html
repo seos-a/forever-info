@@ -379,7 +379,8 @@
   .hr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .hr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .hr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names; the healers share the rest */
-  .hr-chart.lx-sits { min-height: 0; }
+  .hr-chart.lx-solo { min-height: 0; }
+  .hr-tools.lx-solosub { justify-content: flex-start; margin-top: var(--ui-gap-sm); }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
@@ -809,27 +810,22 @@
     <div class="hr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
   </section>
 
-  <!-- Healers by encounter type (owner, 2026-12-02): the raid at normal health and damage in five encounters, with the tank
-       healer picked from the title (the Holy Paladin first: the developers' single-target healer), and a table of how
-       each tank healer's raid fares. Both from the role runs (healRoleRuns). -->
-  <section class="hr-card lx-sitcard" id="h-situations" data-label="Healers by Encounter Type">
-    <div class="hr-cardhead"><h2 class="lx-sithead">Healers by Encounter Type</h2>
-      <div class="hr-tools"><div class="hr-seg lx-sitmetric" role="group" aria-label="Measure">
-        <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="share">Share of raid healing</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left at end</button>
-      </div></div>
+  <!-- Each Healer Alone (owner, 2026-12-03): each healer heals the raid by itself (no other healer to take its heals), so
+       the numbers describe that healer; encounter, fight length and incoming damage picked from the buttons, as the DPS
+       tab's target and length switches. From the solo runs (healSolo). A "Healer in a raid team" box is planned next. -->
+  <section class="hr-card lx-solocard" id="h-solo" data-label="Each Healer Alone">
+    <div class="hr-cardhead"><h2>Each Healer Alone</h2>
+      <div class="hr-tools">
+        <div class="hr-seg lx-soloenc" role="group" aria-label="Encounter"><button type="button" data-v="tank">Tank</button><button type="button" data-v="raid">Raid</button><button type="button" data-v="mixed">Tank and raid</button></div>
+        <div class="hr-seg lx-solodmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
+        <div class="hr-seg lx-solofight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+      </div>
     </div>
-    <p class="hr-note lx-sitnote"></p>
-    <div class="hr-chart lx-sits" data-source="healRoleStats"></div>
-  </section>
-
-  <section class="hr-card lx-rolecard" id="h-tankmx" data-label="Who Should Heal the Tanks">
-    <div class="hr-cardhead"><h2>Who Should Heal the Tanks</h2>
-      <div class="hr-tools"><div class="hr-seg lx-tankmetric" role="group" aria-label="Measure">
-        <button type="button" data-v="deaths">Raid deaths</button><button type="button" data-v="minHp">Lowest health</button><button type="button" data-v="manaEnd">Tank healer's mana left</button><button type="button" data-v="raidHps">Raid's healing</button>
-      </div></div>
-    </div>
-    <div class="hr-scroll"><table class="lx-matrix lx-tanktable" data-source="healRoleStats"><thead></thead><tbody></tbody></table></div>
-    <p class="hr-note lx-tanknote"></p>
+    <div class="hr-tools lx-solosub"><div class="hr-seg lx-solometric" role="group" aria-label="Measure">
+      <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left</button><button type="button" data-v="deaths">Raid deaths</button><button type="button" data-v="minHp">Lowest health</button>
+    </div></div>
+    <p class="hr-note lx-solonote"></p>
+    <div class="hr-chart lx-solo" data-source="healSoloStats"></div>
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
@@ -890,7 +886,7 @@
   <section class="hr-card" id="h-notes" data-collapsed>
     <div class="hr-cardhead"><h2>About the Data</h2></div>
     <div class="hr-notes">
-      <div><b>Sim</b><p>ForeverHealing-TC's raid sim, brought up to build 71091 (Nov 26) and the Dec 1 hotfix (15 health per Stamina) by us. Each healer wears Wowhead's Phase 1 best-in-slot gear with its enchants and set bonuses, uses Wowhead's raid talent build, and has its race's base stats. 40 runs per race, healer and fight length (2, 3, 5 and 7 minutes), on the same seeds.</p></div>
+      <div><b>Sim</b><p>ForeverHealing-TC's raid sim, brought up to build 71091 (Nov 26) and the Dec 1 hotfix (15 health per Stamina) by us. Each healer wears Wowhead's Phase 1 best-in-slot gear with its enchants and set bonuses, uses Wowhead's raid talent build, and has its race's base stats. 40 runs per race, healer and fight length (1, 2, 3 and 5 minutes, as the DPS and Tanks tabs), on the same seeds.</p></div>
       <div><b>Raid</b><p>2 tanks, 6 melee, 8 ranged and 4 healers, one of them alone on both tanks and the other three on the raid. Raid healers back the tanks up only once one drops below half health; between heals a raid Paladin melees and keeps Judgement of Wisdom up. Every raid buff and the usual consumables: elixirs, food, mana oil, and a mana potion during the fight.</p></div>
       <div><b>Roles</b><p>Raid healer: on the raid with the Holy Paladin on the tanks (the Paladin itself with the Shaman on the tanks). Tank healer: alone on both tanks. The Priest heals the raid as Holy and the tanks as Discipline, each with its Wowhead raid build; the Paladin heals the tanks with a Holy/Protection build. The other healers in the raid: Undead Priest and Paladin, Night Elf Druid, Dwarf Shaman. Each healer's Setup view lists its gear, talents, buffs and character sheet.</p></div>
       <div><b>Healing-limited</b><p>At normal settings race differences vanish into overhealing, so raid health is ×100 and damage ×2.5 (every healer's health thresholds rescaled to match). The two encounter boxes use normal settings and no racials.</p></div>
