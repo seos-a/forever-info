@@ -379,8 +379,10 @@
   .hr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .hr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .hr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names; the healers share the rest */
-  .hr-chart.lx-solo { min-height: 0; }
-  .hr-tools.lx-solosub { justify-content: flex-start; margin-top: var(--ui-gap-sm); }
+  .hr-chart.lx-team { min-height: 0; }
+  .hr-bar .hr-note:empty { display: none; }
+  .lx-teampick { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm); align-items: center; margin-top: var(--ui-gap-sm); }
+  .lx-teampick select { font: inherit; }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
@@ -722,7 +724,7 @@
 
   <section class="rr-card lx-bestcard" id="best">
     <div class="rr-cardhead"><h2>Top Race for Each Spec</h2>
-      <div class="rr-tools"><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
+      <div class="rr-tools"><div class="rr-seg lx-btargets" data-p="bestTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
     </div>
     <div class="rr-specs lx-cards" data-source="bestBySpec"></div>
   </section>
@@ -798,55 +800,74 @@
     </div></div>
   </div>
 
-  <section class="hr-card" id="h-speccmp" data-fixed data-label="HPS Ranking by Spec">
-    <div class="hr-cardhead"><h2 class="lx-cmptitle">Healing Per Second</h2>
-      <div class="hr-tools"><div class="hr-seg lx-cmpmode" role="group" aria-label="Show"><button type="button" data-v="rank" title="Healing Per Second">HPS</button><button type="button" data-v="apm" title="Actions Per Minute">APM</button></div><div class="hr-seg lx-rolesw" data-p="specRole" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div><div class="hr-seg lx-fight" data-p="specFight" role="group" aria-label="Fight length"></div></div>
+  <!-- Healing tab layout (owner, 2026-12-03): one scenario bar for the healer boxes (each healer alone, and in a raid team),
+       then the race boxes under their own bar. Each box keeps only its measure switch. -->
+  <section class="hr-card hr-bar lx-scenbar" id="h-scenario" data-label="Healer Sims">
+    <div class="hr-cardhead"><h2>Healer Sims</h2>
+      <div class="hr-tools">
+        <div class="hr-seg lx-size" role="group" aria-label="Raid size"><button type="button" data-v="10">10-man</button><button type="button" data-v="20">20-man</button></div>
+        <div class="hr-seg lx-enc" role="group" aria-label="Encounter"><button type="button" data-v="tank">Tank</button><button type="button" data-v="raid">Raid</button><button type="button" data-v="mixed">Tank and raid</button></div>
+        <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
+        <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+      </div>
     </div>
-    <p class="hr-note lx-specnote" data-source="healSpells"></p>
-    <div class="hr-chart lx-speccmp" data-source="healRunHps"></div>
-    <p class="hr-note lx-apmnote">No racials, cooldowns, potions included</p>
-    <div class="hr-chart lx-apm" data-source="healApm"></div>
-    <div class="hr-vgrip lx-apmgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
+    <p class="hr-note lx-scennote"></p>
+  </section>
+
+  <!-- Each Healer Alone: every healer heals the raid by itself, no other healer to take its heals (healSolo). Clicking a
+       healer opens its ability breakdown and setup for the scenario picked. -->
+  <section class="hr-card lx-solocard" id="h-speccmp" data-fixed data-label="Each Healer Alone">
+    <div class="hr-cardhead"><h2 class="lx-cmptitle">Each Healer Alone</h2>
+      <div class="hr-tools"><div class="hr-seg lx-solometric" role="group" aria-label="Measure">
+        <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left</button><button type="button" data-v="apm">Casts per minute</button><button type="button" data-v="deaths">Raid deaths</button><button type="button" data-v="minHp">Lowest health</button>
+      </div></div>
+    </div>
+    <p class="hr-note lx-specnote"></p>
+    <div class="hr-chart lx-speccmp" data-source="healSoloStats"></div>
     <div class="hr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
   </section>
 
-  <!-- Each Healer Alone (owner, 2026-12-03): each healer heals the raid by itself (no other healer to take its heals), so
-       the numbers describe that healer; encounter, fight length and incoming damage picked from the buttons, as the DPS
-       tab's target and length switches. From the solo runs (healSolo). A "Healer in a raid team" box is planned next. -->
-  <section class="hr-card lx-solocard" id="h-solo" data-label="Each Healer Alone">
-    <div class="hr-cardhead"><h2>Each Healer Alone</h2>
+  <!-- Healers in a Raid Team: every team of healers (2 in a 10-man, 4 in a 20-man; repeats allowed), the damage the
+       solo level times the healers (healTeam). Each healer averaged over every team it is in, or one team picked. -->
+  <section class="hr-card lx-teamcard" id="h-team" data-label="Healers in a Raid Team">
+    <div class="hr-cardhead"><h2>Healers in a Raid Team</h2>
       <div class="hr-tools">
-        <div class="hr-seg lx-soloenc" role="group" aria-label="Encounter"><button type="button" data-v="tank">Tank</button><button type="button" data-v="raid">Raid</button><button type="button" data-v="mixed">Tank and raid</button></div>
-        <div class="hr-seg lx-solodmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
-        <div class="hr-seg lx-solofight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+        <div class="hr-seg lx-teamview" role="group" aria-label="Show"><button type="button" data-v="avg">Every team</button><button type="button" data-v="pick">Pick a team</button></div>
+        <div class="hr-seg lx-teammetric" role="group" aria-label="Measure">
+          <button type="button" data-v="share">Share of healing</button><button type="button" data-v="hps">Healing per second</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left</button><button type="button" data-v="deaths">Raid deaths</button>
+        </div>
       </div>
     </div>
-    <div class="hr-tools lx-solosub"><div class="hr-seg lx-solometric" role="group" aria-label="Measure">
-      <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left</button><button type="button" data-v="deaths">Raid deaths</button><button type="button" data-v="minHp">Lowest health</button>
-    </div></div>
-    <p class="hr-note lx-solonote"></p>
-    <div class="hr-chart lx-solo" data-source="healSoloStats"></div>
+    <div class="lx-teampick" hidden></div>
+    <p class="hr-note lx-teamnote"></p>
+    <div class="hr-chart lx-team" data-source="healTeamStats"></div>
+  </section>
+
+  <section class="hr-card hr-bar lx-racebar" id="h-races" data-label="Race Sims">
+    <div class="hr-cardhead"><h2>Race Sims</h2>
+      <div class="hr-tools">
+        <div class="hr-seg lx-role" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div>
+        <div class="hr-seg lx-fight" data-p="fight" role="group" aria-label="Fight length"></div>
+      </div>
+    </div>
+    <p class="hr-note lx-racenote"></p>
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
-    <div class="hr-cardhead"><h2>Top Race for Each Healer</h2>
-      <div class="hr-tools"><div class="hr-seg lx-rolesw" data-p="bestRole" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div><div class="hr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
-    </div>
+    <div class="hr-cardhead"><h2>Top Race for Each Healer</h2></div>
     <div class="hr-specs lx-cards" data-source="healBest"></div>
   </section>
 
   <div class="hr-grid2" id="h-healer">
     <section class="hr-card">
-      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
-        <div class="hr-tools"><div class="hr-seg lx-rolesw" data-p="gainRole" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div><div class="hr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div></div>
-      </div>
+      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2></div>
       <p class="hr-note">Extra effective healing each race adds over the same healer with no racials (no racial traits, a Human’s base stats), its own base stats included.</p>
       <div class="hr-chart lx-gains" data-source="healRunGains"></div>
       <p class="hr-note lx-gainnote" hidden></p>
     </section>
     <section class="hr-card">
       <div class="hr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
-        <div class="hr-tools"><button type="button" class="hr-reset lx-zoomreset" hidden>Reset zoom</button><div class="hr-seg lx-rolesw" data-p="lineRole" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div></div>
+        <div class="hr-tools"><button type="button" class="hr-reset lx-zoomreset" hidden>Reset zoom</button></div>
       </div>
       <p class="hr-note">How close each race comes to the top race (100%) at each fight length.</p>
       <div class="hr-legend lx-legend"></div>
@@ -859,10 +880,6 @@
       <div class="hr-seg lx-metric" role="group" aria-label="Measure">
         <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="manaEnd">Mana left at end</button>
       </div>
-      <div class="hr-tools">
-        <div class="hr-seg lx-rolesw" data-p="matrixRole" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div>
-        <div class="hr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
-      </div>
     </div>
     <div class="hr-scroll"><table class="lx-matrix" data-source="healMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-metricnote"></p>
@@ -871,8 +888,6 @@
   <section class="hr-card" id="h-detail" data-collapsed>
     <div class="hr-cardhead"><h2 class="lx-dethead">Sim Results by Fight</h2>
       <div class="hr-tools">
-        <select id="h-lx-drole" class="lx-drole" aria-label="Role"><option value="raid">Raid healer</option><option value="tank">Tank healer</option></select>
-        <select id="h-lx-dfight" class="lx-dfight" aria-label="Fight length"></select>
         <select id="h-lx-drace" class="lx-drace" aria-label="Race"></select>
         <select id="h-lx-dmark" class="lx-dmark" aria-label="Rows to show">
           <option value="all">All rows</option><option value="best">Best only</option><option value="ties">Best and ties</option>
@@ -886,11 +901,10 @@
   <section class="hr-card" id="h-notes" data-collapsed>
     <div class="hr-cardhead"><h2>About the Data</h2></div>
     <div class="hr-notes">
-      <div><b>Sim</b><p>ForeverHealing-TC's raid sim, brought up to build 71091 (Nov 26) and the Dec 1 hotfix (15 health per Stamina) by us. Each healer wears Wowhead's Phase 1 best-in-slot gear with its enchants and set bonuses, uses Wowhead's raid talent build, and has its race's base stats. 40 runs per race, healer and fight length (1, 2, 3 and 5 minutes, as the DPS and Tanks tabs), on the same seeds.</p></div>
-      <div><b>Raid</b><p>2 tanks, 6 melee, 8 ranged and 4 healers, one of them alone on both tanks and the other three on the raid. Raid healers back the tanks up only once one drops below half health; between heals a raid Paladin melees and keeps Judgement of Wisdom up. Every raid buff and the usual consumables: elixirs, food, mana oil, and a mana potion during the fight.</p></div>
-      <div><b>Roles</b><p>Raid healer: on the raid with the Holy Paladin on the tanks (the Paladin itself with the Shaman on the tanks). Tank healer: alone on both tanks. The Priest heals the raid as Holy and the tanks as Discipline, each with its Wowhead raid build; the Paladin heals the tanks with a Holy/Protection build. The other healers in the raid: Undead Priest and Paladin, Night Elf Druid, Dwarf Shaman. Each healer's Setup view lists its gear, talents, buffs and character sheet.</p></div>
-      <div><b>Healing-limited</b><p>At normal settings race differences vanish into overhealing, so raid health is ×100 and damage ×2.5 (every healer's health thresholds rescaled to match). The two encounter boxes use normal settings and no racials.</p></div>
-      <div><b>Racials</b><p>Used on cooldown (Eureka! saved for Prayer of Healing).</p></div>
+      <div><b>Sim</b><p>ForeverHealing-TC's raid sim, brought up to build 71091 (Nov 26) and the Dec 1 hotfix (15 health per Stamina) by us. Each healer wears Wowhead's Phase 1 best-in-slot gear with its enchants and set bonuses, uses Wowhead's raid talent build, and has its race's base stats. Every raid buff and the usual consumables: elixirs, food, mana oil, and a mana potion during the fight. 40 runs for each result, on the same seeds.</p></div>
+      <div><b>Healers</b><p>Holy Priest, Discipline Priest, Holy Paladin, Restoration Druid and Restoration Shaman, each on the healing sim's priority list for the role: one for the raid, one for the tanks. The Holy Priest has no tank list of its own, so on the tanks it plays the Discipline list with its Holy talents.</p></div>
+      <div><b>Healer sims</b><p>Each Healer Alone: one healer for a 10- or 20-player raid (2 tanks, 3 or 6 melee, the rest ranged), normal health, so deaths count. Three encounters: Tank (both tanks hit every 2 seconds), Raid (slow damage on everyone but the tanks plus a raid-wide hit every 20 seconds) and Tank and raid (half on the main tank, half on the raid). Four damage levels: 300 to 900 damage per second on the tanks, 400 to 1,300 on the raid. A fight counts as lost (a wipe) when the healer or both tanks die; mana and idle time stop there. No racials; a Paladin outside the healers keeps Judgement of Wisdom up. Healers in a Raid Team: every team of 2 healers (10-man) or 4 (20-man), repeats allowed, with the damage multiplied by the number of healers. On Tank and raid one healer takes the tanks: a Holy Paladin, else a Restoration Shaman, else a Discipline Priest, else a Holy Priest, else a Druid (the strongest healer overall, kept on the raid); the others back a tank up only below half health.</p></div>
+      <div><b>Race sims</b><p>To measure what a race adds, each healer heals a 20-player raid with three other healers (Undead Priest and Paladin, Night Elf Druid, Dwarf Shaman), raid health ×100 and damage ×2.5 so there is always more to heal (at normal settings race differences vanish into overhealing). Raid healer: on the raid with a Holy Paladin on the tanks (the Paladin itself with a Restoration Shaman on them). Tank healer: alone on both tanks. Racials are used on cooldown (Eureka! saved for Prayer of Healing).</p></div>
       <div><b>Not measured</b><p>Haste: the sim steps in 0.05 seconds, so 2% mostly rounds away (read Skyborne and Troll as not measured, not worthless). Also Read Leyline, Cannibalize and emergency heals.</p></div>
     </div>
   </section>
@@ -930,7 +944,7 @@
 
   <section class="rr-card lx-bestcard lx-wide" id="t-best">
     <div class="rr-cardhead"><h2>Top Race for Each Tank</h2>
-      <div class="rr-tools"><div class="rr-seg lx-measure" data-p="bestMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
+      <div class="rr-tools"><div class="rr-seg lx-measure" data-p="bestMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div><div class="rr-seg lx-btargets" data-p="bestTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
     </div>
     <div class="rr-specs lx-cards" data-source="tankBest"></div>
   </section>
@@ -1209,13 +1223,13 @@ dash.calc('matrix', {
 });
 
 dash.calc('bestBySpec', {
-  inputs: ['bySpec'],
+  inputs: ['gainsByTargets'],
   title: 'Best race per spec',
   description: 'For each spec, the race with the highest average share of the best race, the runner-up, and the lead in percentage points and in the measure itself; a tie between the two Skyborne races counts as one race, Skyborne.',
   fn: (bySpec) => {
     const groups = new Map();
     for (const r of bySpec) {
-      const k = [r.scope, r.fight, r.spec].join('|');
+      const k = [r.scope, r.fight, r.spec, ...tk(r)].join('|');
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     }
@@ -1227,7 +1241,7 @@ dash.calc('bestBySpec', {
       const first = sorted[0], i2 = sky ? 2 : 1, second = sorted[i2], next = sorted[i2 + 1];
       // Likewise a runner-up tie between them: Skyborne, with no faction.
       const sky2 = !!second && !!next && second.race.endsWith('Skyborne') && next.race.endsWith('Skyborne') && next.pct === second.pct;
-      return { key, scope: first.scope, fight: first.fight, spec: first.spec, best: sky ? 'Skyborne' : first.race, faction: sky ? 'Tie' : first.faction,
+      return { key, scope: first.scope, fight: first.fight, targets: first.targets, spec: first.spec, best: sky ? 'Skyborne' : first.race, faction: sky ? 'Tie' : first.faction,
         second: second ? (sky2 ? 'Skyborne' : second.race) : '', lead: second ? Math.round((first.pct - second.pct) * 100) / 100 : 0, leadAmt: second ? Math.round(Math.abs(first.dps - second.dps) * 10) / 10 : 0, races: g.length };
     });
   },
@@ -1288,7 +1302,7 @@ const METRIC = {
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
   gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
 };
-const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailRace: 'all', detailMark: 'all', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
+const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailRace: 'all', detailMark: 'all', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
 let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
 
@@ -1296,7 +1310,7 @@ let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
 const seg = (sel, name) => {
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ [name]: b.dataset.v }); });
 };
-seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets');
+seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets'); seg('.lx-btargets', 'bestTargets');
 // each measure's explanation in its button's tooltip (data-about)
 ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 // Each box has its own fight length buttons; data-p names the filter it sets.
@@ -1513,7 +1527,7 @@ function drawMatrix(p, rows, specs, overall) {
 function drawCards(p, rows, specs) {
   const box = $('.lx-cards');
   box.replaceChildren(...specs.map((s) => {
-    const r = rows.find((x) => x.scope === p.faction && x.fight === p.fight && x.spec === s);
+    const r = rows.find((x) => x.scope === p.faction && x.fight === p.fight && x.spec === s && (x.targets || 1) === (p.targets || 1));
     const b = el('button', 'rr-spec');
     b.type = 'button'; b.dataset.spec = s;
     b.setAttribute('aria-pressed', String(s === p.lineSpec && s === p.gainSpec && s === p.detailSpec));
@@ -2459,7 +2473,7 @@ function draw() {
   if (ROOT.hidden) return;
   const p = P();
   const d = { scoped: rrData(dash.data('scoped')), bySpec: rrData(dash.data('bySpec')), overall: rrData(dash.data('overall')), matrix: rrData(dash.data('matrix')), best: rrData(dash.data('bestBySpec')) };
-  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets]])
+  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
   // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
@@ -2485,7 +2499,7 @@ function draw() {
   $('.lx-gainhead').replaceChildren(specPicker(p.gainSpec, 'gainSpec'), ' Racial Bonus');
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
-  drawCards({ ...p, fight: p.bestFight }, d.best.data, specs);
+  drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
   const GT = rrData(dash.data('gainsByTargets'));
   drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, targets: +p.gainTargets || 1 }, GT.status === 'ok' ? GT.data : d.bySpec.data);
@@ -2765,13 +2779,13 @@ dash.calc('tankMatrix', {
 });
 
 dash.calc('tankBest', {
-  inputs: ['tankBySpec'],
+  inputs: ['tankGainsByTargets'],
   title: 'Best race per spec',
   description: 'For each spec, the race with the highest average share of the best race, the runner-up, and the lead in percentage points and in the measure itself; a tie between the two Skyborne races counts as one race, Skyborne.',
   fn: (bySpec) => {
     const groups = new Map();
     for (const r of bySpec) {
-      const k = [r.scope, r.measure, r.fight, r.spec].join('|');
+      const k = [r.scope, r.measure, r.fight, r.spec].concat(r.targets > 1 ? [r.targets] : []).join('|');
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     }
@@ -2783,7 +2797,7 @@ dash.calc('tankBest', {
       const first = sorted[0], i2 = sky ? 2 : 1, second = sorted[i2], next = sorted[i2 + 1];
       // Likewise a runner-up tie between them: Skyborne, with no faction.
       const sky2 = !!second && !!next && second.race.endsWith('Skyborne') && next.race.endsWith('Skyborne') && next.pct === second.pct;
-      return { key, scope: first.scope, measure: first.measure, fight: first.fight, spec: first.spec, best: sky ? 'Skyborne' : first.race, faction: sky ? 'Tie' : first.faction,
+      return { key, scope: first.scope, measure: first.measure, fight: first.fight, targets: first.targets, spec: first.spec, best: sky ? 'Skyborne' : first.race, faction: sky ? 'Tie' : first.faction,
         second: second ? (sky2 ? 'Skyborne' : second.race) : '', secondFaction: sky2 ? 'Tie' : second ? second.faction : '', lead: second ? Math.round((first.pct - second.pct) * 100) / 100 : 0, leadAmt: second ? Math.round(Math.abs(first.dps - second.dps) * 10) / 10 : 0, races: g.length };
     });
   },
@@ -2848,7 +2862,7 @@ const P = () => {
   // Bonus and Race Standings boxes included.
   return { faction: q.tFaction ?? 'All', metric: q.tMetric ?? 'pct', measure: q.tMeasure ?? 'dps', build: q.tBuild ?? 'all',
     bestMeasure: q.tBestMeasure ?? 'dps', gainMeasure: q.tMeasure ?? 'dps', lineMeasure: q.tMeasure ?? 'dps',
-    bestFight: q.tBestFight ?? 'all', rankFight: q.tRankFight ?? 'all', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
+    bestFight: q.tBestFight ?? 'all', bestTargets: q.tBestTargets ?? '1', rankFight: q.tRankFight ?? 'all', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
     detailFight: q.tDetailFight ?? 'all', detailTargets: q.tDetailTargets ?? '1', detailRace: q.tDetailRace ?? 'all', detailMark: q.tDetailMark ?? 'all',
     lineSpec: q.tLineSpec ?? d, gainSpec: q.tGainSpec ?? d, detailSpec: q.tDetailSpec ?? d };
 };
@@ -2861,7 +2875,7 @@ let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
 const seg = (sel, name) => {
   ROOT.querySelectorAll(sel).forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [name]: b.dataset.v }); }));
 };
-seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets');
+seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-btargets', 'bestTargets');
 // each measure's explanation in its button's tooltip (data-about)
 ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 // Each measure button row sets its own filter (data-p).
@@ -3087,7 +3101,7 @@ const runnerUp = (r, unit) => {
 function drawCards(p, rows, specs) {
   const box = $('.lx-cards');
   box.replaceChildren(...specs.map((s) => {
-    const r = rows.find((x) => x.scope === p.faction && x.fight === p.fight && x.spec === s);
+    const r = rows.find((x) => x.scope === p.faction && x.fight === p.fight && x.spec === s && (x.targets || 1) === (p.targets || 1));
     const b = el('button', 'rr-spec');
     b.type = 'button'; b.dataset.spec = s;
     b.setAttribute('aria-pressed', String(s === p.lineSpec && s === p.gainSpec && s === p.detailSpec));
@@ -4006,7 +4020,7 @@ function draw() {
   if (ROOT.hidden) return;
   const p = P();
   const d = { scoped: rrData(dash.data('tankScoped')), bySpec: rrData(dash.data('tankBySpec')), overall: rrData(dash.data('tankOverall')), matrix: rrData(dash.data('tankMatrix')), best: rrData(dash.data('tankBest')) };
-  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets]])
+  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-measure').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
@@ -4034,7 +4048,14 @@ function draw() {
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
-  drawCards({ ...p, fight: p.bestFight, measure: p.bestMeasure }, M(d.best.data, p.bestMeasure), specs);
+  // Top Race's target switch: threat and DPS only (only the first target attacks).
+  const bestPer = p.bestMeasure === 'tps' || p.bestMeasure === 'dps';
+  $('.lx-btargets').title = bestPer ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
+  ROOT.querySelectorAll('.lx-btargets button').forEach((b) => {
+    b.disabled = !bestPer;
+    if (!bestPer) b.setAttribute('aria-pressed', String(b.dataset.v === '1'));
+  });
+  drawCards({ ...p, fight: p.bestFight, measure: p.bestMeasure, targets: bestPer ? +p.bestTargets || 1 : 1 }, M(d.best.data, p.bestMeasure), specs);
   drawMatrix({ ...p, fight: p.matrixFight }, M(d.matrix.data), specs, M(d.overall.data));
   // Only the first target attacks, so damage taken and spikes are one-target figures: the target switch is for threat and DPS.
   const GT = rrData(dash.data('tankGainsByTargets')), perTarget = p.gainMeasure === 'tps' || p.gainMeasure === 'dps';

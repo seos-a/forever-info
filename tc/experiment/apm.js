@@ -1,6 +1,6 @@
 // Actions per Minute by Spec, shown in each tab's ranking box when its DPS / APM switch is on APM (it uses the box's
 // fight length buttons). DPS and Tanks read the `apm` dataset (WoWSims runs counting every press, each build's best race
-// at 1 target); Healing works its APM out from the healing sim's spell casts. Clicking a spec shows what it presses,
+// at 1 target); (The Healing tab shows casts per minute as a measure in its Each Healer Alone box.) Clicking a spec shows what it presses,
 // damage-meter style: each ability's school colour (from the ability breakdowns), striped when it works over time.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const CLASS_OF = { Druid: 'druid', Hunter: 'hunter', Mage: 'mage', Paladin: 'paladin', Priest: 'priest', Rogue: 'rogue', Shaman: 'shaman', Warlock: 'warlock', Warrior: 'warrior', Bear: 'druid' };
@@ -14,20 +14,8 @@ const specColor = (s) => { const c = CLASS_COLOR[CLASS_OF[s.split(' ').pop()]]; 
 const SCHOOL_COLOR = { Physical: '#f0d24a', Holy: '#ffe680', Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
 const raceName = (r) => RACE_NAME[r] || r;
-const HEALER = { priest: 'Holy Priest', paladin: 'Holy Paladin', druid: 'Restoration Druid', shaman: 'Restoration Shaman' };
 const list = (v) => (typeof v === 'string' ? JSON.parse(v) : v || []);
 const fightText = (f, lens) => (f === 'all' ? `averaged over ${lens}` : `${f / 60} minute fights`);
-
-dash.calc('healApm', {
-  title: 'Healer APM',
-  description: 'Each healer\'s spell casts per minute with no racials, from the healing runs, with each spell\'s heal type.',
-  inputs: ['healSpells'],
-  fn: (healSpells) => healSpells.filter((r) => r.race === 'No racials').map((r) => {
-    const hrole = r.role || 'raid', presses = (typeof r.spells === 'string' ? JSON.parse(r.spells) : r.spells).map((s) => [s[0], s[4] / (r.fight / 60), s[8]]).filter((s) => s[1] > 0).sort((a, b) => b[1] - a[1]);
-    // the Priest heals the tanks as Discipline (the Healing tab's Tank healer switch)
-    return { cls: r.cls, hrole, spec: hrole === 'tank' && r.cls === 'priest' ? 'Discipline Priest' : HEALER[r.cls], fight: r.fight, apm: presses.reduce((t, s) => t + s[1], 0), presses: JSON.stringify(presses) };
-  }),
-});
 
 // One ranking box per tab (spec: the param of the spec whose breakdown the ranking view has open): its dataset, how it picks each spec's build, the ability breakdowns that give each press
 // its school and kind, and the filters it reads (each tab's own: the Healing and Tanks tabs prefix theirs with h and t).
@@ -36,7 +24,6 @@ const TANK_TITLE = { tps: 'Threat Per Second', dtps: 'Damage Taken Per Second', 
 const BOXES = [
   { tab: 'dps', id: 'speccmp', mode: 'cmpMode', fight: 'specFight', view: 'apmView', spec: 'specView', pin: 'specBuild', race: 'specRace', specTab: 'specTab', source: 'apm', role: 'dps', by: 'dps', title: () => 'Damage Per Second', bd: 'breakdown', lens: '1, 2, 3 and 5 minute fights' },
   { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.tps, bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
-  { tab: 'healing', id: 'h-speccmp', mode: 'hCmpMode', fight: 'hSpecFight', view: 'hApmView', source: 'healApm', title: () => 'Healing Per Second', lens: '2, 3, 5 and 7 minute fights' },
 ];
 
 // Each spec at the chosen fight length (All: averaged over the four), on the build that does most damage (tanks: threat),
@@ -131,7 +118,7 @@ function setup(b) {
     const res = dash.data(b.source);
     if (res.status !== 'ok') { box.textContent = '—'; return; }
     // the Healing tab: the role its ranking box's Raid healer / Tank healer switch picks
-    const rows = b.role ? res.data.filter((r) => r.role === b.role) : b.source === 'healApm' ? res.data.filter((r) => r.hrole === (q.hSpecRole || 'raid')) : res.data;
+    const rows = b.role ? res.data.filter((r) => r.role === b.role) : res.data;
     const items = specItems(b, rows, fight, q[b.view] && b.pin && q[b.pin]);  // the ranking shows each spec's best build
     if (!items.length) { box.textContent = '—'; return; }
     const view = q[b.view] && items.find((d) => d.spec === q[b.view]);
