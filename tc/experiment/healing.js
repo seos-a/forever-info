@@ -25,16 +25,21 @@ function fitNames(box) {
     for (let f = 13; n.scrollWidth > n.clientWidth && f > 9; ) n.style.fontSize = --f + 'px';
   }
 }
+// Each healer's spec name in a role: the Priest heals the raid as Holy and the tanks as Discipline (its tank priority list
+// plays Wowhead's Discipline raid build); a row without a role (older runs) is a raid healer's.
+const HEALER_NAME = { priest: 'Holy Priest', paladin: 'Holy Paladin', druid: 'Restoration Druid', shaman: 'Restoration Shaman' };
+const roleOf = (r) => r.role || 'raid';
+const healerOf = (cls, role) => (role === 'tank' && cls === 'priest' ? 'Discipline Priest' : HEALER_NAME[cls]);
+const ROLE_TEXT = { raid: 'Raid healer', tank: 'Tank healer' };
 // Calculations: every figure on the page comes from these, worked out from the per-run results.
 dash.calc('healByFight', {
   inputs: ['healRuns'],
   title: 'Each race per fight length',
   description: 'Each race’s average effective healing per healer and fight length, its share of the best race (among all races or one faction), its gain over no racials with a standard error from same-seed runs, mana left and time to running out.',
   fn: (runs) => {
-    const HEALER = { priest: 'Holy Priest', paladin: 'Holy Paladin', druid: 'Restoration Druid', shaman: 'Restoration Shaman' };
     const groups = new Map();
     for (const r of runs) {
-      const k = r.cls + '|' + r.fight;
+      const k = roleOf(r) + '|' + r.cls + '|' + r.fight;
       if (!groups.has(k)) groups.set(k, new Map());
       // The 40 per-run totals can arrive as JSON text rather than a list.
       const effRuns = (typeof r.effRuns === 'string' ? JSON.parse(r.effRuns) : r.effRuns).map(Number);
@@ -45,7 +50,7 @@ dash.calc('healByFight', {
     const out = [];
     for (const scope of ['All', 'Alliance', 'Horde']) {
       for (const [k, g] of groups) {
-        const [cls, fight] = k.split('|');
+        const [role, cls, fight] = k.split('|');
         const races = [...g.keys()].filter((race) => race === 'No racials' || scope === 'All' || g.get(race).faction === scope);
         const eff = (race) => mean(g.get(race).effRuns);
         const best = races.filter((race) => race !== 'No racials').reduce((a, race) => (a == null || eff(race) > eff(a) ? race : a), null);
@@ -55,7 +60,7 @@ dash.calc('healByFight', {
           const vsNone = rs.map((x, i) => x - none[i]), vsBest = rs.map((x, i) => x - bestRuns[i]);
           const tie = race !== best && race !== 'No racials' && Math.abs(mean(vsBest)) <= 2 * se(vsBest);
           out.push({
-            key: [scope, fight, cls, race].join('|'), scope, fight, length: fight / 60 + ' min', cls, healer: HEALER[cls], race, faction: r.faction,
+            key: [scope, role, fight, cls, race].join('|'), scope, role, fight, length: fight / 60 + ' min', cls, healer: healerOf(cls, role), race, faction: r.faction,
             hps: Math.round(eff(race) / fight), pct: Math.round((eff(race) / eff(best)) * 10000) / 100,
             gain: Math.round((mean(vsNone) / eff('No racials')) * 10000) / 100, gainSE: Math.round((se(vsNone) / eff('No racials')) * 10000) / 100,
             manaEnd: r.manaEnd, oom: r.oom, overPct: Math.round((r.over / (eff(race) + r.over)) * 1000) / 10,
@@ -96,15 +101,15 @@ dash.calc('healRunGains', {
   description: 'Each race’s 40 same-seed runs per healer and fight length: each run’s healing over the matching run with no racials, as a percentage of the no-racials average; quartiles, median, whiskers (runs within 1.5 boxes) and the extremes.',
   fn: (runs) => {
     const eff = (r) => (typeof r.effRuns === 'string' ? JSON.parse(r.effRuns) : r.effRuns).map(Number);
-    const by = new Map(runs.map((r) => [r.cls + '|' + r.fight + '|' + r.race, r]));
+    const by = new Map(runs.map((r) => [roleOf(r) + '|' + r.cls + '|' + r.fight + '|' + r.race, r]));
     const acc = new Map();
     for (const r of runs) {
       if (r.race === 'No racials') continue;
-      const none = eff(by.get(r.cls + '|' + r.fight + '|No racials')), avg = none.reduce((a, b) => a + b, 0) / none.length;
+      const none = eff(by.get(roleOf(r) + '|' + r.cls + '|' + r.fight + '|No racials')), avg = none.reduce((a, b) => a + b, 0) / none.length;
       const gains = eff(r).map((x, i) => ((x - none[i]) / avg) * 100);
       for (const fight of [String(r.fight), 'all']) {
-        const k = [fight, r.cls, r.race].join('|');
-        if (!acc.has(k)) acc.set(k, { key: k, fight, cls: r.cls, race: r.race, faction: r.faction, v: [] });
+        const k = [roleOf(r), fight, r.cls, r.race].join('|');
+        if (!acc.has(k)) acc.set(k, { key: k, role: roleOf(r), fight, cls: r.cls, race: r.race, faction: r.faction, v: [] });
         acc.get(k).v.push(...gains);
       }
     }
@@ -126,8 +131,8 @@ dash.calc('healRunHps', {
       if (r.race === 'No racials') continue;
       const hps = (typeof r.effRuns === 'string' ? JSON.parse(r.effRuns) : r.effRuns).map((x) => Number(x) / r.fight);
       for (const fight of [String(r.fight), 'all']) {
-        const k = [fight, r.cls, r.race].join('|');
-        if (!acc.has(k)) acc.set(k, { key: k, fight, cls: r.cls, race: r.race, faction: r.faction, v: [] });
+        const k = [roleOf(r), fight, r.cls, r.race].join('|');
+        if (!acc.has(k)) acc.set(k, { key: k, role: roleOf(r), fight, cls: r.cls, race: r.race, faction: r.faction, v: [] });
         acc.get(k).v.push(...hps);
       }
     }
@@ -147,17 +152,17 @@ dash.calc('healSummary', {
   fn: (byFight) => {
     const acc = new Map();
     for (const r of byFight) {
-      const k = [r.scope, 'all', r.cls, r.race].join('|');
+      const k = [r.scope, r.role, 'all', r.cls, r.race].join('|');
       let a = acc.get(k);
-      if (!a) acc.set(k, (a = { key: k, scope: r.scope, fight: 'all', length: 'All', cls: r.cls, healer: r.healer, race: r.race, faction: r.faction, n: 0, hps: 0, pct: 0, gain: 0, se2: 0, manaEnd: 0, oom: null, overPct: 0, wins: 0 }));
+      if (!a) acc.set(k, (a = { key: k, scope: r.scope, role: r.role, fight: 'all', length: 'All', cls: r.cls, healer: r.healer, race: r.race, faction: r.faction, n: 0, hps: 0, pct: 0, gain: 0, se2: 0, manaEnd: 0, oom: null, overPct: 0, wins: 0 }));
       a.n++; a.hps += r.hps; a.pct += r.pct; a.gain += r.gain; a.se2 += r.gainSE ** 2; a.manaEnd += r.manaEnd; a.overPct += r.overPct; a.wins += r.status === 'Best' ? 1 : 0;
     }
-    const all = [...acc.values()].map((a) => ({ key: a.key, scope: a.scope, fight: a.fight, length: a.length, cls: a.cls, healer: a.healer, race: a.race, faction: a.faction,
+    const all = [...acc.values()].map((a) => ({ key: a.key, scope: a.scope, role: a.role, fight: a.fight, length: a.length, cls: a.cls, healer: a.healer, race: a.race, faction: a.faction,
       hps: Math.round(a.hps / a.n), pct: Math.round((a.pct / a.n) * 100) / 100, gain: Math.round((a.gain / a.n) * 100) / 100,
       gainSE: Math.round((Math.sqrt(a.se2) / a.n) * 100) / 100, manaEnd: Math.round(a.manaEnd / a.n), oom: null,
       overPct: Math.round((a.overPct / a.n) * 10) / 10, status: '', wins: a.wins }));
-    for (const g of new Set(all.map((r) => r.scope + '|' + r.cls))) {
-      const rows = all.filter((r) => r.scope + '|' + r.cls === g && r.race !== 'No racials');
+    for (const g of new Set(all.map((r) => r.scope + '|' + r.role + '|' + r.cls))) {
+      const rows = all.filter((r) => r.scope + '|' + r.role + '|' + r.cls === g && r.race !== 'No racials');
       const top = rows.reduce((a, r) => (!a || r.pct > a.pct ? r : a), null);
       if (top) top.status = 'Best';
     }
@@ -173,16 +178,16 @@ dash.calc('healOverall', {
     const top = new Map();
     for (const r of summary) {
       if (r.race === 'No racials') continue;
-      const k = [r.scope, r.fight, r.cls].join('|');
+      const k = [r.scope, r.role, r.fight, r.cls].join('|');
       top.set(k, Math.max(top.get(k) ?? -Infinity, r.pct));
     }
     const acc = new Map();
     for (const r of summary) {
-      const k = [r.scope, r.fight, r.race].join('|');
+      const k = [r.scope, r.role, r.fight, r.race].join('|');
       let a = acc.get(k);
-      if (!a) acc.set(k, (a = { key: k, scope: r.scope, fight: r.fight, race: r.race, faction: r.faction, healers: 0, pct: 0, gain: 0, manaEnd: 0, healerWins: 0 }));
+      if (!a) acc.set(k, (a = { key: k, scope: r.scope, role: r.role, fight: r.fight, race: r.race, faction: r.faction, healers: 0, pct: 0, gain: 0, manaEnd: 0, healerWins: 0 }));
       a.healers++; a.pct += r.pct; a.gain += r.gain; a.manaEnd += r.manaEnd;
-      a.healerWins += r.race !== 'No racials' && top.get([r.scope, r.fight, r.cls].join('|')) === r.pct ? 1 : 0;
+      a.healerWins += r.race !== 'No racials' && top.get([r.scope, r.role, r.fight, r.cls].join('|')) === r.pct ? 1 : 0;
     }
     return [...acc.values()].map((a) => ({ ...a, pct: Math.round((a.pct / a.healers) * 100) / 100, gain: Math.round((a.gain / a.healers) * 100) / 100, manaEnd: Math.round(a.manaEnd / a.healers) }));
   },
@@ -196,8 +201,8 @@ dash.calc('healMatrix', {
     const rows = new Map();
     for (const r of summary) {
       for (const metric of ['pct', 'gain', 'manaEnd']) {
-        const k = [r.scope, r.fight, metric, r.race].join('|');
-        if (!rows.has(k)) rows.set(k, { key: k, scope: r.scope, fight: r.fight, metric, race: r.race, faction: r.faction });
+        const k = [r.scope, r.role, r.fight, metric, r.race].join('|');
+        if (!rows.has(k)) rows.set(k, { key: k, scope: r.scope, role: r.role, fight: r.fight, metric, race: r.race, faction: r.faction });
         rows.get(k)[r.healer] = r[metric];
       }
     }
@@ -213,7 +218,7 @@ dash.calc('healBest', {
     const groups = new Map();
     for (const r of summary) {
       if (r.race === 'No racials') continue;
-      const k = [r.scope, r.fight, r.cls].join('|');
+      const k = [r.scope, r.role, r.fight, r.cls].join('|');
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(r);
     }
@@ -225,7 +230,7 @@ dash.calc('healBest', {
       const first = sorted[0], i2 = sky ? 2 : 1, second = sorted[i2], next = sorted[i2 + 1];
       // Likewise a runner-up tie between them: Skyborne, with no faction.
       const sky2 = !!second && !!next && second.race.endsWith('Skyborne') && next.race.endsWith('Skyborne') && next.pct === second.pct;
-      return { key, scope: first.scope, fight: first.fight, cls: first.cls, healer: first.healer, best: sky ? 'Skyborne' : first.race, faction: sky ? 'Tie' : first.faction,
+      return { key, scope: first.scope, role: first.role, fight: first.fight, cls: first.cls, healer: first.healer, best: sky ? 'Skyborne' : first.race, faction: sky ? 'Tie' : first.faction,
         second: second ? (sky2 ? 'Skyborne' : second.race) : '', secondFaction: sky2 ? 'Tie' : second ? second.faction : '', lead: second ? Math.round((first.pct - second.pct) * 100) / 100 : 0, leadAmt: second ? Math.round(Math.abs(first.hps - second.hps) * 10) / 10 : 0, races: g.length };
     });
   },
@@ -239,12 +244,13 @@ const sign = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(
 const num = (v) => (v == null ? '' : d3.format(',')(v));
 const FIGHT = { all: 'all fight lengths', 120: '2 minute fights', 180: '3 minute fights', 300: '5 minute fights', 420: '7 minute fights' };
 const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde races' };
-const HEALERS = ['Holy Priest', 'Holy Paladin', 'Restoration Druid', 'Restoration Shaman'];
+const CLASS_ORDER = ['priest', 'paladin', 'druid', 'shaman'];
+const healersFor = (role) => CLASS_ORDER.map((c) => healerOf(c, role));   // the race table's columns
 // WoW class colours; Priest uses the page's text colour so it reads on a light theme too.
-const HEALER_COLOR = { 'Holy Paladin': '#F48CBA', 'Restoration Druid': '#FF7C0A', 'Restoration Shaman': '#0070DD' };
+const HEALER_COLOR = { 'Holy Paladin': '#F48CBA', 'Restoration Druid': '#FF7C0A', 'Restoration Shaman': '#0070DD' };   // Priests (Holy, Discipline) in the text colour
 const healerColor = (h) => (HEALER_COLOR[h] ? `color-mix(in srgb, ${HEALER_COLOR[h]} 85%, var(--color-fg))` : 'var(--color-fg)');
 const healerSpan = (h) => { const e = el('span', null, h); e.style.color = healerColor(h); return e; };
-const SHORT = { 'Holy Priest': 'Priest', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
+const SHORT = { 'Holy Priest': 'Priest', 'Discipline Priest': 'Priest', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
 const METRIC = {
   pct: { fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s effective healing for each healer.' },
   gain: { fmt: (v) => sign(v, 2) + '%', high: true, note: 'Effective healing gained over the same healer with no racials, as a percentage.' },
@@ -257,7 +263,9 @@ const P = () => {
   return { faction: q.hFaction ?? 'All', metric: q.hMetric ?? 'pct', lineCls: q.hLineCls ?? 'priest', gainCls: q.hGainCls ?? 'priest', detailCls: q.hDetailCls ?? 'priest',
     bestFight: q.hBestFight ?? 'all', rankFight: q.hRankFight ?? 'all', matrixFight: q.hMatrixFight ?? 'all', specFight: q.hSpecFight ?? 'all', gainFight: q.hGainFight ?? 'all',
     detailFight: q.hDetailFight ?? 'all', detailRace: q.hDetailRace ?? 'all', detailMark: q.hDetailMark ?? 'all', cmpView: q.hCmpView ?? '',
-    sitMetric: q.hSitMetric ?? 'hps', roleView: q.hRoleView ?? 'tank', roleMetric: q.hRoleMetric ?? 'hps' };
+    sitMetric: q.hSitMetric ?? 'hps', sitTank: q.hSitTank ?? 'paladin', tankMetric: q.hTankMetric ?? 'deaths', specTab: q.hSpecTab ?? 'abilities',
+    // each race box's role (Raid healer / Tank healer), as the DPS tab's boxes each have their own target count
+    specRole: q.hSpecRole ?? 'raid', bestRole: q.hBestRole ?? 'raid', gainRole: q.hGainRole ?? 'raid', lineRole: q.hLineRole ?? 'raid', matrixRole: q.hMatrixRole ?? 'raid', detailRole: q.hDetailRole ?? 'raid' };
 };
 // This page's filters carry an h prefix (hFaction, hLineCls...) so they don't clash with the other tabs'.
 const setP = (o) => dash.setParams(Object.fromEntries(Object.entries(o).map(([k, v]) => ['h' + k[0].toUpperCase() + k.slice(1), v])));
@@ -267,7 +275,10 @@ let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
 const seg = (sel, name) => {
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [name]: b.dataset.v }); });
 };
-seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); seg('.lx-sitmetric', 'sitMetric'); seg('.lx-roleview', 'roleView'); seg('.lx-rolemetric', 'roleMetric');
+seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); seg('.lx-sitmetric', 'sitMetric'); seg('.lx-tankmetric', 'tankMetric');
+// Each race box's Raid healer / Tank healer switch; data-p names the filter it sets (as the fight length buttons).
+ROOT.querySelectorAll('.lx-rolesw').forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [g.dataset.p]: b.dataset.v }); }));
+$('.lx-drole').addEventListener('change', (e) => setP({ detailRole: e.target.value }));
 // Each box has its own fight length buttons; data-p names the filter it sets.
 const FIGHTS = [['all', 'All'], ...Object.keys(FIGHT).filter((k) => k !== 'all').map((k) => [k, k / 60 + ' min'])];
 // the buttons name the unit once, on the first length ("1 min", then 2, 3, 5), like the target switches; lists keep "2 min"
@@ -286,12 +297,12 @@ $('.lx-dmark').addEventListener('change', (e) => setP({ detailMark: e.target.val
 // Healer pickers: the healer name in a card's title opens a menu of every healer in its class colour.
 let HEALER_LIST = [], menu = null;
 const closeMenu = () => { if (menu) { menu.btn.setAttribute('aria-expanded', 'false'); menu.el.remove(); menu = null; } };
-function openMenu(btn, param, current) {
+function openMenu(btn, param, current, role) {
   closeMenu();
   const root = ROOT, list = el('div', 'hr-menu');
   list.setAttribute('role', 'menu');
-  for (const [cls, name] of HEALER_LIST) {
-    const item = el('button', null, name);
+  for (const [cls] of HEALER_LIST) {
+    const name = healerOf(cls, role), item = el('button', null, name);
     item.type = 'button'; item.setAttribute('role', 'menuitemradio'); item.setAttribute('aria-checked', String(cls === current));
     item.style.color = healerColor(name);
     item.addEventListener('click', () => { closeMenu(); setP({ [param]: cls }); });
@@ -332,12 +343,12 @@ function openMenu(btn, param, current) {
   menu = { el: list, btn };
   (list.querySelector('[aria-checked="true"]') || list.firstChild).focus({ preventScroll: true });
 }
-const healerPicker = (cls, param) => {
-  const name = HEALER_LIST.find(([c]) => c === cls)[1];
+const healerPicker = (cls, param, role = 'raid') => {
+  const name = healerOf(cls, role);
   const b = el('button', 'hr-pick', name);
   b.type = 'button'; b.style.color = healerColor(name);
   b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'Choose a healer';
-  b.addEventListener('click', (e) => { e.stopPropagation(); if (menu && menu.btn === b) closeMenu(); else openMenu(b, param, cls); });
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (menu && menu.btn === b) closeMenu(); else openMenu(b, param, cls, role); });
   return b;
 };
 document.addEventListener('pointerdown', (e) => { if (menu && !menu.el.contains(e.target) && e.target !== menu.btn) closeMenu(); });
@@ -419,7 +430,7 @@ function drawMatrix(p, rows, overall) {
   const rank = new Map(overall.filter((r) => r.scope === p.faction && r.fight === p.fight).map((r) => [r.race, r.race === 'No racials' ? -1 : r.pct]));
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
-  const by = list.find((r) => r.race === colRace), order = by ? [...HEALERS].sort((a, b) => (by[a] == null) - (by[b] == null) || (true ? by[b] - by[a] : by[a] - by[b])) : HEALERS;
+  const HEALERS = healersFor(p.role), by = list.find((r) => r.race === colRace), order = by ? [...HEALERS].sort((a, b) => (by[a] == null) - (by[b] == null) || (true ? by[b] - by[a] : by[a] - by[b])) : HEALERS;
   const cols = [{ field: 'race', label: 'Race' }].concat(order.map((h) => ({ field: h, label: SHORT[h], title: h, num: true, fmt: m.fmt, color: healerColor(h) })));
   const best = {}, ext = {};
   for (const h of HEALERS) {
@@ -429,7 +440,7 @@ function drawMatrix(p, rows, overall) {
     ext[h] = [Math.min(...v), Math.max(...v)];
   }
   const kept = !sorts.matrix.field && sorts.matrix.races, at = (r) => kept.indexOf(r.race) + 1 || 99;
-  table($('.lx-matrix'), cols, kept ? list.slice().sort((a, b) => at(a) - at(b)) : sortRows(list, sorts.matrix, cols), sorts.matrix,
+  table($('#h-matrix .lx-matrix'), cols, kept ? list.slice().sort((a, b) => at(a) - at(b)) : sortRows(list, sorts.matrix, cols), sorts.matrix,
     (c) => { colRace = null; toggle('matrix', c, (c) => (c.field === 'race' ? 'asc' : 'desc')); },  // a column sort clears the picked race
     (c, r) => {
       if (c.field === 'race') {
@@ -456,7 +467,7 @@ function drawMatrix(p, rows, overall) {
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };
-  const body = $('.lx-matrix').tBodies[0];
+  const body = $('#h-matrix .lx-matrix').tBodies[0];
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
 }
@@ -665,13 +676,13 @@ function drawGains(p, rows, runRows) {
   const box = $('.lx-gains');
   box.replaceChildren();
   const list = runRows.filter((r) => r.cls === p.cls && r.fight === String(p.fight) && (p.faction === 'All' || r.faction === p.faction)).sort((a, b) => b.median - a.median);
-  // Explain races whose median run is below no racials; hidden when none are. This sim gives every race the same base
-  // stats, so a race only differs through its traits, and a box that crosses zero is run-to-run noise.
+  // Explain races whose median run is below no racials; hidden when none are. No racials has a Human's base stats, so a
+  // race below it trails on base stats its traits don't make up, or (a box across zero) it's run-to-run noise.
   const below = list.filter((r) => r.median < 0), note = $('.lx-gainnote');
   note.hidden = !below.length;
   const names = below.map((r) => r.race), many = names.length > 1;
   note.replaceChildren(...(below.length ? [el('b', null, 'Below zero: '),
-    `${names.length > 2 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names.join(' and ')} ${many ? 'have their' : 'has its'} median run slightly below no racials, with ${many ? 'boxes' : 'its box'} across zero. This sim gives every race the same base stats, so that’s run-to-run noise, not a real loss.`] : []));
+    `${names.length > 2 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names.join(' and ')} ${many ? 'have their' : 'has its'} median run slightly below no racials, with ${many ? 'boxes' : 'its box'} across zero: run-to-run noise, or base stats a little behind a Human’s (no racials uses a Human’s) that the race’s traits don’t make up.`] : []));
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the boxes takes its room from them.
   const noteH = note.hidden ? 0 : note.getBoundingClientRect().height + (parseFloat(getComputedStyle(box.parentElement).rowGap) || 0);
@@ -697,7 +708,6 @@ const healerItems = (p, rows) => [...new Set(rows.map((r) => r.cls))].map((cls) 
   const best = g.reduce((a, r) => (r.hps > a.hps ? r : a)), worst = g.reduce((a, r) => (r.hps < a.hps ? r : a));
   return { key: cls, name: best.healer, icon: best.healer, color: healerColor(best.healer), top: best.hps, best: best.race, faction: best.faction, worst: worst.hps, worstRace: worst.race };
 }).filter(Boolean);
-const HEALER_NAME = { priest: 'Holy Priest', paladin: 'Holy Paladin', druid: 'Restoration Druid', shaman: 'Restoration Shaman' };
 // Picking a healer opens its two charts if they were folded.
 const unfold = (sel) => $(sel).querySelectorAll('.collapsed > .hr-cardhead .hr-fold').forEach((f) => f.click());
 const pickHealer = (c, scroll = true) => { unfold('#h-healer'); setP({ lineCls: c, gainCls: c, detailCls: c }); if (scroll) $('#h-healer').scrollIntoView({ behavior: 'smooth', block: 'start' }); dash.setLink('h-healer'); };
@@ -818,40 +828,59 @@ const SIT_ORDER = ['priest', 'paladin', 'druid', 'shaman'], HEAL_OF = { priest: 
 const deathsText = (v) => (v >= 0.05 ? fx(v, v >= 10 ? 0 : 1) + (fx(v, 1) === '1.0' ? ' death' : ' deaths') : 'no deaths');
 const avg = (xs, k) => (xs.some((x) => x[k] == null) ? null : xs.reduce((a, x) => a + x[k], 0) / xs.length);
 
-// The usual roles: the Holy Paladin on the tanks (Forever's single-target healer, per the developers' class deep dive),
-// the other three on the raid. Under each encounter's name: the raid's deaths per fight and the lowest health anyone reached.
-function drawUsual(p, rows) {
-  const key = SIT_METRIC[p.sitMetric] ? p.sitMetric : 'hps';
+// Healers by Encounter Type: one lineup (the tank healer picked from the title, the Holy Paladin first: the developers'
+// single-target healer), all four healers' bars in each encounter, the tank healer's marked. Under each encounter's
+// name: that raid's deaths per fight and the lowest health anyone reached.
+function drawSits(p, rows) {
+  const key = SIT_METRIC[p.sitMetric] ? p.sitMetric : 'hps', tank = CLASS_ORDER.includes(p.sitTank) ? p.sitTank : 'paladin';
   const groups = SITUATIONS.map((st) => {
-    const items = SIT_ORDER.map((cls) => rows.find((r) => r.tankCls === 'paladin' && r.preset === st.id && r.cls === cls)).filter(Boolean);
+    const items = CLASS_ORDER.map((cls) => rows.find((r) => r.tankCls === tank && r.preset === st.id && r.cls === cls)).filter(Boolean);
     const r0 = items[0];
     return { ...st, sub: r0 && `${deathsText(r0.deaths)} · lowest ${fx(r0.minHp, 0)}%`,
-      items: items.map((r) => ({ ...r, name: HEAL_OF[r.cls], value: r[key], role: r.role === 'tank' ? 'Tank healer' : 'Raid healer', tag: r.role === 'tank' ? 'tanks' : null })) };
+      items: items.map((r) => ({ ...r, name: healerOf(r.cls, r.role), value: r[key], role: ROLE_TEXT[r.role], tag: r.role === 'tank' ? 'tanks' : null })) };
   });
-  $('.lx-sitnote').textContent = '3 min fights, no racials. 20-player raid: 2 tanks, 6 melee, 8 ranged and 4 healers. The Holy Paladin heals the tanks, the role the developers give it (the strongest single-target healer); the Priest, Druid and Shaman heal the raid and step in on a tank only once it drops below half health. Under each encounter: the raid’s deaths per fight and the lowest health anyone reached.';
+  const h2 = $('.lx-sithead');
+  h2.replaceChildren(healerPicker(tank, 'sitTank', 'tank'), ' on the Tanks');
+  h2.firstChild.title = 'Choose the tank healer';
+  $('.lx-sitnote').textContent = `3 min fights at normal health and damage, no racials. ${healerOf(tank, 'tank')} heals both tanks; the other three heal the raid and step in on a tank only once it drops below half health. Under each encounter: the raid’s deaths per fight and the lowest health anyone reached. Healing per second here is capped by the damage the raid takes, so it shows who reached each heal first more than who heals best.`;
   drawSitChart($('.lx-sits'), groups, key);
 }
 
-// Each healer in each role. Tank healer: its own lineup, where it alone has the tanks and the other three the raid
-// (healing per second counts only its healing on the tanks; deaths and lowest health are that raid's). Raid healer:
-// averaged over the three lineups where another healer has the tanks.
-function drawRoles(p, rows) {
-  const view = p.roleView === 'raid' ? 'raid' : 'tank', key = SIT_METRIC[p.roleMetric] ? p.roleMetric : 'hps';
-  const groups = SITUATIONS.map((st) => ({ ...st, items: SIT_ORDER.map((cls) => {
-    const rs = rows.filter((r) => r.preset === st.id && r.cls === cls && r.role === view);
-    if (!rs.length) return null;
-    const a = { cls, name: HEAL_OF[cls], role: view === 'tank' ? 'Tank healer' : 'Raid healer', avgOf: rs.length };
-    for (const k of ['hps', 'tankHps', 'share', 'overPct', 'idle', 'manaEnd', 'deaths', 'deathsTank', 'deathsRaid', 'minHp', 'raidDps']) a[k] = avg(rs, k);
-    if (view === 'tank') { a.allHps = a.hps; a.hps = a.tankHps; }   // a tank healer's own healing on the tanks (a Chain Heal's bounces to the raid aside)
-    a.value = a[key];
-    a.tag = key === 'deaths' || a.deaths < 0.05 ? null : deathsText(a.deaths);   // deaths after the bar only when there are any
-    return a;
-  }).filter(Boolean) }));
-  $('.lx-rolenote').textContent = view === 'tank'
-    ? '3 min fights, no racials, the same raid. Each healer alone on the tanks, the other three on the raid: healing per second counts only its healing on the tanks; deaths, lowest health and the deaths after each bar are that whole raid’s.'
-    : '3 min fights, no racials, the same raid. Each healer on the raid, averaged over the three lineups where another healer has the tanks. In Tank damage only nobody else takes damage: what the raid healers heal there is Prayer of Mending and heals over time reaching the tanks.';
-  ROOT.querySelector('.lx-rolemetric [data-v="hps"]').textContent = view === 'tank' ? 'Healing on tanks' : 'Healing per second';
-  drawSitChart($('.lx-roles'), groups, key);
+// Who Should Heal the Tanks: each healer alone on the tanks (rows), each encounter (columns), the measure picked in each
+// cell; each column's best gets the gold edge, as the race table's. Lower is better for deaths.
+const TANK_METRIC = {
+  deaths: { name: 'Raid deaths per fight', fmt: (v) => fx(v, v >= 10 ? 0 : 1), low: true, of: (rs, t) => t.deaths },
+  minHp: { name: 'Lowest health anyone reached', fmt: (v) => fx(v, 0) + '%', of: (rs, t) => t.minHp },
+  manaEnd: { name: 'Tank healer’s mana left at the end', fmt: num, of: (rs, t) => t.manaEnd },
+  raidHps: { name: 'The four healers’ healing per second', fmt: num, of: (rs) => rs.reduce((a, r) => a + r.hps, 0) },
+};
+function drawTankTable(p, rows) {
+  const key = TANK_METRIC[p.tankMetric] ? p.tankMetric : 'deaths', m = TANK_METRIC[key];
+  const cell = (tank, st) => { const rs = rows.filter((r) => r.tankCls === tank && r.preset === st.id), t = rs.find((r) => r.cls === tank); return t ? { v: m.of(rs, t), t, rs } : null; };
+  const grid = CLASS_ORDER.map((tank) => ({ tank, cells: SITUATIONS.map((st) => cell(tank, st)) }));
+  const best = SITUATIONS.map((st, i) => { const v = grid.map((g) => g.cells[i] && g.cells[i].v).filter((x) => x != null); return m.low ? Math.min(...v) : Math.max(...v); });
+  const ext = SITUATIONS.map((st, i) => { const v = grid.map((g) => g.cells[i] && g.cells[i].v).filter((x) => x != null); return [Math.min(...v), Math.max(...v)]; });
+  const tbl = $('.lx-tanktable'), head = el('tr'), th0 = el('th', 't'); th0.append(el('button', null, 'Tank healer'));
+  // a phone: short encounter names, so every column fits without scrolling
+  const SHORT_SIT = { tank: 'Tanks only', rot: 'Rot', pulses: 'Raid hits', 'tank-raid': 'Mixed', heavy: 'Heavy' }, narrow = tbl.parentElement.clientWidth < 600;
+  head.append(th0, ...SITUATIONS.map((st) => { const th = el('th'), b = el('button', null, narrow ? SHORT_SIT[st.id] : st.label); b.title = `${st.label}: ${st.about}`; th.append(b); return th; }));
+  tbl.tHead.replaceChildren(head);
+  tbl.tBodies[0].replaceChildren(...grid.map((g) => {
+    const tr = el('tr'), name = healerOf(g.tank, 'tank'), td0 = el('td', 't'), ic = specIcon(name);
+    ic.style.cssText = 'width:1.5em;height:1.5em;vertical-align:middle;margin:-.2em .5em -.2em 1px;border-radius:3px';
+    const nm = el('span', null, narrow ? SHORT[name] : name); nm.style.color = healerColor(name);
+    td0.append(ic, nm); tr.append(td0);
+    g.cells.forEach((c, i) => {
+      if (!c) { tr.append(el('td', 'na', '')); return; }
+      const [lo, hi] = ext[i], spread = m.fmt(hi) !== m.fmt(lo), t = spread ? (m.low ? hi - c.v : c.v - lo) / (hi - lo) : 1;
+      const td = el('td', spread && c.v === best[i] ? 'top best' : '', m.fmt(c.v));   // a column where every healer ties (no deaths) marks no best
+      if (spread) td.style.background = `color-mix(in srgb, ${m.low && c.v >= 1 ? 'var(--ui-chart-status-critical)' : accent()} ${m.low && c.v >= 1 ? Math.round(10 + (1 - t) * 30) : Math.round(6 + t * 34)}%, transparent)`;
+      td.title = `${name} on the tanks, ${SITUATIONS[i].label}: ${fx(c.t.deaths, 2)} raid deaths per fight (tanks ${fx(c.t.deathsTank, 2)}), lowest health ${fx(c.t.minHp, 0)}%, ${num(c.t.tankHps)} healing on the tanks per second, ${num(c.t.manaEnd)} mana left`;
+      tr.append(td);
+    });
+    return tr;
+  }));
+  $('.lx-tanknote').textContent = `${m.name}, with each healer alone on both tanks and the other three on the raid (3 min fights at normal health and damage, no racials). A gold edge marks each encounter’s best${m.low ? ' (fewest)' : ''}; hover a cell for the rest. Raid deaths come almost entirely from the raid, not the tanks: they show how much healing the three left on the raid can give.`;
 }
 
 // A group of bars per encounter, one per healer.
@@ -924,6 +953,85 @@ function drawSitChart(box, groups, key) {
 // Bars: the direct part solid, the heal-over-time part striped, absorbs outlined, and overhealing a faint tail.
 const HEAL_SCHOOL = { priest: ['Holy', '#ffe680'], druid: ['Nature', '#5fd35f'], shaman: ['Nature', '#5fd35f'], paladin: ['Holy', '#ffe680'] };
 let healUserH = 0;
+
+// Setup: what a healer was simmed with in the role shown, from the `healSetup` dataset (as the DPS tab's Setup view):
+// gear and enchants, talents (linked to the talent calculator), the character sheet at the race shown, settings,
+// consumables and buffs. Gear, enchants, consumables and buffs link to Wowhead, whose tooltips show on hover.
+const QUALITY = { 0: '#9d9d9d', 1: '#ffffff', 2: '#1eff00', 3: '#3d9bff', 4: '#b866ff', 5: '#ff8000' };
+const suJson = (v) => (typeof v === 'string' ? JSON.parse(v) : v || []);
+const suIcon = (name) => { const i = el('img'); i.alt = ''; i.loading = 'lazy'; if (name) i.src = 'images/icons/' + name + '.jpg'; return i; };
+const suLink = (cls, text, url) => { const a = el('a', cls, text); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } return a; };
+const SETTING_TIPS = {
+  Role: 'Raid healer: heals the raid and steps in on a tank only once it drops below half health. Tank healer: heals both tanks first.',
+  'Priority list': "The healing sim's list of which spell to cast on whom.",
+  'Raid health': 'Raised so that the healers are never short of something to heal, which shows what each can put out.',
+  'Between heals': 'The raid Paladin melees between heals and keeps Judgement of Wisdom on the boss (mana back to the healers).',
+  'Racial cooldowns': 'Racial abilities with a cooldown (Berserking, Eureka!...) are used whenever they are ready.',
+};
+function drawHealSetup(p, view, minH) {
+  const box = $('.lx-speccmp'), S = rrData(dash.data('healSetup'));
+  const s = S.status === 'ok' && S.data.find((r) => r.cls === view.cls && r.role === p.role);
+  $('.lx-specnote').textContent = s ? '' : `No setup for ${view.label} here.`;
+  if (!s) return;
+  const wrap = el('div', 'su');
+  wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
+  const pts = [...suJson(s.points), 0, 0].slice(0, 3), head = el('div', 'su-head'), cal = el('a', null, pts.join(' / '));
+  cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
+  head.append(el('b', null, s.build), ` · ${view.race} · ${ROLE_TEXT[p.role]} · Talents `, cal);
+  wrap.append(head);
+  const section = (title, ...kids) => { const sec = el('div'); sec.append(el('h3', null, title), ...kids); wrap.append(sec); return sec; };
+  const gear = el('div', 'su-gear');
+  gear.append(...suJson(s.gear).map((g) => {
+    const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url), ico = suLink('su-ico', null, g.url);
+    name.style.color = QUALITY[g.q] || QUALITY[1];
+    ico.append(suIcon(g.icon));
+    row.append(ico, el('div', 'su-slot', g.slot), name);
+    if (g.enchant) { const e = el('div', 'su-ench'); e.append(g.eurl ? suLink(null, g.enchant, g.eurl) : g.enchant); row.append(e); }
+    return row;
+  }));
+  const bonus = suJson(s.setBonuses);
+  section('Gear', gear, ...(s.set ? [el('div', 'su-note', `${s.set}, from Wowhead's healer guides.`)] : []), ...bonus.map((b) => el('div', 'su-note', 'Set bonus: ' + b)));
+  // The character sheet at the race shown, fully buffed; hover a stat for where it comes from.
+  const sheet = suJson(s.stats)[view.race] || suJson(s.stats)['No racials'];
+  const tip = el('div', 'hr-tip su-tip'); tip.hidden = true;
+  let statSec = null;
+  if (sheet) {
+    const grid = el('div', 'su-stats'), groups = new Map();
+    for (const [grp, k, v, parts] of sheet) {
+      if (!groups.has(grp)) { const g = el('div', 'su-statgrp'); g.append(el('div', 'su-statgh', grp)); groups.set(grp, g); grid.append(g); }
+      const row = el('div', 'su-stat'); row.append(el('span', null, k), el('b', null, v));
+      if (parts && parts.length) {
+        row.classList.add('su-hasbd');
+        row.addEventListener('mousemove', (ev) => {
+          tip.replaceChildren(el('div', 'h', `${k} · ${v}`), ...parts.map(([a, b]) => tipLine(a, String(b))));
+          tip.hidden = false;
+          const bx = box.getBoundingClientRect();
+          tipAt(tip, box, ev.clientX - bx.left, ev.clientY - bx.top);
+        });
+        row.addEventListener('mouseleave', () => { tip.hidden = true; });
+      }
+      groups.get(grp).append(row);
+    }
+    statSec = section('Stats', grid);
+  }
+  const chips = (rows) => {
+    const c = el('div', 'su-chips');
+    for (const r of rows) { const chip = r.url ? suLink('su-chip', null, r.url) : el('span', 'su-chip'); chip.append(suIcon(r.icon), r.name); c.append(chip); }
+    return c;
+  };
+  const cons = suJson(s.consumables), when = [['pull', 'Before the pull'], ['fight', 'During the fight']].filter(([u]) => cons.some((c) => (c.use || 'pull') === u));
+  const conSec = section('Consumables', ...when.map(([u, label]) => { const d = el('div', 'su-congrp'); d.append(el('div', 'su-statgh', label), chips(cons.filter((c) => (c.use || 'pull') === u))); return d; }));
+  const buffSec = section('Buffs', chips(suJson(s.buffs)));
+  const opts = el('div', 'su-opts');
+  for (const [k, v] of suJson(s.options)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
+  const setSec = section('Settings', opts);
+  // under the gear, side by side: stats and settings | consumables | buffs
+  const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
+  if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
+  c1.append(...(statSec ? [statSec] : []), setSec); c2.append(conSec); c3.append(buffSec); cols.append(c1, c2, c3);
+  box.append(wrap, tip);
+}
+
 function drawHealBreakdown(p, view, data, fitH) {
   const box = $('.lx-speccmp'), [school, c] = HEAL_SCHOOL[view.cls] || ['Holy', '#ffe680'];
   box.replaceChildren();
@@ -937,10 +1045,21 @@ function drawHealBreakdown(p, view, data, fitH) {
   back.addEventListener('click', () => setP({ cmpView: '' }));
   const sep = () => el('span', 'rr-crumbsep', '›'), race = el('span', null, view.race);
   race.style.color = view.faction === 'Alliance' ? 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--hr-horde) 80%, #fff)';
-  h2.replaceChildren(back, sep(), healerPicker(view.cls, 'cmpView'), sep(), race);
-  bar.append(open);
+  h2.replaceChildren(back, sep(), healerPicker(view.cls, 'cmpView', p.role), sep(), race);
+  // Abilities (the healing meter) or the setup it was simmed with, as the DPS and Tanks tabs' breakdowns.
+  const tabs = el('div', 'hr-seg');
+  tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
+  for (const [v, text] of [['abilities', 'Abilities'], ['setup', 'Setup']]) {
+    const b = el('button', null, text);
+    b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab === 'setup' ? 'setup' : 'abilities') === v));
+    b.addEventListener('click', () => setP({ specTab: v }));
+    tabs.append(b);
+  }
+  bar.append(open, tabs);
   const legend = el('div', 'hr-bdlegend');
   box.append(bar, legend);
+  $('.lx-cmpgrip').style.display = p.specTab === 'setup' ? 'none' : '';
+  if (p.specTab === 'setup') { legend.remove(); drawHealSetup(p, view, fitH - bar.offsetHeight); return; }
   const rows = data.filter((r) => r.cls === view.cls && r.race === view.race && (p.specFight === 'all' || String(r.fight) === String(p.specFight)));
   if (!rows.length) { $('.lx-specnote').textContent = `No spell breakdown for ${view.label} (${view.race}) here.`; return; }
   // Average each spell over the fight lengths shown (one row per length); values are per second.
@@ -1008,53 +1127,57 @@ function draw() {
   if (ROOT.hidden) return;
   const p = P();
   const d = { byFight: rrData(dash.data('healByFight')), summary: rrData(dash.data('healSummary')), overall: rrData(dash.data('healOverall')), matrix: rrData(dash.data('healMatrix')), best: rrData(dash.data('healBest')) , runGains: rrData(dash.data('healRunGains')), runHps: rrData(dash.data('healRunHps')) };
-  ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
-  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-sitmetric', p.sitMetric], ['.lx-roleview', p.roleView], ['.lx-rolemetric', p.roleMetric]])
+  ROOT.querySelectorAll('.lx-fight, .lx-rolesw').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
+  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-sitmetric', p.sitMetric], ['.lx-tankmetric', p.tankMetric]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  $('.lx-drole').value = p.detailRole;
   const ok = Object.values(d).every((x) => x.status === 'ok');
   ROOT.querySelectorAll('.lx-cards, .lx-lines, .lx-gains, .lx-speccmp').forEach((e) => e.classList.toggle('dash-skeleton', !ok));
   if (!ok) {
-    for (const t of ['.lx-matrix', '.lx-detail']) { $(t).tHead.replaceChildren(); $(t).tBodies[0].replaceChildren(); }
+    for (const t of ['#h-matrix .lx-matrix', '.lx-detail']) { $(t).tHead.replaceChildren(); $(t).tBodies[0].replaceChildren(); }
     for (const c of ['.lx-cards', '.lx-lines', '.lx-gains', '.lx-legend', '.lx-speccmp']) $(c).replaceChildren();
     return;
   }
-  const healers = [...new Map(d.summary.data.map((r) => [r.cls, r.healer])).entries()].sort((a, b) => HEALERS.indexOf(a[1]) - HEALERS.indexOf(b[1]));
+  // Each box shows the role its own switch picks.
+  const R = (rows, role) => rows.filter((r) => roleOf(r) === role);
+  const healers = CLASS_ORDER.filter((c) => d.summary.data.some((r) => r.cls === c)).map((c) => [c, HEALER_NAME[c]]);
   HEALER_LIST = healers;
   closeMenu();
   for (const k of ['lineCls', 'gainCls', 'detailCls']) if (!healers.some(([c]) => c === p[k])) p[k] = healers[0][0];
-  $('.lx-lenhead').replaceChildren(healerPicker(p.lineCls, 'lineCls'), ' Race Standings over Time');
-  $('.lx-gainhead').replaceChildren(healerPicker(p.gainCls, 'gainCls'), ' Racial Bonus');
-  $('.lx-dethead').replaceChildren(healerPicker(p.detailCls, 'detailCls'), ' Sim Results by Fight');
+  $('.lx-lenhead').replaceChildren(healerPicker(p.lineCls, 'lineCls', p.lineRole), ' Race Standings over Time');
+  $('.lx-gainhead').replaceChildren(healerPicker(p.gainCls, 'gainCls', p.gainRole), ' Racial Bonus');
+  $('.lx-dethead').replaceChildren(healerPicker(p.detailCls, 'detailCls', p.detailRole), ' Sim Results by Fight');
 
-  drawCards({ ...p, fight: p.bestFight }, d.best.data, healers);
-  drawMatrix({ ...p, fight: p.matrixFight }, d.matrix.data, d.overall.data);
-  drawGains({ ...p, cls: p.gainCls, fight: p.gainFight }, d.summary.data, d.runGains.data);
-  drawLines({ ...p, cls: p.lineCls }, d.summary.data);
-  drawDetail({ ...p, cls: p.detailCls, fight: p.detailFight }, d.summary.data);
-  // Raid situations come from their own runs; the rest of the page draws without them.
+  drawCards({ ...p, fight: p.bestFight }, R(d.best.data, p.bestRole), healers.map(([c]) => [c, healerOf(c, p.bestRole)]));
+  drawMatrix({ ...p, fight: p.matrixFight, role: p.matrixRole }, R(d.matrix.data, p.matrixRole), R(d.overall.data, p.matrixRole));
+  drawGains({ ...p, cls: p.gainCls, fight: p.gainFight }, R(d.summary.data, p.gainRole), R(d.runGains.data, p.gainRole));
+  drawLines({ ...p, cls: p.lineCls }, R(d.summary.data, p.lineRole));
+  drawDetail({ ...p, cls: p.detailCls, fight: p.detailFight }, R(d.summary.data, p.detailRole));
+  // Encounter types come from their own runs (normal settings, no racials); the rest of the page draws without them.
   const sit = rrData(dash.data('healRoleStats')), sitOk = sit.status === 'ok' && sit.data.length > 0;
   $('.lx-sitcard').hidden = $('.lx-rolecard').hidden = !sitOk;
-  if (sitOk) { drawUsual(p, sit.data); drawRoles(p, sit.data); }
+  if (sitOk) { drawSits(p, sit.data); drawTankTable(p, sit.data); }
   {
     // Healer comparison: each healer's best race (highest average in the faction filter), as a box of its runs' HPS.
-    const box = $('.lx-speccmp'), runs = d.runHps.data.filter((r) => r.fight === String(p.specFight) && (p.faction === 'All' || r.faction === p.faction));
+    const role = p.specRole, box = $('.lx-speccmp'), runs = R(d.runHps.data, role).filter((r) => r.fight === String(p.specFight) && (p.faction === 'All' || r.faction === p.faction));
     const bestOf = new Map();
     for (const r of runs) if (!bestOf.has(r.cls) || r.mean > bestOf.get(r.cls).mean) bestOf.set(r.cls, r);
-    const rows = [...bestOf.values()].sort((a, b) => b.median - a.median).map((r) => ({ ...r, label: HEALER_NAME[r.cls] || r.cls, color: healerColor(HEALER_NAME[r.cls]), icon: (window.SPEC_ICONS || {})[HEALER_NAME[r.cls]] }));
+    const rows = [...bestOf.values()].sort((a, b) => b.median - a.median).map((r) => { const name = healerOf(r.cls, role); return { ...r, label: name, color: healerColor(name), icon: (window.SPEC_ICONS || {})[name] }; });
     box.replaceChildren();
     // The card's title: a breadcrumb while a healer's breakdown is open (drawHealBreakdown), plain again when none is.
     const h2 = $('.lx-cmptitle');
     if (h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
-    $('.lx-specnote').textContent = rows.length ? (touchScreen() ? 'Tap a healer for its ability breakdown.' : 'Hover for spec info, click for ability breakdown.') : '';
+    // what every race box measures: the setup, then the role this box shows
+    $('.lx-specnote').textContent = rows.length ? `20-player raid, every buff, Tank, rot and raid hits with raid health ×100 and damage ×2.5, so there is always more to heal. ${role === 'tank' ? 'Each healer alone on both tanks, the other three on the raid.' : 'Each healer on the raid, the Holy Paladin on the tanks (the Paladin: the Shaman).'} ${touchScreen() ? 'Tap a healer for its ability breakdown and setup.' : 'Hover for details, click for the ability breakdown and setup.'}` : '';
     // As tall as the longest spell breakdown needs, or as tall as the box was dragged, so opening one doesn't move the page.
-    const SP = rrData(dash.data('healSpells')), spellRows = SP.status === 'ok' ? SP.data : [];
+    const SP = rrData(dash.data('healSpells')), spellRows = SP.status === 'ok' ? R(SP.data, role) : [];
     const most = Math.max(0, ...spellRows.map((r) => (typeof r.spells === 'string' ? JSON.parse(r.spells) : r.spells).length));
     const H0 = Math.max(rows.length * 44, most ? most * 18 + 22 + 56 : 0, healUserH);
-    if (rows.length) drawBoxes(box, rows, H0, { zoomKey: [p.faction, p.specFight].join('|'), labelColor: true, fmt: (v) => num(Math.round(v)), value: (r) => `${num(Math.round(r.median))} HPS · ${r.race}`, onPick: (r) => setP({ cmpView: r.cls }),
-      tip: (r) => [Object.assign(el('div', 'h', r.label), { style: `color: ${r.color}` }), tipLine('Race', r.race), tipLine('Median run', num(Math.round(r.median)) + ' HPS'), tipLine('Middle half of runs', `${num(Math.round(r.q1))} to ${num(Math.round(r.q3))} HPS`), tipLine('Lowest to highest run', `${num(Math.round(r.min))} to ${num(Math.round(r.max))} HPS`), tipLine('Runs', String(r.n))] });
-    // A healer picked from the boxes shows its spell breakdown over them, at their height, until "All healers" is clicked.
+    if (rows.length) drawBoxes(box, rows, H0, { zoomKey: [p.faction, p.specFight, role].join('|'), labelColor: true, fmt: (v) => num(Math.round(v)), value: (r) => `${num(Math.round(r.median))} HPS · ${r.race}`, onPick: (r) => setP({ cmpView: r.cls }),
+      tip: (r) => [Object.assign(el('div', 'h', r.label), { style: `color: ${r.color}` }), tipLine('Role', ROLE_TEXT[role]), tipLine('Race', r.race), tipLine('Median run', num(Math.round(r.median)) + ' HPS'), tipLine('Middle half of runs', `${num(Math.round(r.q1))} to ${num(Math.round(r.q3))} HPS`), tipLine('Lowest to highest run', `${num(Math.round(r.min))} to ${num(Math.round(r.max))} HPS`), tipLine('Runs', String(r.n))] });
+    // A healer picked from the boxes shows its spell breakdown (or its setup) over them, at their height, until "All healers" is clicked.
     const view = p.cmpView && rows.find((r) => r.cls === p.cmpView);
-    if (view && SP.status === 'ok') drawHealBreakdown(p, view, spellRows, $('.lx-specnote').offsetHeight + box.offsetHeight);
+    if (view && SP.status === 'ok') drawHealBreakdown({ ...p, role }, view, spellRows, $('.lx-specnote').offsetHeight + box.offsetHeight);
   }
 }
 

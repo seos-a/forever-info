@@ -23,8 +23,9 @@ dash.calc('healApm', {
   description: 'Each healer\'s spell casts per minute with no racials, from the healing runs, with each spell\'s heal type.',
   inputs: ['healSpells'],
   fn: (healSpells) => healSpells.filter((r) => r.race === 'No racials').map((r) => {
-    const presses = JSON.parse(r.spells).map((s) => [s[0], s[4] / (r.fight / 60), s[8]]).filter((s) => s[1] > 0).sort((a, b) => b[1] - a[1]);
-    return { cls: r.cls, fight: r.fight, apm: presses.reduce((t, s) => t + s[1], 0), presses: JSON.stringify(presses) };
+    const hrole = r.role || 'raid', presses = (typeof r.spells === 'string' ? JSON.parse(r.spells) : r.spells).map((s) => [s[0], s[4] / (r.fight / 60), s[8]]).filter((s) => s[1] > 0).sort((a, b) => b[1] - a[1]);
+    // the Priest heals the tanks as Discipline (the Healing tab's Tank healer switch)
+    return { cls: r.cls, hrole, spec: hrole === 'tank' && r.cls === 'priest' ? 'Discipline Priest' : HEALER[r.cls], fight: r.fight, apm: presses.reduce((t, s) => t + s[1], 0), presses: JSON.stringify(presses) };
   }),
 });
 
@@ -44,7 +45,7 @@ function specItems(b, rows, fight, pin) {
   const pick = rows.filter((r) => fight === 'all' || String(r.fight) === fight);
   const acc = new Map();
   for (const r of pick) {
-    const spec = b.source === 'healApm' ? HEALER[r.cls] : r.spec;
+    const spec = r.spec;
     if (!spec) continue;
     const k = spec + '|' + (r.build || '');
     if (!acc.has(k)) acc.set(k, { spec, build: r.build, race: r.race, n: 0, apm: 0, val: 0, presses: new Map(), type: new Map() });
@@ -129,7 +130,9 @@ function setup(b) {
     if (!on) return;
     const res = dash.data(b.source);
     if (res.status !== 'ok') { box.textContent = '—'; return; }
-    const items = specItems(b, b.role ? res.data.filter((r) => r.role === b.role) : res.data, fight, q[b.view] && b.pin && q[b.pin]);  // the ranking shows each spec's best build
+    // the Healing tab: the role its ranking box's Raid healer / Tank healer switch picks
+    const rows = b.role ? res.data.filter((r) => r.role === b.role) : b.source === 'healApm' ? res.data.filter((r) => r.hrole === (q.hSpecRole || 'raid')) : res.data;
+    const items = specItems(b, rows, fight, q[b.view] && b.pin && q[b.pin]);  // the ranking shows each spec's best build
     if (!items.length) { box.textContent = '—'; return; }
     const view = q[b.view] && items.find((d) => d.spec === q[b.view]);
     if (view) drawBreakdown(b, box, note, view, fight, items.map((d) => d.spec), q);
