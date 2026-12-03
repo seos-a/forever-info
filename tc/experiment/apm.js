@@ -175,9 +175,8 @@ function draw(b, box, items) {
         ...(b.role ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build), line('Race', RACE_NAME[d.race] || d.race)] : []),
         line('Most pressed', d.presses[0] ? d.presses[0].name : '–'));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      const [mx, my] = d3.pointer(ev, box);
+      tipAt(tip, box, mx, my);   // at the cursor, its bottom-right corner, as every other tooltip
     })
     .on('mouseleave', () => { tip.hidden = true; })
     .on('click', (ev, d) => dash.setParams({ [b.view]: d.spec }));
@@ -346,8 +345,8 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
       tip.replaceChildren(head, line('Presses per minute', a.v.toFixed(2)), line('Share of presses', ((a.v / total) * 100).toFixed(1) + '%'),
         ...(secs ? [line('Per fight', ((a.v * secs) / 60).toFixed(1))] : []), el('div', 'sep'), ...(school ? [school] : []), line('Type', KIND_LABEL[a.kind]));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+      const [mx, my] = d3.pointer(ev, box);
+      tipAt(tip, box, mx, my);   // at the cursor, its bottom-right corner, as every other tooltip
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }

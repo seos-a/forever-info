@@ -432,7 +432,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      the card's top padding a little less, as the taller title line already adds room above the text */
   .hr-cardhead h2 { font-size: calc(var(--ui-font-size-heading) + 2px); line-height: calc(var(--ui-font-size-caption) * 1.45 + 2 * var(--ui-pad-xs) + 2px); }
   .hr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
-  .hr-grid2 { display: flex; align-items: flex-start; }
+  .hr-grid2 { display: flex; align-items: flex-start; gap: var(--ui-gap-md); }   /* the DPS tab's two boxes have its drag handle between them, this wide */
   .hr-grid2 > .hr-card { flex: 1 1 0; min-width: 280px; }
   .hr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
   .hr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
@@ -519,9 +519,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .lx-titlemenu { position: absolute; top: 100%; margin-top: 2px; }   /* a box title's menu (the measure, the healer), under its name */
   .hr-chart.lx-lines svg { cursor: default; }
   .hr .hr-spec.lx-pickable { cursor: pointer; }
-  .hr .lx-racetable th.lx-pickcol { cursor: pointer; }
-  .hr .lx-racetable th.lx-pickcol:hover span { text-decoration: underline; text-underline-offset: 2px; }
-  .hr .lx-racetable th.picked { box-shadow: inset 0 -2px 0 var(--color-fg-muted); }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
@@ -967,22 +964,22 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
-    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2></div>
+    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2>
+      <div class="hr-tools">
+        <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All encounters</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
+        <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="all">All</button><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+      </div>
+    </div>
     <p class="hr-note lx-bestnote"></p>
-    <div class="hr-specs lx-cards" data-source="healRaceStats"></div>
+    <div class="hr-specs lx-cards" data-source="healRaceCells"></div>
   </section>
 
-  <!-- One healer's races (owner, 2026-12-03): picked from a Best Race card, a Race Table header or the title's healer menu;
-       the bars and the fight-length lines follow the raid size and encounter picked in the first box. -->
+  <!-- One healer's races (owner, 2026-12-03): picked from a Best Race card, a Race Table header or the title's healer menu.
+       The encounter and fight length picked in Best Race for Each Healer apply to it, these two boxes and the Race Table;
+       both raid sizes are always averaged (no raid size switch: it changes no ranking). -->
   <div class="hr-grid2" id="h-healer">
     <section class="hr-card" id="h-gains">
-      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
-        <div class="hr-tools">
-          <div class="hr-seg lx-rsize" role="group" aria-label="Raid size"><button type="button" data-v="all">Both raids</button><button type="button" data-v="10">10-Man</button><button type="button" data-v="20">20-Man</button></div>
-          <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
-          <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="all">All</button><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
-        </div>
-      </div>
+      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2></div>
       <p class="hr-note lx-gainabout"></p>
       <div class="hr-chart lx-gains" data-source="healRace"></div>
     </section>
@@ -996,7 +993,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 
   <section class="hr-card" id="h-matrix" data-label="Race Table">
     <div class="hr-cardhead"><h2>Race Table</h2></div>
-    <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceStats"><thead></thead><tbody></tbody></table></div>
+    <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceCells"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-racenote"></p>
   </section>
 
@@ -1484,11 +1481,19 @@ window.tipAt = (tip, box, mx, my) => {
   const tip = document.createElement('div'); tip.className = 'rr-tip'; tip.hidden = true;
   tip.style.cssText = 'position:fixed;z-index:60'; document.body.append(tip);
   const hide = () => { tip.hidden = true; };
+  // Every button's title (the switches' explanations, the menus' arrows, the role icons) shows in this tooltip, as the
+  // census page's buttons, never the browser's own: the title moves to data-about as the pointer comes over it (titles
+  // set again on a redraw move again).
+  document.addEventListener('mouseover', (e) => {
+    const b = e.target.closest && e.target.closest('button[title]');
+    if (b && b.title) { b.dataset.about = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.textContent.trim() || b.title); b.removeAttribute('title'); }
+  }, true);
   document.addEventListener('mousemove', (e) => {
     const b = e.target.closest && e.target.closest('[data-about]');
     if (!b) { hide(); return; }
-    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: b.textContent.trim() }),
-      Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about }));
+    const name = b.textContent.trim(), same = !name || name === b.dataset.about;   // an icon, or a title that only repeats the label: one line
+    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: same ? b.dataset.about : name }),
+      ...(same ? [] : [Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about })]));
     tip.hidden = false;
     const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1, y = e.clientY - h + 1;
     tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
@@ -1515,9 +1520,17 @@ fac.addEventListener('click', (e) => {
   document.querySelectorAll(`.lx-faction button[data-v="${v}"]`).forEach((x) => x.click());
   facShow();
 });
+// A middle click (or Ctrl / Cmd click) on a role icon opens that tab in a new browser tab: /sims, /sims#healing, /sims#tanks.
+const tabUrl = (t) => location.pathname + (t === 'dps' ? '' : '#' + t);
+nav.addEventListener('mousedown', (e) => { if (e.button === 1 && e.target.closest('button[data-tab]')) e.preventDefault(); });   // no autoscroll
+nav.addEventListener('auxclick', (e) => {
+  const b = e.button === 1 && e.target.closest('button[data-tab]');
+  if (b) { e.preventDefault(); window.open(tabUrl(b.dataset.tab), '_blank', 'noopener'); }
+});
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
   if (!b) return;
+  if (e.ctrlKey || e.metaKey) { window.open(tabUrl(b.dataset.tab), '_blank', 'noopener'); return; }
   // The open tab's own icon works as its home button: it goes back to all specs, as the breakdown's breadcrumb
   // ("Damage Per Second") or the Healing tab's "All healers" button does.
   const cur = TABS.includes(dash.params().tab) ? dash.params().tab : 'dps';
@@ -2105,9 +2118,8 @@ function drawLines(p, rows) {
         return row;
       }));
       tip.hidden = false;
-      const px = (x(xi(f)) / W) * box.clientWidth, tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, px + 12 + tw > box.clientWidth ? px - tw - 12 : px + 12)) + 'px';
-      tip.style.top = '8px';
+      const [px, py] = d3.pointer(ev, box);   // at the cursor, its bottom-right corner (tipAt), as every other tooltip
+      tipAt(tip, box, px, py);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
   svg.call(zoom.transform, zoomState.t);
@@ -2500,8 +2512,8 @@ function drawTimeline(p, item, minH) {
         tip.replaceChildren(el('div', 'h', mmss(d.t)), line('Total', d3.format(',')(Math.round(tot)) + ' DPS'),
           ...series.map((s, k) => [s, d[k]]).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([s, v]) => line(s.name, d3.format(',')(Math.round(v)), s.color)));
         tip.hidden = false;
-        const [px, py] = d3.pointer(ev, chart), tw = tip.offsetWidth;
-        tip.style.left = (px + 14 + tw > chart.clientWidth ? px - 14 - tw : px + 14) + 'px'; tip.style.top = Math.max(0, py - 40) + 'px';
+        const [px, py] = d3.pointer(ev, chart);
+        tipAt(tip, chart, px, py);
       })
       .on('mouseleave', () => { tip.hidden = true; cursor.style('display', 'none'); });
     const leg = el('div', 'tl-legend');
@@ -3154,33 +3166,10 @@ dash.calc('healTeamStats', {
   fn: (runs) => runs.map((r) => ({ key: [r.cls, r.size, r.n, r.enc, r.fight, r.level].join('|'), cls: r.cls, size: +r.size, n: +r.n, enc: r.enc, fight: +r.fight, level: +r.level, dps: +r.dps, teams: +r.teams,
     hps: Math.round(+r.eff / +r.fight), share: +r.share, overPct: +r.overPct, idle: Math.round((+r.idle / +r.fight) * 1000) / 10, manaEnd: +r.manaEnd, deaths: +r.deaths, wipes: +r.wipes, minHp: Math.round(+r.minHp * 1000) / 10, tank: +r.tank })),
 });
-// What each race adds, from each healer alone with each race: its healing over the same healer with no racials, in the fights
-// where healing is the limit (Heavy and Extreme damage), every encounter, raid size and fight length; and per encounter.
+// What each race adds, from each healer alone with each race (healRaceCells, below): its healing over the same healer with no
+// racials, in the fights where healing is the limit (Heavy and Extreme damage), both raid sizes, for the encounter and
+// fight length picked in Best Race for Each Healer (raceGains).
 const RACE_LEVELS = [3, 4];   // the race runs' two hardest levels: 1,000 and 1,300 damage per second (700 and 900 on the tanks)
-dash.calc('healRaceStats', {
-  inputs: ['healRace'],
-  title: 'What each race adds to each healer',
-  description: 'Each healer alone with each of its races and with no racials, at Heavy and Extreme damage (where healing is the limit), every encounter, raid size and fight length, 40 same-seed runs each: the race’s extra effective healing over no racials (averaged over those fights, and per encounter), and the raid deaths it saves.',
-  fn: (raw) => {
-    // each row a list (cls, race, faction, size, encounter, fight, level, healing, deaths), to keep the page small
-    const rows = raw.map((x) => ({ cls: x[0], race: renameAny(x[1]), faction: x[2], size: +x[3], enc: x[4], fight: +x[5], level: +x[6], eff: +x[7], deaths: +x[8] }));
-    const none = new Map(), acc = new Map();
-    const cell = (r) => [r.cls, r.size, r.enc, r.fight, r.level].join('|');
-    for (const r of rows) if (r.race === 'No racials') none.set(cell(r), r);
-    for (const r of rows) {
-      if (r.race === 'No racials' || !RACE_LEVELS.includes(+r.level)) continue;
-      const b = none.get(cell(r)); if (!b || !+b.eff) continue;
-      const k = r.cls + '|' + r.race;
-      const a = acc.get(k) || acc.set(k, { key: k, cls: r.cls, race: r.race, faction: r.faction, g: [], d: [], enc: {} }).get(k);
-      const g = (+r.eff / +b.eff - 1) * 100;
-      a.g.push(g); a.d.push(+b.deaths - +r.deaths);
-      (a.enc[r.enc] ||= []).push(g);
-    }
-    const mean = (v) => v.reduce((x, y) => x + y, 0) / v.length;
-    return [...acc.values()].map(({ g, d, enc, ...a }) => ({ ...a, gain: Math.round(mean(g) * 100) / 100, saved: Math.round(mean(d) * 100) / 100, n: g.length,
-      byEnc: JSON.stringify(Object.fromEntries(Object.entries(enc).map(([e, v]) => [e, Math.round(mean(v) * 100) / 100]))) }));
-  },
-});
 
 // Each healer alone with each race, one row per raid size, encounter, fight length and damage level, for one healer's race boxes.
 dash.calc('healRaceCells', {
@@ -3244,7 +3233,7 @@ const accent = () => dash.colors[0];
 const P = () => {
   const q = dash.params(), box = (s) => ({ n: q[`h${s}N`] ?? '1', dmg: q[`h${s}Dmg`] ?? '3', len: q[`h${s}Len`] ?? '180', show: q[`h${s}Show`] ?? 'hps', view: q[`h${s}View`] ?? '' });
   return { faction: q.hFaction ?? 'All', specTab: q.hSpecTab ?? 'abilities', b10: box(10), b20: box(20),
-    raceCls: CLASS_ORDER.includes(q.hRaceCls) ? q.hRaceCls : 'holy', rSize: q.hRSize ?? 'all', rEnc: q.hREnc ?? 'all', rLen: q.hRLen ?? 'all' };
+    raceCls: CLASS_ORDER.includes(q.hRaceCls) ? q.hRaceCls : 'holy', rEnc: q.hREnc ?? 'all', rLen: q.hRLen ?? 'all' };
 };
 // This page's filters carry an h prefix so they don't clash with the other tabs'.
 const setP = (o) => dash.setParams(Object.fromEntries(Object.entries(o).map(([k, v]) => ['h' + k[0].toUpperCase() + k.slice(1), v])));
@@ -3252,7 +3241,7 @@ for (const sec of ROOT.querySelectorAll('.lx-raidbox')) {
   const size = sec.dataset.size, on = (sel, key) => sec.querySelector(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [size + key]: b.dataset.v }); });
   on('.lx-nh', 'N'); on('.lx-dmg', 'Dmg'); on('.lx-len', 'Len');
 }
-for (const [sel, key] of [['.lx-rsize', 'rSize'], ['.lx-renc', 'rEnc'], ['.lx-rlen', 'rLen']])
+for (const [sel, key] of [['.lx-renc', 'rEnc'], ['.lx-rlen', 'rLen']])
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [key]: b.dataset.v }); });
 
 // A box title's menu (the raid boxes' measure, the race boxes' healer): the name followed by a gold arrow (.hr-pick),
@@ -3396,10 +3385,11 @@ const rowTip = (d, n, size, fight) => {
 // every race by healer. The crests at the top pick Alliance or Horde races.
 const CARD_NAME = { 'Discipline Priest': 'Disc Priest', 'Restoration Druid': 'Resto Druid', 'Restoration Shaman': 'Resto Shaman' };
 const facColor = (f) => (f === 'Alliance' ? 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)' : f === 'Horde' ? 'var(--hr-down)' : null);
-const encGains = (r) => { const o = typeof r.byEnc === 'string' ? JSON.parse(r.byEnc) : r.byEnc || {}; return ENC.filter((e) => o[e.id] != null).map((e) => tipLine(e.label, sign(o[e.id], 2) + '%')); };
+const encGains = (r) => { const o = r.byEnc || {}; return ENC.filter((e) => o[e.id] != null).map((e) => tipLine(e.label, sign(o[e.id], 2) + '%')); };
 function drawRaces(p, rows) {
+  const f = raceFilter(p);
   const scope = rows.filter((r) => p.faction === 'All' || r.faction === p.faction);
-  $('.lx-bestnote').textContent = `Each healer alone with each of its races, against no racials (a Human’s base stats), at 1,000 and 1,300 damage per second (700 and 900 in Tank damage only), where healing is the limit (at lower damage race makes almost no difference): every encounter, both raid sizes and every fight length, 40 same-seed fights each. Hover for each encounter, ${touchScreen() ? 'tap' : 'click'} a healer for all its races below.`;
+  $('.lx-bestnote').textContent = `Each healer alone with each of its races, against no racials (a Human’s base stats), at 1,000 and 1,300 damage per second (700 and 900 in Tank damage only), where healing is the limit (at lower damage race makes almost no difference): ${filterText(f)}, 40 same-seed fights each. The encounter and fight length picked here apply to the boxes below too. Hover for each encounter, ${touchScreen() ? 'tap' : 'click'} a healer for all its races.`;
   $('.lx-cards').replaceChildren(...CLASS_ORDER.map((cls) => {
     const name = HEALER_NAME[cls], list = scope.filter((r) => r.cls === cls).sort((a, b) => b.gain - a.gain), r = list[0], r2 = list[1];
     const b = el('button', 'hr-spec lx-pickable'), sn = el('span', 's', CARD_NAME[name] || name), pic = el('span', 'pic'); sn.style.color = healerColor(name); sn.title = name;
@@ -3413,47 +3403,82 @@ function drawRaces(p, rows) {
     if (r2) { const who = el('span', 'ru', r2.race); if (facColor(r2.faction)) who.style.color = facColor(r2.faction); l.append(', then ', who, ` ${sign(r2.gain, 2)}%`); }
     b.append(best, l);
     const tip = el('div', 'hr-tip'); tip.hidden = true;
-    b.addEventListener('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', `${name}: ${r.race}`), el('div', 'about', `Extra healing over no racials, by encounter`), ...encGains(r), tipLine('Raid deaths saved', fx(r.saved, 2) + ' per fight')); tip.hidden = false; const bx = $('.lx-cards').getBoundingClientRect(); tipAt(tip, $('.lx-cards'), ev.clientX - bx.left, ev.clientY - bx.top); });
+    b.addEventListener('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', `${name}: ${r.race}`), el('div', 'about', f.enc === 'all' ? 'Extra healing over no racials, by encounter' : 'Extra healing over no racials'), ...encGains(r), tipLine('Raid deaths saved', fx(r.saved, 2) + ' per fight')); tip.hidden = false; const bx = $('.lx-cards').getBoundingClientRect(); tipAt(tip, $('.lx-cards'), ev.clientX - bx.left, ev.clientY - bx.top); });
     b.addEventListener('mouseleave', () => { tip.hidden = true; });
     b.append(tip);
     return b;
   }));
   fitNames($('.lx-cards'));
-  // the table: races down, healers across
-  const races = [...new Set(scope.map((r) => r.race))].sort((a, b) => Math.max(...scope.filter((r) => r.race === b).map((r) => r.gain)) - Math.max(...scope.filter((r) => r.race === a).map((r) => r.gain)));
-  const tbl = $('.lx-racetable'), hr = el('tr'), narrow = tbl.parentElement.clientWidth < 560;
-  hr.append(el('th', 't', 'Race'), ...CLASS_ORDER.map((c) => {
-    const th = el('th', 'lx-pickcol' + (c === p.raceCls ? ' picked' : '')), s2 = el('span', null, narrow ? SHORT[HEALER_NAME[c]] : HEALER_NAME[c]);
-    s2.style.color = healerColor(HEALER_NAME[c]); th.append(s2); th.title = `${HEALER_NAME[c]}: all its races below`;
-    th.addEventListener('click', () => pickHealer(c));
-    return th;
-  }));
-  tbl.tHead.replaceChildren(hr);
+  for (const b of ROOT.querySelectorAll('.lx-renc button')) { const e = ENC.find((x) => x.id === b.dataset.v); b.title = e ? `${e.label}: ${e.about}` : 'Every encounter'; }
+  drawRaceTable(scope, f);
+}
+// The race table, as the DPS tab's: click a healer to sort the races by it (again for the other way), the Race header to
+// sort by name, or a race to order the healers by its results (again for class order; the rows stay where they are).
+let tSort = { field: null, dir: 'desc', races: null }, colRace = null;
+function drawRaceTable(scope, f) {
+  const tbl = $('.lx-racetable'), narrow = tbl.parentElement.clientWidth < 560;
   const best = Object.fromEntries(CLASS_ORDER.map((c) => [c, Math.max(...scope.filter((r) => r.cls === c).map((r) => r.gain))]));
   const hi = Math.max(0.01, ...scope.map((r) => r.gain));
+  const gainOf = (race, c) => { const r = scope.find((x) => x.race === race && x.cls === c); return r ? r.gain : null; };
+  const top = (race) => Math.max(...scope.filter((r) => r.race === race).map((r) => r.gain));
+  let races = [...new Set(scope.map((r) => r.race))].sort((a, b) => top(b) - top(a));   // by default: each race's best result
+  if (tSort.field === 'race') races.sort((a, b) => (tSort.dir === 'asc' ? a.localeCompare(b) : b.localeCompare(a)));
+  else if (tSort.field) races.sort((a, b) => { const x = gainOf(a, tSort.field), y = gainOf(b, tSort.field); return (x == null) - (y == null) || (tSort.dir === 'asc' ? x - y : y - x); });
+  else if (tSort.races) { const at = (r) => tSort.races.indexOf(r) + 1 || 99; races.sort((a, b) => at(a) - at(b)); }
+  if (colRace && !races.includes(colRace)) colRace = null;
+  const cols = colRace ? [...CLASS_ORDER].sort((a, b) => { const x = gainOf(colRace, a), y = gainOf(colRace, b); return (x == null) - (y == null) || y - x; }) : CLASS_ORDER;
+  const head = (field, label, color, title) => {
+    const th = el('th', field === 'race' ? 't' : ''), b = el('button', null, label);
+    if (tSort.field === field) th.setAttribute('aria-sort', tSort.dir === 'asc' ? 'ascending' : 'descending');
+    b.type = 'button'; if (color) b.style.color = color; if (title) b.title = title;
+    b.addEventListener('click', () => { colRace = null; tSort = { field, dir: tSort.field === field ? (tSort.dir === 'asc' ? 'desc' : 'asc') : field === 'race' ? 'asc' : 'desc', races: null }; redraw(); });
+    th.append(b); return th;
+  };
+  const hr = el('tr');
+  hr.append(head('race', 'Race', null, 'Sort by race'), ...cols.map((c) => head(c, narrow ? SHORT[HEALER_NAME[c]] : HEALER_NAME[c], healerColor(HEALER_NAME[c]), `Sort the races by ${HEALER_NAME[c]}, best first`)));
+  tbl.tHead.replaceChildren(hr);
   tbl.tBodies[0].replaceChildren(...races.map((race) => {
-    const tr = el('tr'), any = scope.find((r) => r.race === race), td0 = el('td', 't', race), ic = raceIcon(race, any.faction);
+    const tr = el('tr'), any = scope.find((r) => r.race === race), td0 = el('td', 't lx-pickrace', race), ic = raceIcon(race, any.faction);
     if (ic.src) { td0.classList.add('lx-raceface'); td0.prepend(ic); }
-    td0.dataset.fa = any.faction; tr.append(td0);
-    for (const c of CLASS_ORDER) {
+    td0.dataset.fa = any.faction; td0.dataset.race = race; td0.tabIndex = 0; td0.setAttribute('role', 'button');
+    td0.classList.toggle('picked', race === colRace);
+    td0.title = race === colRace ? 'Put the healers back in class order' : `Order the healers by ${race}’s results, best first`;
+    tr.append(td0);
+    for (const c of cols) {
       const r = scope.find((x) => x.race === race && x.cls === c);
       if (!r) { const td = el('td', 'na', ''); td.title = `A ${HEALER_NAME[c]} can't be ${race}`; tr.append(td); continue; }
       const td = el('td', r.gain === best[c] ? 'top best' : '', sign(r.gain, 2) + '%');
       td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : accent()} ${r.gain < 0 ? 22 : Math.round(6 + (Math.max(0, r.gain) / hi) * 34)}%, transparent)`;
-      const o = typeof r.byEnc === 'string' ? JSON.parse(r.byEnc) : r.byEnc || {};
+      const o = r.byEnc || {};
       td.title = `${race} ${HEALER_NAME[c]}: ${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight. ` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ');
       tr.append(td);
     }
     return tr;
   }));
-  $('.lx-racenote').textContent = 'Extra effective healing over the same healer with no racials, averaged over the fights where healing is the limit. A gold edge marks each healer’s best race; hover a cell for each encounter, click a healer for its races below. Differences under about half a percent are within the runs’ noise.';
+  // Picking a race keeps the rows where they are (their order saved), so only the columns move.
+  const body = tbl.tBodies[0];
+  const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
+  body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
+  body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
+  $('.lx-racenote').textContent = `Extra effective healing over the same healer with no racials, averaged over the fights where healing is the limit (${filterText(f)}). A gold edge marks each healer’s best race. Click a healer to sort by it, or a race to order the healers by it. Differences under about half a percent are within the runs’ noise.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme
-// damage, for the raid size, encounter and fight length picked; then the same at each fight length, as lines.
+// damage, both raid sizes, for the encounter and fight length picked; then the same at each fight length, as lines.
+// The encounter and fight length picked in Best Race for Each Healer (both raid sizes are always averaged: picking one
+// changes no healer's ranking, owner 2026-12-03).
+const raceFilter = (p) => ({ enc: ['all', ...ENC.map((e) => e.id)].includes(p.rEnc) ? p.rEnc : 'all', len: ['all', '60', '120', '180', '300'].includes(String(p.rLen)) ? String(p.rLen) : 'all' });
+const filterText = (f) => { const e = ENC.find((x) => x.id === f.enc); return `${e ? e.label.toLowerCase() : 'every encounter'}, both raid sizes, ${f.len === 'all' ? 'every fight length' : `${+f.len / 60} min fights`}`; };
+// Every healer's races for the cards and the race table, with each encounter's gain for their tooltips.
+function raceRows(cells, f) {
+  return CLASS_ORDER.flatMap((cls) => {
+    const per = ENC.filter((e) => f.enc === 'all' || e.id === f.enc).map((e) => [e.id, raceGains(cells, cls, { ...f, enc: e.id }, 'All')]);
+    return raceGains(cells, cls, f, 'All').map((r) => ({ ...r, cls, byEnc: Object.fromEntries(per.map(([id, l]) => [id, (l.find((x) => x.race === r.race) || {}).gain]).filter(([, v]) => v != null)) }));
+  });
+}
 const meanOf = (v) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
 function raceGains(cells, cls, f, faction) {
-  const keep = (r) => r.cls === cls && RACE_LEVELS.includes(r.level) && (f.size === 'all' || r.size === +f.size) && (f.enc === 'all' || r.enc === f.enc) && (f.len === 'all' || r.fight === +f.len);
+  const keep = (r) => r.cls === cls && RACE_LEVELS.includes(r.level) && (f.enc === 'all' || r.enc === f.enc) && (f.len === 'all' || r.fight === +f.len);
   const rows = cells.filter(keep), none = new Map(), acc = new Map(), cell = (r) => [r.size, r.enc, r.fight, r.level].join('|');
   for (const r of rows) if (r.race === 'No racials') none.set(cell(r), r);
   for (const r of rows) {
@@ -3469,18 +3494,17 @@ function raceGains(cells, cls, f, faction) {
 const FIGHTS = [60, 120, 180, 300];
 function drawHealer(p, cells) {
   const cls = p.raceCls, name = HEALER_NAME[cls];
-  const f = { size: ['all', '10', '20'].includes(p.rSize) ? p.rSize : 'all', enc: ['all', ...ENC.map((e) => e.id)].includes(p.rEnc) ? p.rEnc : 'all', len: ['all', ...FIGHTS.map(String)].includes(String(p.rLen)) ? String(p.rLen) : 'all' };
-  for (const [sel, v] of [['.lx-rsize', f.size], ['.lx-renc', f.enc], ['.lx-rlen', f.len]]) ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  const f = raceFilter(p);
+  for (const [sel, v] of [['.lx-renc', f.enc], ['.lx-rlen', f.len]]) ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   const enc = ENC.find((e) => e.id === f.enc);
-  for (const b of ROOT.querySelectorAll('.lx-renc button')) { const e = ENC.find((x) => x.id === b.dataset.v); b.title = e ? `${e.label}: ${e.about}` : 'Every encounter'; }
-  const sizeText = f.size === 'all' ? 'both raid sizes' : `${f.size}-player raids`, encText = enc ? enc.label.toLowerCase() : 'every encounter';
-  const lenText = f.len === 'all' ? 'every fight length' : `${+f.len / 60} min fights`;
-  const healers = CLASS_ORDER.map((c) => [c, HEALER_NAME[c], healerColor(HEALER_NAME[c]), HEALER_NAME[c]]);
-  $('.lx-gainhead').replaceChildren('Racial Bonus – ', titlePicker(name, healerColor(name), healers, cls, (c) => pickHealer(c, false), 'Choose a healer'));
+  const encText = enc ? enc.label.toLowerCase() : 'every encounter';
+  // the healer is picked in Best Race for Each Healer (owner, 2026-12-03: no menu here)
+  const who0 = el('span', null, name); who0.style.color = healerColor(name);
+  $('.lx-gainhead').replaceChildren('Racial Bonus – ', who0);
   const who = el('span', null, name); who.style.color = healerColor(name);
   $('.lx-lenhead').replaceChildren('Racial Bonus by Fight Length – ', who);
   const list = raceGains(cells, cls, f, p.faction);
-  $('.lx-gainabout').textContent = `Extra effective healing each race gives a ${name} healing alone, over the same healer with no racials (a Human’s base stats), at Heavy and Extreme damage, where healing is the limit: ${sizeText}, ${encText}, ${lenText}, 40 same-seed fights each. Raid deaths saved per fight after the value. Under about half a percent is within the runs’ noise.`;
+  $('.lx-gainabout').textContent = `Extra effective healing each race gives a ${name} healing alone, over the same healer with no racials (a Human’s base stats), at Heavy and Extreme damage, where healing is the limit: ${filterText(f)}, 40 same-seed fights each. Raid deaths saved per fight after the value. Under about half a percent is within the runs’ noise.`;
   // the bars
   const box = $('.lx-gains');
   box.replaceChildren();
@@ -3522,12 +3546,12 @@ function drawHealer(p, cells) {
       })
       .on('mouseleave', () => { tip.hidden = true; });
   }
-  drawGainLines(p, cells, cls, f, list, gainsH, sizeText, encText);
+  drawGainLines(p, cells, cls, f, list, gainsH, encText);
 }
-function drawGainLines(p, cells, cls, f, order, gainsH, sizeText, encText) {
+function drawGainLines(p, cells, cls, f, order, gainsH, encText) {
   const box = $('.lx-lines'), legend = $('.lx-legend');
   box.replaceChildren(); legend.replaceChildren();
-  $('.lx-linesabout').textContent = `The same at each fight length (${sizeText}, ${encText}). Hover for the numbers, or a race to pick out its line.`;
+  $('.lx-linesabout').textContent = `The same at each fight length (${encText}, both raid sizes). Hover for the numbers, or a race to pick out its line.`;
   if (!order.length) return;
   const per = FIGHTS.map((fight) => raceGains(cells, cls, { ...f, len: String(fight) }, p.faction));
   const color = new Map(order.map((r, i) => [r.race, dash.colors[i % 8]]));
@@ -3583,17 +3607,14 @@ function draw() {
   closeTMenu();
   const p = P();
   ROOT.querySelectorAll('.lx-faction button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p.faction)));
-  const solo = rrData(dash.data('healSoloStats')), team = rrData(dash.data('healTeamStats')), race = rrData(dash.data('healRaceStats'));
+  const solo = rrData(dash.data('healSoloStats')), team = rrData(dash.data('healTeamStats')), cells = dash.data('healRaceCells');
   const ok = (x) => x.status === 'ok' && x.data.length > 0;
   for (const sec of ROOT.querySelectorAll('.lx-raidbox')) {
     sec.hidden = !ok(solo);
     if (ok(solo)) drawRaidBox(sec, p['b' + sec.dataset.size], solo.data, ok(team) ? team.data : []);
   }
-  $('#h-best').hidden = $('#h-matrix').hidden = !ok(race);
-  if (ok(race)) drawRaces(p, race.data);
-  const cells = dash.data('healRaceCells');
-  $('#h-healer').hidden = !ok(cells);
-  if (ok(cells)) drawHealer(p, cells.data);
+  $('#h-best').hidden = $('#h-matrix').hidden = $('#h-healer').hidden = !ok(cells);
+  if (ok(cells)) { drawRaces(p, raceRows(cells.data, raceFilter(p))); drawHealer(p, cells.data); }
 }
 
 // Spell breakdown: clicking a healer in the ranking turns the box into where that healer's healing comes from.
@@ -4085,9 +4106,8 @@ function draw(b, box, items) {
         ...(b.role ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build), line('Race', RACE_NAME[d.race] || d.race)] : []),
         line('Most pressed', d.presses[0] ? d.presses[0].name : '–'));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px';
-      tip.style.top = my + 14 + 'px';
+      const [mx, my] = d3.pointer(ev, box);
+      tipAt(tip, box, mx, my);   // at the cursor, its bottom-right corner, as every other tooltip
     })
     .on('mouseleave', () => { tip.hidden = true; })
     .on('click', (ev, d) => dash.setParams({ [b.view]: d.spec }));
@@ -4256,8 +4276,8 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
       tip.replaceChildren(head, line('Presses per minute', a.v.toFixed(2)), line('Share of presses', ((a.v / total) * 100).toFixed(1) + '%'),
         ...(secs ? [line('Per fight', ((a.v * secs) / 60).toFixed(1))] : []), el('div', 'sep'), ...(school ? [school] : []), line('Type', KIND_LABEL[a.kind]));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, mx + 14)) + 'px'; tip.style.top = my + 14 + 'px';
+      const [mx, my] = d3.pointer(ev, box);
+      tipAt(tip, box, mx, my);   // at the cursor, its bottom-right corner, as every other tooltip
     })
     .on('mouseleave', () => { tip.hidden = true; });
 }
@@ -4846,9 +4866,8 @@ function drawLines(p, rows) {
         return row;
       }));
       tip.hidden = false;
-      const px = (x(xi(f)) / W) * box.clientWidth, tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, px + 12 + tw > box.clientWidth ? px - tw - 12 : px + 12)) + 'px';
-      tip.style.top = '8px';
+      const [px, py] = d3.pointer(ev, box);   // at the cursor, its bottom-right corner (tipAt), as every other tooltip
+      tipAt(tip, box, px, py);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
   svg.call(zoom.transform, zoomState.t);
@@ -5218,8 +5237,8 @@ function drawTimeline(p, item, minH) {
         tip.replaceChildren(el('div', 'h', mmss(d.t)), line('Total', d3.format(',')(Math.round(tot)) + ' DPS'),
           ...series.map((s, k) => [s, d[k]]).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([s, v]) => line(s.name, d3.format(',')(Math.round(v)), s.color)));
         tip.hidden = false;
-        const [px, py] = d3.pointer(ev, chart), tw = tip.offsetWidth;
-        tip.style.left = (px + 14 + tw > chart.clientWidth ? px - 14 - tw : px + 14) + 'px'; tip.style.top = Math.max(0, py - 40) + 'px';
+        const [px, py] = d3.pointer(ev, chart);
+        tipAt(tip, chart, px, py);
       })
       .on('mouseleave', () => { tip.hidden = true; cursor.style('display', 'none'); });
     const leg = el('div', 'tl-legend');

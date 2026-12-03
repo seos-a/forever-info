@@ -297,7 +297,7 @@
      the card's top padding a little less, as the taller title line already adds room above the text */
   .hr-cardhead h2 { font-size: calc(var(--ui-font-size-heading) + 2px); line-height: calc(var(--ui-font-size-caption) * 1.45 + 2 * var(--ui-pad-xs) + 2px); }
   .hr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
-  .hr-grid2 { display: flex; align-items: flex-start; }
+  .hr-grid2 { display: flex; align-items: flex-start; gap: var(--ui-gap-md); }   /* the DPS tab's two boxes have its drag handle between them, this wide */
   .hr-grid2 > .hr-card { flex: 1 1 0; min-width: 280px; }
   .hr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
   .hr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
@@ -384,9 +384,6 @@
   .lx-titlemenu { position: absolute; top: 100%; margin-top: 2px; }   /* a box title's menu (the measure, the healer), under its name */
   .hr-chart.lx-lines svg { cursor: default; }
   .hr .hr-spec.lx-pickable { cursor: pointer; }
-  .hr .lx-racetable th.lx-pickcol { cursor: pointer; }
-  .hr .lx-racetable th.lx-pickcol:hover span { text-decoration: underline; text-underline-offset: 2px; }
-  .hr .lx-racetable th.picked { box-shadow: inset 0 -2px 0 var(--color-fg-muted); }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
@@ -832,22 +829,22 @@
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
-    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2></div>
+    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2>
+      <div class="hr-tools">
+        <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All encounters</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
+        <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="all">All</button><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+      </div>
+    </div>
     <p class="hr-note lx-bestnote"></p>
-    <div class="hr-specs lx-cards" data-source="healRaceStats"></div>
+    <div class="hr-specs lx-cards" data-source="healRaceCells"></div>
   </section>
 
-  <!-- One healer's races (owner, 2026-12-03): picked from a Best Race card, a Race Table header or the title's healer menu;
-       the bars and the fight-length lines follow the raid size and encounter picked in the first box. -->
+  <!-- One healer's races (owner, 2026-12-03): picked from a Best Race card, a Race Table header or the title's healer menu.
+       The encounter and fight length picked in Best Race for Each Healer apply to it, these two boxes and the Race Table;
+       both raid sizes are always averaged (no raid size switch: it changes no ranking). -->
   <div class="hr-grid2" id="h-healer">
     <section class="hr-card" id="h-gains">
-      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
-        <div class="hr-tools">
-          <div class="hr-seg lx-rsize" role="group" aria-label="Raid size"><button type="button" data-v="all">Both raids</button><button type="button" data-v="10">10-Man</button><button type="button" data-v="20">20-Man</button></div>
-          <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
-          <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="all">All</button><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
-        </div>
-      </div>
+      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2></div>
       <p class="hr-note lx-gainabout"></p>
       <div class="hr-chart lx-gains" data-source="healRace"></div>
     </section>
@@ -861,7 +858,7 @@
 
   <section class="hr-card" id="h-matrix" data-label="Race Table">
     <div class="hr-cardhead"><h2>Race Table</h2></div>
-    <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceStats"><thead></thead><tbody></tbody></table></div>
+    <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceCells"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-racenote"></p>
   </section>
 
@@ -1001,11 +998,19 @@ window.tipAt = (tip, box, mx, my) => {
   const tip = document.createElement('div'); tip.className = 'rr-tip'; tip.hidden = true;
   tip.style.cssText = 'position:fixed;z-index:60'; document.body.append(tip);
   const hide = () => { tip.hidden = true; };
+  // Every button's title (the switches' explanations, the menus' arrows, the role icons) shows in this tooltip, as the
+  // census page's buttons, never the browser's own: the title moves to data-about as the pointer comes over it (titles
+  // set again on a redraw move again).
+  document.addEventListener('mouseover', (e) => {
+    const b = e.target.closest && e.target.closest('button[title]');
+    if (b && b.title) { b.dataset.about = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.textContent.trim() || b.title); b.removeAttribute('title'); }
+  }, true);
   document.addEventListener('mousemove', (e) => {
     const b = e.target.closest && e.target.closest('[data-about]');
     if (!b) { hide(); return; }
-    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: b.textContent.trim() }),
-      Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about }));
+    const name = b.textContent.trim(), same = !name || name === b.dataset.about;   // an icon, or a title that only repeats the label: one line
+    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: same ? b.dataset.about : name }),
+      ...(same ? [] : [Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about })]));
     tip.hidden = false;
     const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1, y = e.clientY - h + 1;
     tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
@@ -1032,9 +1037,17 @@ fac.addEventListener('click', (e) => {
   document.querySelectorAll(`.lx-faction button[data-v="${v}"]`).forEach((x) => x.click());
   facShow();
 });
+// A middle click (or Ctrl / Cmd click) on a role icon opens that tab in a new browser tab: /sims, /sims#healing, /sims#tanks.
+const tabUrl = (t) => location.pathname + (t === 'dps' ? '' : '#' + t);
+nav.addEventListener('mousedown', (e) => { if (e.button === 1 && e.target.closest('button[data-tab]')) e.preventDefault(); });   // no autoscroll
+nav.addEventListener('auxclick', (e) => {
+  const b = e.button === 1 && e.target.closest('button[data-tab]');
+  if (b) { e.preventDefault(); window.open(tabUrl(b.dataset.tab), '_blank', 'noopener'); }
+});
 nav.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
   if (!b) return;
+  if (e.ctrlKey || e.metaKey) { window.open(tabUrl(b.dataset.tab), '_blank', 'noopener'); return; }
   // The open tab's own icon works as its home button: it goes back to all specs, as the breakdown's breadcrumb
   // ("Damage Per Second") or the Healing tab's "All healers" button does.
   const cur = TABS.includes(dash.params().tab) ? dash.params().tab : 'dps';
@@ -1618,9 +1631,8 @@ function drawLines(p, rows) {
         return row;
       }));
       tip.hidden = false;
-      const px = (x(xi(f)) / W) * box.clientWidth, tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, px + 12 + tw > box.clientWidth ? px - tw - 12 : px + 12)) + 'px';
-      tip.style.top = '8px';
+      const [px, py] = d3.pointer(ev, box);   // at the cursor, its bottom-right corner (tipAt), as every other tooltip
+      tipAt(tip, box, px, py);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
   svg.call(zoom.transform, zoomState.t);
@@ -2013,8 +2025,8 @@ function drawTimeline(p, item, minH) {
         tip.replaceChildren(el('div', 'h', mmss(d.t)), line('Total', d3.format(',')(Math.round(tot)) + ' DPS'),
           ...series.map((s, k) => [s, d[k]]).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([s, v]) => line(s.name, d3.format(',')(Math.round(v)), s.color)));
         tip.hidden = false;
-        const [px, py] = d3.pointer(ev, chart), tw = tip.offsetWidth;
-        tip.style.left = (px + 14 + tw > chart.clientWidth ? px - 14 - tw : px + 14) + 'px'; tip.style.top = Math.max(0, py - 40) + 'px';
+        const [px, py] = d3.pointer(ev, chart);
+        tipAt(tip, chart, px, py);
       })
       .on('mouseleave', () => { tip.hidden = true; cursor.style('display', 'none'); });
     const leg = el('div', 'tl-legend');
@@ -3187,9 +3199,8 @@ function drawLines(p, rows) {
         return row;
       }));
       tip.hidden = false;
-      const px = (x(xi(f)) / W) * box.clientWidth, tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tw, px + 12 + tw > box.clientWidth ? px - tw - 12 : px + 12)) + 'px';
-      tip.style.top = '8px';
+      const [px, py] = d3.pointer(ev, box);   // at the cursor, its bottom-right corner (tipAt), as every other tooltip
+      tipAt(tip, box, px, py);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
   svg.call(zoom.transform, zoomState.t);
@@ -3559,8 +3570,8 @@ function drawTimeline(p, item, minH) {
         tip.replaceChildren(el('div', 'h', mmss(d.t)), line('Total', d3.format(',')(Math.round(tot)) + ' DPS'),
           ...series.map((s, k) => [s, d[k]]).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([s, v]) => line(s.name, d3.format(',')(Math.round(v)), s.color)));
         tip.hidden = false;
-        const [px, py] = d3.pointer(ev, chart), tw = tip.offsetWidth;
-        tip.style.left = (px + 14 + tw > chart.clientWidth ? px - 14 - tw : px + 14) + 'px'; tip.style.top = Math.max(0, py - 40) + 'px';
+        const [px, py] = d3.pointer(ev, chart);
+        tipAt(tip, chart, px, py);
       })
       .on('mouseleave', () => { tip.hidden = true; cursor.style('display', 'none'); });
     const leg = el('div', 'tl-legend');
