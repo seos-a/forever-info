@@ -379,10 +379,8 @@
   .hr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
   .hr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .hr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names; the healers share the rest */
-  .hr-chart.lx-team { min-height: 0; }
-  .hr-bar .hr-note:empty { display: none; }
-  .lx-teampick { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm); align-items: center; margin-top: var(--ui-gap-sm); }
-  .lx-teampick select { font: inherit; }
+  .hr-chart.lx-boxchart { min-height: 0; }
+  .lx-raidbox .lx-show { font: inherit; font-size: var(--ui-font-size-caption); }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
@@ -800,102 +798,45 @@
     </div></div>
   </div>
 
-  <!-- Healing tab layout (owner, 2026-12-03): one scenario bar for the healer boxes (each healer alone, and in a raid team),
-       then the race boxes under their own bar. Each box keeps only its measure switch. -->
-  <section class="hr-card hr-bar lx-scenbar" id="h-scenario" data-label="Healer Sims">
-    <div class="hr-cardhead"><h2>Healer Sims</h2>
+  <!-- Healing tab (owner, 2026-12-03): a 10-man and a 20-man box, each showing every encounter at once with the healer count,
+       damage, fight length and measure picked in its own header; then the races, simply: each healer's best race and a
+       race table, from the solo runs of every race at Heavy and Extreme damage. -->
+  <section class="hr-card lx-raidbox" id="h-raid10" data-size="10" data-label="10-Man Raid">
+    <div class="hr-cardhead"><h2 class="lx-boxtitle">10-Man Raid</h2>
       <div class="hr-tools">
-        <div class="hr-seg lx-size" role="group" aria-label="Raid size"><button type="button" data-v="10">10-man</button><button type="button" data-v="20">20-man</button></div>
-        <div class="hr-seg lx-enc" role="group" aria-label="Encounter"><button type="button" data-v="tank">Tank</button><button type="button" data-v="raid">Raid</button><button type="button" data-v="mixed">Tank and raid</button></div>
+        <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button></div>
         <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
         <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+        <select class="lx-show" aria-label="Show"><option value="hps">Healing per second</option><option value="share">Share of healing</option><option value="overPct">Overhealing</option><option value="idle">Time idle</option><option value="manaEnd">Mana left</option><option value="apm">Casts per minute</option><option value="deaths">Raid deaths</option><option value="minHp">Lowest health</option></select>
       </div>
     </div>
-    <p class="hr-note lx-scennote"></p>
+    <p class="hr-note lx-boxnote"></p>
+    <div class="hr-chart lx-boxchart" data-source="healSoloStats"></div>
   </section>
 
-  <!-- Each Healer Alone: every healer heals the raid by itself, no other healer to take its heals (healSolo). Clicking a
-       healer opens its ability breakdown and setup for the scenario picked. -->
-  <section class="hr-card lx-solocard" id="h-speccmp" data-fixed data-label="Each Healer Alone">
-    <div class="hr-cardhead"><h2 class="lx-cmptitle">Each Healer Alone</h2>
-      <div class="hr-tools"><div class="hr-seg lx-solometric" role="group" aria-label="Measure">
-        <button type="button" data-v="hps">Healing per second</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left</button><button type="button" data-v="apm">Casts per minute</button><button type="button" data-v="deaths">Raid deaths</button><button type="button" data-v="minHp">Lowest health</button>
-      </div></div>
-    </div>
-    <p class="hr-note lx-specnote"></p>
-    <div class="hr-chart lx-speccmp" data-source="healSoloStats"></div>
-    <div class="hr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
-  </section>
-
-  <!-- Healers in a Raid Team: every team of healers (2 in a 10-man, 4 in a 20-man; repeats allowed), the damage the
-       solo level times the healers (healTeam). Each healer averaged over every team it is in, or one team picked. -->
-  <section class="hr-card lx-teamcard" id="h-team" data-label="Healers in a Raid Team">
-    <div class="hr-cardhead"><h2>Healers in a Raid Team</h2>
+  <section class="hr-card lx-raidbox" id="h-raid20" data-size="20" data-label="20-Man Raid">
+    <div class="hr-cardhead"><h2 class="lx-boxtitle">20-Man Raid</h2>
       <div class="hr-tools">
-        <div class="hr-seg lx-teamview" role="group" aria-label="Show"><button type="button" data-v="avg">Every team</button><button type="button" data-v="pick">Pick a team</button></div>
-        <div class="hr-seg lx-teammetric" role="group" aria-label="Measure">
-          <button type="button" data-v="share">Share of healing</button><button type="button" data-v="hps">Healing per second</button><button type="button" data-v="overPct">Overhealing</button><button type="button" data-v="idle">Time idle</button><button type="button" data-v="manaEnd">Mana left</button><button type="button" data-v="deaths">Raid deaths</button>
-        </div>
+        <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+        <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
+        <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+        <select class="lx-show" aria-label="Show"><option value="hps">Healing per second</option><option value="share">Share of healing</option><option value="overPct">Overhealing</option><option value="idle">Time idle</option><option value="manaEnd">Mana left</option><option value="apm">Casts per minute</option><option value="deaths">Raid deaths</option><option value="minHp">Lowest health</option></select>
       </div>
     </div>
-    <div class="lx-teampick" hidden></div>
-    <p class="hr-note lx-teamnote"></p>
-    <div class="hr-chart lx-team" data-source="healTeamStats"></div>
-  </section>
-
-  <section class="hr-card hr-bar lx-racebar" id="h-races" data-label="Race Sims">
-    <div class="hr-cardhead"><h2>Race Sims</h2>
-      <div class="hr-tools">
-        <div class="hr-seg lx-role" role="group" aria-label="Role"><button type="button" data-v="raid">Raid healer</button><button type="button" data-v="tank">Tank healer</button></div>
-        <div class="hr-seg lx-fight" data-p="fight" role="group" aria-label="Fight length"></div>
-      </div>
-    </div>
-    <p class="hr-note lx-racenote"></p>
+    <p class="hr-note lx-boxnote"></p>
+    <div class="hr-chart lx-boxchart" data-source="healSoloStats"></div>
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
-    <div class="hr-cardhead"><h2>Top Race for Each Healer</h2></div>
-    <div class="hr-specs lx-cards" data-source="healBest"></div>
+    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2></div>
+    <p class="hr-note lx-bestnote"></p>
+    <div class="hr-specs lx-cards" data-source="healRaceStats"></div>
   </section>
 
-  <div class="hr-grid2" id="h-healer">
-    <section class="hr-card">
-      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2></div>
-      <p class="hr-note">Extra effective healing each race adds over the same healer with no racials (no racial traits, a Human’s base stats), its own base stats included.</p>
-      <div class="hr-chart lx-gains" data-source="healRunGains"></div>
-      <p class="hr-note lx-gainnote" hidden></p>
-    </section>
-    <section class="hr-card">
-      <div class="hr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
-        <div class="hr-tools"><button type="button" class="hr-reset lx-zoomreset" hidden>Reset zoom</button></div>
-      </div>
-      <p class="hr-note">How close each race comes to the top race (100%) at each fight length.</p>
-      <div class="hr-legend lx-legend"></div>
-      <div class="hr-chart lx-lines" data-source="healSummary"></div>
-    </section>
-  </div>
-
-  <section class="hr-card" id="h-matrix" data-label="HPS by Race and Spec">
-    <div class="hr-cardhead">
-      <div class="hr-seg lx-metric" role="group" aria-label="Measure">
-        <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="manaEnd">Mana left at end</button>
-      </div>
-    </div>
-    <div class="hr-scroll"><table class="lx-matrix" data-source="healMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="hr-note lx-metricnote"></p>
-  </section>
-
-  <section class="hr-card" id="h-detail" data-collapsed>
-    <div class="hr-cardhead"><h2 class="lx-dethead">Sim Results by Fight</h2>
-      <div class="hr-tools">
-        <select id="h-lx-drace" class="lx-drace" aria-label="Race"></select>
-        <select id="h-lx-dmark" class="lx-dmark" aria-label="Rows to show">
-          <option value="all">All rows</option><option value="best">Best only</option><option value="ties">Best and ties</option>
-        </select>
-        <input id="h-lx-q" class="lx-q" type="search" placeholder="Search race" aria-label="Search race"></div>
-    </div>
-    <div class="hr-scroll tall"><table class="lx-detail" data-source="healSummary" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="hr-note">Rows are grouped by fight length, with a line between groups. <b>Best</b> is the top race within its group; <b>Tie</b> means within two standard errors of it, too close for these runs to separate. Time to OOM is when the healer first ran out of mana (the fight length if it never did).</p>
+  <section class="hr-card" id="h-matrix" data-label="Race Table">
+    <div class="hr-cardhead"><h2>Race Table</h2></div>
+    <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceStats"><thead></thead><tbody></tbody></table></div>
+    <p class="hr-note lx-racenote"></p>
   </section>
 
   <section class="hr-card" id="h-notes" data-collapsed>
@@ -903,8 +844,10 @@
     <div class="hr-notes">
       <div><b>Sim</b><p>ForeverHealing-TC's raid sim, brought up to build 71091 (Nov 26) and the Dec 1 hotfix (15 health per Stamina) by us. Each healer wears Wowhead's Phase 1 best-in-slot gear with its enchants and set bonuses, uses Wowhead's raid talent build, and has its race's base stats. Every raid buff and the usual consumables: elixirs, food, mana oil, and a mana potion during the fight. 40 runs for each result, on the same seeds.</p></div>
       <div><b>Healers</b><p>Holy Priest, Discipline Priest, Holy Paladin, Restoration Druid and Restoration Shaman, each on the healing sim's priority list for the role: one for the raid, one for the tanks. The Holy Priest has no tank list of its own, so on the tanks it plays the Discipline list with its Holy talents.</p></div>
-      <div><b>Healer sims</b><p>Each Healer Alone: one healer for a 10- or 20-player raid (2 tanks, 3 or 6 melee, the rest ranged), normal health, so deaths count. Three encounters: Tank (both tanks hit every 2 seconds), Raid (slow damage on everyone but the tanks plus a raid-wide hit every 20 seconds) and Tank and raid (half on the main tank, half on the raid). Four damage levels: 300 to 900 damage per second on the tanks, 400 to 1,300 on the raid. A fight counts as lost (a wipe) when the healer or both tanks die; mana and idle time stop there. No racials; a Paladin outside the healers keeps Judgement of Wisdom up. Healers in a Raid Team: every team of 2 healers (10-man) or 4 (20-man), repeats allowed, with the damage multiplied by the number of healers. On Tank and raid one healer takes the tanks: a Holy Paladin, else a Restoration Shaman, else a Discipline Priest, else a Holy Priest, else a Druid (the strongest healer overall, kept on the raid); the others back a tank up only below half health.</p></div>
-      <div><b>Race sims</b><p>To measure what a race adds, each healer heals a 20-player raid with three other healers (Undead Priest and Paladin, Night Elf Druid, Dwarf Shaman), raid health ×100 and damage ×2.5 so there is always more to heal (at normal settings race differences vanish into overhealing). Raid healer: on the raid with a Holy Paladin on the tanks (the Paladin itself with a Restoration Shaman on them). Tank healer: alone on both tanks. Racials are used on cooldown (Eureka! saved for Prayer of Healing).</p></div>
+      <div><b>Raids</b><p>A 10-player raid (2 tanks, 3 melee, the rest ranged) or a 20-player one (2 tanks, 6 melee, the rest ranged), normal health, so deaths count. A fight counts as lost (a wipe) when every healer or both tanks die; mana and idle time stop there. A Paladin outside the healers keeps Judgement of Wisdom up. No racials, except in the race boxes.</p></div>
+      <div><b>Encounters</b><p>As in the healing sim's presets. Tank damage only: both tanks hit every 2 seconds. Raid-wide rot: light damage on the main tank, everyone else losing health steadily. Raid hits: light damage on the main tank, the whole raid hit every 20 seconds. Tank, rot and raid hits: half the damage on the main tank, the rest on the raid. Four damage levels per healer: 300 to 900 damage per second on the tanks, 400 to 1,300 elsewhere (Light, Normal, Heavy, Extreme); Extreme takes the place of the sim's Heavy raid hits preset.</p></div>
+      <div><b>Teams</b><p>Every team of 2, 3 or 4 healers, repeats allowed, with the damage multiplied by the number of healers: the same damage per healer as alone, but landing on the same raid, so every hit is bigger for the people it lands on. Tank damage only: everyone heals the tanks. Raid-wide rot and Raid hits: everyone heals the raid. Tank, rot and raid hits: one healer takes the tanks (a Holy Paladin, else a Restoration Shaman, else a Discipline Priest, else a Holy Priest, else a Druid, the strongest healer overall, kept on the raid); the others back a tank up only below half health. Each healer is shown averaged over every team it is in.</p></div>
+      <div><b>Races</b><p>Each healer alone with each of its races and with no racials (a Human's base stats), in every encounter, raid size and fight length, 40 fights each on the same seeds. The race boxes average the Heavy and Extreme fights, where healing is the limit: at Light and Normal damage there is little to gain. Racials are used on cooldown (Eureka! saved for Prayer of Healing).</p></div>
       <div><b>Not measured</b><p>Haste: the sim steps in 0.05 seconds, so 2% mostly rounds away (read Skyborne and Troll as not measured, not worthless). Also Read Leyline, Cannibalize and emergency heals.</p></div>
     </div>
   </section>
@@ -1007,7 +950,6 @@
       <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; the Racial Bonus chart adds a re-geared Dwarf where hit is capped.</p></div>
       <div><b>Measures</b><p>Threat and DPS: higher is better. Damage taken and spikes (the worst bursts against the tank's health): lower is better.</p></div>
       <div><b>Targets</b><p>1 to 5 targets; only the first one attacks, so extra targets add threat and damage, not damage taken.</p></div>
-      <div><b>Racials</b><p>Active racials fire on cooldown, Stoneform included. Situational racials aren't counted. Casts are counted from the pull.</p></div>
     </div>
   </section>
 </div>

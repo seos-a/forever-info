@@ -312,7 +312,7 @@ SCROLL_JS = """<script>(() => {
 SIMS_BUILD, SIMS_DATE = '9bf6d0b', 'Nov 30 2026'
 # The Healing tab's sim (ForeverHealing-TC): the game build its data is from and the day that data was updated, shown in
 # the same corner while the Healing tab is open.
-HEAL_BUILD, HEAL_DATE = '70707 + Oct 30 hotfix', 'Oct 31 2026'
+HEAL_BUILD, HEAL_DATE = '71091 + Dec 1 hotfix', 'Dec 3 2026'
 
 
 # The home page's Hallow's End theme (its pumpkin button, saved as localStorage "theme" = "w") carries over to the Sims and
