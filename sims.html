@@ -936,25 +936,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     </div></div>
   </div>
 
-  <!-- Healing tab (owner, 2026-12-03): a 10-man and a 20-man box, each showing every encounter at once with the healer count,
-       damage, fight length and measure picked in its own header; then the races, simply: each healer's best race and a
-       race table, from the solo runs of every race at Heavy and Extreme damage. -->
-  <section class="hr-card lx-raidbox" id="h-raid10" data-size="10" data-label="10-Man Raid">
-    <div class="hr-cardhead"><h2 class="lx-boxtitle">10-Man Raid</h2>
-      <div class="hr-tools">
-        <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button></div>
-        <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
-        <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
-      </div>
-    </div>
-    <p class="hr-note lx-boxnote"></p>
-    <div class="hr-chart lx-boxchart" data-source="healSoloStats"></div>
-  </section>
-
-  <section class="hr-card lx-raidbox" id="h-raid20" data-size="20" data-label="20-Man Raid">
+  <!-- Healing tab (owner, 2026-12-03): one raid box, its title picking the raid size (20-man first) and the measure, showing every
+       encounter at once with the healers (10-man: 1 or 2; 20-man: teams of 3 or 4), damage and fight length picked in its
+       header; then the races: each healer's best race, its Racial Bonus boxes and a race table, from the solo race runs. -->
+  <section class="hr-card lx-raidbox" id="h-raid" data-size="20" data-label="Raid">
     <div class="hr-cardhead"><h2 class="lx-boxtitle">20-Man Raid</h2>
       <div class="hr-tools">
-        <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+        <div class="hr-seg lx-nh" role="group" aria-label="Healers"></div>
         <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
         <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
       </div>
@@ -3229,16 +3217,18 @@ const deathsText = (v) => (v >= 0.05 ? fx(v, v >= 10 ? 0 : 1) + (fx(v, 1) === '1
 const tipLine = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
 const accent = () => dash.colors[0];
 
-// Filters: each box its own (b10 / b20): healers, damage level, fight length, measure, and the healer whose breakdown is open.
+// Filters: the raid size the box shows (20-man first), and each size its own (b10 / b20): healers, damage level, fight length,
+// measure, and the healer whose breakdown is open. 10-man: 1 or 2 healers; 20-man: teams of 3 or 4 (owner, 2026-12-03).
+const HEALER_COUNTS = { 10: [1, 2], 20: [3, 4] };
 const P = () => {
-  const q = dash.params(), box = (s) => ({ n: q[`h${s}N`] ?? '1', dmg: q[`h${s}Dmg`] ?? '3', len: q[`h${s}Len`] ?? '180', show: q[`h${s}Show`] ?? 'hps', view: q[`h${s}View`] ?? '' });
-  return { faction: q.hFaction ?? 'All', specTab: q.hSpecTab ?? 'abilities', b10: box(10), b20: box(20),
+  const q = dash.params(), box = (s) => ({ n: q[`h${s}N`] ?? String(HEALER_COUNTS[s][0]), dmg: q[`h${s}Dmg`] ?? '3', len: q[`h${s}Len`] ?? '180', show: q[`h${s}Show`] ?? 'hps', view: q[`h${s}View`] ?? '' });
+  return { faction: q.hFaction ?? 'All', specTab: q.hSpecTab ?? 'abilities', size: q.hSize === '10' ? 10 : 20, b10: box(10), b20: box(20),
     raceCls: CLASS_ORDER.includes(q.hRaceCls) ? q.hRaceCls : 'holy', rEnc: q.hREnc ?? 'all', rLen: q.hRLen ?? 'all' };
 };
 // This page's filters carry an h prefix so they don't clash with the other tabs'.
 const setP = (o) => dash.setParams(Object.fromEntries(Object.entries(o).map(([k, v]) => ['h' + k[0].toUpperCase() + k.slice(1), v])));
 for (const sec of ROOT.querySelectorAll('.lx-raidbox')) {
-  const size = sec.dataset.size, on = (sel, key) => sec.querySelector(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [size + key]: b.dataset.v }); });
+  const on = (sel, key) => sec.querySelector(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [sec.dataset.size + key]: b.dataset.v }); });
   on('.lx-nh', 'N'); on('.lx-dmg', 'Dmg'); on('.lx-len', 'Len');
 }
 for (const [sel, key] of [['.lx-renc', 'rEnc'], ['.lx-rlen', 'rLen']])
@@ -3290,11 +3280,17 @@ ROOT.querySelector('[data-tab-panel="healing"] .lx-faction, .lx-faction')?.addEv
 
 // One box: every encounter as a group of bars, one per healer, for the healers, damage, length and measure picked.
 function drawRaidBox(sec, f, solo, team) {
-  const size = +sec.dataset.size, maxN = size === 10 ? 2 : 4, n = Math.min(maxN, Math.max(1, +f.n || 1)), level = Math.min(4, Math.max(1, +f.dmg || 3)), fight = [60, 120, 180, 300].includes(+f.len) ? +f.len : 180;
+  const size = +sec.dataset.size, counts = HEALER_COUNTS[size], n = counts.includes(+f.n) ? +f.n : counts[0], level = Math.min(4, Math.max(1, +f.dmg || 3)), fight = [60, 120, 180, 300].includes(+f.len) ? +f.len : 180;
   let key = SHOW[f.show] ? f.show : 'hps';
   if (n === 1 && SHOW[key].team) key = 'hps';
   if (n > 1 && SHOW[key].solo) key = 'hps';
   const m = SHOW[key];
+  // the healer count buttons for this raid size
+  const nh = sec.querySelector('.lx-nh');
+  if (nh.dataset.size !== String(size)) {
+    nh.dataset.size = size;
+    nh.replaceChildren(...counts.map((c, i) => { const b = el('button', null, i ? String(c) : `${c} healer${c > 1 ? 's' : ''}`); b.type = 'button'; b.dataset.v = c; return b; }));
+  }
   for (const [cls, v] of [['.lx-nh', String(n)], ['.lx-dmg', String(level)], ['.lx-len', String(fight)]]) sec.querySelectorAll(cls + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   const src = n === 1 ? solo.filter((r) => r.size === size) : team.filter((r) => r.size === size && r.n === n);
   const pick = src.filter((r) => r.level === level && r.fight === fight);
@@ -3305,10 +3301,11 @@ function drawRaidBox(sec, f, solo, team) {
   }).filter((g) => g.items.length);
   const dpsOf = (enc) => { const r = pick.find((x) => x.enc === enc); return r ? r.dps : null; }, tankDps = dpsOf('tank'), raidDps = dpsOf('rot');
   const note = sec.querySelector('.lx-boxnote'), chart = sec.querySelector('.lx-boxchart'), h2 = sec.querySelector('.lx-boxtitle');
-  // The title names the measure, which opens a menu of the others (those that fit one healer or a team).
+  // The title names the raid size and the measure, each opening a menu of the others (measures: those that fit one healer or a team).
   h2.dataset.base = `${size}-Man Raid – ${m.title}`;
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
-  h2.replaceChildren(`${size}-Man Raid – `, titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
+  h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
+    titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
   note.textContent = groups.length ? `${n === 1 ? `One healer for ${size} players` : `Every team of ${n} healers (repeats allowed), each healer averaged over the teams it is in`}, ${LEVEL[level]} damage (${num(raidDps)} per second on the raid, ${num(tankDps)} in Tank damage only, whatever the number of healers), ${fight / 60} min fights, no racials, 40 fights each. ${m.about}${n === 1 ? ` ${touchScreen() ? 'Tap' : 'Click'} a healer for its spells and setup.` : ''} Hover an encounter for what it is.` : 'No runs for this choice yet.';
   drawGroups(chart, groups, m, { n, size, fight, line: key === 'share' ? 100 / n : null, onPick: n === 1 });
   // the breakdown: the healer's spells in the encounter whose bar was clicked (kept in the view as cls:enc)
@@ -3611,7 +3608,8 @@ function draw() {
   const ok = (x) => x.status === 'ok' && x.data.length > 0;
   for (const sec of ROOT.querySelectorAll('.lx-raidbox')) {
     sec.hidden = !ok(solo);
-    if (ok(solo)) drawRaidBox(sec, p['b' + sec.dataset.size], solo.data, ok(team) ? team.data : []);
+    sec.dataset.size = p.size;
+    if (ok(solo)) drawRaidBox(sec, p['b' + p.size], solo.data, ok(team) ? team.data : []);
   }
   $('#h-best').hidden = $('#h-matrix').hidden = $('#h-healer').hidden = !ok(cells);
   if (ok(cells)) { drawRaces(p, raceRows(cells.data, raceFilter(p))); drawHealer(p, cells.data); }

@@ -801,25 +801,13 @@
     </div></div>
   </div>
 
-  <!-- Healing tab (owner, 2026-12-03): a 10-man and a 20-man box, each showing every encounter at once with the healer count,
-       damage, fight length and measure picked in its own header; then the races, simply: each healer's best race and a
-       race table, from the solo runs of every race at Heavy and Extreme damage. -->
-  <section class="hr-card lx-raidbox" id="h-raid10" data-size="10" data-label="10-Man Raid">
-    <div class="hr-cardhead"><h2 class="lx-boxtitle">10-Man Raid</h2>
-      <div class="hr-tools">
-        <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button></div>
-        <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
-        <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
-      </div>
-    </div>
-    <p class="hr-note lx-boxnote"></p>
-    <div class="hr-chart lx-boxchart" data-source="healSoloStats"></div>
-  </section>
-
-  <section class="hr-card lx-raidbox" id="h-raid20" data-size="20" data-label="20-Man Raid">
+  <!-- Healing tab (owner, 2026-12-03): one raid box, its title picking the raid size (20-man first) and the measure, showing every
+       encounter at once with the healers (10-man: 1 or 2; 20-man: teams of 3 or 4), damage and fight length picked in its
+       header; then the races: each healer's best race, its Racial Bonus boxes and a race table, from the solo race runs. -->
+  <section class="hr-card lx-raidbox" id="h-raid" data-size="20" data-label="Raid">
     <div class="hr-cardhead"><h2 class="lx-boxtitle">20-Man Raid</h2>
       <div class="hr-tools">
-        <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+        <div class="hr-seg lx-nh" role="group" aria-label="Healers"></div>
         <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
         <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
       </div>
