@@ -380,7 +380,13 @@
   .hr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
   .hr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names; the healers share the rest */
   .hr-chart.lx-boxchart { min-height: 0; }
-  .lx-raidbox .lx-show { font: inherit; font-size: var(--ui-font-size-caption); }
+  .lx-raidbox .hr-cardhead, #h-gains .hr-cardhead { position: relative; }
+  .lx-titlemenu { position: absolute; top: 100%; margin-top: 2px; }   /* a box title's menu (the measure, the healer), under its name */
+  .hr-chart.lx-lines svg { cursor: default; }
+  .hr .hr-spec.lx-pickable { cursor: pointer; }
+  .hr .lx-racetable th.lx-pickcol { cursor: pointer; }
+  .hr .lx-racetable th.lx-pickcol:hover span { text-decoration: underline; text-underline-offset: 2px; }
+  .hr .lx-racetable th.picked { box-shadow: inset 0 -2px 0 var(--color-fg-muted); }
   .hr-tip .about { color: var(--color-fg-muted); max-width: 28ch; white-space: normal; margin-bottom: 4px; }
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
@@ -807,7 +813,6 @@
         <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button></div>
         <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
         <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
-        <select class="lx-show" aria-label="Show"><option value="hps">Healing per second</option><option value="share">Share of healing</option><option value="overPct">Overhealing</option><option value="idle">Time idle</option><option value="manaEnd">Mana left</option><option value="apm">Casts per minute</option><option value="deaths">Raid deaths</option><option value="minHp">Lowest health</option></select>
       </div>
     </div>
     <p class="hr-note lx-boxnote"></p>
@@ -820,7 +825,6 @@
         <div class="hr-seg lx-nh" role="group" aria-label="Healers"><button type="button" data-v="1">1 healer</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
         <div class="hr-seg lx-dmg" role="group" aria-label="Incoming damage"><button type="button" data-v="1">Light</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Heavy</button><button type="button" data-v="4">Extreme</button></div>
         <div class="hr-seg lx-len" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
-        <select class="lx-show" aria-label="Show"><option value="hps">Healing per second</option><option value="share">Share of healing</option><option value="overPct">Overhealing</option><option value="idle">Time idle</option><option value="manaEnd">Mana left</option><option value="apm">Casts per minute</option><option value="deaths">Raid deaths</option><option value="minHp">Lowest health</option></select>
       </div>
     </div>
     <p class="hr-note lx-boxnote"></p>
@@ -832,6 +836,28 @@
     <p class="hr-note lx-bestnote"></p>
     <div class="hr-specs lx-cards" data-source="healRaceStats"></div>
   </section>
+
+  <!-- One healer's races (owner, 2026-12-03): picked from a Best Race card, a Race Table header or the title's healer menu;
+       the bars and the fight-length lines follow the raid size and encounter picked in the first box. -->
+  <div class="hr-grid2" id="h-healer">
+    <section class="hr-card" id="h-gains">
+      <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
+        <div class="hr-tools">
+          <div class="hr-seg lx-rsize" role="group" aria-label="Raid size"><button type="button" data-v="all">Both raids</button><button type="button" data-v="10">10-Man</button><button type="button" data-v="20">20-Man</button></div>
+          <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
+          <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="all">All</button><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
+        </div>
+      </div>
+      <p class="hr-note lx-gainabout"></p>
+      <div class="hr-chart lx-gains" data-source="healRace"></div>
+    </section>
+    <section class="hr-card" id="h-lines">
+      <div class="hr-cardhead"><h2 class="lx-lenhead">Racial Bonus by Fight Length</h2></div>
+      <p class="hr-note lx-linesabout"></p>
+      <div class="hr-legend lx-legend"></div>
+      <div class="hr-chart lx-lines" data-source="healRace"></div>
+    </section>
+  </div>
 
   <section class="hr-card" id="h-matrix" data-label="Race Table">
     <div class="hr-cardhead"><h2>Race Table</h2></div>
