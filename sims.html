@@ -779,10 +779,12 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* Tooltips as the Census page's (.cz-tip), in the game's own style: navy-black, a silver frame, white text with a hard
      shadow; the title bold (in the class's colour, or the faction's for a race), labels white on the left and values in
      the game's gold on the right, an explanation in WoW's yellow tooltip text. */
-  .rr-tip, .hr-tip { background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a;
+  .rr-tip, .hr-tip { z-index: 50; background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a;
     padding: 4px 7px 5px; font-size: 10px; line-height: 1.35; color: #fff; text-shadow: 1px 1px 0 #000; min-width: 120px; }
   .rr-tip .h, .hr-tip .h { color: #fff; font-weight: 700; font-size: 11px; line-height: 1.35; margin: 0 0 2px; padding-bottom: 0; border-bottom: 0; }
   .rr-tip .h:last-child, .hr-tip .h:last-child { margin-bottom: 0; }
+  .rr-tip .h:only-child, .hr-tip .h:only-child { margin: 0; font-size: 10px; }   /* a name alone (the role icons, the crests): */
+  .rr-tip:has(> .h:only-child), .hr-tip:has(> .h:only-child) { min-width: 0; padding: 3px 8px; white-space: nowrap; }   /* a small box around just the name, as the census page's */
   .rr-tip .sub, .hr-tip .sub { font-weight: 600; color: #fff; }
   .rr-tip .h:has(+ .about), .hr-tip .h:has(+ .about) { font-size: 10.5px; }   /* a title over an explanation: about its text's size */
   .rr-tip .about, .hr-tip .about { color: #ffd100; font-size: 10px; max-width: 220px; white-space: normal; margin: 0 0 3px; padding-bottom: 0; border-bottom: 0; }
@@ -828,8 +830,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   <button type="button" role="tab" id="tab-tanks" data-tab="tanks" aria-controls="panel-tanks" aria-selected="false" tabindex="-1" title="Tanks" aria-label="Tanks"><img src="images/icons/role_tank.png?v=2" alt=""></button>
 </nav>
 <div class="rr-fac" role="group" aria-label="Faction">
-  <button type="button" data-v="Alliance" aria-pressed="false" title="Alliance races only" aria-label="Alliance races only"><img src="images/icons/faction_alliance.jpg" alt=""></button>
-  <button type="button" data-v="Horde" aria-pressed="false" title="Horde races only" aria-label="Horde races only"><img src="images/icons/faction_horde.jpg" alt=""></button>
+  <button type="button" data-v="Alliance" aria-pressed="false" title="Alliance" aria-label="Alliance races only"><img src="images/icons/faction_alliance.jpg" alt=""></button>
+  <button type="button" data-v="Horde" aria-pressed="false" title="Horde" aria-label="Horde races only"><img src="images/icons/faction_horde.jpg" alt=""></button>
 </div>
 </div>
 
@@ -1457,12 +1459,19 @@ window.rankScale = (items, hi, ml, W, tail, ticks) => {
 // A tooltip beside the cursor (mx, my: in the tooltip's box): above and to the left, the cursor at its bottom-right
 // corner, so the gauntlet cursor (its hand drawn down and right of the point) never covers it; to the right where the box
 // has no room on the left, below where the window has none above.
+// Every tooltip is placed from where the pointer is on screen (the last mouse position), whatever box it sits in, as the
+// census page's: the cursor at its bottom-right corner; to the right with no room on the left, below with none above.
+let lastPt = null;
+document.addEventListener('mousemove', (e) => { lastPt = [e.clientX, e.clientY]; }, true);
 window.tipAt = (tip, box, mx, my) => {
-  const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let x = mx - tw + 1, y = my - th + 1;   // 1px under the point: the rounded corner reaches the fingertip
-  if (x < 0) x = Math.min(box.clientWidth - tw, mx + 14);
-  if (box.getBoundingClientRect().top + y < 4) y = my + 20;
-  tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';
+  const bb = box.getBoundingClientRect(), [cx, cy] = lastPt || [bb.left + mx, bb.top + my];
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = cx - w + 1, y = cy - h + 1;   // 1px under the point: the rounded corner reaches the fingertip
+  if (x < 8) x = Math.min(innerWidth - w - 8, cx + 14);
+  if (y < 8) y = cy + 20;
+  const op = tip.offsetParent || document.body, o = op.getBoundingClientRect();   // the tooltip is placed inside its box
+  tip.style.left = x - o.left - op.clientLeft + op.scrollLeft + 'px';
+  tip.style.top = y - o.top - op.clientTop + op.scrollTop + 'px';
 };
 // A button's explanation (data-about: the tables' measure switches) in a tooltip beside the cursor, as the census page's
 // buttons; a tap on a phone shows it until the next touch or scroll
@@ -3204,7 +3213,7 @@ const ENC = [
 ];
 const LEVEL = { 1: 'Light', 2: 'Normal', 3: 'Heavy', 4: 'Extreme' };
 const SHOW = {
-  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: 'Overhealing excluded. A raid that dies has less left to heal.' },
+  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: 'Overhealing excluded.' },
   share: { title: 'Share of Healing', name: 'Share of healing', fmt: (v) => fx(v, 1) + '%', about: 'Each healer’s share of its team’s healing. Dashed line: an even split.', team: true },
   overPct: { title: 'Overhealing', name: 'Overhealing', fmt: (v) => fx(v, 1) + '%', about: 'Healing wasted on full health.', low: true },
   idle: { title: 'Time Idle', name: 'Time idle', fmt: (v) => fx(v, 0) + '%', about: 'Share of the fight spent not casting.', low: true },
@@ -3307,7 +3316,12 @@ function drawRaidBox(sec, f, solo, team) {
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
-  note.textContent = groups.length ? `${n === 1 ? 'One healer' : `Teams of ${n} healers, each healer averaged over its teams`}. ${LEVEL[level]} damage: ${num(raidDps)} per second (${num(tankDps)} with tank damage only). ${fight / 60} min fights, no racials. ${m.about} ${touchScreen() ? 'Tap' : 'Click'} a healer for its ${n === 1 ? 'spells and gear' : 'gear'}.` : 'No runs for this choice yet.';
+  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : 'Each healer averaged over its teams'}. No racials. ${m.about}` : 'No runs for this choice yet.';
+  // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
+  for (const b of sec.querySelectorAll('.lx-dmg button')) {
+    const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };
+    b.dataset.about = `${d('rot')} damage per second on the raid, ${d('tank')} with tank damage only.`;
+  }
   drawGroups(chart, groups, m, { n, size, fight, line: key === 'share' ? 100 / n : null, onPick: true });
   // the breakdown: the healer's spells in the encounter whose bar was clicked (kept in the view as cls:enc)
   const [vc, ve] = String(f.view || '').split(':');
@@ -3397,11 +3411,9 @@ function drawRaces(p, rows) {
     if (!r) { pic.append(specIcon(name)); b.append(el('span', 'l', 'No race of this faction')); return b; }
     pic.append(specIcon(name), raceIcon(r.race, r.faction));
     const best = el('span', 'r', r.race); if (facColor(r.faction)) best.style.color = facColor(r.faction);
-    const l = el('span', 'l', `${sign(r.gain, 2)}%`);
-    if (r2) { const who = el('span', 'ru', r2.race); if (facColor(r2.faction)) who.style.color = facColor(r2.faction); l.append(', then ', who, ` ${sign(r2.gain, 2)}%`); }
-    b.append(best, l);
+    b.append(best);   // the healer and its best race only, as the DPS tab's cards (its numbers on hover)
     const tip = el('div', 'hr-tip'); tip.hidden = true;
-    b.addEventListener('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', `${name}: ${r.race}`), el('div', 'about', f.enc === 'all' ? 'Extra healing over no racials, by encounter' : 'Extra healing over no racials'), ...encGains(r), tipLine('Raid deaths saved', fx(r.saved, 2) + ' per fight')); tip.hidden = false; const bx = $('.lx-cards').getBoundingClientRect(); tipAt(tip, $('.lx-cards'), ev.clientX - bx.left, ev.clientY - bx.top); });
+    b.addEventListener('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', `${name}: ${r.race}`), el('div', 'about', 'Extra healing over no racials'), tipLine('Overall', sign(r.gain, 2) + '%'), ...(f.enc === 'all' ? encGains(r) : []), tipLine('Raid deaths saved', fx(r.saved, 2) + ' per fight')); tip.hidden = false; const bx = $('.lx-cards').getBoundingClientRect(); tipAt(tip, $('.lx-cards'), ev.clientX - bx.left, ev.clientY - bx.top); });
     b.addEventListener('mouseleave', () => { tip.hidden = true; });
     b.append(tip);
     return b;
@@ -4766,7 +4778,7 @@ function drawCards(p, rows, specs) {
     // Alliance a light blue; Horde the red of the Racial Bonus box's negative bars
     if (r.faction === 'Alliance') best.style.color = 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)';
     else if (r.faction === 'Horde') best.style.color = 'var(--rr-down)';
-    b.append(best, runnerUp(r, MEASURE[p.measure].label));
+    b.append(best);   // the spec and its best race only, as the DPS tab's cards (owner, 2026-12-03)
     return b;
   }));
   fitNames(box);

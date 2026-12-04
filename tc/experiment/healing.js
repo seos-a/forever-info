@@ -105,7 +105,7 @@ const ENC = [
 ];
 const LEVEL = { 1: 'Light', 2: 'Normal', 3: 'Heavy', 4: 'Extreme' };
 const SHOW = {
-  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: 'Overhealing excluded. A raid that dies has less left to heal.' },
+  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: 'Overhealing excluded.' },
   share: { title: 'Share of Healing', name: 'Share of healing', fmt: (v) => fx(v, 1) + '%', about: 'Each healer’s share of its team’s healing. Dashed line: an even split.', team: true },
   overPct: { title: 'Overhealing', name: 'Overhealing', fmt: (v) => fx(v, 1) + '%', about: 'Healing wasted on full health.', low: true },
   idle: { title: 'Time Idle', name: 'Time idle', fmt: (v) => fx(v, 0) + '%', about: 'Share of the fight spent not casting.', low: true },
@@ -208,7 +208,12 @@ function drawRaidBox(sec, f, solo, team) {
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
-  note.textContent = groups.length ? `${n === 1 ? 'One healer' : `Teams of ${n} healers, each healer averaged over its teams`}. ${LEVEL[level]} damage: ${num(raidDps)} per second (${num(tankDps)} with tank damage only). ${fight / 60} min fights, no racials. ${m.about} ${touchScreen() ? 'Tap' : 'Click'} a healer for its ${n === 1 ? 'spells and gear' : 'gear'}.` : 'No runs for this choice yet.';
+  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : 'Each healer averaged over its teams'}. No racials. ${m.about}` : 'No runs for this choice yet.';
+  // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
+  for (const b of sec.querySelectorAll('.lx-dmg button')) {
+    const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };
+    b.dataset.about = `${d('rot')} damage per second on the raid, ${d('tank')} with tank damage only.`;
+  }
   drawGroups(chart, groups, m, { n, size, fight, line: key === 'share' ? 100 / n : null, onPick: true });
   // the breakdown: the healer's spells in the encounter whose bar was clicked (kept in the view as cls:enc)
   const [vc, ve] = String(f.view || '').split(':');
@@ -298,11 +303,9 @@ function drawRaces(p, rows) {
     if (!r) { pic.append(specIcon(name)); b.append(el('span', 'l', 'No race of this faction')); return b; }
     pic.append(specIcon(name), raceIcon(r.race, r.faction));
     const best = el('span', 'r', r.race); if (facColor(r.faction)) best.style.color = facColor(r.faction);
-    const l = el('span', 'l', `${sign(r.gain, 2)}%`);
-    if (r2) { const who = el('span', 'ru', r2.race); if (facColor(r2.faction)) who.style.color = facColor(r2.faction); l.append(', then ', who, ` ${sign(r2.gain, 2)}%`); }
-    b.append(best, l);
+    b.append(best);   // the healer and its best race only, as the DPS tab's cards (its numbers on hover)
     const tip = el('div', 'hr-tip'); tip.hidden = true;
-    b.addEventListener('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', `${name}: ${r.race}`), el('div', 'about', f.enc === 'all' ? 'Extra healing over no racials, by encounter' : 'Extra healing over no racials'), ...encGains(r), tipLine('Raid deaths saved', fx(r.saved, 2) + ' per fight')); tip.hidden = false; const bx = $('.lx-cards').getBoundingClientRect(); tipAt(tip, $('.lx-cards'), ev.clientX - bx.left, ev.clientY - bx.top); });
+    b.addEventListener('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', `${name}: ${r.race}`), el('div', 'about', 'Extra healing over no racials'), tipLine('Overall', sign(r.gain, 2) + '%'), ...(f.enc === 'all' ? encGains(r) : []), tipLine('Raid deaths saved', fx(r.saved, 2) + ' per fight')); tip.hidden = false; const bx = $('.lx-cards').getBoundingClientRect(); tipAt(tip, $('.lx-cards'), ev.clientX - bx.left, ev.clientY - bx.top); });
     b.addEventListener('mouseleave', () => { tip.hidden = true; });
     b.append(tip);
     return b;
