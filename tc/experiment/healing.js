@@ -208,7 +208,7 @@ function drawRaidBox(sec, f, solo, team) {
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
-  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : 'Each healer averaged over its teams'}. No racials. ${m.about}` : 'No runs for this choice yet.';
+  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : `Each bar averages every team of ${n} healers that includes that healer`}. No racials. ${m.about}` : 'No runs for this choice yet.';
   // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
   for (const b of sec.querySelectorAll('.lx-dmg button')) {
     const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };
@@ -295,7 +295,6 @@ const encGains = (r) => { const o = r.byEnc || {}; return ENC.filter((e) => o[e.
 function drawRaces(p, rows) {
   const f = raceFilter(p);
   const scope = rows.filter((r) => p.faction === 'All' || r.faction === p.faction);
-  $('.lx-bestnote').textContent = `Each healer alone with each race, against no racials (Human base stats), at Heavy and Extreme damage: ${filterText(f)}. These filters set the boxes below too. ${touchScreen() ? 'Tap' : 'Click'} a healer for all its races.`;
   $('.lx-cards').replaceChildren(...CLASS_ORDER.map((cls) => {
     const name = HEALER_NAME[cls], list = scope.filter((r) => r.cls === cls).sort((a, b) => b.gain - a.gain), r = list[0], r2 = list[1];
     const b = el('button', 'hr-spec lx-pickable'), sn = el('span', 's', CARD_NAME[name] || name), pic = el('span', 'pic'); sn.style.color = healerColor(name); sn.title = name;
@@ -318,7 +317,7 @@ function drawRaces(p, rows) {
   const need = Math.max(0, ...[...box.querySelectorAll('.hr-spec .s, .hr-spec .r')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }));
   if (c0 && need) {
     const cs = getComputedStyle(c0), px = (v) => parseFloat(v) || 0;
-    box.style.setProperty('--card-w', Math.ceil(need + c0.querySelector('.pic').offsetWidth + px(cs.columnGap) + px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) * 2 + 10) + 'px');
+    box.style.setProperty('--card-w', Math.ceil(need + c0.querySelector('.pic').offsetWidth + px(cs.columnGap) + px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) * 2 + 4) + 'px');
   }
   fitNames(box);
   for (const b of ROOT.querySelectorAll('.lx-renc button')) { const e = ENC.find((x) => x.id === b.dataset.v); b.title = e ? `${e.label}: ${e.about}` : 'Every encounter'; }
@@ -414,17 +413,17 @@ function drawHealer(p, cells) {
   const who0 = el('span', null, name); who0.style.color = healerColor(name);
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', who0);
   const who = el('span', null, name); who.style.color = healerColor(name);
-  $('.lx-lenhead').replaceChildren('Racial Bonus by Fight Length – ', who);
+  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', who);
   const list = raceGains(cells, cls, f, p.faction);
-  $('.lx-gainabout').textContent = `Extra healing over no racials, then raid deaths saved per fight. Gaps under 0.5% are noise.`;
+  $('.lx-gainabout').textContent = 'Healing each race adds over the same healer with no racials (Human base stats), stat differences included.';
   // the bars
   const box = $('.lx-gains');
   box.replaceChildren();
   if (!list.length) { box.append(el('p', 'hr-note', 'No race of this faction.')); }
   let gainsH = 0;
   if (list.length) {
-    // at least 260px tall, so a healer with few races still has a box beside the fight-length lines; the bars spread out
-    const slot = Math.max(27, (260 - 22) / list.length), bh = Math.min(24, Math.round(slot * 0.72)), gap = slot - bh, iz = 20, W = Math.max(280, box.clientWidth), H = list.length * slot + 22;
+    // as the DPS tab's: a fixed height, room for 10 races, the bars filling it however many races there are
+    const gap = 6, boxH = 10 * (26 + gap) + 20, bh = Math.max(14, (boxH - 20) / list.length - gap), iz = Math.min(34, bh), W = Math.max(280, box.clientWidth), H = list.length * (bh + gap) + 20;
     gainsH = H;
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
@@ -460,21 +459,25 @@ function drawHealer(p, cells) {
   }
   drawGainLines(p, cells, cls, f, list, gainsH, encText);
 }
+// Race Standings over Time, as the DPS tab's: each race's healing as a share of the top race's (100%) at each fight length,
+// every race starting level at 0 min (the dashed lead-in to its first point is not sim data).
 function drawGainLines(p, cells, cls, f, order, gainsH, encText) {
   const box = $('.lx-lines'), legend = $('.lx-legend');
   box.replaceChildren(); legend.replaceChildren();
-  $('.lx-linesabout').textContent = 'The same at each fight length. Hover a race to pick out its line.';
+  $('.lx-linesabout').textContent = 'How close each race comes to the top race (100%) at each fight length.';
   if (!order.length) return;
   const per = FIGHTS.map((fight) => raceGains(cells, cls, { ...f, len: String(fight) }, p.faction));
-  const color = new Map(order.map((r, i) => [r.race, dash.colors[i % 8]]));
-  const series = order.map((o) => ({ race: o.race, faction: o.faction, pts: FIGHTS.map((fight, i) => { const r = per[i].find((x) => x.race === o.race); return r ? { fight, gain: r.gain, saved: r.saved } : null; }).filter(Boolean) }));
+  const color = new Map(order.map((r, i) => [r.race, i < 8 ? dash.colors[i] : 'var(--ui-chart-muted)']));
+  const series = order.map((o) => ({ race: o.race, faction: o.faction, pts: FIGHTS.map((fight, i) => {
+    const r = per[i].find((x) => x.race === o.race), top = Math.max(...per[i].map((x) => x.gain));
+    return r ? { fight, pct: ((100 + r.gain) / (100 + top)) * 100 } : null;
+  }).filter(Boolean) }));
   let hl = null;
   for (const s of series) {
     const b = el('button'); b.type = 'button';
     const sw = el('span', 'hr-sw'); sw.style.background = color.get(s.race);
     b.append(sw, el('span', null, s.race));
     for (const [ev, v] of [['mouseenter', s.race], ['focus', s.race], ['mouseleave', null], ['blur', null]]) b.addEventListener(ev, () => { hl = v; apply(); });
-    b.addEventListener('click', () => { hl = hl === s.race ? null : s.race; apply(); });
     legend.append(b);
   }
   // As tall as the bars' box beside it when the two share a row (the cards end level); else from the width.
@@ -482,23 +485,26 @@ function drawGainLines(p, cells, cls, f, order, gainsH, encText) {
   box.style.minHeight = '0'; box.style.height = '0px';
   const W = Math.max(280, box.clientWidth), H = side ? Math.max(180, Math.floor(gainCard.getBoundingClientRect().height - card.getBoundingClientRect().height)) : Math.round(Math.min(340, Math.max(220, W * 0.45)));
   box.style.height = '';
-  const top = 8, bottom = H - 22;
-  const vals = series.flatMap((s) => s.pts.map((d) => d.gain));
-  const y = d3.scaleLinear([Math.min(0, ...vals), Math.max(0.1, ...vals)], [bottom, top]).nice(5);
+  const top = 8, bottom = H - 24;
+  const lo = Math.min(...series.flatMap((s) => s.pts.map((d) => d.pct)));
+  const yLo = Math.floor((lo - 0.25) * 2) / 2, y = d3.scaleLinear([yLo, 100 + (100 - yLo) * 0.08], [bottom, top]);
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const probe = svg.append('text').text('+10.0%'), ml = probe.node().getComputedTextLength() + 10; probe.remove();
-  const x = d3.scaleLinear([0, 300], [ml + 10, W - 14]);
-  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', ml).attr('x2', W - 6).attr('y1', y).attr('y2', y).attr('stroke', (t) => (t === 0 ? 'var(--color-fg-muted)' : 'var(--ui-chart-grid)'));
-  svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text((t) => sign(t, 1) + '%');
-  svg.append('g').selectAll('text').data(FIGHTS).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => `${t / 60} min`);
+  const probe = svg.append('text').text('100.0%'), ml = probe.node().getComputedTextLength() + 10; probe.remove();
+  const x = d3.scaleLinear([0, 300], [ml + 12, W - 16]);
+  const ticks = y.ticks(5), fmt = d3.format('.' + Math.min(3, d3.precisionFixed(ticks[1] - ticks[0] || 1)) + 'f');
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', ml).attr('x2', W).attr('y1', y).attr('y2', y).attr('stroke', 'var(--ui-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', ml - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text((t) => fmt(t) + '%');
+  svg.append('g').selectAll('text').data([0, ...FIGHTS, 240].sort((a, b) => a - b)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => `${t / 60} min`);
   const guide = svg.append('line').attr('y1', top).attr('y2', bottom).attr('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '3 3').style('display', 'none');
-  const line = d3.line().x((d) => x(d.fight)).y((d) => y(d.gain));
+  const line = d3.line().x((d) => x(d.fight)).y((d) => y(d.pct));
+  const leads = svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => (s.pts.length ? d3.line()([[x(0), y(100)], [x(s.pts[0].fight), y(s.pts[0].pct)]]) : null))
+    .attr('fill', 'none').attr('stroke', (s) => color.get(s.race)).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 4');
   const lines = svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => line(s.pts)).attr('fill', 'none').attr('stroke', (s) => color.get(s.race)).attr('stroke-width', 2);
   const dots = svg.append('g').selectAll('g').data(series).join('g').attr('fill', (s) => color.get(s.race));
-  dots.selectAll('circle').data((s) => s.pts).join('circle').attr('cx', (d) => x(d.fight)).attr('cy', (d) => y(d.gain)).attr('r', 3);
+  dots.selectAll('circle').data((s) => s.pts).join('circle').attr('cx', (d) => x(d.fight)).attr('cy', (d) => y(d.pct)).attr('r', 3);
   function apply() {
-    lines.attr('stroke-opacity', (s) => (!hl || s.race === hl ? 1 : 0.15)).attr('stroke-width', (s) => (s.race === hl ? 3 : 2));
-    dots.attr('fill-opacity', (s) => (!hl || s.race === hl ? 1 : 0.15));
+    const op = (s) => (!hl || s.race === hl ? 1 : 0.15);
+    lines.attr('stroke-opacity', op).attr('stroke-width', (s) => (s.race === hl ? 3 : 2)); leads.attr('stroke-opacity', op); dots.attr('fill-opacity', op);
     legend.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(series[i].race === hl)));
   }
   apply();
@@ -507,8 +513,8 @@ function drawGainLines(p, cells, cls, f, order, gainsH, encText) {
     .on('mousemove', (ev) => {
       const [mx, my] = d3.pointer(ev, box), fight = FIGHTS.reduce((a, b) => (Math.abs(x(b) - mx) < Math.abs(x(a) - mx) ? b : a));
       guide.attr('x1', x(fight)).attr('x2', x(fight)).style('display', null);
-      const rows = series.map((s) => ({ s, d: s.pts.find((d) => d.fight === fight) })).filter((r) => r.d).sort((a, b) => b.d.gain - a.d.gain);
-      tip.replaceChildren(el('div', 'h', `${fight / 60} minute fights`), ...rows.map(({ s, d }) => { const r = tipLine(s.race, sign(d.gain, 2) + '%'); r.firstChild.style.color = color.get(s.race); return r; }));
+      const rows = series.map((s) => ({ s, d: s.pts.find((d) => d.fight === fight) })).filter((r) => r.d).sort((a, b) => b.d.pct - a.d.pct);
+      tip.replaceChildren(el('div', 'h', `${fight / 60} minute fights`), ...rows.map(({ s, d }) => { const r = tipLine(s.race, fx(d.pct, 2) + '%'); r.firstChild.style.color = color.get(s.race); return r; }));
       tip.hidden = false; tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.style('display', 'none'); });
