@@ -1207,6 +1207,7 @@ draw();
    Race cards and the race tables; Census: the class and race bars, the race x class table and the combinations list).
    The charts' icons are SVG, framed the same way by lxFrame (experiment.py's head). */
 .rr-spec .pic .rr-sicon,.hr-spec .pic .hr-sicon,.cz-row .nm .ic,.cz th img,.cz-list td.nm img{box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
+.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon,.hr-spec .pic .rr-ricon{outline:0}   /* the cards' older panel-coloured outline covered the faction ring */
 .rr-ricon,.hr-ricon,.cz img.race{box-sizing:border-box;border:1px solid #000;border-radius:2px;outline:0;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
 .rr-ricon[data-fa2="Horde"],.hr-ricon[data-fa2="Horde"],.cz img.race.Horde{box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}
 .rr-ricon[data-fa2="Tie"],.hr-ricon[data-fa2="Tie"]{box-shadow:0 0 0 1px #8a6a2a,0 0 0 2px #000}
@@ -1214,11 +1215,11 @@ draw();
 /* the race tables' portraits a size up (1.75em, was 1.5) and centred between the row's lines: top-aligned, with equal
    negative margins that bring them back to the line's height (1.45em), so the row keeps its height at any font size */
 .lx-matrix td.lx-raceface img{width:1.75em;height:1.75em;vertical-align:top;margin:-.2em .5em -.1em 1px}
-/* Census class / race bars: the icon a size up (20px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
-   falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Rows 24px apart from
-   the bars' 20px, so the frames don't touch */
-.cz-row{height:24px}.cz-row .bar>i{height:20px}
-.cz-row .nm .ic{flex:none;width:20px;height:20px;overflow:hidden;display:block;margin-left:2px}
+/* Census class / race bars: the icon a size up (21px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
+   falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Bars 21px in 25px rows (27px apart, owner
+   2026-12-04: on a 925px-tall window the Factions box then ends at the screen's bottom), the frames clear of each other */
+.cz-row{height:25px}.cz-row .bar>i{height:21px}
+.cz-row .nm .ic{flex:none;width:21px;height:21px;overflow:hidden;display:block;margin-left:2px}
 .cz-row .nm .ic img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;transform:scale(1.15)}
 .cz-row .nm .ic img.mirror{transform:scale(-1.15,1.15)}
 .cz-row .nm .ic:has(> img.race){border-radius:2px;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
@@ -1269,7 +1270,7 @@ draw();
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:11px;font-weight:400;paint-order:stroke;stroke:#000;stroke-width:1.5px;stroke-linejoin:round}   /* names as the main site's class labels: Verdana, outlined in black (the charts measure their labels with this same class) */
-.rr svg text.val,.hr svg text.val{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:10px;font-weight:600;fill:#fff;stroke:none;font-variant-numeric:tabular-nums}   /* the value after a bar: 10px bold Verdana, white, as the Census page's shares (the Census page's shares stay bold, leading an arrow and count), no outline (measured with this class too) */
+.rr svg text.val,.hr svg text.val{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:10px;font-weight:400;fill:#fff;stroke:none;font-variant-numeric:tabular-nums}   /* the value after a bar: 10px regular Verdana, white (owner, 2026-12-04: not bold) (the Census page's shares stay bold, leading an arrow and count), no outline (measured with this class too) */
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
 /* scrollbars inside the boxes (tables, lists, menus) as the game's (its quest log's): a pure black channel in a dark
    brown-grey metal frame, a small flat taupe thumb with rounded corners, and rounded grey metal end buttons, each with a

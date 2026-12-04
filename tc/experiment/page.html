@@ -2339,7 +2339,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
-  let bh = 20, gap = 4;
+  let bh = 24, gap = 6;   // DPS: taller rows (owner, 2026-12-04), so the framed spec icons and race portraits are larger and less busy
   const minH = Math.max(CMP_MIN_H(), cmpUserH);
   if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.
@@ -2358,7 +2358,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
   // the scale ends on a labelled gridline (the longest bar inside it); the top bars' values may run past it
-  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + sp + iz, narrow ? 3 : 5);
+  // a phone leaves out the best race's portrait after the value (the Top Race cards below show it; the bar's tooltip names it)
+  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + (narrow ? 4 : sp + iz), narrow ? 3 : 5);
   svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
@@ -2369,8 +2370,10 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color);
   const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
-  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  window.lxFrame(g, (d) => ex(d) + d.vw + sp, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
+  if (!narrow) {
+    g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+    window.lxFrame(g, (d) => ex(d) + d.vw + sp, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
+  }
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
@@ -3903,7 +3906,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
   // the scale ends on a labelled gridline (the longest bar inside it); the top bars' values may run past it
-  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + sp + iz, narrow ? 3 : 5);
+  // a phone leaves out the best race's portrait after the value (the Top Race cards below show it; the bar's tooltip names it)
+  const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + (narrow ? 4 : sp + iz), narrow ? 3 : 5);
   svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
@@ -3914,8 +3918,10 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color);
   const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
-  g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  window.lxFrame(g, (d) => ex(d) + d.vw + sp, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
+  if (!narrow) {
+    g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+    window.lxFrame(g, (d) => ex(d) + d.vw + sp, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
+  }
   // Hover a spec's icon, name or bar for its numbers; click it to show that spec in the boxes below.
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
