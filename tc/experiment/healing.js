@@ -278,6 +278,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   }
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
   row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  window.lxFrame(row, gl, (bh - iz) / 2, iz, window.LX_SILVER);
   row.append('text').attr('class', 'lab').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
   row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name));
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
@@ -454,8 +455,7 @@ function drawHealer(p, cells) {
     const tone = (d, i) => (i === 0 && d.gain > 0 ? 'var(--hr-gold)' : d.gain > 0 ? 'var(--hr-up)' : d.gain < 0 ? 'var(--hr-down)' : 'var(--color-fg-muted)');
     const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
     g.append('image').attr('href', (d) => rrIcons()[d.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-    g.append('rect').attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
-      .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
+    window.lxFrame(g, 0, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
     g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => facColor(d.faction)).text((d) => d.race);
     g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone);
     const val = g.append('text').attr('class', 'val').attr('x', (d) => x(Math.max(0, d.gain)) + 6).attr('y', bh / 2 + 4);

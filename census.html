@@ -21,7 +21,7 @@
 /* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
 @font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{color-scheme:dark;--rem:1;
-  --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#e9e4d6;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
+  --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#ffffff;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
   --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
   --font-sans:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;--font-serif:ui-serif,Georgia,"Times New Roman",serif;
   --ui-border:#6b6f86;--ui-chart-grid:#ffffff14;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
@@ -1199,16 +1199,24 @@ draw();
 .rr-reset,.hr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
-.rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
+.rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#fff;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec:hover,.hr-spec:hover{background:#ffffff0f;border-color:#8a6a2a}.rr-legend button:hover,.hr-legend button:hover{background:#ffffff14;border-color:#ffffff30}.cz-fac button:hover{filter:brightness(1.3)}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
-/* the spec cards' icons framed as the home page's class picker (.pk .pi): a black edge, a thin coloured ring, then black
-   again, corners only slightly rounded; the ring silver for the spec icon, the faction's colour for the race portrait
-   (its outer black ring also parts it from the spec icon under it) */
-.rr-spec .pic .rr-sicon,.hr-spec .pic .hr-sicon{box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
-.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon{box-sizing:border-box;border:1px solid #000;border-radius:2px;outline:0;box-shadow:0 0 0 1px var(--rr-alliance,var(--hr-alliance)),0 0 0 2px #000}
-.rr-spec .pic .rr-ricon[data-fa2="Horde"],.hr-spec .pic .hr-ricon[data-fa2="Horde"]{box-shadow:0 0 0 1px var(--rr-horde,var(--hr-horde)),0 0 0 2px #000}
-.rr-spec .pic .rr-ricon[data-fa2="Tie"],.hr-spec .pic .hr-ricon[data-fa2="Tie"]{box-shadow:0 0 0 1px var(--color-border-line),0 0 0 2px #000}
+/* icons framed as the home page's class picker (.pk .pi): a black edge, a thin coloured ring, then black again, corners
+   only slightly rounded. Spec and class icons ring in silver, race portraits in their faction's colour (Sims: the Top
+   Race cards and the race tables; Census: the class and race bars, the race x class table and the combinations list).
+   The charts' icons are SVG, framed the same way by lxFrame (experiment.py's head). */
+.rr-spec .pic .rr-sicon,.hr-spec .pic .hr-sicon,.cz-row .nm img,.cz th img,.cz-list td.nm img{box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
+.rr-ricon,.hr-ricon,.cz img.race{box-sizing:border-box;border:1px solid #000;border-radius:2px;outline:0;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
+.rr-ricon[data-fa2="Horde"],.hr-ricon[data-fa2="Horde"],.cz img.race.Horde{box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}
+.rr-ricon[data-fa2="Tie"],.hr-ricon[data-fa2="Tie"]{box-shadow:0 0 0 1px #8a6a2a,0 0 0 2px #000}
+.cz td.r img.race,.cz-list td.nm img.race,.lx-matrix td.lx-raceface img{border-radius:2px}   /* the tables' portraits had their own rounder corners */
+/* the Top Race cards a little roomier (owner, 2026-12-04: the framed portrait on the spec icon's corner looked cluttered):
+   larger spec icons, the race portrait set further out on the corner, more space before the names */
+.rr-spec,.hr-spec{min-height:3.4rem;padding-top:7px;padding-bottom:7px;padding-left:9px;column-gap:1rem}
+.rr-spec .pic,.hr-spec .pic{width:2.3rem;height:2.3rem;margin-bottom:5px}
+.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon{width:1.3rem;height:1.3rem;right:-9px;bottom:-7px}
+@media (min-width:701px){#h-best .hr-spec{padding:7px 12px 7px 9px;column-gap:1rem}#h-best .hr-spec .pic{width:2.5rem;height:2.5rem}#h-best .hr-spec .pic .hr-ricon{width:1.4rem;height:1.4rem;right:-9px;bottom:-7px}}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
@@ -1228,13 +1236,12 @@ draw();
 .rr-card select,.hr-card select,.rr-card input[type=search],.hr-card input[type=search]{font-size:11px;padding:3px 6px}}
 .rr-spec .s,.hr-spec .s{font-size:10.5px}
 .rr-spec .r,.hr-spec .r{font-size:10px}
-.rr-spec,.hr-spec{height:auto;min-height:2.9rem;padding-top:4px;padding-bottom:4px}
+.rr-spec,.hr-spec{height:auto}   /* min-height and padding: the roomier cards above */
 .lx-matrix td:not(:first-child):not(.na){cursor:pointer}
 .lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}td.lx-hlab,th.lx-hlab button{color:#fff!important}th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}.lx-hbar{filter:brightness(1.4)}.lx-htxt{filter:brightness(1.4);text-decoration:underline}
 .lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
 .rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
-.rr-spec .pic,.hr-spec .pic{margin-bottom:4px}.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon,.hr-spec .pic .rr-ricon{bottom:-4px}
 .lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:12px}
 .lx-wide .rr-spec .l,.lx-wide .hr-spec .l{font-size:11px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
