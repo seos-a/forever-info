@@ -23,7 +23,7 @@ const TANK_TITLE = { tps: 'Threat Per Second', dtps: 'Damage Taken Per Second', 
 // pin / race / specTab: the DPS view's build and race picked (from its breadcrumb or the builds table) and its view switch.
 const BOXES = [
   { tab: 'dps', id: 'speccmp', mode: 'cmpMode', fight: 'specFight', view: 'apmView', spec: 'specView', pin: 'specBuild', race: 'specRace', specTab: 'specTab', source: 'apm', role: 'dps', by: 'dps', title: () => 'Damage Per Second', bd: 'breakdown', lens: '1, 2, 3 and 5 minute fights' },
-  { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.tps, bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
+  { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.dps, measure: 'tMeasure', measures: ['dps', 'tps', 'dtps', 'tmi'], bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
 ];
 
 // Each spec at the chosen fight length (All: averaged over the four), on the build that does most damage (tanks: threat),
@@ -73,16 +73,22 @@ function setup(b) {
   const dd = document.createElement('button'); dd.type = 'button'; dd.className = 'lx-modedd';
   dd.setAttribute('aria-haspopup', 'menu'); dd.setAttribute('aria-expanded', 'false'); dd.setAttribute('aria-label', 'Show'); dd.title = 'Show';
   ttl.append(dd); seg.hidden = true;
+  // The Tanks box's measures (DPS / Threat / Damage taken / Spikes) are in the same menu: their buttons stay, hidden,
+  // and are clicked by it, as the DPS / APM switch is.
+  const mseg = b.measures && card.querySelector('.lx-measure');
+  if (mseg) mseg.style.display = 'none';
   let ddMenu = null;
   const ddClose = () => { if (ddMenu) { ddMenu.remove(); ddMenu = null; dd.setAttribute('aria-expanded', 'false'); } };
   const ddOpen = () => {
-    const on = dash.params()[b.mode] === 'apm';
+    const q = dash.params(), on = q[b.mode] === 'apm';
     ddMenu = document.createElement('div'); ddMenu.className = 'rr-menu lx-modemenu'; ddMenu.setAttribute('role', 'menu');
-    for (const [v, name] of [['rank', b.title(dash.params())], ['apm', 'Actions Per Minute']]) {
-      const m = document.createElement('button'); m.type = 'button'; m.setAttribute('role', 'menuitemradio');
-      m.setAttribute('aria-checked', String((v === 'apm') === on)); m.textContent = name;
-      m.addEventListener('click', () => { ddClose(); seg.querySelector(`[data-v="${v}"]`).click(); });
-      ddMenu.append(m);
+    const cur = mseg && (TANK_TITLE[q[b.measure]] ? q[b.measure] : b.measures[0]);
+    const opts = mseg ? [...b.measures.map((m) => ['rank', TANK_TITLE[m], m]), ['apm', 'Actions Per Minute']] : [['rank', b.title(q)], ['apm', 'Actions Per Minute']];
+    for (const [v, name, m] of opts) {
+      const it = document.createElement('button'); it.type = 'button'; it.setAttribute('role', 'menuitemradio');
+      it.setAttribute('aria-checked', String(v === 'apm' ? on : !on && (!m || m === cur))); it.textContent = name;
+      it.addEventListener('click', () => { ddClose(); if (m) mseg.querySelector(`[data-v="${m}"]`).click(); seg.querySelector(`[data-v="${v}"]`).click(); });
+      ddMenu.append(it);
     }
     ttl.append(ddMenu); dd.setAttribute('aria-expanded', 'true');
     (ddMenu.querySelector('[aria-checked="true"]') || ddMenu.firstChild).focus({ preventScroll: true });
@@ -162,7 +168,7 @@ function draw(b, box, items) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec)).attr('fill-opacity', 0.85);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec)).attr('fill-opacity', 0.85);
   g.append('text').attr('class', 'val').attr('x', (d) => x(d.apm) + 8).attr('y', bh / 2 + 4).text(label);
   g.append('text').attr('x', (d) => x(d.apm) + 8 + d.lw + 8).attr('y', bh / 2 + 4).text(side);
   // Hover a spec's icon, name or bar for its numbers; click it for what it presses.
@@ -326,7 +332,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.raw] || (window.ABILITY_ICONS || {})[a.name] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 6).attr('y', bh / 2 + 4).text((a) => a.name);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.raw, a.name]);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'utility' ? 0.5 : a.kind === 'absorb' ? 0.25 : 0.9))
     .style('stroke', (a) => (a.kind === 'absorb' ? col(a) : 'none')).attr('stroke-width', 1.5);
   g.append('text').attr('class', 'val').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2 + 4).text(valText);

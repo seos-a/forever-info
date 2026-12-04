@@ -251,7 +251,12 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const nt = narrow ? 3 : 5, top = Math.max(1, line || 0, ...items.map((d) => d.value ?? 0)), D = d3.scaleLinear().domain([0, top]).nice(nt).domain()[1];
   const R = Math.max(ml + 40, Math.min(W - 8, ...items.filter((d) => d.value > 0).map((d) => ml + ((W - 10 - labW.get(d) - ml) * D) / d.value)));
   const x = d3.scaleLinear([0, D], [ml, R]);
-  svg.append('g').selectAll('line').data(x.ticks(nt)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
+  // Gridlines run within each encounter's bars only, stopping short of the gold dividers between encounters, so the
+  // box reads as stacked groups rather than one grid (owner, 2026-12-03).
+  const spans = [];
+  for (let gy = 2, i = 0; i < groups.length; i++) { const top = gy + head; spans.push([top - gap / 2, i === groups.length - 1 ? H - 16 : gy + gH(groups[i]) + gap / 2]); gy += gH(groups[i]) + gap + ggap; }
+  svg.append('g').selectAll('line').data(spans.flatMap(([a, b]) => x.ticks(nt).map((t) => [t, a, b]))).join('line')
+    .attr('x1', (d) => x(d[0])).attr('x2', (d) => x(d[0])).attr('y1', (d) => d[1]).attr('y2', (d) => d[2]).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 2).attr('text-anchor', 'middle').text((t) => m.fmt(t));
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
   const place = (ev) => { tip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(tip, box, mx, my); };
@@ -259,7 +264,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const flat = [];
   for (const g of groups) {
     const gh = gH(g), top = y + head;
-    if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--color-border-line)');
+    if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--trim, #b8913f)').attr('stroke-opacity', 0.55);
     // hovering the encounter's name lights that name only (data-hl: the page's hover highlight), not the bars beside it
     const t = svg.append('text').attr('class', 'lab').attr('data-hl-label', g.id).style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
     svg.append('rect').attr('data-hl', g.id).attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
@@ -270,7 +275,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
   row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   row.append('text').attr('class', 'lab').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
-  row.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name)).attr('fill-opacity', 0.85);
+  row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name)).attr('fill-opacity', 0.85);
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
   val.append('tspan').text(lab);
   val.append('tspan').style('fill', 'var(--ui-chart-status-critical)').text((d) => (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''));
@@ -448,7 +453,7 @@ function drawHealer(p, cells) {
     g.append('rect').attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
       .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
     g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => facColor(d.faction)).text((d) => d.race);
-    g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone).attr('fill-opacity', 0.85);
+    g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone).attr('fill-opacity', 0.85);
     const val = g.append('text').attr('class', 'val').attr('x', (d) => x(Math.max(0, d.gain)) + 6).attr('y', bh / 2 + 4);
     val.append('tspan').text((d) => sign(d.gain, 2) + '%');
     val.append('tspan').style('fill', 'var(--color-fg-muted)').text(savedText);

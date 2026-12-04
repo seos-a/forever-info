@@ -247,7 +247,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
-  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
+  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; opacity: .28; }
   .rr td.bar span { position: relative; }
   .rr td.top { font-weight: 600; }
   .rr td.best { box-shadow: inset 2px 0 0 var(--rr-gold); }
@@ -525,7 +525,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .hr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS) */
   .hr td.bar { position: relative; min-width: 7rem; }
-  .hr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
+  .hr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; opacity: .28; }
   .hr td.bar span { position: relative; }
   .hr td.top { font-weight: 600; }
   .hr td.best { box-shadow: inset 2px 0 0 var(--hr-gold); }
@@ -661,7 +661,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
-  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; border-radius: 3px; opacity: .28; }
+  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; opacity: .28; }
   .rr td.bar span { position: relative; }
   .rr td.top { font-weight: 600; }
   .rr td.best { box-shadow: inset 2px 0 0 var(--rr-gold); }
@@ -2244,7 +2244,7 @@ function drawGains(p, rows) {
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
   const grid = plot.append('g').attr('class', 'grid');
   const pg = plot.selectAll('g.row').data(list).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
-  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('rx', 4).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0])).attr('fill-opacity', 0.9);
+  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0])).attr('fill-opacity', 0.9);
   const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', (r) => (r.gain < 0 ? 'end' : 'start')).text((r) => sign(r.gain, 2) + '%');
   const hits = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', 'transparent'); // what the pointer finds over a bar
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
@@ -2444,7 +2444,7 @@ function drawBreakdown(p, item, data, fitH) {
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.name]);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
     .style('stroke', (a) => (a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
   g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(valText);
@@ -2845,8 +2845,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
   const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -3394,7 +3394,12 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const nt = narrow ? 3 : 5, top = Math.max(1, line || 0, ...items.map((d) => d.value ?? 0)), D = d3.scaleLinear().domain([0, top]).nice(nt).domain()[1];
   const R = Math.max(ml + 40, Math.min(W - 8, ...items.filter((d) => d.value > 0).map((d) => ml + ((W - 10 - labW.get(d) - ml) * D) / d.value)));
   const x = d3.scaleLinear([0, D], [ml, R]);
-  svg.append('g').selectAll('line').data(x.ticks(nt)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
+  // Gridlines run within each encounter's bars only, stopping short of the gold dividers between encounters, so the
+  // box reads as stacked groups rather than one grid (owner, 2026-12-03).
+  const spans = [];
+  for (let gy = 2, i = 0; i < groups.length; i++) { const top = gy + head; spans.push([top - gap / 2, i === groups.length - 1 ? H - 16 : gy + gH(groups[i]) + gap / 2]); gy += gH(groups[i]) + gap + ggap; }
+  svg.append('g').selectAll('line').data(spans.flatMap(([a, b]) => x.ticks(nt).map((t) => [t, a, b]))).join('line')
+    .attr('x1', (d) => x(d[0])).attr('x2', (d) => x(d[0])).attr('y1', (d) => d[1]).attr('y2', (d) => d[2]).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 2).attr('text-anchor', 'middle').text((t) => m.fmt(t));
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
   const place = (ev) => { tip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(tip, box, mx, my); };
@@ -3402,7 +3407,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const flat = [];
   for (const g of groups) {
     const gh = gH(g), top = y + head;
-    if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--color-border-line)');
+    if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--trim, #b8913f)').attr('stroke-opacity', 0.55);
     // hovering the encounter's name lights that name only (data-hl: the page's hover highlight), not the bars beside it
     const t = svg.append('text').attr('class', 'lab').attr('data-hl-label', g.id).style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
     svg.append('rect').attr('data-hl', g.id).attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
@@ -3413,7 +3418,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
   row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   row.append('text').attr('class', 'lab').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
-  row.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name)).attr('fill-opacity', 0.85);
+  row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name)).attr('fill-opacity', 0.85);
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
   val.append('tspan').text(lab);
   val.append('tspan').style('fill', 'var(--ui-chart-status-critical)').text((d) => (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''));
@@ -3591,7 +3596,7 @@ function drawHealer(p, cells) {
     g.append('rect').attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
       .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
     g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => facColor(d.faction)).text((d) => d.race);
-    g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone).attr('fill-opacity', 0.85);
+    g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone).attr('fill-opacity', 0.85);
     const val = g.append('text').attr('class', 'val').attr('x', (d) => x(Math.max(0, d.gain)) + 6).attr('y', bh / 2 + 4);
     val.append('tspan').text((d) => sign(d.gain, 2) + '%');
     val.append('tspan').style('fill', 'var(--color-fg-muted)').text(savedText);
@@ -4024,7 +4029,7 @@ const TANK_TITLE = { tps: 'Threat Per Second', dtps: 'Damage Taken Per Second', 
 // pin / race / specTab: the DPS view's build and race picked (from its breadcrumb or the builds table) and its view switch.
 const BOXES = [
   { tab: 'dps', id: 'speccmp', mode: 'cmpMode', fight: 'specFight', view: 'apmView', spec: 'specView', pin: 'specBuild', race: 'specRace', specTab: 'specTab', source: 'apm', role: 'dps', by: 'dps', title: () => 'Damage Per Second', bd: 'breakdown', lens: '1, 2, 3 and 5 minute fights' },
-  { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.tps, bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
+  { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.dps, measure: 'tMeasure', measures: ['dps', 'tps', 'dtps', 'tmi'], bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
 ];
 
 // Each spec at the chosen fight length (All: averaged over the four), on the build that does most damage (tanks: threat),
@@ -4074,16 +4079,22 @@ function setup(b) {
   const dd = document.createElement('button'); dd.type = 'button'; dd.className = 'lx-modedd';
   dd.setAttribute('aria-haspopup', 'menu'); dd.setAttribute('aria-expanded', 'false'); dd.setAttribute('aria-label', 'Show'); dd.title = 'Show';
   ttl.append(dd); seg.hidden = true;
+  // The Tanks box's measures (DPS / Threat / Damage taken / Spikes) are in the same menu: their buttons stay, hidden,
+  // and are clicked by it, as the DPS / APM switch is.
+  const mseg = b.measures && card.querySelector('.lx-measure');
+  if (mseg) mseg.style.display = 'none';
   let ddMenu = null;
   const ddClose = () => { if (ddMenu) { ddMenu.remove(); ddMenu = null; dd.setAttribute('aria-expanded', 'false'); } };
   const ddOpen = () => {
-    const on = dash.params()[b.mode] === 'apm';
+    const q = dash.params(), on = q[b.mode] === 'apm';
     ddMenu = document.createElement('div'); ddMenu.className = 'rr-menu lx-modemenu'; ddMenu.setAttribute('role', 'menu');
-    for (const [v, name] of [['rank', b.title(dash.params())], ['apm', 'Actions Per Minute']]) {
-      const m = document.createElement('button'); m.type = 'button'; m.setAttribute('role', 'menuitemradio');
-      m.setAttribute('aria-checked', String((v === 'apm') === on)); m.textContent = name;
-      m.addEventListener('click', () => { ddClose(); seg.querySelector(`[data-v="${v}"]`).click(); });
-      ddMenu.append(m);
+    const cur = mseg && (TANK_TITLE[q[b.measure]] ? q[b.measure] : b.measures[0]);
+    const opts = mseg ? [...b.measures.map((m) => ['rank', TANK_TITLE[m], m]), ['apm', 'Actions Per Minute']] : [['rank', b.title(q)], ['apm', 'Actions Per Minute']];
+    for (const [v, name, m] of opts) {
+      const it = document.createElement('button'); it.type = 'button'; it.setAttribute('role', 'menuitemradio');
+      it.setAttribute('aria-checked', String(v === 'apm' ? on : !on && (!m || m === cur))); it.textContent = name;
+      it.addEventListener('click', () => { ddClose(); if (m) mseg.querySelector(`[data-v="${m}"]`).click(); seg.querySelector(`[data-v="${v}"]`).click(); });
+      ddMenu.append(it);
     }
     ttl.append(ddMenu); dd.setAttribute('aria-expanded', 'true');
     (ddMenu.querySelector('[aria-checked="true"]') || ddMenu.firstChild).focus({ preventScroll: true });
@@ -4163,7 +4174,7 @@ function draw(b, box, items) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec)).attr('fill-opacity', 0.85);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec)).attr('fill-opacity', 0.85);
   g.append('text').attr('class', 'val').attr('x', (d) => x(d.apm) + 8).attr('y', bh / 2 + 4).text(label);
   g.append('text').attr('x', (d) => x(d.apm) + 8 + d.lw + 8).attr('y', bh / 2 + 4).text(side);
   // Hover a spec's icon, name or bar for its numbers; click it for what it presses.
@@ -4327,7 +4338,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.raw] || (window.ABILITY_ICONS || {})[a.name] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 6).attr('y', bh / 2 + 4).text((a) => a.name);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.raw, a.name]);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'utility' ? 0.5 : a.kind === 'absorb' ? 0.25 : 0.9))
     .style('stroke', (a) => (a.kind === 'absorb' ? col(a) : 'none')).attr('stroke-width', 1.5);
   g.append('text').attr('class', 'val').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2 + 4).text(valText);
@@ -5006,7 +5017,7 @@ function drawGains(p, rows) {
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
   const grid = plot.append('g').attr('class', 'grid');
   const pg = plot.selectAll('g.row').data(list).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
-  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('rx', 4).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0])).attr('fill-opacity', 0.9);
+  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0])).attr('fill-opacity', 0.9);
   const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', (r) => (r.gain < 0 ? 'end' : 'start')).text((r) => sign(r.gain, 2) + '%');
   const hits = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', 'transparent'); // what the pointer finds over a bar
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
@@ -5206,7 +5217,7 @@ function drawBreakdown(p, item, data, fitH) {
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.name]);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
     .style('stroke', (a) => (a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
   g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(valText);
@@ -5608,8 +5619,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[TANK_ICON[d.icon] || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
   const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
