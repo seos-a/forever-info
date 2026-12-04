@@ -232,7 +232,8 @@ function drawRaidBox(sec, f, solo, team) {
 function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   box.replaceChildren();
   if (!groups.length) return;
-  const bh = 15, gap = 4, ggap = 14, iz = 15, W = Math.max(280, box.clientWidth), narrow = W < 560, head = narrow ? 18 : 0;
+  const bh = 19, gap = 5, ggap = 16, iz = 17,   // taller bars (owner, 2026-12-03)
+  W = Math.max(280, box.clientWidth), narrow = W < 560, head = narrow ? 18 : 0;
   const gH = (g) => head + g.items.length * (bh + gap) - gap;
   const H = groups.reduce((a, g) => a + gH(g) + gap + ggap, 0) + 18 - ggap;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
@@ -245,7 +246,8 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const gl = narrow ? 0 : Math.max(...groups.map((g) => textW(g.label))) + 18;
   probe.remove();
   const ml = gl + iz + 6 + nameW + 10;
-  const x = d3.scaleLinear([0, Math.max(1, line || 0, ...items.map((d) => d.value ?? 0))], [ml, W - mr]).nice(), nt = narrow ? 3 : 5;
+  // the longest bar reaches the right edge (less its label), no round-number gap after it
+  const x = d3.scaleLinear([0, Math.max(1, line || 0, ...items.map((d) => d.value ?? 0))], [ml, W - mr]), nt = narrow ? 3 : 5;
   svg.append('g').selectAll('line').data(x.ticks(nt)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 2).attr('text-anchor', 'middle').text((t) => m.fmt(t));
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
@@ -262,7 +264,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
     y += gh + gap + ggap;
   }
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
-  row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', 0).attr('width', iz).attr('height', iz);
+  row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   row.append('text').attr('class', 'lab').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
   row.append('rect').attr('x', x(0)).attr('height', bh).attr('rx', 3).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name)).attr('fill-opacity', 0.85);
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
@@ -298,7 +300,7 @@ function drawRaces(p, rows) {
     const name = HEALER_NAME[cls], list = scope.filter((r) => r.cls === cls).sort((a, b) => b.gain - a.gain), r = list[0], r2 = list[1];
     const b = el('button', 'hr-spec lx-pickable'), sn = el('span', 's', CARD_NAME[name] || name), pic = el('span', 'pic'); sn.style.color = healerColor(name); sn.title = name;
     b.type = 'button'; b.setAttribute('aria-pressed', String(cls === p.raceCls));
-    b.addEventListener('click', () => pickHealer(cls));
+    b.addEventListener('click', () => pickHealer(cls, false));   // the boxes below follow; the page stays where it is
     b.append(pic, sn);
     if (!r) { pic.append(specIcon(name)); b.append(el('span', 'l', 'No race of this faction')); return b; }
     pic.append(specIcon(name), raceIcon(r.race, r.faction));
@@ -310,7 +312,15 @@ function drawRaces(p, rows) {
     b.append(tip);
     return b;
   }));
-  fitNames($('.lx-cards'));
+  // every card as wide as the longest healer or race name needs, beside the icon, as the DPS tab's cards
+  const box = $('.lx-cards'), c0 = box.querySelector('.hr-spec');
+  box.style.removeProperty('--card-w');
+  const need = Math.max(0, ...[...box.querySelectorAll('.hr-spec .s, .hr-spec .r')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }));
+  if (c0 && need) {
+    const cs = getComputedStyle(c0), px = (v) => parseFloat(v) || 0;
+    box.style.setProperty('--card-w', Math.ceil(need + c0.querySelector('.pic').offsetWidth + px(cs.columnGap) + px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) * 2 + 10) + 'px');
+  }
+  fitNames(box);
   for (const b of ROOT.querySelectorAll('.lx-renc button')) { const e = ENC.find((x) => x.id === b.dataset.v); b.title = e ? `${e.label}: ${e.about}` : 'Every encounter'; }
   drawRaceTable(scope, f);
 }

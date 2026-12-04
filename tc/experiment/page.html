@@ -616,6 +616,9 @@
   .lx-wide .rr-spec .l, .lx-wide .hr-spec .l { font-size: 12px; margin-top: 2px; }
   .lx-wide .l .ru { font-weight: 600; }
   @media (max-width: 700px) { .lx-wide .rr-specs, .lx-wide .hr-specs { flex-wrap: wrap; } .lx-wide .rr-spec, .lx-wide .hr-spec { flex-basis: 100%; } }
+  /* Best Race for Each Healer: each card as wide as its longest name needs (--card-w), the row centred (owner, 2026-12-03:
+     no empty space inside the cards) */
+  @media (min-width: 701px) { #h-best .hr-spec { flex: 0 0 var(--card-w, 13rem); } }
   /* the Top Race cards: as wide as their longest name needs, beside the icon (--card-w, measured as they're drawn) */
   .rr-specs .rr-spec, .hr-specs .hr-spec { flex-basis: var(--card-w, 11rem); }
   /* phones: slimmer boxes, and the Top Race cards two to a row */
