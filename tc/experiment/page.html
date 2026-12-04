@@ -1031,10 +1031,20 @@ window.tipAt = (tip, box, mx, my) => {
   // Every button's title (the switches' explanations, the menus' arrows, the role icons) shows in this tooltip, as the
   // census page's buttons, never the browser's own: the title moves to data-about as the pointer comes over it (titles
   // set again on a redraw move again).
+  const toAbout = (b) => { if (b.title) { b.dataset.about = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.textContent.trim() || b.title); b.removeAttribute('title'); } };
   document.addEventListener('mouseover', (e) => {
     const b = e.target.closest && e.target.closest('button[title]');
-    if (b && b.title) { b.dataset.about = b.title; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', b.textContent.trim() || b.title); b.removeAttribute('title'); }
+    if (b) toAbout(b);
   }, true);
+  // A redraw after a click (an encounter switch, say) sets the title again while the pointer is still on the button,
+  // where no mouseover comes, and the browser showed its own tooltip beside this one: move such titles at once.
+  new MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'attributes') { if (r.target.tagName === 'BUTTON') toAbout(r.target); continue; }
+      for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.tagName === 'BUTTON') toAbout(n); n.querySelectorAll('button[title]').forEach(toAbout); }
+    }
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
+  document.querySelectorAll('button[title]').forEach(toAbout);   // and those already in the page
   document.addEventListener('mousemove', (e) => {
     const b = e.target.closest && e.target.closest('[data-about]');
     if (!b) { hide(); return; }

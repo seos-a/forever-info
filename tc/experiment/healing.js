@@ -245,14 +245,15 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) : '');   // in a team: the team's deaths, said in the note
   const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''))]));
   const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : d.name)));
-  probe.style('font-weight', 600);
-  const gl = narrow ? 0 : Math.max(...groups.map((g) => textW(g.label))) + 18;
+  probe.style('font-weight', 600).style('font-size', '10px');   // the encounter names a step under the spec names
+  const gl = narrow ? 0 : Math.max(...groups.map((g) => textW(g.label))) + 14;
   probe.remove();
   const ml = gl + iz + 6 + nameW + 10;
   // As the DPS tab's: the scale ends on a labelled gridline (the longest bar inside it), as far right as every bar's
   // label still fits after its bar; the top bars' labels may run past the last gridline.
   const nt = narrow ? 3 : 5, top = Math.max(1, line || 0, ...items.map((d) => d.value ?? 0)), D = d3.scaleLinear().domain([0, top]).nice(nt).domain()[1];
-  const R = Math.max(ml + 40, Math.min(W - 8, ...items.filter((d) => d.value > 0).map((d) => ml + ((W - 10 - labW.get(d) - ml) * D) / d.value)));
+  // The last gridline's number stays clear of the box's right edge (owner, 2026-12-04: "1,000" sat against it).
+  const R = Math.max(ml + 40, Math.min(W - 30, ...items.filter((d) => d.value > 0).map((d) => ml + ((W - 10 - labW.get(d) - ml) * D) / d.value)));
   const x = d3.scaleLinear([0, D], [ml, R]);
   // Gridlines run within each encounter's bars only, stopping short of the gold dividers between encounters, so the
   // box reads as stacked groups rather than one grid (owner, 2026-12-03).
@@ -269,7 +270,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
     const gh = gH(g), top = y + head;
     if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--trim, #b8913f)').attr('stroke-opacity', 0.55);
     // hovering the encounter's name lights that name only (data-hl: the page's hover highlight), not the bars beside it
-    const t = svg.append('text').attr('class', 'lab').attr('data-hl-label', g.id).style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
+    const t = svg.append('text').attr('class', 'lab').attr('data-hl-label', g.id).style('font-weight', 600).style('font-size', '10px').attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
     svg.append('rect').attr('data-hl', g.id).attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
       .on('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', g.label), el('div', 'about', g.about)); place(ev); }).on('mouseleave', () => { tip.hidden = true; });
     g.items.forEach((d, i) => flat.push({ ...d, enc: g, y: top + i * (bh + gap) }));
