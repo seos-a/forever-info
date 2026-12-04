@@ -235,7 +235,7 @@ function drawRaidBox(sec, f, solo, team) {
 function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   box.replaceChildren();
   if (!groups.length) return;
-  const bh = 20, gap = 5, ggap = 16, iz = 17,   // taller bars (owner, 2026-12-03)
+  const bh = 16, gap = 4, ggap = 12, iz = 15,   // a little shorter (owner, 2026-12-04: more of the page below in view)
   W = Math.max(280, box.clientWidth), narrow = W < 560, head = narrow ? 18 : 0;
   const gH = (g) => head + g.items.length * (bh + gap) - gap;
   const H = groups.reduce((a, g) => a + gH(g) + gap + ggap, 0) + 18 - ggap;
