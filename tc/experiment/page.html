@@ -2339,7 +2339,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
-  let bh = 24, gap = 6;   // DPS: taller rows (owner, 2026-12-04), so the framed spec icons and race portraits are larger and less busy
+  // DPS: taller rows on a phone only (owner, 2026-12-04), so its framed spec icons are larger and less busy; desktop keeps 20 px
+  let bh = narrowChart(Math.max(280, box.clientWidth)) ? 24 : 20, gap = bh > 20 ? 6 : 4;
   const minH = Math.max(CMP_MIN_H(), cmpUserH);
   if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.
