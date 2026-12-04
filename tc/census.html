@@ -533,7 +533,7 @@ function rank(el, items, sum, share, forceMax) {
   el.innerHTML = '<div class="cz-grid">' + ticks.map((t, i) => `<i style="left:${x(t)}"></i><span style="left:${x(t)}${i % every ? ';visibility:hidden' : ''}">${t}%</span>`).join('') + '</div>'
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
-      return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm">${d.img}<b style="color:${d.nameColor || '#fff'}">${d.name}</b></span>`
+      return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm"><span class="ic">${d.img}</span><b style="color:${d.nameColor || '#fff'}">${d.name}</b></span>`
         + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span>`
         + (d.top ? `<span class="top">${d.top.img}<span>${d.top.name}</span></span>` : '') + `</span></${tag}>`;
     }).join('') + '<div class="cz-axis"></div>';

@@ -155,11 +155,23 @@ SKIN = """
    only slightly rounded. Spec and class icons ring in silver, race portraits in their faction's colour (Sims: the Top
    Race cards and the race tables; Census: the class and race bars, the race x class table and the combinations list).
    The charts' icons are SVG, framed the same way by lxFrame (experiment.py's head). */
-.rr-spec .pic .rr-sicon,.hr-spec .pic .hr-sicon,.cz-row .nm img,.cz th img,.cz-list td.nm img{box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
+.rr-spec .pic .rr-sicon,.hr-spec .pic .hr-sicon,.cz-row .nm .ic,.cz th img,.cz-list td.nm img{box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
 .rr-ricon,.hr-ricon,.cz img.race{box-sizing:border-box;border:1px solid #000;border-radius:2px;outline:0;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
 .rr-ricon[data-fa2="Horde"],.hr-ricon[data-fa2="Horde"],.cz img.race.Horde{box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}
 .rr-ricon[data-fa2="Tie"],.hr-ricon[data-fa2="Tie"]{box-shadow:0 0 0 1px #8a6a2a,0 0 0 2px #000}
-.cz td.r img.race,.cz-list td.nm img.race,.lx-matrix td.lx-raceface img{border-radius:2px}   /* the tables' portraits had their own rounder corners */
+.cz td.r img.race,.cz-list td.nm img.race,.lx-matrix td.lx-raceface img{border-radius:2px}
+/* the race tables' portraits a size up (1.75em, was 1.5) and centred between the row's lines: top-aligned, with equal
+   negative margins that bring them back to the line's height (1.45em), so the row keeps its height at any font size */
+.lx-matrix td.lx-raceface img{width:1.75em;height:1.75em;vertical-align:top;margin:-.2em .5em -.1em 1px}
+/* Census class / race bars: the icon a size up (20px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
+   falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Rows 24px apart from
+   the bars' 20px, so the frames don't touch */
+.cz-row{height:24px}.cz-row .bar>i{height:20px}
+.cz-row .nm .ic{flex:none;width:20px;height:20px;overflow:hidden;display:block;margin-left:2px}
+.cz-row .nm .ic img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;transform:scale(1.15)}
+.cz-row .nm .ic img.mirror{transform:scale(-1.15,1.15)}
+.cz-row .nm .ic:has(> img.race){border-radius:2px;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
+.cz-row .nm .ic:has(> img.race.Horde){box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}   /* the tables' portraits had their own rounder corners */
 /* the Top Race cards a little roomier (owner, 2026-12-04: the framed portrait on the spec icon's corner looked cluttered):
    larger spec icons, the race portrait set further out on the corner, more space before the names */
 .rr-spec,.hr-spec{min-height:3.4rem;padding-top:7px;padding-bottom:7px;padding-left:9px;column-gap:1rem}
