@@ -101,7 +101,7 @@ const ENC = [
   { id: 'tank', label: 'Tank damage only', short: 'Tank', about: 'Both tanks hit every 2 seconds. Nobody else takes damage.' },
   { id: 'rot', label: 'Raid-wide rot', short: 'Rot', about: 'Light tank damage, and the whole raid loses health steadily.' },
   { id: 'hits', label: 'Raid hits', short: 'Hits', about: 'Light tank damage, and a big raid-wide hit every 20 seconds.' },
-  { id: 'mixed', label: 'Tank, rot and raid hits', short: 'Mixed', about: 'Half the damage on the main tank, the rest as raid rot and hits. In a team, one healer takes the tanks (Paladin first, then Shaman, Priest, Druid).' },
+  { id: 'mixed', label: 'Tank, rot and raid hits', short: 'Mixed', about: 'Half the damage on the main tank, the rest as raid rot and hits. In a team, one spec takes the tanks (Paladin first, then Shaman, Priest, Druid).' },
 ];
 const LEVEL = { 1: 'Light', 2: 'Normal', 3: 'Heavy', 4: 'Extreme' };
 const SHOW = {
@@ -208,7 +208,7 @@ function drawRaidBox(sec, f, solo, team) {
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
-  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : `Each bar averages every team of ${n} healers that includes that healer`}. No racials. ${m.about}` : 'No runs for this choice yet.';
+  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : `Each bar averages every team of ${n} healers that includes that spec`}. No racials. ${m.about}${n > 1 && key !== 'deaths' ? ' Deaths: raid members lost per fight in those teams.' : ''}` : 'No runs for this choice yet.';
   // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
   for (const b of sec.querySelectorAll('.lx-dmg button')) {
     const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };
@@ -239,7 +239,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const items = groups.flatMap((g) => g.items);
-  const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) + (n > 1 ? ' (teams)' : '') : '');
+  const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) : '');   // in a team: the team's deaths, said in the note
   const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''))]));
   const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : d.name)));
   probe.style('font-weight', 600);
@@ -356,7 +356,7 @@ function drawRaceTable(scope, f) {
     if (ic.src) { td0.classList.add('lx-raceface'); td0.prepend(ic); }
     td0.dataset.fa = any.faction; td0.dataset.race = race; td0.tabIndex = 0; td0.setAttribute('role', 'button');
     td0.classList.toggle('picked', race === colRace);
-    td0.title = race === colRace ? 'Put the healers back in class order' : `Order the healers by ${race}’s results, best first`;
+    td0.title = race === colRace ? 'Put the specs back in class order' : `Order the specs by ${race}’s results, best first`;
     tr.append(td0);
     for (const c of cols) {
       const r = scope.find((x) => x.race === race && x.cls === c);
@@ -374,7 +374,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each healer’s best race. Click a healer to sort, or a race to reorder the healers. Gaps under 0.5% are noise.`;
+  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Gaps under 0.5% are noise.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme
@@ -418,7 +418,7 @@ function drawHealer(p, cells) {
   const who = el('span', null, name); who.style.color = healerColor(name);
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', who);
   const list = raceGains(cells, cls, f, p.faction);
-  $('.lx-gainabout').textContent = 'Healing each race adds over the same healer with no racials (Human base stats), stat differences included.';
+  $('.lx-gainabout').textContent = 'Healing each race adds over the same spec with no racials (Human base stats), stat differences included.';
   // the bars
   const box = $('.lx-gains');
   box.replaceChildren();
@@ -631,7 +631,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   // The card's title becomes a breadcrumb, as on the DPS and Tanks tabs: "Healing Per Second" goes back to all healers,
   // the healer's name opens the healer menu (to switch to another healer's breakdown), then the race it was simmed with.
   const h2 = view.ctx.h2, back = el('button', 'rr-crumb hr-back', h2.dataset.base ||= h2.textContent);
-  back.type = 'button'; back.title = 'Back to all healers';
+  back.type = 'button'; back.title = 'Back to all specs';
   back.addEventListener('click', view.ctx.close);
   const sep = () => el('span', 'rr-crumbsep', '›'), race = el('span', null, view.crumb || view.race);
   race.style.color = view.crumb ? 'var(--color-fg-muted)' : view.faction === 'Alliance' ? 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--hr-horde) 80%, #fff)';
@@ -647,7 +647,7 @@ function drawHealBreakdown(p, view, data, fitH) {
     b.type = 'button'; b.setAttribute('aria-pressed', String(tab === v));
     if (view.team && v === 'abilities') {
       b.setAttribute('aria-disabled', 'true'); b.classList.add('lx-off');
-      b.title = 'Only from the one-healer runs: team runs save each healer’s total healing, not each spell’s. Switch to 10-Man, 1 healer, to see it.';
+      b.title = 'Only from the one-healer runs: team runs save each spec’s total healing, not each spell’s. Switch to 10-Man, 1 healer, to see it.';
     } else b.addEventListener('click', () => setP({ specTab: v }));
     tabs.append(b);
   }

@@ -959,7 +959,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
-    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2>
+    <div class="hr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="hr-tools">
         <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All encounters</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
         <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button><button type="button" data-v="all">All</button></div>
@@ -986,7 +986,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   </div>
 
   <section class="hr-card" id="h-matrix" data-label="Race Table">
-    <div class="hr-cardhead"><h2>Race Table</h2></div>
     <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceCells"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-racenote"></p>
   </section>
@@ -996,16 +995,15 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <div class="hr-notes">
       <div><b>Sim</b><ul>
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix.</li>
-        <li>Gear: Wowhead's Phase 1 best-in-slot for each healer, from Wowhead's healer guides, with its raid talents.</li>
+        <li>Gear: Wowhead's Phase 1 best-in-slot for each spec, from Wowhead's healer guides, with its raid talents.</li>
         <li>Every raid buff, elixirs, food, mana oil and a mana potion.</li>
-        <li>Each healer follows the sim's healing priority list for its role (raid or tanks). Holy Priest has no tank list of its own, so on the tanks it uses Discipline Priest's, keeping its Holy talents and gear.</li>
+        <li>Each spec follows the sim's healing priority list for its role (raid or tanks). The sim has only one Priest tank list, written for Discipline, so Holy Priest uses it on the tanks, keeping its Holy talents and gear.</li>
         <li>40 runs per result, on the same seeds.</li>
       </ul></div>
       <div><b>Raid Composition</b><ul>
         <li>10 players: 2 tanks, 3 melee, the rest ranged.</li>
         <li>20 players: 2 tanks, 6 melee, the rest ranged.</li>
-        <li>Normal health, so players can die. The fight is lost when every healer or both tanks die.</li>
-        <li>A Paladin outside the healers keeps Judgement of Wisdom on the boss.</li>
+        <li>The fight is lost when every healer or both tanks die.</li>
       </ul></div>
       <div><b>Encounters</b><ul>
         <li><b>Tank damage only:</b> both tanks hit every 2 seconds.</li>
@@ -1016,19 +1014,19 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       </ul></div>
       <div><b>Healer Teams</b><ul>
         <li>Every mix of 2, 3 or 4 healers was simmed, doubles included (two Druids and a Paladin, say).</li>
-        <li>A healer's bar is its average across every team it was in.</li>
-        <li>Tank damage only: everyone heals the tanks. Raid-wide rot and Raid hits: everyone heals the raid.</li>
-        <li>Tank, rot and raid hits: one healer takes the tanks (a Paladin if the team has one, else a Shaman, Discipline Priest, Holy Priest, then Druid). The others heal the raid and help a tank below half health.</li>
+        <li>A spec's bar is its average across every team it was in.</li>
+        <li><b>Tank damage only:</b> every healer heals the tanks.</li>
+        <li><b>Raid-wide rot</b> and <b>Raid hits:</b> every healer heals the raid.</li>
+        <li><b>Tank, rot and raid hits:</b> one healer takes the tanks (a Paladin if the team has one, else a Shaman, Discipline Priest, Holy Priest, then Druid). The others heal the raid and help a tank below half health.</li>
       </ul></div>
       <div><b>Racials</b><ul>
-        <li>Each healer was simmed alone as each of its races, and once with no racials (a Human's base stats, no racial traits) to compare against.</li>
+        <li>Each healing spec was simmed in a solo scenario as each of its available races, and once with no racial bonuses to compare against.</li>
         <li>The race boxes use Heavy and Extreme damage only. Below that there is too little to heal for race to matter.</li>
         <li>Racial abilities are used on cooldown (Eureka! saved for Prayer of Healing).</li>
       </ul></div>
       <div><b>Not measured</b><ul>
         <li>Haste: the sim moves in 0.05 second steps, so a 2% haste bonus mostly rounds away. Skyborne's and Troll's haste racials show no gain for that reason.</li>
         <li>Read Leyline and Cannibalize.</li>
-        <li>Emergency heals.</li>
       </ul></div>
     </div>
   </section>
@@ -1067,7 +1065,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   </section>
 
   <section class="rr-card lx-bestcard lx-wide" id="t-best">
-    <div class="rr-cardhead"><h2>Top Race for Each Tank</h2>
+    <div class="rr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="rr-tools"><div class="rr-seg lx-measure" data-p="bestMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div><div class="rr-seg lx-btargets" data-p="bestTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
     </div>
     <div class="rr-specs lx-cards" data-source="tankBest"></div>
@@ -3241,7 +3239,7 @@ const ENC = [
   { id: 'tank', label: 'Tank damage only', short: 'Tank', about: 'Both tanks hit every 2 seconds. Nobody else takes damage.' },
   { id: 'rot', label: 'Raid-wide rot', short: 'Rot', about: 'Light tank damage, and the whole raid loses health steadily.' },
   { id: 'hits', label: 'Raid hits', short: 'Hits', about: 'Light tank damage, and a big raid-wide hit every 20 seconds.' },
-  { id: 'mixed', label: 'Tank, rot and raid hits', short: 'Mixed', about: 'Half the damage on the main tank, the rest as raid rot and hits. In a team, one healer takes the tanks (Paladin first, then Shaman, Priest, Druid).' },
+  { id: 'mixed', label: 'Tank, rot and raid hits', short: 'Mixed', about: 'Half the damage on the main tank, the rest as raid rot and hits. In a team, one spec takes the tanks (Paladin first, then Shaman, Priest, Druid).' },
 ];
 const LEVEL = { 1: 'Light', 2: 'Normal', 3: 'Heavy', 4: 'Extreme' };
 const SHOW = {
@@ -3348,7 +3346,7 @@ function drawRaidBox(sec, f, solo, team) {
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
-  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : `Each bar averages every team of ${n} healers that includes that healer`}. No racials. ${m.about}` : 'No runs for this choice yet.';
+  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : `Each bar averages every team of ${n} healers that includes that spec`}. No racials. ${m.about}${n > 1 && key !== 'deaths' ? ' Deaths: raid members lost per fight in those teams.' : ''}` : 'No runs for this choice yet.';
   // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
   for (const b of sec.querySelectorAll('.lx-dmg button')) {
     const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };
@@ -3379,7 +3377,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const items = groups.flatMap((g) => g.items);
-  const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) + (n > 1 ? ' (teams)' : '') : '');
+  const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) : '');   // in a team: the team's deaths, said in the note
   const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''))]));
   const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : d.name)));
   probe.style('font-weight', 600);
@@ -3496,7 +3494,7 @@ function drawRaceTable(scope, f) {
     if (ic.src) { td0.classList.add('lx-raceface'); td0.prepend(ic); }
     td0.dataset.fa = any.faction; td0.dataset.race = race; td0.tabIndex = 0; td0.setAttribute('role', 'button');
     td0.classList.toggle('picked', race === colRace);
-    td0.title = race === colRace ? 'Put the healers back in class order' : `Order the healers by ${race}’s results, best first`;
+    td0.title = race === colRace ? 'Put the specs back in class order' : `Order the specs by ${race}’s results, best first`;
     tr.append(td0);
     for (const c of cols) {
       const r = scope.find((x) => x.race === race && x.cls === c);
@@ -3514,7 +3512,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each healer’s best race. Click a healer to sort, or a race to reorder the healers. Gaps under 0.5% are noise.`;
+  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Gaps under 0.5% are noise.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme
@@ -3558,7 +3556,7 @@ function drawHealer(p, cells) {
   const who = el('span', null, name); who.style.color = healerColor(name);
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', who);
   const list = raceGains(cells, cls, f, p.faction);
-  $('.lx-gainabout').textContent = 'Healing each race adds over the same healer with no racials (Human base stats), stat differences included.';
+  $('.lx-gainabout').textContent = 'Healing each race adds over the same spec with no racials (Human base stats), stat differences included.';
   // the bars
   const box = $('.lx-gains');
   box.replaceChildren();
@@ -3771,7 +3769,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   // The card's title becomes a breadcrumb, as on the DPS and Tanks tabs: "Healing Per Second" goes back to all healers,
   // the healer's name opens the healer menu (to switch to another healer's breakdown), then the race it was simmed with.
   const h2 = view.ctx.h2, back = el('button', 'rr-crumb hr-back', h2.dataset.base ||= h2.textContent);
-  back.type = 'button'; back.title = 'Back to all healers';
+  back.type = 'button'; back.title = 'Back to all specs';
   back.addEventListener('click', view.ctx.close);
   const sep = () => el('span', 'rr-crumbsep', '›'), race = el('span', null, view.crumb || view.race);
   race.style.color = view.crumb ? 'var(--color-fg-muted)' : view.faction === 'Alliance' ? 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--hr-horde) 80%, #fff)';
@@ -3787,7 +3785,7 @@ function drawHealBreakdown(p, view, data, fitH) {
     b.type = 'button'; b.setAttribute('aria-pressed', String(tab === v));
     if (view.team && v === 'abilities') {
       b.setAttribute('aria-disabled', 'true'); b.classList.add('lx-off');
-      b.title = 'Only from the one-healer runs: team runs save each healer’s total healing, not each spell’s. Switch to 10-Man, 1 healer, to see it.';
+      b.title = 'Only from the one-healer runs: team runs save each spec’s total healing, not each spell’s. Switch to 10-Man, 1 healer, to see it.';
     } else b.addEventListener('click', () => setP({ specTab: v }));
     tabs.append(b);
   }

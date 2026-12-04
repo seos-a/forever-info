@@ -824,7 +824,7 @@
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
-    <div class="hr-cardhead"><h2>Best Race for Each Healer</h2>
+    <div class="hr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="hr-tools">
         <div class="hr-seg lx-renc" role="group" aria-label="Encounter"><button type="button" data-v="all">All encounters</button><button type="button" data-v="tank">Tank</button><button type="button" data-v="rot">Rot</button><button type="button" data-v="hits">Hits</button><button type="button" data-v="mixed">Mixed</button></div>
         <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button><button type="button" data-v="all">All</button></div>
@@ -851,7 +851,6 @@
   </div>
 
   <section class="hr-card" id="h-matrix" data-label="Race Table">
-    <div class="hr-cardhead"><h2>Race Table</h2></div>
     <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceCells"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-racenote"></p>
   </section>
@@ -861,16 +860,15 @@
     <div class="hr-notes">
       <div><b>Sim</b><ul>
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix.</li>
-        <li>Gear: Wowhead's Phase 1 best-in-slot for each healer, from Wowhead's healer guides, with its raid talents.</li>
+        <li>Gear: Wowhead's Phase 1 best-in-slot for each spec, from Wowhead's healer guides, with its raid talents.</li>
         <li>Every raid buff, elixirs, food, mana oil and a mana potion.</li>
-        <li>Each healer follows the sim's healing priority list for its role (raid or tanks). Holy Priest has no tank list of its own, so on the tanks it uses Discipline Priest's, keeping its Holy talents and gear.</li>
+        <li>Each spec follows the sim's healing priority list for its role (raid or tanks). The sim has only one Priest tank list, written for Discipline, so Holy Priest uses it on the tanks, keeping its Holy talents and gear.</li>
         <li>40 runs per result, on the same seeds.</li>
       </ul></div>
       <div><b>Raid Composition</b><ul>
         <li>10 players: 2 tanks, 3 melee, the rest ranged.</li>
         <li>20 players: 2 tanks, 6 melee, the rest ranged.</li>
-        <li>Normal health, so players can die. The fight is lost when every healer or both tanks die.</li>
-        <li>A Paladin outside the healers keeps Judgement of Wisdom on the boss.</li>
+        <li>The fight is lost when every healer or both tanks die.</li>
       </ul></div>
       <div><b>Encounters</b><ul>
         <li><b>Tank damage only:</b> both tanks hit every 2 seconds.</li>
@@ -881,19 +879,19 @@
       </ul></div>
       <div><b>Healer Teams</b><ul>
         <li>Every mix of 2, 3 or 4 healers was simmed, doubles included (two Druids and a Paladin, say).</li>
-        <li>A healer's bar is its average across every team it was in.</li>
-        <li>Tank damage only: everyone heals the tanks. Raid-wide rot and Raid hits: everyone heals the raid.</li>
-        <li>Tank, rot and raid hits: one healer takes the tanks (a Paladin if the team has one, else a Shaman, Discipline Priest, Holy Priest, then Druid). The others heal the raid and help a tank below half health.</li>
+        <li>A spec's bar is its average across every team it was in.</li>
+        <li><b>Tank damage only:</b> every healer heals the tanks.</li>
+        <li><b>Raid-wide rot</b> and <b>Raid hits:</b> every healer heals the raid.</li>
+        <li><b>Tank, rot and raid hits:</b> one healer takes the tanks (a Paladin if the team has one, else a Shaman, Discipline Priest, Holy Priest, then Druid). The others heal the raid and help a tank below half health.</li>
       </ul></div>
       <div><b>Racials</b><ul>
-        <li>Each healer was simmed alone as each of its races, and once with no racials (a Human's base stats, no racial traits) to compare against.</li>
+        <li>Each healing spec was simmed in a solo scenario as each of its available races, and once with no racial bonuses to compare against.</li>
         <li>The race boxes use Heavy and Extreme damage only. Below that there is too little to heal for race to matter.</li>
         <li>Racial abilities are used on cooldown (Eureka! saved for Prayer of Healing).</li>
       </ul></div>
       <div><b>Not measured</b><ul>
         <li>Haste: the sim moves in 0.05 second steps, so a 2% haste bonus mostly rounds away. Skyborne's and Troll's haste racials show no gain for that reason.</li>
         <li>Read Leyline and Cannibalize.</li>
-        <li>Emergency heals.</li>
       </ul></div>
     </div>
   </section>
@@ -932,7 +930,7 @@
   </section>
 
   <section class="rr-card lx-bestcard lx-wide" id="t-best">
-    <div class="rr-cardhead"><h2>Top Race for Each Tank</h2>
+    <div class="rr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="rr-tools"><div class="rr-seg lx-measure" data-p="bestMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div><div class="rr-seg lx-btargets" data-p="bestTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
     </div>
     <div class="rr-specs lx-cards" data-source="tankBest"></div>
