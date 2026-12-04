@@ -79,9 +79,9 @@ const FIGHT = { all: 'all fight lengths', 60: '1 minute fights', 120: '2 minute 
 const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde races' };
 const CLASS_ORDER = ['holy', 'disc', 'paladin', 'druid', 'shaman'];
 const healersFor = (role) => CLASS_ORDER.map((c) => healerOf(c, role));   // the race table's columns
-// WoW class colours; Priest uses the page's text colour so it reads on a light theme too.
-const HEALER_COLOR = { 'Holy Paladin': '#F48CBA', 'Restoration Druid': '#FF7C0A', 'Restoration Shaman': '#0070DD' };   // Priests (Holy, Discipline) in the text colour
-const healerColor = (h) => (HEALER_COLOR[h] ? `color-mix(in srgb, ${HEALER_COLOR[h]} 85%, var(--color-fg))` : 'var(--color-fg)');
+// WoW class colours; Priest in pure class white (unmixed, so it isn't tinted by the page's cream text colour).
+const HEALER_COLOR = { 'Holy Priest': '#FFFFFF', 'Discipline Priest': '#FFFFFF', 'Holy Paladin': '#F48CBA', 'Restoration Druid': '#FF7C0A', 'Restoration Shaman': '#0070DD' };
+const healerColor = (h) => (HEALER_COLOR[h] === '#FFFFFF' ? '#FFFFFF' : HEALER_COLOR[h] ? `color-mix(in srgb, ${HEALER_COLOR[h]} 85%, var(--color-fg))` : 'var(--color-fg)');
 const healerSpan = (h) => { const e = el('span', null, h); e.style.color = healerColor(h); return e; };
 const SHORT = { 'Holy Priest': 'Holy', 'Discipline Priest': 'Disc', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
 const specIcon = (spec) => {
@@ -151,9 +151,9 @@ document.addEventListener('keydown', (e) => {
   }
 });
 // items: [value, label, colour, spec icon]
-function titlePicker(text, color, items, current, pick, title) {
+function titlePicker(text, color, items, current, pick) {   // no tooltip: the gold arrow says it opens a menu
   const b = el('button', 'hr-pick', text);
-  b.type = 'button'; b.title = title; b.style.color = color || 'inherit';
+  b.type = 'button'; b.style.color = color || 'inherit';
   b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
   b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -170,7 +170,9 @@ function titlePicker(text, color, items, current, pick, title) {
       list.append(m);
     }
     head.append(list);
-    list.style.left = Math.max(0, b.getBoundingClientRect().left - head.getBoundingClientRect().left) + 'px';
+    // under the name itself, not under the whole head (on a phone the switches wrap below the title)
+    const bb = b.getBoundingClientRect(), hb = head.getBoundingClientRect();
+    list.style.left = Math.max(0, bb.left - hb.left) + 'px'; list.style.top = bb.bottom - hb.top + 'px';
     b.setAttribute('aria-expanded', 'true'); tMenu = { el: list, btn: b };
     (list.querySelector('[aria-checked="true"]') || list.firstChild).focus({ preventScroll: true });
   });
@@ -206,9 +208,10 @@ function drawRaidBox(sec, f, solo, team) {
   // The title names the raid size and the measure, each opening a menu of the others (measures: those that fit one healer or a team).
   h2.dataset.base = `${size}-Man Raid – ${m.title}`;
   const shows = Object.entries(SHOW).filter(([, o]) => !(n === 1 && o.team) && !(n > 1 && o.solo)).map(([k, o]) => [k, o.title]);
-  h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v }), 'Choose the raid size'), ' – ',
-    titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v }), 'Choose what the bars show'));
-  note.textContent = groups.length ? `${n === 1 ? 'One healer alone' : `Each bar averages every team of ${n} healers that includes that spec`}. No racials. ${m.about}${n > 1 && key !== 'deaths' ? ' Deaths: raid members lost per fight in those teams.' : ''}` : 'No runs for this choice yet.';
+  h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v })), ' – ',
+    titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v })));
+  // how teams are averaged and that racials are left out: About the Data (Healer Teams)
+  note.textContent = groups.length ? `${m.about}${n > 1 && key !== 'deaths' ? ' Deaths: raid members lost per fight in those teams.' : ''}` : 'No runs for this choice yet.';
   // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
   for (const b of sec.querySelectorAll('.lx-dmg button')) {
     const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };
@@ -232,7 +235,7 @@ function drawRaidBox(sec, f, solo, team) {
 function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   box.replaceChildren();
   if (!groups.length) return;
-  const bh = 19, gap = 5, ggap = 16, iz = 17,   // taller bars (owner, 2026-12-03)
+  const bh = 20, gap = 5, ggap = 16, iz = 17,   // taller bars (owner, 2026-12-03)
   W = Math.max(280, box.clientWidth), narrow = W < 560, head = narrow ? 18 : 0;
   const gH = (g) => head + g.items.length * (bh + gap) - gap;
   const H = groups.reduce((a, g) => a + gH(g) + gap + ggap, 0) + 18 - ggap;
@@ -275,7 +278,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
   row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   row.append('text').attr('class', 'lab').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
-  row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name)).attr('fill-opacity', 0.85);
+  row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name));
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
   val.append('tspan').text(lab);
   val.append('tspan').style('fill', 'var(--ui-chart-status-critical)').text((d) => (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''));
@@ -453,7 +456,7 @@ function drawHealer(p, cells) {
     g.append('rect').attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).attr('rx', 3).attr('fill', 'none').attr('stroke-width', 1.5)
       .attr('stroke', (d) => (d.faction === 'Horde' ? 'var(--hr-horde)' : 'var(--hr-alliance)'));
     g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => facColor(d.faction)).text((d) => d.race);
-    g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone).attr('fill-opacity', 0.85);
+    g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone);
     const val = g.append('text').attr('class', 'val').attr('x', (d) => x(Math.max(0, d.gain)) + 6).attr('y', bh / 2 + 4);
     val.append('tspan').text((d) => sign(d.gain, 2) + '%');
     val.append('tspan').style('fill', 'var(--color-fg-muted)').text(savedText);

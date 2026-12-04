@@ -122,7 +122,7 @@
   .cz-row .nm img { width: 18px; height: 18px; border-radius: 3px; flex: none; }
   .cz-row .nm b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
   .cz-row .bar { display: flex; align-items: center; gap: 7px; height: 100%; min-width: 0; font-size: 10px; }   /* the share, arrow and count after the bar (10px, as the Sims bars' values) */
-  .cz-row .bar > i { flex: none; height: 100%; border-radius: 3px; min-width: 2px; }
+  .cz-row .bar > i { flex: none; height: 100%; min-width: 2px; }
   .cz-row .p { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }   /* bold white, unlike the Sims bars' values: here the share leads its arrow and count */
   .cz-row .c { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
   .cz-row .top { display: inline-flex; align-items: center; gap: 6px; color: var(--color-fg-muted); }
@@ -148,7 +148,7 @@
   .cz-balgrid i { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--ui-chart-grid); }
   .cz-balgrid i.mid { background: color-mix(in srgb, var(--color-fg) 30%, transparent); }
   .cz-balmid { position: absolute; top: 8px; bottom: 8px; left: 50%; width: 1px; margin-left: -.5px; background: #fff5; z-index: 2; pointer-events: none; }
-  .cz-balbar { position: relative; z-index: 1; display: flex; height: 22px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px #0006; }
+  .cz-balbar { position: relative; z-index: 1; display: flex; height: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px #0006; }
   .cz-balbar i { height: 100%; transition: width .25s; }
   .cz-balbar i.seg { box-shadow: inset -1px 0 #0009; }   /* one class's share of the picked faction */
   /* each class's share under its slice, white as the bars' own shares; hidden (fitSegs) where the slice is too narrow for it */
@@ -207,7 +207,7 @@
   .cz td.top { font-weight: 600; }
   .cz td.best { box-shadow: inset 3px 0 0 var(--gold); }
   .cz td.tot { color: var(--color-fg-muted); }
-  .cz td.r { text-align: left; position: sticky; left: 0; z-index: 2; background: var(--color-panel); cursor: pointer; width: 1%; font-size: .92em; padding-right: calc(var(--ui-pad-sm) * var(--mz, 1) + 1.2em); }   /* the race names a size under the numbers, with room after the longest, as on the Sims page */
+  .cz td.r { color: #fff; text-align: left; position: sticky; left: 0; z-index: 2; background: var(--color-panel); cursor: pointer; width: 1%; font-size: .92em; padding-right: calc(var(--ui-pad-sm) * var(--mz, 1) + 1.2em); }   /* the race names a size under the numbers, with room after the longest, as on the Sims page */
   .cz td.r:hover { text-decoration: underline; }
   .cz td.r.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
   .cz td.r.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
@@ -533,7 +533,7 @@ function rank(el, items, sum, share, forceMax) {
   el.innerHTML = '<div class="cz-grid">' + ticks.map((t, i) => `<i style="left:${x(t)}"></i><span style="left:${x(t)}${i % every ? ';visibility:hidden' : ''}">${t}%</span>`).join('') + '</div>'
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
-      return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm">${d.img}<b style="color:${d.nameColor || 'var(--color-fg)'}">${d.name}</b></span>`
+      return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm">${d.img}<b style="color:${d.nameColor || '#fff'}">${d.name}</b></span>`
         + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span>`
         + (d.top ? `<span class="top">${d.top.img}<span>${d.top.name}</span></span>` : '') + `</span></${tag}>`;
     }).join('') + '<div class="cz-axis"></div>';

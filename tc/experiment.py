@@ -192,7 +192,7 @@ SKIN = """
 /* chart text in Tahoma, Verdana's narrower sister (Verdana's width crowds the axis ticks) */
 .rr svg text,.hr svg text,.cz svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .rr svg text.lab,.hr svg text.lab{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:11px;font-weight:400;paint-order:stroke;stroke:#000;stroke-width:1.5px;stroke-linejoin:round}   /* names as the main site's class labels: Verdana, outlined in black (the charts measure their labels with this same class) */
-.rr svg text.val,.hr svg text.val{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:10px;font-weight:400;fill:#d8d4c8;stroke:none;font-variant-numeric:tabular-nums}   /* the value after a bar: 10px regular Verdana, soft light grey (the Census page's shares stay bold, leading an arrow and count), no outline (measured with this class too) */
+.rr svg text.val,.hr svg text.val{font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;font-size:10px;font-weight:600;fill:#fff;stroke:none;font-variant-numeric:tabular-nums}   /* the value after a bar: 10px bold Verdana, white, as the Census page's shares (the Census page's shares stay bold, leading an arrow and count), no outline (measured with this class too) */
 .rr button:focus-visible,.rr select:focus-visible,.rr input:focus-visible,.hr button:focus-visible,.hr select:focus-visible,.hr input:focus-visible,.cz button:focus-visible{outline-color:var(--gold-hi)}
 /* scrollbars inside the boxes (tables, lists, menus) as the game's (its quest log's): a pure black channel in a dark
    brown-grey metal frame, a small flat taupe thumb with rounded corners, and rounded grey metal end buttons, each with a
@@ -233,6 +233,20 @@ SKIN = """
 #dash-root .cz-crumbs,#dash-root .cz-crumbs .cz-crumb,#dash-root .cz-crumbs .cz-pick{font-weight:700}
 .rr-pick,.hr-pick{gap:.3em}
 .rr-pick::after,.hr-pick::after{content:"";flex:none;border:4px solid transparent;border-top:5px solid #ffd100;border-bottom:0;position:relative;top:1px;filter:drop-shadow(0 1px 0 #000)}
+/* race names in pure white, as the Census page's (those coloured by faction keep it): the race x spec table, the
+   Race Standings legend and the Racial Bonus chart */
+.lx-matrix td.lx-raceface,.lx-legend button{color:#fff}
+.lx-gains svg text.lab{fill:#fff}
+/* phones, alike on Sims (DPS, Healing, Tanks) and Census: a box's switches span the box, two to a row, each half its
+   width (a lone one too); a switch with many or long choices (measures, damage levels, encounters) takes the whole
+   width. Their buttons share that width, taller and in a larger type so they're easy to tap. */
+@media (max-width:600px){
+.rr-card .rr-tools,.hr-card .hr-tools,.cz-gsegs{flex:1 1 100%;width:100%;margin-left:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
+.rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
+.hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
+.rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
+.cz-topr .cz-seg button{flex:none;padding:6px 10px}}
 """
 
 # The game greys a scroll arrow once there is nothing more to scroll that way. Chrome doesn't mark those buttons
@@ -370,6 +384,10 @@ def build(head_extra=''):
 <!-- Wowhead's tooltips on the Character setup's item, enchant and buff links (left as the page draws them) -->
 <script>const whTooltips = {{colorLinks: false, iconizeLinks: false, renameLinks: false}};</script>
 <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
+<!-- On a phone or tablet Wowhead shows a link's tooltip on the first tap and opens it on a second (a long press brings up
+     the phone's own link menu), but only for links already on the page when its script loads. The setup and casts
+     views are drawn later, so hand it each new link (it skips one it already has; on a computer it does nothing). -->
+<script>new MutationObserver(() => {{ clearTimeout(window.whTouchT); window.whTouchT = setTimeout(() => {{ const t = window.WH && WH.Tooltips; if (t && t.attachTouchTooltips) t.attachTouchTooltips(document.body); }}, 150); }}).observe(document.documentElement, {{ childList: true, subtree: true }});</script>
 <script>window.__PARAMS = {json.dumps(dict(PARAMS, **top_spec_params(data)))}; window.__DATA = {blob};</script>
 <script>{RUNTIME}</script>
 {head_extra}</head>

@@ -217,7 +217,8 @@
   .su-stat.su-hasbd:hover { background: #ffffff08; }
   .su-tip .su-tipnote { max-width: 240px; white-space: normal; margin-top: 4px; color: var(--color-fg-muted); }
   .su-opts { display: grid; max-width: 320px; }   /* settings rows as the stats' rows */
-  .su-opts b { color: var(--color-fg); font-weight: 500; }
+  .su-opts b { color: var(--color-fg); font-weight: 500; white-space: normal; overflow-wrap: anywhere; min-width: 0; }   /* a long value (the raid, the role) wraps onto more lines instead of running off a phone screen */
+  .su-opts .su-stat span { flex: none; }
   /* Settings sit to the right of the stats (a column of their own), wrapping below them on narrow screens. */
   .su-pair { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md) var(--ui-gap-lg); align-items: start; }
   .su-pair > div { min-width: 0; }
@@ -245,7 +246,7 @@
   .tl-name img { width: 20px; height: 20px; border-radius: 3px; background: #000; }
   .tl-amt { display: flex; align-items: center; gap: 8px; min-width: 160px; }
   .tl-amt span { width: 46px; text-align: right; color: var(--color-fg-muted); }
-  .tl-amt i { display: block; height: 10px; border-radius: 2px; background: #c9b37e; }
+  .tl-amt i { display: block; height: 10px; background: #c9b37e; }
   .tl-tablewrap { overflow-x: auto; }
   .tl-scroll { margin-top: calc(6px - var(--ui-gap-md)); overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: #0000002e; }
   .tl-scroll svg { display: block; }
@@ -879,7 +880,8 @@
       </ul></div>
       <div><b>Healer Teams</b><ul>
         <li>Every mix of 2, 3 or 4 healers was simmed, doubles included (two Druids and a Paladin, say).</li>
-        <li>A spec's bar is its average across every team it was in.</li>
+        <li>A spec's bar is its average across every team it was in. 1 healer (10-man) is that healer alone.</li>
+        <li>The raid boxes use no racials.</li>
         <li><b>Tank damage only:</b> every healer heals the tanks.</li>
         <li><b>Raid-wide rot</b> and <b>Raid hits:</b> every healer heals the raid.</li>
         <li><b>Tank, rot and raid hits:</b> one healer takes the tanks (a Paladin if the team has one, else a Shaman, Discipline Priest, Holy Priest, then Druid). The others heal the raid and help a tank below half health.</li>
@@ -1303,7 +1305,7 @@ const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde race
 // WoW class colours; Priest uses the page's text colour so it reads on a light theme too.
 const CLASS_OF = { 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warrior': 'warrior', 'Fury Warrior': 'warrior', 'Elemental Shaman': 'shaman', 'Enhancement Shaman': 'shaman', 'Beast Mastery Hunter': 'hunter', 'Marksmanship Hunter': 'hunter', 'Survival Hunter': 'hunter', 'Arcane Mage': 'mage', 'Fire Mage': 'mage', 'Frost Mage': 'mage', 'Retribution Paladin': 'paladin', 'Assassination Rogue': 'rogue', 'Combat Rogue': 'rogue', 'Subtlety Rogue': 'rogue', 'Shadow Priest': 'priest', 'Smite Priest': 'priest', 'Affliction Warlock': 'warlock', 'Demonology Warlock': 'warlock', 'Destruction Warlock': 'warlock' };
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
-const specColor = (s) => { const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
+const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
 const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assassin', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
@@ -1394,7 +1396,7 @@ function openMenu(btn, param, current, opts) {
 const specPicker = (spec, param) => {
   const b = el('button', 'rr-pick', spec);
   b.type = 'button'; b.style.color = specColor(spec);
-  b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'Choose a spec';
+  b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
   b.addEventListener('click', (e) => { e.stopPropagation(); if (menu && menu.btn === b) closeMenu(); else openMenu(b, param, spec); });
   return b;
 };
@@ -1752,7 +1754,7 @@ function drawGains(p, rows) {
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
   const grid = plot.append('g').attr('class', 'grid');
   const pg = plot.selectAll('g.row').data(list).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
-  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0])).attr('fill-opacity', 0.9);
+  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0]));
   const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', (r) => (r.gain < 0 ? 'end' : 'start')).text((r) => sign(r.gain, 2) + '%');
   const hits = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', 'transparent'); // what the pointer finds over a bar
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
@@ -2141,7 +2143,7 @@ function drawTimeline(p, item, minH) {
     const tickLabels = grid.filter((t) => isMajor(t) && (t !== 0 || !preLabel || x(0) - x(start) >= 110));
     svg.append('g').selectAll('text').data(tickLabels).join('text').attr('x', x).attr('y', 12).attr('text-anchor', 'middle').text((t) => (t < 0 ? `−${-t}s` : mmss(t)));
     if (preLabel) svg.append('text').attr('x', (x(start) + x(0)) / 2).attr('y', 12).attr('text-anchor', 'middle').text('Pre-pull');
-    for (const [i, a, b] of wins) rows.append('rect').attr('x', x(a)).attr('y', i * rowH + 3).attr('width', Math.max(1, x(b) - x(a))).attr('height', rowH - 6).attr('rx', 3).attr('fill', '#c9b37e').attr('fill-opacity', 0.16);
+    for (const [i, a, b] of wins) rows.append('rect').attr('x', x(a)).attr('y', i * rowH + 3).attr('width', Math.max(1, x(b) - x(a))).attr('height', rowH - 6).attr('fill', '#c9b37e').attr('fill-opacity', 0.16);
     for (const [i, t, ct, dmg, out, ticks] of tl) {
       if (ct) rows.append('rect').attr('x', x(t)).attr('y', i * rowH + 7).attr('width', ct * pps).attr('height', rowH - 14).attr('fill', '#7fdcff').attr('fill-opacity', 0.55);
       rows.append('image').attr('href', tlIcon(names[i])).attr('x', x(t) - 7).attr('y', i * rowH + 4).attr('width', 14).attr('height', 14)
@@ -2326,9 +2328,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   if (+p.specTargets > 1 && $('.lx-targets')) $('.lx-specnote').append(' Some sims’ AoE was added by hand.');
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
-  // Rows are 18 px bars with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
+  // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
-  let bh = 18, gap = 4;
+  let bh = 20, gap = 4;
   const minH = Math.max(CMP_MIN_H(), cmpUserH);
   if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.
@@ -2354,7 +2356,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color);
   const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -2856,7 +2858,7 @@ const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde race
 // WoW class colours; Priest uses the page's text colour so it reads on a light theme too.
 const CLASS_OF = { 'Protection Warrior': 'warrior', 'Protection Paladin': 'paladin', 'Feral Bear': 'druid', 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warrior': 'warrior', 'Fury Warrior': 'warrior', 'Elemental Shaman': 'shaman', 'Enhancement Shaman': 'shaman', 'Beast Mastery Hunter': 'hunter', 'Marksmanship Hunter': 'hunter', 'Survival Hunter': 'hunter', 'Arcane Mage': 'mage', 'Fire Mage': 'mage', 'Frost Mage': 'mage', 'Retribution Paladin': 'paladin', 'Assassination Rogue': 'rogue', 'Combat Rogue': 'rogue', 'Subtlety Rogue': 'rogue', 'Shadow Priest': 'priest', 'Smite Priest': 'priest', 'Affliction Warlock': 'warlock', 'Demonology Warlock': 'warlock', 'Destruction Warlock': 'warlock' };
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
-const specColor = (s) => { const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
+const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
 const SHORT = { 'Protection Warrior': 'Prot Warrior', 'Protection Paladin': 'Prot Paladin', 'Feral Bear': 'Bear', 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assassin', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
@@ -2960,7 +2962,7 @@ function openMenu(btn, param, current, opts) {
 const specPicker = (spec, param) => {
   const b = el('button', 'rr-pick', spec);
   b.type = 'button'; b.style.color = specColor(spec);
-  b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'Choose a spec';
+  b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
   b.addEventListener('click', (e) => { e.stopPropagation(); if (menu && menu.btn === b) closeMenu(); else openMenu(b, param, spec); });
   return b;
 };
@@ -3297,7 +3299,7 @@ function drawGains(p, rows) {
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
   const grid = plot.append('g').attr('class', 'grid');
   const pg = plot.selectAll('g.row').data(list).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
-  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0])).attr('fill-opacity', 0.9);
+  const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0]));
   const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', (r) => (r.gain < 0 ? 'end' : 'start')).text((r) => sign(r.gain, 2) + '%');
   const hits = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', 'transparent'); // what the pointer finds over a bar
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
@@ -3686,7 +3688,7 @@ function drawTimeline(p, item, minH) {
     const tickLabels = grid.filter((t) => isMajor(t) && (t !== 0 || !preLabel || x(0) - x(start) >= 110));
     svg.append('g').selectAll('text').data(tickLabels).join('text').attr('x', x).attr('y', 12).attr('text-anchor', 'middle').text((t) => (t < 0 ? `−${-t}s` : mmss(t)));
     if (preLabel) svg.append('text').attr('x', (x(start) + x(0)) / 2).attr('y', 12).attr('text-anchor', 'middle').text('Pre-pull');
-    for (const [i, a, b] of wins) rows.append('rect').attr('x', x(a)).attr('y', i * rowH + 3).attr('width', Math.max(1, x(b) - x(a))).attr('height', rowH - 6).attr('rx', 3).attr('fill', '#c9b37e').attr('fill-opacity', 0.16);
+    for (const [i, a, b] of wins) rows.append('rect').attr('x', x(a)).attr('y', i * rowH + 3).attr('width', Math.max(1, x(b) - x(a))).attr('height', rowH - 6).attr('fill', '#c9b37e').attr('fill-opacity', 0.16);
     for (const [i, t, ct, dmg, out, ticks] of tl) {
       if (ct) rows.append('rect').attr('x', x(t)).attr('y', i * rowH + 7).attr('width', ct * pps).attr('height', rowH - 14).attr('fill', '#7fdcff').attr('fill-opacity', 0.55);
       rows.append('image').attr('href', tlIcon(names[i])).attr('x', x(t) - 7).attr('y', i * rowH + 4).attr('width', 14).attr('height', 14)
@@ -3872,9 +3874,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   if (!items.length) return;
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
-  // Rows are 18 px bars with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
+  // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
-  let bh = 18, gap = 4;
+  let bh = 20, gap = 4;
   const minH = Math.max(CMP_MIN_H(), cmpUserH);
   if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.
@@ -3900,7 +3902,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[TANK_ICON[d.icon] || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
-  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.85);
+  g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color);
   const ex = (d) => x(hi(d)) + ig;
   g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(val);
   g.append('image').attr('href', (d) => rrIcons()[d.best] || null).attr('x', (d) => ex(d) + d.vw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
