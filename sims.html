@@ -1205,6 +1205,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .cz-row{height:25px}.cz-row .bar>i{height:21px}
 .cz-row .nm .ic{flex:none;width:21px;height:21px;overflow:hidden;display:block;margin-left:2px}
 .cz-row .nm .ic img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;transform:scale(1.15)}
+@media (max-width:600px){.cz-row{height:22px}.cz-row .bar>i{height:18px}.cz-row .nm .ic{width:18px;height:18px}}   /* phones: a little shorter, so the Races box's last row shows (owner, 2026-12-04) */
 .cz-row .nm .ic img.mirror{transform:scale(-1.15,1.15)}
 .cz-row .nm .ic:has(> img.race){border-radius:2px;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
 .cz-row .nm .ic:has(> img.race.Horde){box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}   /* the tables' portraits had their own rounder corners */
@@ -2888,7 +2889,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
   // DPS: taller rows on a phone only (owner, 2026-12-04), so its framed spec icons are larger and less busy; desktop keeps 20 px
-  let bh = narrowChart(Math.max(280, box.clientWidth)) ? 24 : 20, gap = bh > 20 ? 6 : 4;
+  // (24 px was a little too tall, 22 px since the same day)
+  let bh = narrowChart(Math.max(280, box.clientWidth)) ? 22 : 20, gap = bh > 20 ? 5 : 4;
   const minH = Math.max(CMP_MIN_H(), cmpUserH);
   if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.

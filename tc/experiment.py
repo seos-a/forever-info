@@ -170,6 +170,7 @@ SKIN = """
 .cz-row{height:25px}.cz-row .bar>i{height:21px}
 .cz-row .nm .ic{flex:none;width:21px;height:21px;overflow:hidden;display:block;margin-left:2px}
 .cz-row .nm .ic img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;transform:scale(1.15)}
+@media (max-width:600px){.cz-row{height:22px}.cz-row .bar>i{height:18px}.cz-row .nm .ic{width:18px;height:18px}}   /* phones: a little shorter, so the Races box's last row shows (owner, 2026-12-04) */
 .cz-row .nm .ic img.mirror{transform:scale(-1.15,1.15)}
 .cz-row .nm .ic:has(> img.race){border-radius:2px;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
 .cz-row .nm .ic:has(> img.race.Horde){box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}   /* the tables' portraits had their own rounder corners */
