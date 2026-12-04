@@ -619,7 +619,7 @@
   @media (max-width: 700px) { .lx-wide .rr-specs, .lx-wide .hr-specs { flex-wrap: wrap; } .lx-wide .rr-spec, .lx-wide .hr-spec { flex-basis: 100%; } }
   /* Best Race for Each Healer: each card as wide as its longest name needs (--card-w), the row centred (owner, 2026-12-03:
      no empty space inside the cards) */
-  @media (min-width: 701px) { #h-best .hr-spec { flex: 0 0 var(--card-w, 11rem); padding: 8px 12px; column-gap: .7rem; } #h-best .hr-spec .pic { width: 2.6rem; height: 2.6rem; } }
+  @media (min-width: 701px) { #h-best .hr-spec { flex: 0 0 var(--card-w, 11rem); min-height: 0; padding: 6px 10px; column-gap: .6rem; } #h-best .hr-spec .pic { width: 2.2rem; height: 2.2rem; } #h-best .hr-spec .pic .hr-ricon { width: 1.3rem; height: 1.3rem; right: -6px; bottom: -6px; } }
   /* the Top Race cards: as wide as their longest name needs, beside the icon (--card-w, measured as they're drawn) */
   .rr-specs .rr-spec, .hr-specs .hr-spec { flex-basis: var(--card-w, 11rem); }
   /* phones: slimmer boxes, and the Top Race cards two to a row */
@@ -861,7 +861,7 @@
     <div class="hr-notes">
       <div><b>Sim</b><ul>
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix.</li>
-        <li>Gear: Wowhead's Phase 1 best-in-slot, with its raid talents.</li>
+        <li>Gear: Wowhead's Phase 1 best-in-slot for each healer, from Wowhead's healer guides, with its raid talents.</li>
         <li>Every raid buff, elixirs, food, mana oil and a mana potion.</li>
         <li>Each healer follows the sim's healing priority list for its role (raid or tanks). Holy Priest has no tank list of its own, so on the tanks it uses Discipline Priest's, keeping its Holy talents and gear.</li>
         <li>40 runs per result, on the same seeds.</li>

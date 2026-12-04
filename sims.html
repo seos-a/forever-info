@@ -754,7 +754,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 700px) { .lx-wide .rr-specs, .lx-wide .hr-specs { flex-wrap: wrap; } .lx-wide .rr-spec, .lx-wide .hr-spec { flex-basis: 100%; } }
   /* Best Race for Each Healer: each card as wide as its longest name needs (--card-w), the row centred (owner, 2026-12-03:
      no empty space inside the cards) */
-  @media (min-width: 701px) { #h-best .hr-spec { flex: 0 0 var(--card-w, 11rem); padding: 8px 12px; column-gap: .7rem; } #h-best .hr-spec .pic { width: 2.6rem; height: 2.6rem; } }
+  @media (min-width: 701px) { #h-best .hr-spec { flex: 0 0 var(--card-w, 11rem); min-height: 0; padding: 6px 10px; column-gap: .6rem; } #h-best .hr-spec .pic { width: 2.2rem; height: 2.2rem; } #h-best .hr-spec .pic .hr-ricon { width: 1.3rem; height: 1.3rem; right: -6px; bottom: -6px; } }
   /* the Top Race cards: as wide as their longest name needs, beside the icon (--card-w, measured as they're drawn) */
   .rr-specs .rr-spec, .hr-specs .hr-spec { flex-basis: var(--card-w, 11rem); }
   /* phones: slimmer boxes, and the Top Race cards two to a row */
@@ -996,7 +996,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <div class="hr-notes">
       <div><b>Sim</b><ul>
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix.</li>
-        <li>Gear: Wowhead's Phase 1 best-in-slot, with its raid talents.</li>
+        <li>Gear: Wowhead's Phase 1 best-in-slot for each healer, from Wowhead's healer guides, with its raid talents.</li>
         <li>Every raid buff, elixirs, food, mana oil and a mana potion.</li>
         <li>Each healer follows the sim's healing priority list for its role (raid or tanks). Holy Priest has no tank list of its own, so on the tanks it uses Discipline Priest's, keeping its Holy talents and gear.</li>
         <li>40 runs per result, on the same seeds.</li>
@@ -3361,7 +3361,7 @@ function drawRaidBox(sec, f, solo, team) {
   if (vr) {
     const role = vr.enc === 'tank' ? 'tank' : 'raid', e = ENC.find((x) => x.id === vr.enc);
     const opts = [['Role', role === 'tank' ? 'Tank healer, both tanks' : 'Raid healer, tanks included'], ['Encounter', e.label], ['Raid', `${size} players: 2 tanks, ${size === 10 ? 3 : 6} melee, ${n === 1 ? `${size === 10 ? 4 : 11} ranged, this healer alone` : `the rest ranged, teams of ${n} healers`}`],
-      ['Incoming damage', `${num(vr.dps)} per second (${LEVEL[level]})`], ['Raid health', 'Normal (deaths count)'], ['Racials', 'None (a Human’s base stats)'], ['Judgement of Wisdom', 'Kept up by a Paladin outside the healers']];
+      ['Incoming damage', `${num(vr.dps)} per second (${LEVEL[level]})`]];
     const ctx = { box: chart, note, h2, close: () => setP({ [size + 'View']: '' }) };
     drawHealBreakdown({ specTab: P().specTab, role, specFight: String(fight) }, { cls: vr.cls, label: HEALER_NAME[vr.cls], race: 'No racials', crumb: `${e.label} · ${LEVEL[level]} · ${fight / 60} min`, options: opts, ctx, team: n > 1 },
       [{ cls: vr.cls, race: 'No racials', fight, spells: vr.spells }], note.offsetHeight + chart.offsetHeight);
@@ -3380,14 +3380,17 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const items = groups.flatMap((g) => g.items);
   const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) + (n > 1 ? ' (teams)' : '') : '');
-  const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), mr = Math.max(...items.map((d) => textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : '')))) + 14;
+  const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''))]));
   const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : d.name)));
   probe.style('font-weight', 600);
   const gl = narrow ? 0 : Math.max(...groups.map((g) => textW(g.label))) + 18;
   probe.remove();
   const ml = gl + iz + 6 + nameW + 10;
-  // the longest bar reaches the right edge (less its label), no round-number gap after it
-  const x = d3.scaleLinear([0, Math.max(1, line || 0, ...items.map((d) => d.value ?? 0))], [ml, W - mr]), nt = narrow ? 3 : 5;
+  // As the DPS tab's: the scale ends on a labelled gridline (the longest bar inside it), as far right as every bar's
+  // label still fits after its bar; the top bars' labels may run past the last gridline.
+  const nt = narrow ? 3 : 5, top = Math.max(1, line || 0, ...items.map((d) => d.value ?? 0)), D = d3.scaleLinear().domain([0, top]).nice(nt).domain()[1];
+  const R = Math.max(ml + 40, Math.min(W - 8, ...items.filter((d) => d.value > 0).map((d) => ml + ((W - 10 - labW.get(d) - ml) * D) / d.value)));
+  const x = d3.scaleLinear([0, D], [ml, R]);
   svg.append('g').selectAll('line').data(x.ticks(nt)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 2).attr('text-anchor', 'middle').text((t) => m.fmt(t));
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
@@ -3718,7 +3721,8 @@ function drawHealSetup(p, view, minH) {
     return row;
   }));
   const bonus = suJson(s.setBonuses);
-  section('Gear', gear, ...(s.set ? [el('div', 'su-note', `${s.set}, from Wowhead's healer guides.`)] : []), ...bonus.map((b) => el('div', 'su-note', 'Set bonus: ' + b)));
+  // the gear's source is in About the Data; active set bonuses in the game's green
+  section('Gear', gear, ...bonus.map((b) => Object.assign(el('div', 'su-note su-setbonus', 'Set bonus: ' + b), { style: 'color: #1eff00' })));
   // The character sheet at the race shown, fully buffed; hover a stat for where it comes from.
   const sheet = suJson(s.stats)[view.race] || suJson(s.stats)['No racials'];
   const tip = el('div', 'hr-tip su-tip'); tip.hidden = true;
@@ -3763,10 +3767,7 @@ function drawHealSetup(p, view, minH) {
 function drawHealBreakdown(p, view, data, fitH) {
   const box = view.ctx.box, [school, c] = HEAL_SCHOOL[view.cls] || ['Holy', '#ffe680'];
   box.replaceChildren();
-  const bar = el('div', 'hr-bdbar'), open = el('button', 'hr-reset', 'Open in the boxes below');
-  open.type = 'button'; open.style.marginLeft = 'auto';
-  open.textContent = 'Its races below';
-  open.addEventListener('click', () => pickHealer(view.cls));
+  const bar = el('div', 'hr-bdbar');
   // The card's title becomes a breadcrumb, as on the DPS and Tanks tabs: "Healing Per Second" goes back to all healers,
   // the healer's name opens the healer menu (to switch to another healer's breakdown), then the race it was simmed with.
   const h2 = view.ctx.h2, back = el('button', 'rr-crumb hr-back', h2.dataset.base ||= h2.textContent);
@@ -3790,7 +3791,8 @@ function drawHealBreakdown(p, view, data, fitH) {
     } else b.addEventListener('click', () => setP({ specTab: v }));
     tabs.append(b);
   }
-  bar.append(open, tabs);
+  tabs.style.marginLeft = 'auto';
+  bar.append(tabs);
   const legend = el('div', 'hr-bdlegend');
   box.append(bar, legend);
   if (tab === 'setup') { legend.remove(); drawHealSetup(p, view, fitH - bar.offsetHeight); return; }
