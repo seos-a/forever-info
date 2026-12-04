@@ -835,8 +835,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* titles and open arrows 1px higher: their ink otherwise sits 1px below the buttons' box centre and reads low */
   .rr-cardhead h2, .hr-cardhead h2 { position: relative; top: -1px; }
   .rr-card:not(.collapsed) .rr-fold::before, .hr-card:not(.collapsed) .hr-fold::before { transform: translateY(-3px) rotate(45deg); }
-  /* two folded boxes in a row (Sim Results by Build, About the Data): closer together, a small gap rather than the full one */
-  .rr-card.collapsed + .rr-card.collapsed, .hr-card.collapsed + .hr-card.collapsed { margin-top: calc(var(--ui-gap-sm) - var(--ui-gap-lg)); }
+  /* two folded boxes in a row (Sim Results by Build, About the Data): closer together on a phone, a small gap rather than the full
+     one; desktop keeps the full gap (owner, 2026-12-04) */
+  @media (max-width: 600px) { .rr-card.collapsed + .rr-card.collapsed, .hr-card.collapsed + .hr-card.collapsed { margin-top: calc(var(--ui-gap-sm) - var(--ui-gap-lg)); } }
   /* the Census page's sizes: names and numbers 12 px, the Top Race cards' names a step up */
   .rr-chart .lab, .hr-chart .lab { font-size: 12px; }
   .rr .lx-matrix, .hr .lx-matrix, .rr table, .hr table { font-size: 12px; }
