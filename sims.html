@@ -995,12 +995,12 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <div class="hr-notes">
       <div><b>Sim</b><ul>
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix.</li>
-        <li>Gear: Wowhead's Phase 1 best-in-slot for each spec, from Wowhead's healer guides, with its raid talents.</li>
-        <li>Every raid buff, elixirs, food, mana oil and a mana potion.</li>
-        <li>Each spec follows the sim's healing priority list for its role (raid or tanks). The sim has only one Priest tank list, written for Discipline, so Holy Priest uses it on the tanks, keeping its Holy talents and gear.</li>
+        <li>Each spec casts by the sim's spell priorities for its role (raid or tanks).</li>
         <li>40 runs per result, on the same seeds.</li>
       </ul></div>
-      <div><b>Raid Composition</b><ul>
+      <div><b>Setup</b><ul>
+        <li>Gear: Wowhead's Phase 1 best-in-slot for each spec, from Wowhead's healer guides, with its raid talents.</li>
+        <li>Buffs: All raid buffs, elixirs, food, mana oil and a mana potion used.</li>
         <li>10 players: 2 tanks, 3 melee, the rest ranged.</li>
         <li>20 players: 2 tanks, 6 melee, the rest ranged.</li>
         <li>The fight is lost when every healer or both tanks die.</li>
@@ -1027,6 +1027,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       <div><b>Not measured</b><ul>
         <li>Haste: the sim moves in 0.05 second steps, so a 2% haste bonus mostly rounds away. Skyborne's and Troll's haste racials show no gain for that reason.</li>
         <li>Read Leyline and Cannibalize.</li>
+        <li>A Holy Priest tank rotation: on the tanks, Holy Priest casts like a Discipline Priest (the sim has no Holy one).</li>
       </ul></div>
     </div>
   </section>
@@ -1295,7 +1296,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     }
     let svg = t.ownerSVGElement;
     while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement;   // the outer drawing (a bar can sit in a nested svg)
-    if (!svg || !/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
+    if (!svg) return;
+    // a hit area marked data-hl (the Healing tab's encounter names) lights only its own label (data-hl-label)
+    const only = t.getAttribute && t.getAttribute('data-hl');
+    if (only) { svg.querySelectorAll(`[data-hl-label="${only}"]`).forEach((x) => light(x, 'lx-htxt')); return; }
+    if (!/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
     const r = t.getBoundingClientRect(), s = (svg.getBoundingClientRect().height ? svg : svg.parentElement).getBoundingClientRect();
     if (!r.height || (s.height && r.height > s.height * 0.6)) return;   // a chart-wide hit area (the line charts' guide), not a bar
     // a see-through hit area (a row's whole width) isn't lit itself: the drawn bars, labels and icons on its line are
@@ -3398,8 +3403,9 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   for (const g of groups) {
     const gh = gH(g), top = y + head;
     if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--color-border-line)');
-    const t = svg.append('text').attr('class', 'lab').style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
-    svg.append('rect').attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
+    // hovering the encounter's name lights that name only (data-hl: the page's hover highlight), not the bars beside it
+    const t = svg.append('text').attr('class', 'lab').attr('data-hl-label', g.id).style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
+    svg.append('rect').attr('data-hl', g.id).attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
       .on('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', g.label), el('div', 'about', g.about)); place(ev); }).on('mouseleave', () => { tip.hidden = true; });
     g.items.forEach((d, i) => flat.push({ ...d, enc: g, y: top + i * (bh + gap) }));
     y += gh + gap + ggap;
@@ -3512,7 +3518,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Gaps under 0.5% are noise.`;
+  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Differences under 0.5% are too small to trust.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme

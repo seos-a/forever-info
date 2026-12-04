@@ -260,8 +260,9 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   for (const g of groups) {
     const gh = gH(g), top = y + head;
     if (y > 2) svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y - ggap / 2 - gap / 2).attr('y2', y - ggap / 2 - gap / 2).attr('stroke', 'var(--color-border-line)');
-    const t = svg.append('text').attr('class', 'lab').style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
-    svg.append('rect').attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
+    // hovering the encounter's name lights that name only (data-hl: the page's hover highlight), not the bars beside it
+    const t = svg.append('text').attr('class', 'lab').attr('data-hl-label', g.id).style('font-weight', 600).attr('x', 0).attr('y', narrow ? y + 11 : y + gh / 2 + 4).text(g.label);
+    svg.append('rect').attr('data-hl', g.id).attr('x', 0).attr('y', y - gap / 2).attr('width', narrow ? W : gl).attr('height', (narrow ? head : gh) + gap).attr('fill', 'transparent')
       .on('mousemove', (ev) => { tip.replaceChildren(el('div', 'h', g.label), el('div', 'about', g.about)); place(ev); }).on('mouseleave', () => { tip.hidden = true; });
     g.items.forEach((d, i) => flat.push({ ...d, enc: g, y: top + i * (bh + gap) }));
     y += gh + gap + ggap;
@@ -374,7 +375,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Gaps under 0.5% are noise.`;
+  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Differences under 0.5% are too small to trust.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme

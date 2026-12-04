@@ -266,7 +266,11 @@ HOVER_JS = """<script>(() => {
     }
     let svg = t.ownerSVGElement;
     while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement;   // the outer drawing (a bar can sit in a nested svg)
-    if (!svg || !/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
+    if (!svg) return;
+    // a hit area marked data-hl (the Healing tab's encounter names) lights only its own label (data-hl-label)
+    const only = t.getAttribute && t.getAttribute('data-hl');
+    if (only) { svg.querySelectorAll(`[data-hl-label="${only}"]`).forEach((x) => light(x, 'lx-htxt')); return; }
+    if (!/^(rect|path|circle|polygon|line)$/.test(t.tagName) || !handled(t)) return;
     const r = t.getBoundingClientRect(), s = (svg.getBoundingClientRect().height ? svg : svg.parentElement).getBoundingClientRect();
     if (!r.height || (s.height && r.height > s.height * 0.6)) return;   // a chart-wide hit area (the line charts' guide), not a bar
     // a see-through hit area (a row's whole width) isn't lit itself: the drawn bars, labels and icons on its line are
