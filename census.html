@@ -1202,6 +1202,13 @@ draw();
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec:hover,.hr-spec:hover{background:#ffffff0f;border-color:#8a6a2a}.rr-legend button:hover,.hr-legend button:hover{background:#ffffff14;border-color:#ffffff30}.cz-fac button:hover{filter:brightness(1.3)}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
+/* the spec cards' icons framed as the home page's class picker (.pk .pi): a black edge, a thin coloured ring, then black
+   again, corners only slightly rounded; the ring silver for the spec icon, the faction's colour for the race portrait
+   (its outer black ring also parts it from the spec icon under it) */
+.rr-spec .pic .rr-sicon,.hr-spec .pic .hr-sicon{box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
+.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon{box-sizing:border-box;border:1px solid #000;border-radius:2px;outline:0;box-shadow:0 0 0 1px var(--rr-alliance,var(--hr-alliance)),0 0 0 2px #000}
+.rr-spec .pic .rr-ricon[data-fa2="Horde"],.hr-spec .pic .hr-ricon[data-fa2="Horde"]{box-shadow:0 0 0 1px var(--rr-horde,var(--hr-horde)),0 0 0 2px #000}
+.rr-spec .pic .rr-ricon[data-fa2="Tie"],.hr-spec .pic .hr-ricon[data-fa2="Tie"]{box-shadow:0 0 0 1px var(--color-border-line),0 0 0 2px #000}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
