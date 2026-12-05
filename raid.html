@@ -161,7 +161,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-rh:first-child { margin-top: 0; }
   /* the side column in the game's look: gold headings outlined in black (no rules), the total as a character-sheet line */
-  .rc-side .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 12px 0 5px; font-size: 11px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .rc-side .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 8px 0 3px; font-size: 11px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
   .rc-tot { font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; white-space: nowrap; }
   .rc-tot span { color: #fff; }
   .rc-tot b { font-variant-numeric: tabular-nums; }
@@ -169,13 +169,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-tot .pm { font: 700 11px/1 Arial, Helvetica, sans-serif; color: inherit; }
   .rc-chg { margin-top: 2px; font-size: 10.5px; font-weight: 700; } .rc-chg.up { color: #1eff00; } .rc-chg.dn { color: #ff6b5e; }
   .rc-chg span { color: var(--color-fg-muted); font-weight: 400; }
-  .rc-abrow { display: flex; gap: 5px; }
-  .rc-ab { display: inline-block; width: 26px; height: 26px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; cursor: default; flex: none; }
+  .rc-abrow { display: flex; gap: 4px; }
+  .rc-ab { display: inline-block; width: 22px; height: 22px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; cursor: default; flex: none; }
   .rc-ab img { width: 100%; height: 100%; display: block; border-radius: 2px; }
-  .rc-ab.sm { width: 18px; height: 18px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
+  .rc-ab.sm { width: 16px; height: 16px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
   .rc-ab:hover { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffd100, 0 0 0 3px #000; }
-  .rc-abn { margin-top: 5px; font-size: 10px; color: var(--color-fg-muted); }
-  .rc-bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+  .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
+  .rc-bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; }
   .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
   .rc-brow .ci { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; }
   .rc-brow .cn { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -196,7 +196,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
-  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 24px; min-height: 24px; max-height: 36px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
+  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 24px; min-height: 24px; max-height: 30px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
   .rc-row:hover .br { filter: brightness(1.12); }
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; box-sizing: border-box; }
   .rc-row .lb img { width: 20px; height: 20px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
@@ -212,7 +212,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
   .rc-foot { margin: 8px 0 0 !important; text-align: left; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time */
-  #rcResBody { margin-top: 10px; }   /* room under the title row, for cropping a screenshot of the results */
+  #rcResBody { margin-top: 8px; }   /* room under the title row, for cropping a screenshot of the results */
   .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
   /* while a sim runs: the game's log-in dialogs (Connecting, Retrieving raid information, Logging in to the raid, then the
      fights), drawn the plain way the early-2000s web did: a black box with a thin gold double rule, small Verdana, a
