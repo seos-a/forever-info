@@ -1,6 +1,46 @@
 {
  "updates": [
   {
+   "date": "2026-12-05",
+   "version": "1.60.1",
+   "build": "71309",
+   "source": "client",
+   "client": [
+    "1.60.1.71139",
+    "1.60.1.71309"
+   ],
+   "classes": {
+    "druid": [
+     [
+      "other",
+      "Genesis",
+      "spell_arcane_arcane03",
+      "Balance talent",
+      "Now also affects Hurricane.†",
+      ""
+     ],
+     [
+      "other",
+      "Starlight Wrath",
+      "spell_nature_abolishmagic",
+      "Balance talent",
+      "Now also affects Starfire.†",
+      ""
+     ]
+    ],
+    "priest": [
+     [
+      "other",
+      "Shadow Focus",
+      "spell_shadow_burningspirit",
+      "Shadow talent",
+      "Now also affects Mana Burn.†",
+      ""
+     ]
+    ]
+   }
+  },
+  {
    "date": "2026-11-26",
    "version": "1.60.1",
    "build": "71091",
