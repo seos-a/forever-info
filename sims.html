@@ -1222,11 +1222,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:10px}   /* 10px: the longest spec's "Racial Bonus" title (Enhancement Shaman) and its switches share one line in a half-width box */
-.rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-matrix,.hr .lx-matrix{font-size:12px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 /* phones: the race / spec tables a step smaller (iPhones have no Tahoma, so they show the wider Verdana), with tighter
    cells, so more specs fit the screen and the numbers sit under the note's size */
-@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:9.5px}
+@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:11px}   /* a step up from 9.5px (owner, 2026-12-04: the table scrolls on a phone anyway) */
 .rr .lx-matrix td,.hr .lx-matrix td{padding:3px 5px}.rr .lx-matrix th button,.hr .lx-matrix th button{padding:3px 5px}}   /* the portraits are 1.5em, so they shrink too */
 /* phones: the Sim Results by Build table the same (its long headers, "Gain over no racials", may wrap), and the filters
    above the tables a step smaller */
@@ -3075,7 +3075,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
+  $('.lx-dethead').replaceChildren('Sim Results by Build – ', specName(p.detailSpec));
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
@@ -3446,7 +3446,9 @@ function drawRaidBox(sec, f, solo, team) {
     const role = vr.enc === 'tank' ? 'tank' : 'raid', e = ENC.find((x) => x.id === vr.enc);
     const opts = [['Role', role === 'tank' ? 'Tank healer, both tanks' : 'Raid healer, tanks included'], ['Encounter', e.label], ['Raid', `${size} players: 2 tanks, ${size === 10 ? 3 : 6} melee, ${n === 1 ? `${size === 10 ? 4 : 11} ranged, this healer alone` : `the rest ranged, teams of ${n} healers`}`],
       ['Incoming damage', `${num(vr.dps)} per second (${LEVEL[level]})`]];
-    const ctx = { box: chart, note, h2, close: () => setP({ [size + 'View']: '' }) };
+    // the healer's name in the breadcrumb opens a menu of the other healers in this encounter, as the DPS tab's spec menu
+    const others = CLASS_ORDER.filter((c) => pick.some((r) => r.cls === c && r.enc === vr.enc)).map((c) => [c, HEALER_NAME[c], healerColor(HEALER_NAME[c]), HEALER_NAME[c]]);
+    const ctx = { box: chart, note, h2, close: () => setP({ [size + 'View']: '' }), healers: others, pickHealer: (c) => setP({ [size + 'View']: c + ':' + vr.enc }) };
     drawHealBreakdown({ specTab: P().specTab, role, specFight: String(fight) }, { cls: vr.cls, label: HEALER_NAME[vr.cls], race: 'No racials', crumb: `${e.label} · ${LEVEL[level]} · ${fight / 60} min`, options: opts, ctx, team: n > 1 },
       [{ cls: vr.cls, race: 'No racials', fight, spells: vr.spells }], note.offsetHeight + chart.offsetHeight);
   }
@@ -3677,7 +3679,7 @@ function drawHealer(p, cells) {
     const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
     g.append('image').attr('href', (d) => rrIcons()[d.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
     window.lxFrame(g, 0, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
-    g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => facColor(d.faction)).text((d) => d.race);
+    g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).text((d) => d.race);   // white, as the DPS tab's (the frame shows the faction)
     g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone);
     const val = g.append('text').attr('class', 'val').attr('x', (d) => x(Math.max(0, d.gain)) + 6).attr('y', bh / 2 + 4);
     val.append('tspan').text((d) => sign(d.gain, 2) + '%');
@@ -3866,7 +3868,8 @@ function drawHealBreakdown(p, view, data, fitH) {
   back.addEventListener('click', view.ctx.close);
   const sep = () => el('span', 'rr-crumbsep', '›'), race = el('span', null, view.crumb || view.race);
   race.style.color = view.crumb ? 'var(--color-fg-muted)' : view.faction === 'Alliance' ? 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--hr-horde) 80%, #fff)';
-  const who = el('span', null, view.label); who.style.color = healerColor(view.label);
+  const who = view.ctx.healers && view.ctx.healers.length > 1 ? titlePicker(view.label, healerColor(view.label), view.ctx.healers, view.cls, view.ctx.pickHealer) : el('span', null, view.label);
+  who.style.color = healerColor(view.label);
   h2.replaceChildren(back, sep(), who, sep(), race);
   // Abilities (the healing meter) or the setup it was simmed with, as the DPS and Tanks tabs' breakdowns.
   const tabs = el('div', 'hr-seg');
@@ -5859,7 +5862,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
+  $('.lx-dethead').replaceChildren('Sim Results by Build – ', specName(p.detailSpec));
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
   // Top Race's target switch: threat and DPS only (only the first target attacks).

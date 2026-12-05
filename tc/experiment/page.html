@@ -2526,7 +2526,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
+  $('.lx-dethead').replaceChildren('Sim Results by Build – ', specName(p.detailSpec));
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
@@ -4077,7 +4077,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
+  $('.lx-dethead').replaceChildren('Sim Results by Build – ', specName(p.detailSpec));
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
   // Top Race's target switch: threat and DPS only (only the first target attacks).

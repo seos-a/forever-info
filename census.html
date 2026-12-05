@@ -115,6 +115,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   #czTotal .cz-count { margin-left: .4em; color: var(--color-fg); text-shadow: 0 1px 0 #000; }
   @media (max-width: 760px) { .cz-topr { margin-left: 0; } }
   @media (max-width: 600px) { .cz-topr { gap: 8px; padding: 0 8px; } #czTotal { font-size: 10px; } }
+  @media (max-width: 760px) { .cz-topr { padding-right: 2px; } }   /* the switch as close to the panel's right edge as to its top and bottom (owner, 2026-12-04: a gap showed there) */
   @media (min-width: 761px) { .cz-topr { background: none; border: 0; box-shadow: none; padding-right: 0; }   /* desktop: no panel around the count and switch, only a small one behind the count */
     #czTotal { background: var(--color-panel); border: 1px solid #000; box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000; border-radius: 2px; padding: 0 8px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; line-height: 1; } }   /* framed as the switch beside it, as tall */
   .cz-top > .cz-fac { background: var(--color-panel); border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 0 0 1px #b8913f66, 0 0 0 1px #3a2a10; padding: 6px; }   /* framed as the boxes below (experiment.SKIN), their left edges in line */
@@ -270,8 +271,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      slid past: a strip under the table for it to run in */
   @media (hover: none), (max-width: 760px) { .cz-scroll { padding-bottom: 8px; } }
   .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
-  @media (min-width: 900px) { .cz table { font-size: 12.5px; } #czTable, #czList { font-size: 10.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma); the race x class table's and the combinations list's numbers at 10.5px */
-  #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 11px; }   /* their race (and class) names at a whole 11px, as the Sims tables' (Tahoma looks soft and wide at in-between sizes) */
+  @media (min-width: 900px) { .cz table { font-size: 12.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma) */
+  #czTable, #czList { font-size: 12px; }   /* the race x class table's and the combinations list's numbers at 12px on every screen (10.5px on a desktop, 11px on a phone, until the owner asked for larger, 2026-12-04) */
+  #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 12px; }   /* their race (and class) names at a whole 12px, as the numbers (Tahoma looks soft and wide at in-between sizes) */
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
   .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: 3px calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
@@ -1235,11 +1237,11 @@ draw();
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:10px}   /* 10px: the longest spec's "Racial Bonus" title (Enhancement Shaman) and its switches share one line in a half-width box */
-.rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-matrix,.hr .lx-matrix{font-size:12px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 /* phones: the race / spec tables a step smaller (iPhones have no Tahoma, so they show the wider Verdana), with tighter
    cells, so more specs fit the screen and the numbers sit under the note's size */
-@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:9.5px}
+@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:11px}   /* a step up from 9.5px (owner, 2026-12-04: the table scrolls on a phone anyway) */
 .rr .lx-matrix td,.hr .lx-matrix td{padding:3px 5px}.rr .lx-matrix th button,.hr .lx-matrix th button{padding:3px 5px}}   /* the portraits are 1.5em, so they shrink too */
 /* phones: the Sim Results by Build table the same (its long headers, "Gain over no racials", may wrap), and the filters
    above the tables a step smaller */

@@ -225,7 +225,9 @@ function drawRaidBox(sec, f, solo, team) {
     const role = vr.enc === 'tank' ? 'tank' : 'raid', e = ENC.find((x) => x.id === vr.enc);
     const opts = [['Role', role === 'tank' ? 'Tank healer, both tanks' : 'Raid healer, tanks included'], ['Encounter', e.label], ['Raid', `${size} players: 2 tanks, ${size === 10 ? 3 : 6} melee, ${n === 1 ? `${size === 10 ? 4 : 11} ranged, this healer alone` : `the rest ranged, teams of ${n} healers`}`],
       ['Incoming damage', `${num(vr.dps)} per second (${LEVEL[level]})`]];
-    const ctx = { box: chart, note, h2, close: () => setP({ [size + 'View']: '' }) };
+    // the healer's name in the breadcrumb opens a menu of the other healers in this encounter, as the DPS tab's spec menu
+    const others = CLASS_ORDER.filter((c) => pick.some((r) => r.cls === c && r.enc === vr.enc)).map((c) => [c, HEALER_NAME[c], healerColor(HEALER_NAME[c]), HEALER_NAME[c]]);
+    const ctx = { box: chart, note, h2, close: () => setP({ [size + 'View']: '' }), healers: others, pickHealer: (c) => setP({ [size + 'View']: c + ':' + vr.enc }) };
     drawHealBreakdown({ specTab: P().specTab, role, specFight: String(fight) }, { cls: vr.cls, label: HEALER_NAME[vr.cls], race: 'No racials', crumb: `${e.label} · ${LEVEL[level]} · ${fight / 60} min`, options: opts, ctx, team: n > 1 },
       [{ cls: vr.cls, race: 'No racials', fight, spells: vr.spells }], note.offsetHeight + chart.offsetHeight);
   }
@@ -456,7 +458,7 @@ function drawHealer(p, cells) {
     const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
     g.append('image').attr('href', (d) => rrIcons()[d.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
     window.lxFrame(g, 0, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
-    g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => facColor(d.faction)).text((d) => d.race);
+    g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).text((d) => d.race);   // white, as the DPS tab's (the frame shows the faction)
     g.append('rect').attr('x', (d) => x(Math.min(0, d.gain))).attr('height', bh).attr('width', (d) => Math.max(1, Math.abs(x(d.gain) - x(0)))).style('fill', tone);
     const val = g.append('text').attr('class', 'val').attr('x', (d) => x(Math.max(0, d.gain)) + 6).attr('y', bh / 2 + 4);
     val.append('tspan').text((d) => sign(d.gain, 2) + '%');
@@ -645,7 +647,8 @@ function drawHealBreakdown(p, view, data, fitH) {
   back.addEventListener('click', view.ctx.close);
   const sep = () => el('span', 'rr-crumbsep', '›'), race = el('span', null, view.crumb || view.race);
   race.style.color = view.crumb ? 'var(--color-fg-muted)' : view.faction === 'Alliance' ? 'color-mix(in srgb, var(--hr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--hr-horde) 80%, #fff)';
-  const who = el('span', null, view.label); who.style.color = healerColor(view.label);
+  const who = view.ctx.healers && view.ctx.healers.length > 1 ? titlePicker(view.label, healerColor(view.label), view.ctx.healers, view.cls, view.ctx.pickHealer) : el('span', null, view.label);
+  who.style.color = healerColor(view.label);
   h2.replaceChildren(back, sep(), who, sep(), race);
   // Abilities (the healing meter) or the setup it was simmed with, as the DPS and Tanks tabs' breakdowns.
   const tabs = el('div', 'hr-seg');

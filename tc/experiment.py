@@ -184,11 +184,11 @@ SKIN = """
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:10px}   /* 10px: the longest spec's "Racial Bonus" title (Enhancement Shaman) and its switches share one line in a half-width box */
-.rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-matrix,.hr .lx-matrix{font-size:12px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 /* phones: the race / spec tables a step smaller (iPhones have no Tahoma, so they show the wider Verdana), with tighter
    cells, so more specs fit the screen and the numbers sit under the note's size */
-@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:9.5px}
+@media (max-width:600px){.rr .lx-matrix,.hr .lx-matrix{font-size:11px}   /* a step up from 9.5px (owner, 2026-12-04: the table scrolls on a phone anyway) */
 .rr .lx-matrix td,.hr .lx-matrix td{padding:3px 5px}.rr .lx-matrix th button,.hr .lx-matrix th button{padding:3px 5px}}   /* the portraits are 1.5em, so they shrink too */
 /* phones: the Sim Results by Build table the same (its long headers, "Gain over no racials", may wrap), and the filters
    above the tables a step smaller */
