@@ -116,12 +116,17 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-seg { display: inline-flex; overflow: hidden; }   /* the Census page's switch; experiment.SKIN (.rr-seg) colours it */
   .rc-seg button { border: 0; border-right: 1px solid #000; cursor: pointer; }
   .rc-seg button:last-child { border-right: 0; }
-  .rc input[type="search"] { font: inherit; font-size: 11px; padding: 2px 6px; width: 11.5rem; max-width: 100%; box-sizing: border-box; }
+  .rc input[type="search"] { -webkit-appearance: none; appearance: none; font: inherit; font-size: 11px; height: 20px; padding: 0 6px 0 21px; width: 12rem; max-width: 100%; box-sizing: border-box;
+    color: #fff; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000, inset 0 1px 4px #000;
+    background: #0b0b0d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5' fill='none' stroke='%23b8913f' stroke-width='1.8'/%3E%3Cpath d='M10 10l4 4' stroke='%23b8913f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 6px 50% / 11px no-repeat; }
+  .rc input[type="search"]::placeholder { color: #7d7a72; }
+  .rc input[type="search"]:focus { outline: none; box-shadow: 0 0 0 1px #ffd100, 0 0 0 2px #000, inset 0 1px 4px #000; }
+  .rc input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
   /* the board: eight groups of five, two rows of four (four rows of two on phones) */
   .rc-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }   /* compact, so a 1080p screen shows the board, the picker and most of Raid Coverage */
   @media (max-width: 700px) { .rc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; } }
-  .rc-gh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 0 0 2px 2px; }
+  .rc-gh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 0 0 2px; text-align: center; }
   .rc-slots { display: grid; gap: 2px; padding: 2px; border-radius: 2px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; }
   .rc-slot { position: relative; display: flex; align-items: center; gap: 5px; height: 23px; padding: 0 4px 0 2px; border-radius: 2px; min-width: 0; box-sizing: border-box;
     background: #0f0f11; box-shadow: inset 0 0 0 1px #ffffff0d; }
@@ -148,8 +153,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dps i.up, .rc-raiddps i.up { color: #1eff00; } .rc-dps i.dn, .rc-raiddps i.dn { color: #ff6b5e; }
   @media (max-width: 600px) { .rc-dps i { display: none; } }   /* phones: no room for a member's change */
   /* the sim's row under the spec picker: scenario, fight length, the best-picks option, the button and the raid's total */
-  .rc-simbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: 14px; }   /* in the title row, after the title */
-  @media (max-width: 1000px) { .rc-simbar { margin-left: 0; order: 3; width: 100%; } }
+  /* Raid Groups' title row in three: the title, the sim's controls centred, Copy Link / Reset All; wrapping on narrow screens */
+  .rc-head3 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .rc-head3 > .rc-tools { justify-self: end; }
+  .rc-simbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+  @media (max-width: 1100px) { .rc-head3 { display: flex; } .rc-simbar { order: 3; width: 100%; } }
   .rc-simbar .rc-seg button { font-size: 10px; line-height: 14px; padding: 1px 7px; }
   .rc-opt { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--color-fg); cursor: pointer; white-space: nowrap; }
   .rc-opt input { margin: 0; accent-color: #b8913f; cursor: pointer; }
@@ -158,11 +166,40 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-raiddps { font-size: 11px; color: var(--color-fg); text-shadow: 0 1px 0 #000; white-space: nowrap; }
   .rc-raiddps b { color: #ffd100; font-variant-numeric: tabular-nums; }
   .rc-raiddps .k { color: var(--color-fg-muted); font-size: 10px; }
-  .rc-simnote { margin: -2px 0 0 !important; font-size: 10px; line-height: 1.5; color: var(--color-fg-muted); }
-  .rc-simnote b { color: var(--color-fg); font-weight: 600; }
-  .rc-pk { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; cursor: default; border-bottom: 1px dotted color-mix(in srgb, var(--c) 55%, transparent); }   /* a spell in the picks: hover for its tooltip */
+  .rc-pk { color: #ffd100; font-weight: 700; text-shadow: 0 1px 0 #000; cursor: default; border-bottom: 1px dotted #ffd10088; }   /* a spell in the picks, in the site's yellow: hover for its tooltip */
+  /* the Sim Results box, under the groups once a sim runs: the total, the buffs used, what changed, every player */
+  .rc-close { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--color-fg-muted); font: 700 16px/1 Verdana, Tahoma, sans-serif; cursor: pointer; }
+  .rc-close:hover { color: #fff; background: #ffffff14; }
+  .rc-res .rc-sub b { color: var(--color-fg); font-weight: 600; }
+  .rc-res > .rc-cardhead { flex-wrap: nowrap; align-items: flex-start; }
+  .rc-res .rc-title { flex-wrap: wrap; column-gap: 8px; }
+  .rc-res .rc-title h2 { white-space: nowrap; }
+  .rc-res .rc-sub { white-space: normal; line-height: 24px; }
+  .rc-res > .rc-cardhead > .rc-tools { width: auto; margin-left: auto; flex: none; }   /* the × stays top right on phones too */
+  .rc-resgrid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 8px 24px; }
+  @media (max-width: 800px) { .rc-resgrid { grid-template-columns: minmax(0, 1fr); } }
+  .rc-total { font-size: 11px; color: var(--color-fg-muted); }
+  .rc-total b { display: block; font-size: 22px; line-height: 1.15; color: #ffd100; text-shadow: 0 1px 0 #000, 0 0 6px #000; font-variant-numeric: tabular-nums; }
+  .rc-total i { font-style: normal; font-weight: 700; } .rc-total i.up { color: #1eff00; } .rc-total i.dn { color: #ff6b5e; }
+  .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
+  .rc-rh:first-child { margin-top: 0; }
+  .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
+  .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
+  .rc-rtext div + div { margin-top: 2px; }
+  .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
+  .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
+  .rc-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1px 18px; }
+  .rc-pr { display: grid; grid-template-columns: 2ch 16px minmax(0, 1fr) 52px 3.2em; align-items: center; gap: 5px; min-height: 19px; font-size: 10.5px; position: relative; }
+  .rc-pr .rk { text-align: right; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .rc-pr img { width: 14px; height: 14px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }
+  .rc-pr .nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }
+  .rc-pr .nm span { color: var(--color-fg-muted); font-weight: 400; }
+  .rc-pr .v { text-align: right; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; }
+  .rc-pr .dl { text-align: right; font-size: 9.5px; font-variant-numeric: tabular-nums; } .rc-pr .dl.up { color: #1eff00; } .rc-pr .dl.dn { color: #ff6b5e; }
+  .rc-pr .bar { position: absolute; left: calc(2ch + 26px); right: 0; bottom: 1px; height: 2px; }
+  .rc-pr .bar > i { display: block; height: 100%; background: var(--c); opacity: .5; border-radius: 1px; }
+  .rc-res.stale #rcResBody { opacity: .5; }
   .rc-pc { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }   /* a class name in the picks */
-  .rc-raiddps.tipped { cursor: default; }
   .rc-btn:disabled { opacity: .7; cursor: progress; }
   .rc-x:hover { color: #ff8f84; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
@@ -186,6 +223,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-it:hover { background: #ffffff0f; }
   .rc-it .n { min-width: 1.8ch; text-align: right; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000; }
   .rc-it .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 600px) {   /* phones: the coverage lists in two columns, a long name on two lines */
+    #rcSum .rc-list, .rc-sec .rc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 6px; }
+    #rcSum .rc-cols, .rc-sec .rc-cols { column-width: auto; column-count: 2; column-gap: 6px; }
+    .rc-it { font-size: 10px; gap: 4px; padding: 1px 2px; }
+    .rc-it .t { white-space: normal; line-height: 1.15; } }
   .rc-it.sp .t { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
   .rc-it.zero { opacity: .4; }
   .rc-it.zero .n { color: var(--color-fg-muted); }
@@ -253,7 +295,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 
 <div class="rc" id="rc">
   <section class="rc-card" aria-label="Raid groups">
-      <div class="rc-cardhead"><div class="rc-title"><h2>Raid Groups</h2><span class="rc-sub" id="rcCount"></span></div>
+      <div class="rc-cardhead rc-head3"><div class="rc-title"><h2>Raid Groups</h2><span class="rc-sub" id="rcCount"></span></div>
       <div class="rc-simbar">
         <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk" title="One boss">Patchwerk</button><button type="button" data-v="cleave" title="The boss and one add">Cleave</button><button type="button" data-v="council" title="Three bosses">Council</button><button type="button" data-v="aoe" title="Five targets">AoE</button></div>
         <div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1m</button><button type="button" data-v="120">2m</button><button type="button" data-v="180">3m</button><button type="button" data-v="300">5m</button></div>
@@ -262,9 +304,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
         <span class="rc-raiddps" id="rcRaidDps" hidden></span>
       </div>
         <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
-      <p class="rc-simnote" id="rcSimNote" hidden></p>
       <div class="rc-board" id="rcBoard"></div>
       <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
+    </section>
+    <section class="rc-card rc-res" id="rcRes" hidden aria-label="Sim results" aria-live="polite">
+      <div class="rc-cardhead"><div class="rc-title"><h2>Sim Results</h2><span class="rc-sub" id="rcResSub"></span></div>
+        <div class="rc-tools"><button type="button" class="rc-close" id="rcResX" aria-label="Close the results">×</button></div></div>
+      <div id="rcResBody"></div>
     </section>
     <section class="rc-card" aria-label="What the raid brings">
       <div class="rc-cardhead"><h2>Raid Coverage</h2>
@@ -457,7 +503,6 @@ function rcSpellTip(i, grp) {
 }
 function rcTipEl(el) {
   if (el.id === "rcBestL") return rcBestTip();
-  if (el.id === "rcRaidDps") return rcSimOn() && rcSimPrev ? rcDiffTip() : null;
   if (el.dataset.i != null && el.dataset.si != null && rcSimOn() && rcSimRes.dps[+el.dataset.i] != null) {   // a simmed member: their DPS first
     const i = +el.dataset.i, b = rcBuilds && rcBuilds[rcSimSpec(+el.dataset.si)];
     return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}${rcDelta(i) ? ` <span class="${rcDelta(i) > 0 ? "ok" : "rm"}">(${rcDelta(i) > 0 ? "+" : ""}${rcFmt(rcDelta(i))} since the last sim)</span>` : ""}</div>${b ? `<div class="k">Build: ${esc(b.build)}</div>` : ""}`); }
@@ -489,7 +534,7 @@ function placeTipAt(x0, y0, below) {
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
-const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,#rcBestL,.rc-raiddps.tipped";
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,#rcBestL";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
@@ -552,20 +597,20 @@ const rcSlotCode = () => rcSlots.map(si => si < 0 ? "-" : RC_CODE[si]).join("");
 const rcSimOn = () => rcSimRes && rcSimRes.code === rcSlotCode();
 const rcSimSpec = si => { const s = RC_SPECS[si]; return si === RC_SPECS.length - 1 ? "Feral Druid" : s.name === "Feral (Bear)" ? "Feral Bear" : s.name + " " + s.cls; };
 const rcFmt = n => Math.round(n).toLocaleString("en-US");
+// changes are shown only between comparable sims: the same scenario, fight length and number of players
+const rcComparable = () => !!(rcSimOn() && rcSimPrev && rcSimPrev.scen === rcSimRes.scen && rcSimPrev.secs === rcSimRes.secs && rcSimPrev.n === rcSimRes.n);
 // a member's change since the last sim: the same spec in the same slot
-const rcDelta = i => { if (!rcSimOn() || !rcSimPrev || rcSimPrev.dps[i] == null || rcSimRes.dps[i] == null || rcSimPrev.code[i] !== rcSimRes.code[i]) return 0;
+const rcDelta = i => { if (!rcComparable() || rcSimPrev.dps[i] == null || rcSimRes.dps[i] == null || rcSimPrev.code[i] !== rcSimRes.code[i]) return 0;
   const d = rcSimRes.dps[i] - rcSimPrev.dps[i]; return Math.abs(d) >= 0.5 ? d : 0; };
 const rcDeltaTag = d => d ? `<i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))}</i>` : "";
 function rcSimFor(i) {
   if (!rcSimOn()) return "";
   const d = rcSimRes.dps[i]; return d == null ? `<span class="rc-dps off">–</span>` : `<span class="rc-dps">${rcFmt(d)}${rcDeltaTag(rcDelta(i))}</span>`; }
 function rcShowRaidDps() {
-  const on = rcSimOn(), el = $("rcRaidDps"), note = $("rcSimNote"), busy = $("rcSim").disabled;
+  const on = rcSimOn(), el = $("rcRaidDps"), busy = $("rcSim").disabled;
   el.hidden = !on;
-  el.classList.toggle("tipped", !!(on && rcSimPrev));   // hover: what changed since the last sim
-  if (on) { const r = rcSimRes, d = rcSimPrev ? r.raid - rcSimPrev.raid : 0;
-    el.innerHTML = `Raid DPS <b>${rcFmt(r.raid)}</b> <span class="k">± ${rcFmt(r.se * 1.96)}</span>${rcDeltaTag(Math.abs(d) >= 0.5 ? d : 0)}`; }
-  if (!busy) { note.hidden = !on; if (on) note.innerHTML = rcSimRes.note; }
+  if (on) el.innerHTML = `Raid DPS <b>${rcFmt(rcSimRes.raid)}</b>`;
+  if (!busy) rcRenderRes();
   // the best-picks option: only with something to pick, and up to 20 players
   const n = rcFilled().length, pals = rcSlots.filter(si => si >= 0 && RC_SPECS[si].k === "paladin").length, locks = rcSlots.filter(si => si >= 0 && RC_SPECS[si].k === "warlock").length;
   const why = n > 20 ? "Up to 20 players: a bigger raid has every Blessing and Curse anyway" : !(pals && pals < 3) && locks !== 1 ? "Nothing to pick: add a Paladin (1 or 2) or a single Warlock" : "";
@@ -593,24 +638,49 @@ function rcPicksHtml(a, ks) {   // ks: the classes with a simmed player (the onl
   by.forEach((cl, key) => out.push(`${key.split(",").map(rcPick).join(" + ")} on ${cl.map(rcClsName).join(", ")}`));
   return out;
 }
-// the raid total's tooltip once there's a sim before it: what changed between the two
-function rcDiffTip() {
+// what changed between the last sim and this one (comparable ones: the same fight and raid size)
+function rcDiff() {
   const a = rcSimPrev, b = rcSimRes, out = [], specName = si => { const s = RC_SPECS[si]; return `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`; };
-  if (a.scen !== b.scen || a.secs !== b.secs) out.push(`Fight: ${RC_SCEN[a.scen]}, ${a.secs / 60} min → ${RC_SCEN[b.scen]}, ${b.secs / 60} min`);
   if (a.best !== b.best) out.push(b.best ? "Optimize Buffs turned on" : "Optimize Buffs turned off");
   const tally = code => { const m = new Map(); [...code].forEach(ch => { const si = RC_CODE.indexOf(ch); if (si >= 0) m.set(si, (m.get(si) || 0) + 1); }); return m; };
   const ta = tally(a.code), tb = tally(b.code), add = [], rem = [];
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
-  if (add.length) out.push(`Added: ${add.map(specName).join(", ")}`);
-  if (rem.length) out.push(`Removed: ${rem.map(specName).join(", ")}`);
+  if (add.length || rem.length) out.push(`${rem.length ? `Out: ${rem.map(specName).join(", ")}` : ""}${add.length && rem.length ? "<br>" : ""}${add.length ? `In: ${add.map(specName).join(", ")}` : ""}`);
   if (!add.length && !rem.length && a.code !== b.code) out.push("Players moved between groups");
-  const pa = rcPicksHtml(a.assign, a.ks).join(" · "), pb = rcPicksHtml(b.assign, b.ks).join(" · ");
-  if (pa !== pb) out.push(`Buffs: ${pb || "none"}<div class="k">was ${pa || "none"}</div>`);
-  const d = b.raid - a.raid;
-  return `<div class="h">Since the last sim: <span class="${d >= 0 ? "ok" : "rm"}">${d >= 0 ? "+" : "−"}${rcFmt(Math.abs(d))} DPS</span></div>`
-    + (out.length ? out.map(x => `<div class="l2">${x}</div>`).join("") : `<div class="l2">Nothing changed: the same seeds give the same fights</div>`)
-    + `<div class="note k">Both sims use the same random fights, so the difference comes from the change.</div>`;
+  const ks = a.ks.filter(k => b.ks.includes(k)), pa = rcPicksHtml(a.assign, ks).join(" · "), pb = rcPicksHtml(b.assign, ks).join(" · ");   // only the classes in both: a class joining or leaving isn't a buff change
+  if (pa !== pb) out.push(`Buffs now: ${pb || "none"}<div class="k">were ${pa || "none"}</div>`);
+  return out;
 }
+// the Sim Results box: while a sim runs, its progress; then the raid's total (and change from a comparable last sim),
+// the buffs it used, what changed, and every simmed player, best first. Stays (faded) after the roster changes;
+// the × hides it until the next sim
+let rcResShut = false;
+function rcRenderRes(status, p) {
+  const box = $("rcRes"), body = $("rcResBody");
+  if (status != null) { box.hidden = false; box.classList.remove("stale"); $("rcResSub").textContent = "";
+    body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
+  if (!rcSimRes || rcResShut) { box.hidden = true; return; }
+  const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
+  box.hidden = false; box.classList.toggle("stale", !on);
+  $("rcResSub").innerHTML = `<b>${RC_SCEN[r.scen]}, ${r.secs / 60} min</b> · ${r.n} player${r.n > 1 ? "s" : ""} · 200 fights${r.best ? " after trying each buff pick" : ""} · ${(r.took / 1000).toFixed(0)} s`;
+  const top = Math.max(...Object.values(r.dps)), rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]);
+  const picks = rcPicksHtml(r.assign, r.ks), diff = cmp ? rcDiff() : [];
+  let h = `<div class="rc-resgrid"><div>`
+    + `<div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}</b>± ${rcFmt(r.se * 1.96)} (95%)${cmp && Math.abs(d) >= 0.5 ? ` · <i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))}</i> since the last sim` : ""}</div>`
+    + (!on ? `<div class="rc-rtext k" style="margin-top:6px">The raid has changed since this sim: Sim My Raid again for its numbers.</div>` : "")
+    + (rcSimPrev && !cmp ? `<div class="rc-rtext k" style="margin-top:6px">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
+    + `<div class="rc-rh">${r.best ? "Best Buffs Found" : "Paladin and Warlock Buffs"}</div><div class="rc-rtext">${picks.length ? picks.map(x => `<div>${x}</div>`).join("") : `<span class="k">No Paladin or Warlock in the raid</span>`}</div>`
+    + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
+    + `</div><div><div class="rc-rh">Players</div><div class="rc-players">`
+    + rows.map(([i, v], n) => { const si = r.code[i] === "-" ? -1 : RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
+        const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i];
+        return `<div class="rc-pr" style="--c:${rcCol(s.k)}"><span class="rk">${n + 1}</span><img src="${IMG(s.icon)}" alt=""><span class="nm">${esc(nm || s.name)}${nm ? ` <span>${esc(s.name)}</span>` : ""}${r.tank[i] ? ` <span>(tank)</span>` : ""}</span>`
+          + `<span class="v">${rcFmt(v)}</span><span class="dl${Math.abs(dl) >= 0.5 ? (dl > 0 ? " up" : " dn") : ""}">${Math.abs(dl) >= 0.5 ? (dl > 0 ? "+" : "−") + rcFmt(Math.abs(dl)) : ""}</span>`
+          + `<span class="bar"><i style="width:${(v / top * 100).toFixed(1)}%"></i></span></div>`; }).join("")
+    + `</div>${Object.keys(r.dps).length < r.n ? `<div class="rc-rtext k" style="margin-top:6px">Healers aren't simmed: they count for their buffs only.</div>` : ""}</div></div>`;
+  body.innerHTML = h;
+}
+$("rcResX").onclick = () => { rcResShut = true; $("rcRes").hidden = true; };
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
   document.querySelectorAll("#rcScen button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === rcScen))); }
@@ -622,8 +692,9 @@ rcSegs();
 // the sim files' version (build.py: a hash of them), in their addresses
 const RC_SIMV = "c1b23b940a";
 $("rcSim").onclick = async () => {
-  const t0 = performance.now(), btn = $("rcSim"), note = $("rcSimNote"), code = rcSlotCode(), secs = rcSecs, scen = rcScen, best = !$("rcBest").disabled && $("rcBest").checked;
-  const say = t => { note.hidden = false; note.textContent = t; };
+  const t0 = performance.now(), btn = $("rcSim"), code = rcSlotCode(), secs = rcSecs, scen = rcScen, best = !$("rcBest").disabled && $("rcBest").checked;
+  let stage = "", prog = 0; const say = t => { stage = t; rcRenderRes(stage, prog); };
+  rcResShut = false;
   try {
     btn.disabled = true; btn.textContent = "Loading…"; hideTip(); say("Loading the sim (a 6 MB download the first time)…");
     if (!window.RaidSim) await rcLoad("simraid/raidsim.js?v=" + RC_SIMV);
@@ -632,19 +703,17 @@ $("rcSim").onclick = async () => {
     const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV, onLoad: f => { btn.textContent = `Loading ${Math.round(f * 100)}%`; } } };
     const first = RaidSim.buildRequest(members, rcBuilds, opts);
     if (!first.simmed.length) { rcMsg("Add a DPS player or a tank to sim"); return; }
-    const pct = p => { btn.textContent = p >= 0.95 ? "Finishing…" : `${Math.round(p * 100)}%`; };   // the engine's last seconds total up its results, with no progress to report
+    const pct = p => { prog = p; btn.textContent = p >= 0.95 ? "Finishing…" : `${Math.round(p * 100)}%`; rcRenderRes(stage, p); };   // the engine's last seconds total up its results, with no progress to report
     let r;
     if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => { pct(p); say(label + "…"); } });
     else { say("Simming 200 fights…"); r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: pct }), assign: first.assign }; }
     const dps = {}, tank = {}; r.players.forEach(p => { dps[+p.name] = p.dps; });
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
-    const ks = [...new Set(first.simmed.map(m => m.k))], picks = rcPicksHtml(r.assign, ks);
-    const head = `<b>${RC_SCEN[scen]}, ${secs / 60} min</b> · 200 fights${best ? " (after trying each pick)" : ""}, ${((performance.now() - t0) / 1000).toFixed(0)} s`;
+    const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
-    rcSimRes = { code, scen, secs, best, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, ms: r.ms,
-      note: head + (picks.length ? ` · ${best ? "<b>Best picks:</b> " : ""}${picks.join(" · ")}` : "") };
-  } catch (e) { rcMsg("The sim failed: " + e.message); }
-  finally { btn.disabled = false; btn.textContent = "Sim My Raid"; rcRender(); }
+    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, took: performance.now() - t0 };
+  } catch (e) { rcMsg("The sim failed: " + e.message); rcRenderRes("The sim failed: " + e.message, 0); stage = "failed"; }
+  finally { btn.disabled = false; btn.textContent = "Sim My Raid"; if (stage !== "failed") rcRender(); }
 };
 $("rcReset").onclick = () => { rcSlots = Array(40).fill(-1); hideTip(); rcRender(); };
 

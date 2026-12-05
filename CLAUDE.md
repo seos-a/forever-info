@@ -48,9 +48,11 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
       workers, one engine call each, with live progress. "Optimize Buffs" (20 players or fewer; its tooltip explains it, with
       1 or 2 Paladins or a single Warlock): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
-      keeps its own best), then the winner at 200. Each slot shows its DPS and its change since the last sim (green / red),
-      the row the raid's total, ± (95%) and change (its tooltip: what changed since the last sim: fight, players, buffs), and
-      a line naming the scenario and the Curses / Judgements / Blessings used (spells hoverable, classes in their colours). Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
+      keeps its own best), then the winner at 200. Each slot shows its DPS and the title row the raid's total; a Sim Results box under the groups (its × hides it until
+      the next sim) shows the progress while it runs, then the total with its ± (95%), the Curses / Judgements / Blessings used
+      (spells hoverable, in yellow; classes in their colours), what changed since the last sim and every simmed player, best
+      first, with bars. Changes (green / red, in the slots and the box) show only between comparable sims: the same scenario,
+      fight length and number of players. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
       `worker.js` runs the engine, `wasm_exec.js` is Go's loader, `builds.json` the builds), copied by `build.py` to
       `web/simraid/`, and the engine `simraid/lib.wasm.gz` in the repo root (about 6.4 MB, published as it is, not through
       `web/`). `tc/sync_raidsim.py --work <harness work folder>` rewrites `builds.json`, `wasm_exec.js` and the engine from
