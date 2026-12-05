@@ -107,10 +107,6 @@
       "Create Healthstone", "Ritual of Summoning", "Unending Breath", "Detect Invisibility", "Eye of Kilrogg", "Sense Demons", "Paranoia", "Curse of Exhaustion",
       "Disarm", "Piercing Howl",
       "Revive", "Soothe Animal"]},
-    {"n": "Immunities", "s": ["Ice Block", "Blessing of Protection", "Divine Shield", "Divine Intervention"]},
-    {"n": "Long Crowd Control", "s": [
-      "Hibernate", "Scare Beast", "Freezing Trap", "Polymorph", "Turn Undead", "Repentance",
-      "Shackle Undead", "Sap", "Blind", "Fear", "Banish", "Seduction", "Subjugate Demon"]},
     {"n": "External Cooldowns", "s": [
       "Challenging Roar", "Innervate", "Tranquility", "Challenging Shout",
       "Blessing of Freedom", "Blessing of Sacrifice", "Lay on Hands",
@@ -122,6 +118,10 @@
       "Psychic Scream", "Mind Control", "Confounding Flash",
       "Cheap Shot", "Kidney Shot", "Gouge",
       "Howl of Terror", "Death Coil",
-      "Intimidating Shout", "Concussion Blow"]}
+      "Intimidating Shout", "Concussion Blow"]},
+    {"n": "Immunities", "s": ["Ice Block", "Blessing of Protection", "Divine Shield", "Divine Intervention"]},
+    {"n": "Long Crowd Control", "s": [
+      "Hibernate", "Scare Beast", "Freezing Trap", "Polymorph", "Turn Undead", "Repentance",
+      "Shackle Undead", "Sap", "Blind", "Fear", "Banish", "Seduction", "Subjugate Demon"]}
   ]
 }
