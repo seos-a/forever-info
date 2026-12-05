@@ -4,7 +4,7 @@
 // icon. Bigger raids: all 8 groups as columns of spec icons ringed in their class colour.
 import { RC_CODE, SPECS, CLASS_ORDER } from "./specs.js";
 
-// The link's query, as the page reads it (tc/template2.html: rcDecode / rcClean): one character per slot, then
+// The link's query, as the page reads it (tc/raid.html: rcDecode / rcClean): one character per slot, then
 // optionally "~" and each slot's player name, comma-separated, spaces as "_".
 const clean = v => v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 25);   // 25: a WoW first and last name, 12 letters each
 

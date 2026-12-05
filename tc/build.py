@@ -125,7 +125,7 @@ CHG=json.load(open('changes.json', encoding='utf-8')) if os.path.exists('changes
 VER=json.load(open('version.json', encoding='utf-8')) if os.path.exists('version.json') else {}
 blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 for src, dst in (('template.html', '../Forever-Talents.html'), ('template2.html', '../Forever-Talents-Classic-Style.html')):
-    html = open(src, encoding='utf-8').read().replace('/*DATA*/', blob).replace('/*BG*/', BG).replace('/*RACIALS*/', open('racials.json', encoding='utf-8').read()).replace('/*SPELLBOOK*/', json.dumps(SBK, ensure_ascii=False, separators=(',',':'))).replace('/*CHANGES*/', json.dumps(CHG, ensure_ascii=False, separators=(',',':'))).replace('/*VERSION*/', json.dumps(VER)).replace('/*RAIDCOMP*/', json.dumps(RCD, ensure_ascii=False, separators=(',',':')))
+    html = open(src, encoding='utf-8').read().replace('/*DATA*/', blob).replace('/*BG*/', BG).replace('/*RACIALS*/', open('racials.json', encoding='utf-8').read()).replace('/*SPELLBOOK*/', json.dumps(SBK, ensure_ascii=False, separators=(',',':'))).replace('/*CHANGES*/', json.dumps(CHG, ensure_ascii=False, separators=(',',':'))).replace('/*VERSION*/', json.dumps(VER))
     open(dst, 'w', encoding='utf-8', newline='\n').write(html)
 print('written', len(html))
 
@@ -210,8 +210,7 @@ PAGES=[(k, f'{n} Talents', f'WoW Forever {n} talent calculator: plan a build, se
 PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-wide tree, with every rank.'),
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),
         ('spellbook','Spellbook','The WoW Forever spellbook for every class and race, with every rank and the level it is learned.'),
-        ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.'),
-        ('raid','Raid Composition','Plan a WoW Forever raid: 8 groups of 5 specs, with the buffs, debuffs, dispels, cooldowns and crowd control they bring.')]
+        ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
 for k,t,d in PAGES:
     pg=web
     for old,new in ((f'<title>{TITLE0}</title>',f'<title>{t} – Forever Info</title>'),
@@ -253,6 +252,17 @@ assert CENSUS_OG.count(CENSUS_DESC)==2 and f'{SITE}census' in CENSUS_OG
 open('../web/census.html','w',encoding='utf-8',newline='\n').write(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1))
 # the Over Time graph's points, loaded by the page once it shows (census.history())
 open('../web/census-history.json','w',encoding='utf-8',newline='\n').write(json.dumps(census.history(),separators=(',',':')))
+# ---- the Raid Composition page (foreverinfo.io/raid): its own page, framed like Sims and Census (raidcomp.page, tc/raid.html).
+# The Cloudflare Worker (worker/) points its link-preview picture at the roster in the link. ----
+RAID_DESC='Plan a WoW Forever raid: 8 groups of 5 specs, with the buffs, debuffs, dispels, cooldowns and crowd control they bring.'
+RAID_OG=SIMS_OG.replace(f'{SITE}sims',f'{SITE}raid').replace('Simulations – Forever Info','Raid Composition – Forever Info')\
+    .replace('WoW Forever race and spec simulations: DPS, healing and tanking for every race, with each racial\'s bonus.',RAID_DESC)
+assert RAID_OG.count(RAID_DESC)==2 and f'{SITE}raid' in RAID_OG
+# bottom left, as the main page's: the beta version and the day it appeared (version.json)
+_mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+_vy,_vm,_vd=VER['date'].split('-') if VER.get('date') else ('','','')
+RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('build') else '')+' (Beta)'+(f"<br>{_mon[int(_vm)-1]} {int(_vd)} {_vy}" if _vy else '')
+open('../web/raid.html','w',encoding='utf-8',newline='\n').write(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1))
 # its old address, /experiment, sends visitors on to /sims (keeping ?... and #healing)
 open('../web/experiment.html','w',encoding='utf-8',newline='\n').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
     '<title>Simulations – Forever Info</title><link rel="canonical" href="https://foreverinfo.io/sims">'

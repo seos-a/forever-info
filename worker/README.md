@@ -25,7 +25,7 @@ the page's JavaScript. So a small Cloudflare Worker sits in front of `foreverinf
 ## Files
 
 - `src/index.js`: the Worker. `src/roster.js`: reads a raid link and draws the roster. `src/specs.js`: the specs in
-  link-code order, with icons and class colours, copied from `tc/template2.html` (change both together).
+  link-code order, with icons and class colours, copied from `tc/raid.html` (change both together).
 - `test/render.mjs`: draws sample pictures to `out/` (`npm test`).
 - `wrangler.toml`: the Worker's name, its route (`foreverinfo.io/raid*`) and settings.
 - The font (Roboto Condensed ExtraBold, SIL Open Font License) isn't committed: `fetch-font.sh` downloads Google

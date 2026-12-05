@@ -61,7 +61,7 @@ def build(data, sbk):
     cats = []
     for k in R['categories']:
         cats.append({'g': k['g'], 'n': k['n'], 's': [i for i in map(ref, k['s']) if i is not None],
-                     'st': k.get('status', ''), 'note': k.get('note', '')})
+                     'note': k.get('note', '')})
     secs = [{'n': s['n'], 's': [i for i in map(ref, s['s']) if i is not None]} for s in R['sections']]
     for p in R['party']:
         if p not in index:
@@ -70,3 +70,42 @@ def build(data, sbk):
         if spells[i].get('g') and name in buffs:
             spells[i]['b'] = 1
     return {'spells': spells, 'cats': cats, 'secs': secs}, problems
+
+
+def page(data, rcd, head_extra='', stamp=''):
+    """The standalone Raid Composition page (foreverinfo.io/raid): raid.html in the Sims and Census pages' frame
+    (experiment.CSS, then experiment.SKIN after the page's own styles), with the classes' specs and build()'s result as
+    window.__RAID. build.py adds the analytics snippet and the link-preview tags."""
+    import base64, os
+    import experiment
+    classes = {c: {'name': data[c]['name'], 'color': data[c]['color'], 'trees': [[t['n'], t['i']] for t in data[c]['trees']]} for c in ORDER}
+    blob = json.dumps({'classes': classes, 'rc': rcd}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\/')
+    body = open('raid.html', encoding='utf-8').read()
+    bg = ''
+    if os.path.exists('bg.jpg'):
+        bg = ('body{background:url("data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg', 'rb').read()).decode()
+              + '") top center/auto 540px repeat-x,var(--color-bg)}')
+    bg += experiment.HALLOW_BG
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raid Composition – Forever Info</title>
+<link rel="canonical" href="https://foreverinfo.io/raid">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+{experiment.HALLOW_JS}<style>{experiment.CSS}{bg}</style>
+<script>window.__RAID = {blob};</script>
+{head_extra}</head>
+<body>
+<div id="dash-root">
+{body}
+</div>
+<style>{experiment.SKIN}</style>
+<div class="xp-stamp">{stamp}</div>
+<a class="xp-quit xp-up2" href="census">Census</a>
+<a class="xp-quit xp-up" href="sims">Sims</a>
+<a class="xp-quit" href="/">Home</a>
+</body>
+</html>
+"""

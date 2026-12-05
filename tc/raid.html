@@ -1,0 +1,457 @@
+<!-- The Raid Composition page (foreverinfo.io/raid): 8 groups of 5 specs, and the buffs, debuffs, dispels, cooldowns and
+     crowd control they bring. raidcomp.page() wraps this in the Sims and Census pages' frame (experiment.CSS, then
+     experiment.SKIN after these styles: Verdana, near-black boxes with a thin gold trim, gold titles, red / iron switches)
+     and fills window.__RAID: the classes' specs (from the talent trees) and raidcomp.build()'s spells, categories and
+     sections. The link holds the roster: /raid?036-9ce~Bob,,Ann_Lee (one character per slot, see RC_CODE; the
+     Cloudflare Worker in worker/ reads the same link for its preview picture and short links, and copies the spec list
+     in worker/src/specs.js: change both together). Until Dec 2026 this was a section of the main page (template2.html). -->
+<style>
+  .rc { display: flex; flex-direction: column; gap: var(--ui-gap-md); color: var(--color-fg); }
+  .rc p { margin: 0; }
+  .rc h2 { font-size: 13.5px; font-weight: var(--ui-font-weight-medium); margin: 0; line-height: 24px; }
+  .rc button { font-family: inherit; }
+  .rc button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -2px; }
+
+  /* along the top, on the background picture: one small panel per class (as the Census page's filter panels), its spec
+     icons over its name in the class colour; click or drag a spec into the raid */
+  .rc-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .rc-cls { display: grid; justify-items: center; gap: 4px; padding: 6px 6px 4px; background: var(--color-panel); border: 1px solid #000; border-radius: 3px;
+    box-shadow: inset 0 0 0 1px #b8913f66, 0 0 0 1px #3a2a10, 0 4px 10px #000a; }
+  .rc-specs { display: flex; gap: 4px; }
+  .rc-spec { width: 30px; height: 30px; padding: 0; margin: 0; border: 1px solid #000; border-radius: 3px; background: #111; cursor: grab; overflow: hidden;
+    box-shadow: 0 0 0 1px #b8bcc4, 0 0 0 2px #000; touch-action: manipulation; transition: box-shadow .12s, filter .12s; }
+  .rc-spec img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; transform: scale(1.08); }
+  .rc-spec:hover { box-shadow: 0 0 0 1px var(--c), 0 0 0 2px #000, 0 0 9px var(--c); filter: brightness(1.15); }
+  .rc-spec:active { cursor: grabbing; }
+  .rc-cn { font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--c); text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+  @media (max-width: 600px) {   /* phones: three classes a row, in even columns, the class shown by the panel's edge */
+    .rc-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .rc-cls { padding: 6px 3px 4px; grid-template-columns: minmax(0, 1fr); }   /* the panel's width, not the icons', sets the column */
+    .rc-specs { gap: 3px; width: 100%; justify-content: space-evenly; }
+    .rc-spec { flex: 0 1 28px; width: auto; height: auto; aspect-ratio: 1; min-width: 0; } }   /* Druid's four shrink to fit its panel */
+
+  .rc-card { background: var(--color-panel); padding: var(--ui-pad-lg); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
+  .rc-cardhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-top: -6px; }
+  .rc-cardhead h2 { color: var(--gold-text); font-weight: 700; text-shadow: 0 1px 0 #000; font-size: 10px; }   /* the Sims and Census pages' title size (experiment.SKIN) */
+  .rc-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }
+  /* the player count: a small framed box, as the Census page's character count */
+  .rc-count { font-size: 10.5px; font-weight: var(--ui-font-weight-medium); white-space: nowrap; background: var(--color-panel); border: 1px solid #000;
+    box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000; border-radius: 2px; padding: 0 8px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; }
+  .rc-count b { color: #ffd100; font-variant-numeric: tabular-nums; margin-right: .35em; }
+  .rc-btn { font-size: 10px; line-height: 14px; padding: 1px 9px; cursor: pointer; }   /* experiment.SKIN's red .rr-reset */
+  .rc-msg { font-size: 10.5px; color: #ffd100; text-shadow: 0 1px 0 #000; white-space: nowrap; }   /* "Link copied", "The raid is full": in the Raid Groups title row */
+  .rc-seg { display: inline-flex; overflow: hidden; }   /* the Census page's switch; experiment.SKIN (.rr-seg) colours it */
+  .rc-seg button { border: 0; border-right: 1px solid #000; cursor: pointer; }
+  .rc-seg button:last-child { border-right: 0; }
+  .rc input[type="search"] { font: inherit; font-size: 11px; padding: 2px 6px; width: 11.5rem; max-width: 100%; box-sizing: border-box; }
+
+  /* the board: eight groups of five, in one row on a wide screen, then two rows of four, then four of two on phones */
+  .rc-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px 8px; }
+  @media (max-width: 1100px) { .rc-board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .rc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; } }
+  .rc-gh { font-size: 10.5px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 0 0 4px 2px; }
+  .rc-slots { display: grid; gap: 3px; padding: 3px; border-radius: 2px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; }
+  .rc-slot { position: relative; display: flex; align-items: center; gap: 6px; height: 31px; padding: 0 4px 0 3px; border-radius: 2px; min-width: 0; box-sizing: border-box;
+    background: #0f0f11; box-shadow: inset 0 0 0 1px #ffffff0d; }
+  .rc-slot.on { cursor: grab; color: var(--c); font-weight: 700; font-size: 10.5px; letter-spacing: -.01em; text-shadow: 0 1px 0 #000, 0 0 3px #000;
+    background: #18181b; box-shadow: inset 0 0 0 1px #ffffff17; }
+  .rc-slot.on:hover { background: #222226; }
+  .rc-slot.over { box-shadow: inset 0 0 0 1px #ffd100, 0 0 8px #ffd10088; }
+  .rc-slot.drag { opacity: .45; }
+  .rc-si { width: 20px; height: 20px; flex: none; margin-left: 2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; overflow: hidden; background: #222; }
+  .rc-si img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; transform: scale(1.08); }
+  .rc-sn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 3px 2px 1px; margin: -1px -3px -2px -1px; }
+  .rc-slot.on .rc-sn { cursor: text; }
+  .rc-sn.edit { outline: none; text-overflow: clip; caret-color: #fff; user-select: text; -webkit-user-select: text; }
+  /* the remove button over the name's end, shown under the pointer, so a long spec name keeps the slot's width */
+  .rc-x { position: absolute; right: 3px; top: 6px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 2px; background: #141416e6; color: #d8d0bc; font: 700 15px/1 Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0; text-shadow: 0 1px 2px #000; }
+  .rc-slot.on:hover .rc-x, .rc-x:focus-visible, .touch .rc-x { opacity: 1; }
+  .rc-x:hover { color: #ff8f84; }
+  /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
+  .rc-pb { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; min-height: 20px; }
+  .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
+  .rc-ic { position: relative; width: 18px; height: 18px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px var(--c, #8a6a2a); background: #222; cursor: default; }
+  .rc-ic img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .rc-ic b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+
+  /* the coverage lists: a gold heading per group (Buffs, Debuffs, Other), then the rows */
+  .rc-grp-t { font-size: 10.5px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 8px 0 3px; padding-bottom: 3px; border-bottom: 1px solid #b8913f38; }
+  .rc-grp-t:first-child { margin-top: 0; }
+  .rc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1px 10px; }
+  .rc-cols { display: block; column-width: 165px; column-gap: 10px; }
+  .rc-cols > .rc-it { break-inside: avoid; }
+  .rc-sec .rc-list, .rc-sec .rc-cols { column-width: 220px; }
+  #rcSum .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* full width: five columns, wide enough for "Increased Magic Damage Taken" */
+  #rcSum .rc-cols { column-width: 200px; }
+  .rc-sec .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* "Blessing of Protection" in full */
+  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 21px; padding: 1px 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
+  .rc-it:hover { background: #ffffff0f; }
+  .rc-it .n { min-width: 1.8ch; text-align: right; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000; }
+  .rc-it .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-it.sp .t { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+  .rc-it.zero { opacity: .4; }
+  .rc-it.zero .n { color: var(--color-fg-muted); }
+  .rc-it img.si { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }
+  .rc-it.dim, .rc-spec.dim { opacity: .2; }
+  .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }
+  .rc-ic.may { opacity: .45; }
+  .rc-mk { display: inline-block; flex: none; width: 12px; height: 12px; vertical-align: -2px; color: #b8913f; }
+  .rc-it.sp .rc-mk { color: var(--c); filter: drop-shadow(0 1px 1px #000); }
+  .rc-mk .mk-o { display: none; }
+  .rc-empty { color: var(--color-fg-muted); font-size: 11px; font-style: italic; }
+
+  /* the lists under the board (utility, cooldowns, crowd control): each folds to its title, as the Census page's boxes */
+  .rc-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
+  .rc-title .rc-sub { font-size: 10px; color: var(--color-fg-muted); white-space: nowrap; }
+  .rc-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
+  .rc-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
+  .rc-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+  .rc-card.collapsed { padding-top: 10px; padding-bottom: 10px; }
+  .rc-card.collapsed .rc-fold::before { transform: rotate(-45deg); }
+  .rc-card.collapsed > :not(.rc-cardhead) { display: none; }
+  .rc-card.collapsed > .rc-cardhead { margin-top: 0; }
+  .rc-secs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-gap-md); align-items: stretch; }   /* side by side boxes as tall as each other */
+  .rc-secs > .rc-wide { grid-column: 1 / -1; }
+  @media (max-width: 800px) { .rc-secs { grid-template-columns: minmax(0, 1fr); } }
+
+  .rc-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
+  .rc-notes b { display: block; color: var(--color-fg); font-weight: 600; }
+  .rc-notes .rc-mk { color: #ffd100; }
+  .rc-notes i { font-style: normal; color: #ff9f40; }
+  @media (max-width: 600px) { .rc-notes { grid-template-columns: 1fr; } }
+
+  /* tooltips in the game's own style, as the Census page's: navy-black, a silver frame, white text with a hard shadow */
+  .rc-tip { position: fixed; z-index: 50; pointer-events: none; max-width: 290px; background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px;
+    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a; padding: 5px 8px 6px; font-size: 10.5px; line-height: 1.4; color: #fff; text-shadow: 1px 1px 0 #000; }
+  .rc-tip[hidden] { display: none; }
+  .rc-tip .h { font-weight: 700; font-size: 11.5px; }
+  .rc-tip .k { color: #9d9d9d; }
+  .rc-tip .d { color: #ffd100; margin-top: 4px; white-space: pre-line; }
+  .rc-tip .l2 { color: #9d9d9d; margin-top: 4px; }
+  .rc-tip .hd { color: #ffd100; margin-top: 5px; font-weight: 700; }
+  .rc-tip .row { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .rc-tip .row img { width: 14px; height: 14px; border: 1px solid #000; border-radius: 2px; }
+  .rc-tip .row .n { min-width: 1.4ch; text-align: right; font-weight: 700; }
+  .rc-tip .row .mb { color: #b9b9c6; font-size: 10px; }
+  .rc-tip .row.off, .rc-tip .eff.off { opacity: .42; }
+  .rc-tip .row.off img { filter: grayscale(1); }
+  .rc-tip .eff { margin: 0 0 2px 34px; color: #c8c9d4; font-size: 10px; line-height: 1.35; }
+  .rc-tip .note { margin-top: 6px; padding-top: 5px; border-top: 1px solid #ffffff22; color: #c8c9d4; font-size: 10px; }
+  .rc-tip .rm { color: #ff8f84; margin-top: 5px; }
+  .rc-tip .rc-mk { color: #ffd100; width: 11px; height: 11px; }
+  .touch .rc-tip .rm { display: none; }
+
+  /* touch screens: a long press shows a tooltip, not the phone's image menu or a text selection */
+  .touch :is(.rc-spec, .rc-slot, .rc-it, .rc-ic), .touch img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .rc :is(.rc-it, .rc-ic) img { -webkit-user-drag: none; }
+  .touch .rc-sn.edit { -webkit-user-select: text; user-select: text; }
+  @media (max-width: 600px) {
+    .rc-cardhead { row-gap: 6px; }
+    .rc-tools { margin-left: 0; width: 100%; }
+    .rc input[type="search"] { flex: 1; width: auto; }
+    .rc-slot.on { font-size: 10.5px; } }
+</style>
+
+<div class="rc" id="rc">
+  <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
+  <section class="rc-card" aria-label="Raid groups">
+      <div class="rc-cardhead"><h2>Raid Groups</h2>
+        <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><span class="rc-count"><b id="rcCount">0</b>/ 40 players</span>
+          <button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
+      <div class="rc-board" id="rcBoard"></div>
+    </section>
+    <section class="rc-card" aria-label="What the raid brings">
+      <div class="rc-cardhead"><h2>Raid Coverage</h2>
+        <div class="rc-tools"><div class="rr-seg rc-seg" id="rcTabs" role="group" aria-label="Show"><button type="button" data-t="cats" aria-pressed="true">Categories</button><button type="button" data-t="spells" aria-pressed="false">Spells</button></div>
+          <input id="rcQ" type="search" placeholder="Search spells" aria-label="Search spells"></div></div>
+      <div id="rcSum"></div>
+    </section>
+  <div class="rc-secs" id="rcSecs"></div>
+  <section class="rc-card collapsed" id="rcNotesCard">
+    <div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="false" aria-label="Expand How It Works"></button><h2>How It Works</h2></div></div>
+    <div class="rc-notes" id="rcNotes"></div>
+  </section>
+</div>
+<div class="rc-tip" id="rcTip" hidden></div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const D = window.__RAID, RAIDCOMP = D.rc, RC_SP = RAIDCOMP.spells, CLS = D.classes;
+const IMG = n => `images/icons/${n}.jpg`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+if (!canHover) document.body.classList.add("touch");
+
+const RC_CLS = ["druid", "hunter", "mage", "paladin", "priest", "rogue", "shaman", "warlock", "warrior"];
+const RC_SPECS = RC_CLS.flatMap(k => CLS[k].trees.map(([name, icon], ti) => ({ k, ti, name, icon, cls: CLS[k].name })));
+// Feral is the one tree with two roles: a Bear (tank) and a Cat (DPS) button, the same talents and data, so a roster
+// screenshot shows which. The Cat goes last (code "r") so older links, where Feral meant spec 1, open as Bear.
+RC_SPECS[1].name = "Feral (Bear)";
+RC_SPECS.push({ k: "druid", ti: 1, name: "Feral (Cat)", icon: "ability_druid_catform", cls: "Druid" });
+const RC_CODE = "0123456789abcdefghijklmnopqr";   // one character per slot (spec index), "-" for an empty slot
+const RC_COL = { shaman: "#3190ee", warlock: "#a1a2ff", warrior: "#d7b285" };   // readable on near-black: the main site's sidebar Shaman and Warrior, a lighter Warlock
+const rcCol = k => RC_COL[k] || CLS[k].color;
+let rcSlots = Array(40).fill(-1), rcTab = "cats", rcAge = Array(40).fill(0), rcTick = 0;
+let rcName = Array(40).fill("");   // a player's name typed over a slot ("" shows the spec), for a roster screenshot; kept in the link
+
+const rcSpecsOf = k => RC_SPECS.map((s, i) => i).filter(i => RC_SPECS[i].k === k).sort((a, b) => RC_SPECS[a].ti - RC_SPECS[b].ti || a - b);   // a class's buttons, Cat right after Bear
+const rcHas = (si, e) => { const s = RC_SPECS[si]; return e.c === s.k && e.s.includes(s.ti); };
+// a talent low enough in another tree that this spec can still take it with the 20 points left after its own 31
+const rcMay = (si, e) => { const s = RC_SPECS[si]; return !!e.o && e.c === s.k && e.o.includes(s.ti); };
+const rcSpellsOf = si => RC_SP.map((e, i) => i).filter(i => rcHas(si, RC_SP[i]));
+const rcMaysOf = si => RC_SP.map((e, i) => i).filter(i => rcMay(si, RC_SP[i]));
+const rcFilled = () => rcSlots.filter(si => si >= 0);
+const rcCountSpell = i => { const e = RC_SP[i], f = rcFilled(); return [f.filter(si => rcHas(si, e)).length, f.filter(si => rcMay(si, e)).length]; };
+// a category: players who bring one of its spells, and players who could with a talent from another tree
+const rcCountCat = c => { const f = rcFilled(), sure = f.filter(si => c.s.some(i => rcHas(si, RC_SP[i])));
+  return [sure.length, f.filter(si => !sure.includes(si) && c.s.some(i => rcMay(si, RC_SP[i]))).length]; };
+const rcColsCls = n => n === 4 ? "" : " rc-cols";   // reading down the columns; four would leave a column empty
+const rcN = ([a]) => `<span class="n">${a}</span>`;
+const RC_COULD = `<svg class="rc-mk" viewBox="0 0 16 16" overflow="visible" aria-label="Someone here could talent into it"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 1.8"/></svg>`;
+const rcCould = ([a, b]) => !a && b ? RC_COULD : "";
+const rcNT = ([a, b]) => `<span class="n">${a}</span>${b ? `<span class="mb">(+${b} could)</span>` : ""}`;
+const RC_MK = {
+  t: `<svg class="rc-mk" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="2.6" fill="currentColor"/></svg>`,
+  p: `<svg class="rc-mk" viewBox="0 0 16 16" aria-hidden="true"><g fill="currentColor"><ellipse cx="8" cy="11" rx="3.6" ry="3"/><circle cx="3.2" cy="7" r="1.6"/><circle cx="6" cy="3.9" r="1.6"/><circle cx="10" cy="3.9" r="1.6"/><circle cx="12.8" cy="7" r="1.6"/></g></svg>`,
+  r: `<svg class="rc-mk" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5l1.9 4.1 4.5.5-3.3 3.1.9 4.4L8 11.4l-4 2.2.9-4.4L1.6 6.1l4.5-.5z"/></svg>` };
+const rcMark = e => e.t ? RC_MK.t : e.p ? RC_MK.p : e.r ? RC_MK.r : "";
+const rcTree = e => CLS[e.c].trees[e.s[0]][0];
+const rcWhy = e => e.t ? `${rcTree(e)} talent` + (e.o ? ` (other specs: ${e.need} points in ${rcTree(e)})` : "") : e.p ? `Needs the ${e.p} pet` : e.r ? `${e.r} Priests only` : "";
+const rcHit = (e, q) => (e.n + " " + e.d).toLowerCase().includes(q);
+
+// ---- the link: /raid?<slots>~<names>, kept up to date as the raid changes ----
+const rcEncode = () => { const c = rcSlots.map(si => si < 0 ? "-" : RC_CODE[si]).join("").replace(/-+$/, ""), n = rcName.join(",").replace(/,+$/, "");
+  return c + (n ? "~" + n.replace(/ /g, "_") : ""); };   // "b9~Bob,,Ann": the slots, then each slot's name (spaces as _)
+// names keep to letters, digits, spaces, ' and -: the link is decoded once, and ~ , : = # ? & % _ would break it
+const rcClean = v => v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 25);   // 25: a WoW first and last name of 12 letters each, and the space
+function rcDecode(code) {
+  rcSlots = Array(40).fill(-1); rcAge = rcSlots.map((x, i) => i + 1); rcTick = 40; rcName = Array(40).fill("");
+  code = code || ""; const t = code.indexOf("~");
+  if (t >= 0) { code.slice(t + 1).split(",").slice(0, 40).forEach((v, i) => { rcName[i] = rcClean(v.replace(/_/g, " ")); }); code = code.slice(0, t); }
+  [...code.slice(0, 40)].forEach((ch, i) => { const si = RC_CODE.indexOf(ch); if (si >= 0) rcSlots[i] = si; });
+}
+function linkCode() {   // ?<code> (the page's own form); an old main-page link (#raid:<code>) still opens
+  let q = ""; try { q = decodeURIComponent(location.hash.length > 1 ? location.hash.slice(1).replace(/^raid:?/, "") : location.search.slice(1)); } catch (e) {}
+  return q.includes("=") ? "" : q;   // "=": someone else's tracking tag (?fbclid=...), not ours
+}
+const rcUrl = () => { const c = rcEncode(); return location.pathname.replace(/\.html$/, "") + (c ? "?" + c : ""); };
+function setLink() { try { history.replaceState(null, "", rcUrl()); } catch (e) {} }
+
+// ---- the spec bar: a panel per class, its spec icons over its name ----
+$("rcBar").innerHTML = RC_CLS.map(k => `<div class="rc-cls" style="--c:${rcCol(k)}"><div class="rc-specs">${rcSpecsOf(k).map(si => { const sp = RC_SPECS[si];
+  return `<button type="button" class="rc-spec" draggable="true" data-si="${si}" aria-label="Add ${esc(sp.name)} ${esc(sp.cls)}"><img src="${IMG(sp.icon)}" alt="" onerror="this.style.visibility='hidden'"></button>`; }).join("")}</div><span class="rc-cn">${esc(CLS[k].name)}</span></div>`).join("");
+
+function rcMsg(msg) { $("rcMsg").textContent = msg; clearTimeout(rcMsg.t); rcMsg.t = setTimeout(() => { $("rcMsg").textContent = ""; }, 2200); }
+function rcAdd(si, at) {
+  const i = at != null ? at : rcSlots.indexOf(-1); if (i < 0) { rcMsg("The raid is full"); return; }
+  rcSlots[i] = si; rcAge[i] = ++rcTick; rcName[i] = ""; rcRender(); }
+// click (tap) a member's name to edit it in place: Enter or clicking away keeps it, Esc cancels, and an empty name (or
+// the spec's own) shows the spec again
+function rcRename(slot) {
+  const i = +slot.dataset.i, sn = slot.querySelector(".rc-sn"); if (!sn || sn.isContentEditable) return; hideTip();
+  const spec = RC_SPECS[rcSlots[i]].name; slot.draggable = false; sn.classList.add("edit"); sn.contentEditable = "plaintext-only";
+  if (sn.contentEditable !== "plaintext-only") sn.contentEditable = "true";   // older browsers: plain "true" (paste is kept plain below)
+  sn.spellcheck = false; sn.focus();
+  const caretEnd = () => { const r = document.createRange(); r.selectNodeContents(sn); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  caretEnd();
+  let done = false;
+  const end = keep => { if (done) return; done = true; if (keep) { const v = rcClean(sn.textContent); rcName[i] = v === spec ? "" : v; } rcRender(); };
+  sn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); end(true); } else if (e.key === "Escape") { e.preventDefault(); end(false); } });
+  sn.addEventListener("input", () => { if (sn.textContent.length <= 25) return; sn.textContent = sn.textContent.slice(0, 25); caretEnd(); });
+  sn.addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
+    document.execCommand("insertText", false, t.slice(0, Math.max(0, 25 - sn.textContent.length))); });
+  sn.addEventListener("blur", () => end(true));
+}
+// right-click a spec: out goes the one of that spec added last (the highest slot when a link loaded them)
+function rcDrop(si) { let k = -1; rcSlots.forEach((x, j) => { if (x === si && (k < 0 || rcAge[j] >= rcAge[k])) k = j; }); if (k >= 0) { rcSlots[k] = -1; rcRender(); } }
+
+function rcRender() {
+  $("rcCount").textContent = rcFilled().length;
+  rcSlots.forEach((si, i) => { if (si < 0) rcName[i] = ""; });   // a member taken out takes its name along
+  let h = "";
+  for (let g = 0; g < 8; g++) {
+    const members = rcSlots.slice(g * 5, g * 5 + 5);
+    h += `<div class="rc-grp"><div class="rc-gh">Group ${g + 1}</div><div class="rc-slots">`;
+    members.forEach((si, j) => { const i = g * 5 + j;
+      if (si < 0) { h += `<div class="rc-slot" data-i="${i}"></div>`; return; }
+      const s = RC_SPECS[si];
+      h += `<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)}"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn" title="${canHover ? "Click to rename" : ""}">${esc(rcName[i] || s.name)}</span><button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}">×</button></div>`; });
+    // the group's own buffs (party-only stat, armor and regen buffs; raid-wide ones aren't repeated per group), with how
+    // many members bring each; only what the members bring now, not what they could with a talent from another tree
+    const pb = new Map(); members.forEach(si => { if (si < 0) return;
+      RC_SP.forEach((e, i) => { if (e.b && rcHas(si, e)) pb.set(i, (pb.get(i) || 0) + 1); }); });
+    h += `</div><div class="rc-pb">${[...pb].map(([i, a]) => `<span class="rc-ic" data-sp="${i}" data-grp="${g}" style="--c:${rcCol(RC_SP[i].c)}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(RC_SP[i].n)}">${a > 1 ? `<b>${a}</b>` : ""}</span>`).join("")}</div></div>`;
+  }
+  $("rcBoard").innerHTML = h;
+  rcRenderSum(); rcRenderSecs(); setLink(); rcSearch();
+}
+const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
+const rcItem = (i, cnt) => { const e = RC_SP[i];
+  return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcMark(e)}${rcCould(cnt)}</div>`; };
+function rcRenderSum() {
+  document.querySelectorAll("#rcTabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === rcTab)));
+  let h = "";
+  for (const g of ["Buffs", "Debuffs", "Other"]) {
+    const cats = RAIDCOMP.cats.map((c, ci) => [c, ci]).filter(([c]) => c.g === g);
+    h += `<div class="rc-grp-t">${g}</div>`;
+    if (rcTab === "cats") h += `<div class="rc-list">${cats.map(([c, ci]) => { const n = rcCountCat(c);
+        return `<div class="rc-it${n[0] || n[1] ? "" : " zero"}" data-cat="${ci}">${rcN(n)}<img class="si" src="${IMG(RC_SP[c.s[0]].i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(c.n)}</span>${rcCould(n)}</div>`; }).join("")}</div>`;
+    else { const seen = new Set(), list = [];
+      cats.forEach(([c]) => c.s.forEach(i => { if (!seen.has(i)) { seen.add(i); const n = rcCountSpell(i); if (n[0] || n[1]) list.push([i, n]); } }));
+      h += list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid yet</p>`; }
+  }
+  $("rcSum").innerHTML = h;
+}
+// the lists under the board fold to their titles; which are folded is remembered on this browser
+const rcFold = new Set((() => { try { return JSON.parse(localStorage.getItem("rcFold") || "[]"); } catch (e) { return []; } })());
+function rcRenderSecs() {
+  $("rcSecs").innerHTML = RAIDCOMP.secs.map(s => { const list = s.s.map(i => [i, rcCountSpell(i)]).filter(x => x[1][0] || x[1][1]);
+    const shut = rcFold.has(s.n), n = list.filter(x => x[1][0]).length;
+    return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
+      + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid yet</p>`) + `</section>`; }).join("");
+}
+$("rcNotes").innerHTML = `<p><b>Markers</b>${RC_MK.t} a talent &nbsp; ${RC_MK.p} a pet's ability &nbsp; ${RC_MK.r} a Priest racial &nbsp; ${RC_COULD} nobody brings it yet, but someone here could with a talent from another tree (hover it to see who).</p>`;
+
+// ---- tooltips: a spec, a member, a category (every spell in it, the ones nobody brings greyed), a spell ----
+function rcSpecTip(si) {
+  const s = RC_SPECS[si], mine = rcSpellsOf(si), out = [`<div class="h" style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</div>`];
+  for (const g of ["Buffs", "Debuffs", "Other"]) {
+    const cats = RAIDCOMP.cats.filter(c => c.g === g && c.s.some(i => mine.includes(i)));
+    if (cats.length) out.push(`<div class="hd">${g}</div><div>${cats.map(c => esc(c.n)).join(", ")}</div>`); }
+  const grp = mine.filter(i => RC_SP[i].g);
+  if (grp.length) out.push(`<div class="hd">Group Buffs</div><div>${grp.map(i => esc(RC_SP[i].n)).join(", ")}</div>`);
+  for (const sec of RAIDCOMP.secs) { const l = sec.s.filter(i => mine.includes(i));
+    if (l.length) out.push(`<div class="hd">${esc(sec.n)}</div><div>${l.map(i => rcMark(RC_SP[i]) + " " + esc(RC_SP[i].n)).join(", ")}</div>`); }
+  const may = rcMaysOf(si).filter(i => RAIDCOMP.cats.some(c => c.s.includes(i)) || RAIDCOMP.secs.some(c => c.s.includes(i)));
+  if (may.length) out.push(`<div class="note">Can also talent into: ${may.map(i => { const e = RC_SP[i]; return `${esc(e.n)} <span class="k">(${e.need} in ${esc(rcTree(e))})</span>`; }).join(", ")}</div>`);
+  if (canHover && rcSlots.includes(si)) out.push(`<div class="rm">Right-click to remove one</div>`);
+  return out.join("");
+}
+// a spell's effect in a line: its first sentence, without "Summons a ... totem ... that" padding
+const rcShort = d => { let t = String(d || "").split(/\n/)[0].replace(/^Summons an? [^.]*? Totem with \d+ health at the feet of the caster(?: for [\d.]+ (?:sec|min))?\.?\s*(?:that |The totem )?/i, "");
+  t = t.charAt(0).toUpperCase() + t.slice(1); const m = t.match(/^.{20,}?\.(?=\s|$)/); return m ? m[0] : t; };
+function rcCatTip(ci) {
+  const c = RAIDCOMP.cats[ci], f = rcFilled(), could = f.filter(si => !c.s.some(i => rcHas(si, RC_SP[i])) && c.s.some(i => rcMay(si, RC_SP[i])));
+  return `<div class="h">${esc(c.n)}</div>` + c.s.map(i => { const e = RC_SP[i], n = rcCountSpell(i), off = n[0] || n[1] ? "" : " off";
+      return `<div class="row${off}">${rcNT(n)}<img src="${IMG(e.i)}" alt=""><span style="color:${rcCol(e.c)}">${esc(e.n)}</span>${rcMark(e)}</div><div class="eff${off}">${esc(rcShort(e.d))}</div>`; }).join("")
+    + (could.length ? `<div class="note">Could with a talent from another tree: ${could.map(si => { const s = RC_SPECS[si]; return `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`; }).join(", ")}</div>` : "")
+    + (c.note ? `<div class="note">${esc(c.note)}</div>` : "");
+}
+function rcSpellTip(i, grp) {
+  const e = RC_SP[i], inG = j => grp == null || Math.floor(j / 5) === grp, sp = s => `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`;
+  const who = rcSlots.map((si, j) => [si, j]).filter(([si, j]) => si >= 0 && inG(j) && rcHas(si, e)).map(([si]) => RC_SPECS[si]);
+  const could = rcSlots.map((si, j) => [si, j]).filter(([si, j]) => si >= 0 && inG(j) && rcMay(si, e)).map(([si]) => RC_SPECS[si]);
+  const why = rcWhy(e), cats = RAIDCOMP.cats.filter(c => c.s.includes(i)).map(c => c.n);
+  return `<div class="h" style="color:${rcCol(e.c)}">${esc(e.n)}</div>` + (why ? `<div class="k">${rcMark(e)} ${esc(why)}</div>` : "") + (e.g ? `<div class="k">Reaches only the caster's group</div>` : "")
+    + `<div class="d">${esc(e.d)}</div>` + (cats.length ? `<div class="l2">${esc(cats.join(" · "))}</div>` : "")
+    + (who.length || could.length ? `<div class="note">${who.length ? `${grp != null ? "In this group" : "In this raid"}: ${who.map(sp).join(", ")}` : ""}${who.length && could.length ? "<br>" : ""}${could.length ? `Could talent into it: ${could.map(sp).join(", ")}` : ""}</div>` : "");
+}
+function rcTipEl(el) {
+  if (el.dataset.cat != null) return rcCatTip(+el.dataset.cat);
+  if (el.dataset.sp != null) return rcSpellTip(+el.dataset.sp, el.dataset.grp != null ? +el.dataset.grp : null);
+  if (el.dataset.si != null) return rcSpecTip(+el.dataset.si);
+  return null;
+}
+const tip = $("rcTip");
+function placeTip(el) {   // phones: centred above the entry (below if there's no room)
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  let y = r.top - h - 12; if (y < 8) y = r.bottom + 12;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function placeTipAt(x0, y0) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  // above and to the left of the pointer, which sits at its bottom-right corner, as on the Census page (the gauntlet
+  // cursor's hand, drawn down and right of its point, then never covers it); to the right with no room on the left, below
+  // with none above
+  const x = x0 - w + 1, y = y0 - h + 1;
+  tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, x0 + 14)) + "px"; tip.style.top = (y >= 8 ? y : y0 + 20) + "px";
+}
+function hideTip() { tip.hidden = true; rcTipOn = null; }
+addEventListener("scroll", hideTip, { passive: true });
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic";
+let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
+function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
+  if (ev && canHover) placeTipAt(ev.clientX, ev.clientY); else placeTip(el); }
+const root = $("rc");
+root.addEventListener("mouseover", e => { if (!canHover || rcDrag && e.buttons) return; const el = e.target.closest(RC_TIPS);
+  if (el && !e.target.closest(".rc-x,.rc-sn.edit")) rcShowTip(el, e); else hideTip(); });
+root.addEventListener("mousemove", e => { if (canHover && !tip.hidden && e.target.closest(RC_TIPS)) placeTipAt(e.clientX, e.clientY); });
+root.addEventListener("mouseout", e => { const el = e.target.closest(RC_TIPS); if (el && canHover && !el.contains(e.relatedTarget)) hideTip(); });
+
+// click a spec: the next free slot; on a phone, tap a member, a group buff or a list entry for its tooltip
+root.addEventListener("click", e => {
+  if (!canHover && Date.now() - rcLP < 1000) { e.stopPropagation(); return; }   // the tap ending a long press: tooltip only
+  const x = e.target.closest(".rc-x"); if (x) { rcSlots[+x.closest(".rc-slot").dataset.i] = -1; hideTip(); rcRender(); return; }
+  const sp = e.target.closest(".rc-spec"); if (sp) { rcAdd(+sp.dataset.si); if (canHover) rcShowTip(sp, e); return; }
+  const fd = e.target.closest(".rc-fold"); if (fd) { const card = fd.closest(".rc-card"), shut = !card.classList.contains("collapsed"), n = card.dataset.sec, t = card.querySelector("h2").textContent;
+    card.classList.toggle("collapsed", shut); fd.setAttribute("aria-expanded", String(!shut)); fd.setAttribute("aria-label", (shut ? "Expand " : "Collapse ") + t);
+    if (n) { if (shut) rcFold.add(n); else rcFold.delete(n); try { localStorage.setItem("rcFold", JSON.stringify([...rcFold])); } catch (err) {} }
+    hideTip(); return; }
+  const tb = e.target.closest("#rcTabs button"); if (tb) { rcTab = tb.dataset.t; hideTip(); rcRenderSum(); rcSearch(); return; }
+  if (e.target.closest(".rc-sn.edit")) return;
+  const sn = e.target.closest(".rc-slot.on .rc-sn"); if (sn) { rcRename(sn.closest(".rc-slot")); return; }
+  const el = e.target.closest(".rc-it,.rc-ic,.rc-slot.on"); if (el) { if (!canHover && rcTipOn === el && !tip.hidden) { hideTip(); return; } rcShowTip(el, canHover ? e : null); }
+});
+if (!canHover) { let timer = 0, x0 = 0, y0 = 0;   // phones: a long press shows any entry's tooltip, a spec's too (a tap adds it)
+  root.addEventListener("touchstart", e => { clearTimeout(timer); const el = e.target.closest(RC_TIPS); if (!el || e.target.closest(".rc-x,.rc-sn.edit")) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; timer = setTimeout(() => { rcLP = Date.now(); rcShowTip(el); }, 450); }, { passive: true });
+  root.addEventListener("touchmove", e => { if (Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 10) clearTimeout(timer); }, { passive: true });
+  ["touchend", "touchcancel"].forEach(ev => root.addEventListener(ev, () => clearTimeout(timer), { passive: true }));
+  document.addEventListener("click", e => { if (Date.now() - rcLP < 1000) return; if (!e.target.closest(".rc-it,.rc-ic,.rc-slot.on")) hideTip(); }); }
+root.addEventListener("contextmenu", e => {   // right-click removes: a member, or a spec's latest copy
+  if (!canHover) { const el = e.target.closest(RC_TIPS); if (el) { e.preventDefault(); if (Date.now() - rcLP > 1000) { rcLP = Date.now(); rcShowTip(el); } } return; }   // Android sends a long press as a right-click: tooltip, never a removal
+  const sp = e.target.closest(".rc-spec"); if (sp) { e.preventDefault(); rcDrop(+sp.dataset.si); rcShowTip(sp, e); return; }
+  const s = e.target.closest(".rc-slot.on"); if (!s) return; e.preventDefault(); rcSlots[+s.dataset.i] = -1; hideTip(); rcRender(); });
+// drag a spec into a slot, a member to another slot (the two swap), or a member off the board to take it out
+let rcDrag = null;
+root.addEventListener("dragstart", e => { const sp = e.target.closest(".rc-spec"), sl = e.target.closest(".rc-slot.on");
+  if (!sp && !sl) { e.preventDefault(); return; }   // a list entry's icon: phones start dragging an image on a long press
+  hideTip(); if (sp) rcDrag = { si: +sp.dataset.si }; else { rcDrag = { from: +sl.dataset.i }; sl.classList.add("drag"); }
+  e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", ""); } catch (err) {} });
+root.addEventListener("dragover", e => { const sl = rcDrag && e.target.closest(".rc-slot"); if (!sl) return; e.preventDefault(); e.dataTransfer.dropEffect = "move";
+  document.querySelectorAll(".rc-slot.over").forEach(x => x !== sl && x.classList.remove("over")); sl.classList.add("over"); });
+root.addEventListener("dragleave", e => { const sl = e.target.closest(".rc-slot"); if (sl && !sl.contains(e.relatedTarget)) sl.classList.remove("over"); });
+root.addEventListener("drop", e => { const sl = rcDrag && e.target.closest(".rc-slot"); if (!sl) return; e.preventDefault();
+  const to = +sl.dataset.i;
+  if (rcDrag.from != null) { const f = rcDrag.from, a = rcSlots[f], g = rcAge[f], n = rcName[f]; rcSlots[f] = rcSlots[to]; rcAge[f] = rcAge[to]; rcName[f] = rcName[to]; rcSlots[to] = a; rcAge[to] = g; rcName[to] = n; }
+  else { rcSlots[to] = rcDrag.si; rcAge[to] = ++rcTick; rcName[to] = ""; }
+  rcDrag = null; rcRender(); });   // the board is redrawn, so the dragged member's dragend never arrives: the drag ends here
+document.addEventListener("dragend", () => { if (!rcDrag) return;
+  if (rcDrag.from != null) { rcSlots[rcDrag.from] = -1; rcRender(); }   // dropped outside the board: out of the raid
+  rcDrag = null; document.querySelectorAll(".rc-slot.over,.rc-slot.drag").forEach(x => x.classList.remove("over", "drag")); });
+$("rcReset").onclick = () => { rcSlots = Array(40).fill(-1); hideTip(); rcRender(); };
+
+// Copy Link: on the website, a short link (foreverinfo.io/raid/k3Xa9Q) from the Cloudflare Worker (worker/), which keeps
+// the roster; anywhere else, or if the Worker doesn't answer within 4 seconds, the long link with the roster in it
+function rcShortLink(code, long) {
+  if (!rcFilled().length || location.hostname !== "foreverinfo.io") return Promise.resolve([long, false]);
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
+  return fetch("/raid-share", { method: "POST", body: code, signal: ac.signal }).then(r => r.ok ? r.json() : null)
+    .then(j => j && /^https:\/\/foreverinfo\.io\/raid\/\w+$/.test(j.url) ? [j.url, true] : [long, false]).catch(() => [long, false]).finally(() => clearTimeout(t)); }
+$("rcCopy").onclick = async () => { setLink(); const long = location.href, got = rcShortLink(rcEncode(), long);
+  const done = ([u, short]) => rcMsg(short ? "Short link copied" : "Link copied");
+  try {
+    // Safari only copies during the click itself: hand the clipboard a promise of the link rather than waiting for it
+    if (window.ClipboardItem && navigator.clipboard.write) { await navigator.clipboard.write([new ClipboardItem({ "text/plain": got.then(([u]) => new Blob([u], { type: "text/plain" })) })]); done(await got); }
+    else { const r = await got; await navigator.clipboard.writeText(r[0]); done(r); }
+  } catch (e) { const [u] = await got; try { await navigator.clipboard.writeText(u); rcMsg("Link copied"); } catch (e2) { rcMsg(u); } } };
+
+// the search box: categories and spells that match a spell's name or text stay lit, the rest fade; the specs that bring
+// a match stay lit too
+function rcSearch() {
+  const q = $("rcQ").value.trim().toLowerCase();
+  document.querySelectorAll("#rc .rc-it").forEach(el => { let on = !q;
+    if (q) { if (el.dataset.cat != null) { const c = RAIDCOMP.cats[+el.dataset.cat]; on = c.n.toLowerCase().includes(q) || c.s.some(i => rcHit(RC_SP[i], q)); }
+      else on = rcHit(RC_SP[+el.dataset.sp], q); }
+    el.classList.toggle("dim", !on); el.classList.toggle("hit", !!q && on); });
+  const hits = q ? RC_SP.map((e, i) => i).filter(i => rcHit(RC_SP[i], q) || RAIDCOMP.cats.some(c => c.s.includes(i) && c.n.toLowerCase().includes(q))) : [];
+  document.querySelectorAll("#rcBar .rc-spec").forEach(b => b.classList.toggle("dim", !!q && !hits.some(i => rcHas(+b.dataset.si, RC_SP[i]) || rcMay(+b.dataset.si, RC_SP[i]))));
+}
+$("rcQ").addEventListener("input", rcSearch);
+
+rcDecode(linkCode());
+rcRender();
+})();
+</script>

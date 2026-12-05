@@ -117,9 +117,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   box-shadow:inset 0 1px 0 #ff6a4a66,inset 0 0 6px #000a,0 0 0 1px #8d8d8d,0 0 0 2px #3a3a3a,0 0 0 3px #000,0 2px 5px #000}
 .xp-quit:hover{color:#fff;background:linear-gradient(180deg,#e0281a 0%,#a8140a 45%,#7e0c05 55%,#580703 100%)}
 .xp-quit:active{background:linear-gradient(180deg,#4a0402 0%,#6a0703 45%,#8e0c06 100%);padding:2px 0 0}
-.xp-quit.xp-up{bottom:34px}
-#dash-root{padding-bottom:78px}
-@media (max-width:600px){#dash-root{padding-bottom:110px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}}   /* phones: centered above the stamp */
+.xp-quit.xp-up{bottom:34px}.xp-quit.xp-up2{bottom:60px}   /* three stacked: Raid / Census / Sims, then Home */
+#dash-root{padding-bottom:104px}
+@media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}.xp-quit.xp-up2{bottom:98px}}   /* phones: centered above the stamp */
 /* the WoWSims build the sims ran on, in the page's bottom left corner like the main site's beta version (the WoW login screen) */
 body{position:relative;min-height:100vh}
 .xp-stamp{position:absolute;left:0;right:0;bottom:8px;z-index:30;font:11px/1.35 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 3px #000;pointer-events:none;white-space:nowrap;text-align:left;padding-left:10px}
@@ -130,7 +130,7 @@ body{position:relative;min-height:100vh}
 # census.html) so it wins: panels as the main site's sidebar boxes (.sgrp: black edge, thin gold trim, drop shadow), gold
 # titles, switches as its red buttons with yellow text (the picked one red, the others iron), fields as its inputs
 SKIN = """
-.rr-card,.hr-card,.cz-card{background:var(--color-panel);border:1px solid #000;border-radius:3px;
+.rr-card,.hr-card,.cz-card,.rc-card{background:var(--color-panel);border:1px solid #000;border-radius:3px;
   box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .rr-cardhead h2,.hr-cardhead h2,.cz-card h2,.cz-root{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000}
 .rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
@@ -439,6 +439,7 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {SCROLL_JS}
 {HOVER_JS}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD} (Beta)<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD} (Beta)<br>{SIMS_DATE}</div>
+<a class="xp-quit xp-up2" href="raid">Raid</a>
 <a class="xp-quit xp-up" href="census">Census</a>
 <a class="xp-quit" href="/">Home</a>
 {js}</body>

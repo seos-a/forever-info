@@ -16,7 +16,7 @@ const PREVIEW_VERSION = "5";   // bump when the picture's design changes, so cha
 let wasmReady;
 const ready = () => (wasmReady ||= initWasm(resvgWasm));
 
-// the query as the page reads it (tc/template2.html: curLink): decoded, and not someone's tracking tag (?fbclid=...)
+// the query as the page reads it (tc/raid.html: linkCode): decoded, and not someone's tracking tag (?fbclid=...)
 function rosterQuery(url) {
   let q = url.search.slice(1);
   try { q = decodeURIComponent(q); } catch { return ""; }

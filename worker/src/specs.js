@@ -1,5 +1,5 @@
 // The Raid Composition page's spec buttons, in link-code order: a raid link has one character per slot, the spec's
-// index in RC_CODE ("-" for an empty slot). Copied from the page (tc/template2.html: RC_SPECS, RC_CODE, rcCol); if the
+// index in RC_CODE ("-" for an empty slot). Copied from the page (tc/raid.html: RC_SPECS, RC_CODE, rcCol); if the
 // page's specs or class colours change, change them here too.
 export const RC_CODE = "0123456789abcdefghijklmnopqr";
 

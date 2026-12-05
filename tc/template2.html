@@ -147,12 +147,12 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3.4vw,2.2re
 select,input[type=text]{background:#0c0d0f;color:#f1ead6;border:1px solid #5b5f68;border-radius:2px;padding:4px 7px;box-shadow:inset 0 1px 3px #000}
 
 /* Red buttons with yellow text, like the old Search button */
-.status button,.rc-btns button,.share button,.det-btns button,.tree-h button,.bgctl button,.srch-row button{
+.status button,.share button,.det-btns button,.tree-h button,.bgctl button,.srch-row button{
   font-family:var(--font);font-weight:700;font-size:12px;cursor:pointer;padding:5px 12px;border-radius:2px;
   background:var(--tex-weather) 0 0/300px 60px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-c));
   border:1px solid #000;box-shadow:inset 0 0 0 1px #000,inset 0 0 12px #000d,inset 0 1px 0 #ff7a5a22,0 0 0 1px #c9a24c,0 0 0 2px #7a5618,0 0 0 3px #000,0 2px 5px #000;
   color:var(--steel-text);text-shadow:0 1px 0 #000,0 -1px 0 #2a0200,0 0 6px #000}
-.status button:hover,.rc-btns button:hover,.share button:hover,.det-btns button:hover,.tree-h button:hover,.bgctl button:hover,.srch-row button:hover{background:var(--tex-weather) 0 0/300px 60px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-hc));color:#ffd100}
+.status button:hover,.share button:hover,.det-btns button:hover,.tree-h button:hover,.bgctl button:hover,.srch-row button:hover{background:var(--tex-weather) 0 0/300px 60px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-hc));color:#ffd100}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,.cls:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 
@@ -182,9 +182,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.cls:focus-visible
 .tal .mono{font-size:11px;color:#bbb}
 /* touch screens: a long press on an icon shows its tooltip (see buildTrees), not the phone's own image preview / save menu
    or a text selection */
-body.touch img,body.touch .tal,body.touch .sb-sp,body.touch #raid :is(.rc-spec,.rc-slot,.rc-it,.rc-ic){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#raid :is(.rc-it,.rc-ic) img{-webkit-user-drag:none}
-body.touch #raid .rc-sn.edit{-webkit-user-select:text;user-select:text}
+body.touch img,body.touch .tal,body.touch .sb-sp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* As WoW draws a talent: (1) the icon, corners clipped; (2) a dark shadow edge a little larger than everything; (3) on top,
    a thin outline: the silver rim while locked, a glowing green line when available, gold when maxed. */
 .tal .ic{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:cover;border-radius:3px;corner-shape:bevel;object-view-box:inset(2%)}   /* crop the dark edge baked into WoW's icon art (like ElvUI's icon zoom) */
@@ -461,7 +459,6 @@ body.touch .tip .hint{display:none}
 #racials .gl .gs img{width:22px;height:22px}
 #racials .gl .gr{width:36px;height:36px}
 #racials .race-bar.wood{background-position:61px 23px,198px 84px,0 0,0 0,0 0}
-#raid .rc-bar.wood{background:var(--tex-steel) 0 0/320px 320px,linear-gradient(180deg,#ffffff1c 0,#ffffff00 12%),linear-gradient(180deg,#414348 0%,#303236 35%,#222326 75%,#161719 100%)}   /* the iron panel without its chips: a speck between the class boxes read as a stray dot */
 #racials .glance{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px 10px}
 /* races that can't be Priests: narrow screens show only the traits; wide ones keep the traits in the left page with the right page left blank */
 @media (max-width:1000px){.race-cols.solo{grid-template-columns:minmax(0,680px);justify-content:center}.race-cols.solo>section:nth-child(2){display:none}}
@@ -781,7 +778,7 @@ img[src*="race_bloodelf_male_tbc"]{transform:scaleX(-1)}
 /* Collapsible talent order */
 .ord-tog{width:100%;justify-content:center;cursor:pointer;font:inherit;font-family:var(--display);font-weight:700;letter-spacing:.04em;font-size:15px;color:var(--steel-text)}
 .ord-tog .ord-caret{display:inline-block;margin-left:9px;font-size:11px;transition:transform .15s}
-.orderbox.collapsed .ord-caret,.rc-sec.collapsed .ord-caret{transform:rotate(-90deg)}
+.orderbox.collapsed .ord-caret{transform:rotate(-90deg)}
 .orderbox.collapsed .order-parch{display:none}
 
 /* Collapsible sidebar boxes */
@@ -899,13 +896,13 @@ input[type=text],textarea{cursor:text!important}
 body.hallow{--tex-weather:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='60'><filter id='b' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .14 0 0 0 0 .05 0 0 0 0 0 0 0 0 1.3 -.62'/></filter><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.4 -.95'/></filter><filter id='s' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.004 .9' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .6 0 0 0 3 -2.55'/></filter><rect width='100%' height='100%' filter='url(%23b)'/><rect width='100%' height='100%' filter='url(%23g)' opacity='.25'/><rect width='100%' height='100%' filter='url(%23s)' opacity='.3'/></svg>");--bar-c:#e8721c 0%,#d9620f 40%,#cc560b 85%,#a8430a 100%;--bar-hc:#f4802a 0%,#e66f18 40%,#d8620f 85%,#b44c0c 100%}
 body.hallow.has-bg{background:linear-gradient(#0000 300px,#000000b8 380px,#000000cc 440px,#000000de 460px,var(--black) 488px) 0 0/100% 540px no-repeat,url("images/hallow-bg2.jpg") center calc(540px - max(100vw,1298px)*.4162)/max(100%,1298px) auto no-repeat,var(--black)}   /* one copy, no repeat, widened to fill wide screens so there are no seams. Its bottom stays on the 540px line where the usual background ends (.4162 = the picture's height/width), so wider screens trim sky off the top instead. A fade to black over its last stretch hides the edge */
 @media (max-width:820px){body.hallow.has-bg{background-position:0 0,calc(50% - 55px) calc(540px - max(100vw,1298px)*.4162),0 0}}   /* phones: slide the picture left so the spire at its left edge is off screen */
-body.hallow .hdr,body.hallow .tree-h h2,body.hallow .tree-h .pts,body.hallow .ord-tog,body.hallow .status button,body.hallow .rc-btns button,body.hallow .share button,
+body.hallow .hdr,body.hallow .tree-h h2,body.hallow .tree-h .pts,body.hallow .ord-tog,body.hallow .status button,body.hallow .share button,
 body.hallow .det-btns button,body.hallow .srch-row button,body.hallow .bgctl button{color:#9be84a!important;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000,1px 2px 2px #000,0 0 4px #000!important}   /* slime green (the stats numbers' green) with a black outline and drop shadow */
-body.hallow .hdr,body.hallow .tree-h,body.hallow .status button,body.hallow .rc-btns button,body.hallow .share button,body.hallow .det-btns button,body.hallow .srch-row button,body.hallow .bgctl button{
+body.hallow .hdr,body.hallow .tree-h,body.hallow .status button,body.hallow .share button,body.hallow .det-btns button,body.hallow .srch-row button,body.hallow .bgctl button{
   box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #3a100488,inset 0 1px 0 #ffc07a55,0 0 0 1px #c9a24c,0 0 0 2px #7a5618,0 0 0 3px #000,0 2px 5px #000!important}
 body.hallow .status.wood{box-shadow:inset 0 1px 0 #ffffff55,inset 0 0 0 1px #4a4d55,inset 0 0 0 4px #1a1b1f,inset 0 0 0 5px #8cff3a,inset 0 0 0 6px #1f4d06,inset 0 0 0 7px #0b0b0d,inset 0 0 8px 7px #7cff2a2e,inset 0 0 16px #000a,0 0 0 1px #2a2a2e,0 8px 22px #000}   /* stats bars: neon slime trim instead of gold, glowing faintly inward */
 body.hallow .hdr,body.hallow .tree-h{box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #3a100488,inset 0 1px 0 #ffc07a55,0 0 0 1px #8cff3a,0 0 0 2px #1f4d06,0 0 0 3px #000,0 2px 5px #000!important}   /* title bars get the stats bars' neon slime ring instead of gold */
-body.hallow .status button:hover,body.hallow .rc-btns button:hover,body.hallow .share button:hover,body.hallow .srch-row button:hover{color:#c4ff85!important}
+body.hallow .status button:hover,body.hallow .share button:hover,body.hallow .srch-row button:hover{color:#c4ff85!important}
 body.hallow .faction-pick button#thHallow[aria-pressed="true"]{box-shadow:0 0 0 2px #ff9a1f,0 0 12px #ff9a1fbb,0 3px 8px #000c}
 body.hallow .status .stat b,body.hallow .status select,body.hallow .status select option,body.hallow .status select::picker-icon{color:#9be84a}   /* slime green numbers, a lighter cut of the logo's green shadow */
 /* Hallow's End: WoW's own skull raid target marker (art/raid-skull.png: Interface/TargetingFrame/UI-RaidTargetingIcon_8, via warcraft.wiki.gg) */
@@ -927,7 +924,7 @@ body.hallow #load{position:relative}body.hallow #load::after{right:-6px;width:11
 /* fold buttons (+/-): deep purple with slime green icons */
 body.hallow .fold-caret,body.hallow .ord-tog .ord-caret,body.hallow .legacy-link .ql-caret{background:linear-gradient(180deg,#5a1f86,#3a0f5a 60%,#22063a)}
 body.hallow .fold-caret::after,body.hallow .ord-tog .ord-caret::after,body.hallow .legacy-link .ql-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5' stroke='%239be84a' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
-body.hallow .sgrp.collapsed .fold-caret::after,body.hallow .card.collapsed .fold-caret::after,body.hallow .orderbox.collapsed .ord-caret::after,body.hallow .rc-sec.collapsed .ord-caret::after,body.hallow .legacy-link:not([aria-pressed="true"]) .ql-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%239be84a' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
+body.hallow .sgrp.collapsed .fold-caret::after,body.hallow .card.collapsed .fold-caret::after,body.hallow .orderbox.collapsed .ord-caret::after,body.hallow .legacy-link:not([aria-pressed="true"]) .ql-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%239be84a' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
 body.hallow .tree-h .undo:disabled{opacity:1;filter:brightness(.8)}   /* nothing to reset: darken a touch instead of going see-through, so the purple doesn't turn muddy over the orange bar */
 body.hallow .critter.top-gob{top:47px}   /* the pirate picture has extra room above his head for the hat */
 /* Faction theme: Horde = red bars (default), Alliance = blue bars */
@@ -1000,11 +997,11 @@ body.ally .fold-caret,body.ally .ord-tog .ord-caret,body.ally .legacy-link .ql-c
    the button's image so every button renders them identically whatever the page scale */
 .fold-caret::after,.ord-tog .ord-caret::after,.legacy-link .ql-caret::after{content:"";position:absolute;inset:0;margin:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5' stroke='%23ffd100' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .fold-caret::before,.ord-tog .ord-caret::before,.legacy-link .ql-caret::before{content:none}
-.sgrp.collapsed .fold-caret::after,.card.collapsed .fold-caret::after,.orderbox.collapsed .ord-caret::after,.rc-sec.collapsed .ord-caret::after,.legacy-link:not([aria-pressed="true"]) .ql-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23ffd100' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
+.sgrp.collapsed .fold-caret::after,.card.collapsed .fold-caret::after,.orderbox.collapsed .ord-caret::after,.legacy-link:not([aria-pressed="true"]) .ql-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23ffd100' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
 .srch-row #searchClear,.srch-row #codeClear,.tree-h .undo,.tree-h .undo:hover,.tal .minus{position:relative;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 5L13 13M13 5L5 13' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M5 5L13 13M13 5L5 13' stroke='%23ffd100' stroke-width='3' fill='none'/%3E%3C/svg%3E"),linear-gradient(180deg,#4a1410,#2a0806 60%,#170403)!important;background-size:100% 100%,auto!important;background-position:center!important;background-repeat:no-repeat!important}
 body.ally .srch-row #searchClear,body.ally .srch-row #codeClear,body.ally .tree-h .undo,body.ally .tree-h .undo:hover,body.ally .tal .minus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 5L13 13M13 5L5 13' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M5 5L13 13M13 5L5 13' stroke='%23ffd100' stroke-width='3' fill='none'/%3E%3C/svg%3E"),linear-gradient(180deg,#c43a2c,#8a1c14 60%,#62110c)!important}
 .tal .minus{position:absolute}
-.sgrp.collapsed .fold-caret::before,.card.collapsed .fold-caret::before,.orderbox.collapsed .ord-caret::before,.rc-sec.collapsed .ord-caret::before,.legacy-link:not([aria-pressed="true"]) .ql-caret::before{display:block}
+.sgrp.collapsed .fold-caret::before,.card.collapsed .fold-caret::before,.orderbox.collapsed .ord-caret::before,.legacy-link:not([aria-pressed="true"]) .ql-caret::before{display:block}
 .fold-caret{top:50%;margin-top:-9px}
 /* phones: Legacy / Racials / Spellbook buttons open a section below them, so they get the same + / - button as the
    Talent Order and Build Code bars (+ when closed, - when open); the "Quick Info" title is dropped */
@@ -1168,146 +1165,14 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
 @media (max-width:820px){.xp-link{position:static;margin:6px auto 10px;order:101}}
 /* the Population Census page (tc/census.py): a second button stacked above Sims, as the login screen stacks its menu buttons */
 .xp-link.xp-census{bottom:34px}
-@media (max-width:820px){.xp-link.xp-census{margin:10px auto 0;order:100}}
+@media (max-width:820px){.xp-link.xp-census{margin:6px auto 0;order:100}}
+/* the Raid Composition page (tc/raid.html), stacked above Census */
+.xp-link.xp-raid{bottom:60px}
+@media (max-width:820px){.xp-link.xp-raid{margin:10px auto 0;order:99}}
 /* phones and tablets: on the home screen the version sits under the Sims button (a second stamp after it; the landing's own one is hidden) */
 .home-stamp{display:none!important}
 @media (max-width:820px){.landing>.build-stamp{display:none}.landing:not([hidden])~.home-stamp{display:block!important;order:102;margin:0 0 10px}
   .landing{min-height:0;flex:1 0 auto}}   /* the landing fills what's left of the screen, so Sims and the version both end at its bottom edge */
-/* ---- Raid Composition page ---- */
-#app[data-mode="raid"] .main>.status,#app[data-mode="raid"] .trees,#app[data-mode="raid"] .orderbox,#app[data-mode="raid"] .code-grp{display:none}
-.raid{display:grid;gap:12px}
-.raid .hdr{justify-content:center}
-#raid .parch{background:linear-gradient(180deg,#6b4a2366,#4a2f1266),var(--parch-bg);box-shadow:inset 0 0 0 1px #f9eccb33,inset 0 0 36px #3a200acc,inset 0 0 3px #3a2008,0 0 0 1px #000}
-/* the spec bar: the class picker's metal bar, one cluster of three spec icons per class */
-.rc-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;padding:16px 16px 13px}
-.rc-cls{display:grid;justify-items:center;gap:6px;padding:2px 4px}   /* like the other class pickers: no box, icons over the class name */
-.rc-specs{display:flex;gap:5px}
-.rc-br{flex-basis:100%;height:0}
-@media (max-width:599px){.rc-br{display:none}}
-.rc-spec{width:44px;height:44px;padding:0;border:2px solid #000;border-radius:3px;background:#111;cursor:grab;box-shadow:0 0 0 1px #9a9ca3,0 2px 5px #000c;overflow:hidden;touch-action:manipulation}
-.rc-spec img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
-.rc-spec:hover{box-shadow:0 0 0 2px var(--c),0 0 10px var(--c)}
-.rc-spec:active{cursor:grabbing}
-.rc-cn{font-size:14px;font-weight:700;color:var(--c);text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 3px #000}
-/* the board: eight groups of five on parchment */
-.rc-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;padding:14px}
-@media (max-width:1100px){.rc-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.rc-gh{font-family:var(--rc-ff,var(--font));font-weight:700;font-size:var(--rc-fs,14px);color:#2b1a0a;text-align:center;margin:-3px 0 9px}   /* the same type as the category names below (.rc-it); nudged up so it sits midway between the parchment edge and the first slot */
-.rc-slots{display:grid;gap:4px;padding:5px;border-radius:3px;background:#2b190a2e;box-shadow:inset 0 1px 4px #0006,0 1px 0 #f9eccb55}
-.rc-slot{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 7px 0 5px;border-radius:3px;min-width:0;
-  box-shadow:inset 0 0 0 1px #5c3d1699;background:#1a0d0414}
-.rc-slot.on{cursor:grab;color:var(--c);font-weight:700;font-size:16.25px;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 3px #000;
-  background:var(--tex-leather) var(--tx,0 0)/360px 360px,linear-gradient(180deg,#9a6f41,#7b5630 55%,#684626);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #000,inset 0 0 6px #0003}
-.rc-slot.on:hover{background:var(--tex-leather) var(--tx,0 0)/360px 360px,linear-gradient(180deg,#aa7d4c,#8a6339 55%,#75512d)}
-.rc-slot.over{box-shadow:inset 0 0 0 2px #ffd100,0 0 8px #ffd10099}
-.rc-slot.drag{opacity:.45}
-.rc-slot .rc-si{width:30px;height:30px;flex:none;border-radius:3px;border:1px solid #000;box-shadow:0 0 0 1px #8a6a2a;overflow:hidden;background:#222}
-.rc-slot .rc-si img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
-.rc-slot.on .rc-sn{cursor:text}
-.rc-slot .rc-sn.edit{outline:none;text-overflow:clip;caret-color:#fff;cursor:text;user-select:text;-webkit-user-select:text}   /* editing in place: just a caret, the name keeps its look */
-.rc-slot .rc-sn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 5px 3px 2px;margin:-1px -5px -3px -2px}   /* room for the outline and its 3px halo, which overflow:hidden would clip */
-.rc-x{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:2px;background:none;color:#f1e3c0;font:700 18px/1 var(--font);cursor:pointer;opacity:0;text-shadow:0 1px 2px #000}
-.rc-slot.on:hover .rc-x,.rc-x:focus-visible,body.touch .rc-x{opacity:1}
-.rc-x:hover{color:#ff8f84}
-.rc-pb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.rc-pb:empty{margin-top:0}   /* no party buffs: the next row of groups moves up (a row with buffs in either group keeps their room) */
-.rc-ic{position:relative;width:27px;height:27px;flex:none;border-radius:2px;border:1px solid #000;box-shadow:0 0 0 1px var(--c,#8a6a2a);overflow:visible;background:#222;cursor:default}   /* the ring in the colour of the class that brings it, as on Wowhead */
-.rc-ic img{width:100%;height:100%;display:block;object-fit:cover;border-radius:1px}
-.rc-ic b{position:absolute;right:-3px;bottom:-4px;font-size:12.5px;line-height:1;color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
-/* Categories / Spells panel and the lists under it */
-.rc-tabs{gap:6px;padding-block:3px}
-.rc-tab{border:0;background:none;padding:3px 12px;font:inherit;letter-spacing:inherit;color:inherit;text-shadow:inherit;cursor:pointer;opacity:.5}   /* the title bar's own text (.hdr); the other tab dimmed */
-.rc-tab:hover{opacity:.8}
-.rc-tab[aria-selected="true"]{opacity:1}
-.rc-grp-t{font-family:var(--font);font-weight:700;font-size:14.5px;letter-spacing:.01em;color:#ffd100;margin:12px 0 5px;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 3px #000,0 0 5px #000a}   /* the Class Changes names' gold, with the class names' black outline so it reads on the parchment */
-.rc-grp-t:first-child{margin-top:0}
-.rc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:1px 18px}
-.rc-it{display:flex;align-items:center;gap:8px;min-width:0;min-height:27px;padding:2px 5px;border-radius:2px;font-family:var(--rc-ff,var(--font));font-size:var(--rc-fs,14px);font-weight:700;color:#2b1a0a;cursor:default}
-.rc-it:hover{background:#2b190a24}
-.rc-it .n{min-width:2.2ch;text-align:right;color:#1a0d04;font-variant-numeric:tabular-nums}
-.rc-it .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 5px 3px 2px;margin:-1px -5px -3px -2px}   /* room for the outline: overflow:hidden clipped the last letter's right edge */
-/* spell names: class colours with the black outline the sidebar's class buttons use */
-.rc-it.sp .t{color:var(--c);text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 3px #000}   /* the class picker's labels (.rn-ov): outline plus a soft black halo */
-.rc-it.sp .rc-mk{color:var(--c);filter:drop-shadow(0 1px 2px #000b)}   /* the names' soft halo; their 1px outline is drawn into the symbol (.mk-o), since stacked drop-shadows came out lopsided or vanished */
-.rc-mk .mk-o{display:none}.rc-it.sp .rc-mk .mk-o{display:inline}   /* the black outline copy behind each symbol, only on the class-coloured names */
-.rc-it.zero{opacity:.42}
-.rc-it .n2{display:none;flex:none;margin-left:-3px;color:#6b4a24;font-variant-numeric:tabular-nums}
-.rc-it.sp .n2{color:#efe2c2;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 1px 3px #000}   /* on the leather pill: parchment white with the names' outline */
-@media (max-width:820px){.rc-it .n{display:none}.rc-it .n2{display:inline}}   /* phones: "Stamina (6)", so the names start at the left edge */
-.rc-sec.collapsed>.parch{display:none}
-.rc-cols{display:block;column-width:305px;column-gap:18px}   /* spell lists read down each column */
-.rc-cols>.rc-it{break-inside:avoid;margin-bottom:4px}
-.rc-list.rc-across{row-gap:4px}   /* four entries: three across, the fourth below on the left (balanced columns gave 2 + 2 and an empty third) */
-/* spells: a brown leather button each, like the class list in the sidebar, with the count beside it */
-.rc-it.sp{padding:1px 0;min-height:35px;font-size:15px}
-.rc-pill img.si{width:24px;height:24px}
-.rc-it.sp:hover{background:none}
-.rc-pill{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 4px;border-radius:3px;font-size:15px;
-  background:var(--tex-leather) var(--tx,0 0)/360px 360px,linear-gradient(180deg,#9a6f41,#7b5630 55%,#684626);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #000,inset 0 0 6px #0003,0 1px 0 #fff3c855}
-.rc-it.sp:hover .rc-pill{background:var(--tex-leather) var(--tx,0 0)/360px 360px,linear-gradient(180deg,#aa7d4c,#8a6339 55%,#75512d)}
-.rc-pill img.si{border-radius:3px;box-shadow:0 0 0 1px #8a6a2a}
-.rc-it.sp.hit .rc-pill{box-shadow:inset 0 0 0 2px #ffd100,0 0 8px #ffd10099}
-.rc-it.sp.hit{box-shadow:none;background:none}
-.rc-it img.si{width:22px;height:22px;flex:none;border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #8a6a2a88}
-.rc-mk{display:inline-block;flex:none;width:16px;height:16px;vertical-align:-3px;color:#6b4a1a}
-.rc-it.dim,.rc-spec.dim,.rc-slot.dim{opacity:.25}
-.rc-it.hit{box-shadow:inset 0 0 0 2px #b8913f;background:#ffe08a33}
-.rc-ic.may{opacity:.45}
-/* the board's title bar: players on the left, the buttons on the right */
-.rc-bh{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
-.rc-pl{justify-self:start;font-size:15px;color:#f1e3c0;letter-spacing:0}
-.rc-pl b{color:#ffd100}
-.rc-btns{justify-self:end;display:flex;gap:8px}
-.rc-bh{min-height:42px}   /* the bar keeps its height whatever the buttons' size */
-.rc-btns button{letter-spacing:0;padding:3px 10px;line-height:1.25}   /* shorter than the talent page's, so the gold ring clears the bar's edge */
-/* on the title bar the buttons take the colour of that theme's +/- buttons: bright red on the Alliance's blue bar, a
-   darker red on the Horde's red one, purple on Hallow's End's orange one (below) */
-body.ally .rc-btns button{background:radial-gradient(ellipse 110% 160% at 50% 45%,#b02a1e 0%,#84190f 45%,#560e08 85%,#3a0805 100%)}
-body.ally .rc-btns button:hover{background:radial-gradient(ellipse 110% 160% at 50% 45%,#c8382a 0%,#9a2014 45%,#66120a 85%,#440a06 100%)}
-body:not(.ally):not(.hallow) .rc-btns button{background:radial-gradient(ellipse 110% 160% at 50% 45%,#4e1510 0%,#2e0907 55%,#180403 100%)}
-body:not(.ally):not(.hallow) .rc-btns button:hover{background:radial-gradient(ellipse 110% 160% at 50% 45%,#66201a 0%,#3e0e0a 55%,#220605 100%)}
-/* Hallow's End: purple with slime-green text, like that theme's title-bar +/- buttons */
-body.hallow .rc-btns button{background:linear-gradient(180deg,#5a1f86,#3a0f5a 60%,#22063a)!important;color:#9be84a!important;text-shadow:0 1px 0 #000,0 0 4px #4dff1a55!important}
-body.hallow .rc-btns button:hover{background:linear-gradient(180deg,#6d2a9e,#4a146f 60%,#2c0848)!important;color:#c4ff7a!important}
-body.hallow .rc-pl,body.hallow .rc-pl b{color:#9be84a;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000,1px 2px 2px #000,0 0 4px #000}
-/* the talent page's Reset All look (.status button), not the title bar's spacing */
-.tip .rc-eff{margin:0 0 3px 38px;color:#c8c9d4;font-size:11px;line-height:1.35}
-.tip .rc-eff.off{opacity:.42}
-.rc-empty{margin:0;color:#2b1a0a;font-size:15px;font-weight:700;font-style:italic}   /* the category rows' brown */
-.rc-legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:0;color:#f1ece0;font-size:15px;text-shadow:1px 1px 0 #000}
-.rc-legend span{display:inline-flex;align-items:center;gap:5px}
-.rc-legend .rc-mk{color:#ffd100}
-.rc-legend b{color:#ffd100}
-.tip .rc-row .mb{margin-left:2px}
-.rc-legend i{font-style:normal;color:#ffb3a8}
-/* tooltips */
-.tip .rc-th{font-size:14px;font-weight:700}
-.tip .rc-h{color:#ffd100;margin-top:6px;font-weight:700}
-.tip .rc-row{display:flex;align-items:center;gap:6px;margin-top:2px}
-.tip .rc-row img{width:16px;height:16px;border:1px solid #000;border-radius:2px}
-.tip .rc-row .n{min-width:1.4ch;text-align:right;color:#fff;font-weight:700}
-.tip .rc-row .mb{color:#b9b9c6;font-size:11px;margin-left:-3px}
-.tip .rc-row.off{opacity:.42}
-.tip .rc-row.off img{filter:grayscale(1)}
-.tip .rc-note{margin-top:7px;padding-top:6px;border-top:1px solid #ffffff22;color:#c8c9d4;font-size:11.5px}
-.tip .rc-st{font-weight:700}
-.tip .rc-st.ok{color:#1eff00}.tip .rc-st.as{color:#ff9f40}
-.tip .rc-mk{color:#ffd100;width:12px;height:12px}
-@media (max-width:599px){   /* phones: Wowhead's compact boxes in the site's style, three classes a row in even columns; the
-     class shows in each box's border colour instead of a name */
-  #raid .rc-bar{display:grid;grid-template-columns:repeat(3,auto);justify-content:stretch;justify-items:stretch;gap:9px 8px;padding:14px 15px;margin:0 -4px}   /* as wide as the tab menu above; the columns share the spare width, so the icons aren't squeezed together and the outer boxes clear the gold trim */
-  #raid .rc-cls{padding:10px 4px;gap:0;border-radius:3px;background:linear-gradient(180deg,#18181b,#0b0b0d);
-    border:1px solid color-mix(in srgb,var(--c) 55%,#000);box-shadow:0 0 0 1px #000,0 1px 3px #000c}   /* the class colour as the border itself: borders snap to whole pixels, an inset ring inside a zoomed border did not and its top edge came out faint */
-  #raid .rc-cn{display:none}
-  #raid .rc-cls{justify-items:stretch}
-  #raid .rc-specs{gap:3px;justify-content:space-evenly}   /* icons spread across the box, so three fill the width four do, as on Wowhead */
-  #raid .rc-spec{width:31px;height:31px;border-width:1px;box-shadow:0 0 0 1px #5a5c63}
-  #raid .rc-slot{font-size:12.5px!important}#raid .rc-gh{font-size:13.5px;margin:-1px 0 6px}}   /* smaller spec names and group numbers, so more of each name fits */
-@media (max-width:820px){.rc-bar{gap:12px 6px;padding:12px 4px}.rc-cls{padding:2px 1px}.rc-specs{gap:3px}.rc-spec{width:34px;height:34px}.rc-cn{font-size:12.5px}
-  .rc-bh{grid-template-columns:1fr auto!important}.rc-bh>span:nth-child(2){display:none}   /* phones: players and the buttons only */
-  .mtabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}   /* phones: Raid joins the tab bar */
-  .rc-board{gap:10px 8px;padding:10px 8px}.rc-slot{height:34px;font-size:14px!important;gap:6px}.rc-slot .rc-si{width:24px;height:24px}.rc-x{width:18px}.rc-pl{font-size:13.5px}.rc-list{grid-template-columns:minmax(0,1fr)}}
-@media (min-width:560px) and (max-width:820px){.rc-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -1393,15 +1258,6 @@ body.hallow .rc-pl,body.hallow .rc-pl b{color:#9be84a;text-shadow:-1px -1px 0 #0
       <section class="card wood glance-card" id="glanceCard"><div class="hdr">Priest Racials</div><div class="parch"><div class="glance" id="glance"></div></div></section>
     </section>
 
-    <section class="raid" id="raid" hidden>
-      <div class="race-bar wood rc-bar" id="rcBar" aria-label="Specs"></div>
-      <p class="sb-prompt" id="rcPrompt"></p>
-      <section class="card wood"><div class="hdr rc-bh"><span class="rc-pl">Players <b><span id="rcCount">0</span>/40</b></span><span>Raid Groups</span><span class="rc-btns"><button id="rcCopy" type="button">Copy Link</button><button id="rcReset" type="button">Reset All</button></span></div><div class="parch rc-board" id="rcBoard"></div></section>
-      <section class="card wood"><div class="hdr rc-tabs" role="tablist"><button type="button" class="rc-tab" role="tab" data-t="cats" aria-selected="true">Categories</button><button type="button" class="rc-tab" role="tab" data-t="spells" aria-selected="false">Spells</button></div><div class="parch" id="rcSum"></div></section>
-      <div id="rcSecs" class="raid"></div>
-      <p class="rc-legend" id="rcLegend"></p>
-    </section>
-
     <section class="leg-panel" id="legPanel" hidden>
       <section class="status wood leg-status"><div class="stat">Points spent <b id="legSpent">0</b></div><div class="stat">Points left <b id="legLeft">16</b></div><div class="grow"></div><div class="ctrls"><button id="legReset" type="button">Reset All</button></div></section>
       <div class="trees" id="legTrees"></div>
@@ -1442,7 +1298,6 @@ body.hallow .rc-pl,body.hallow .rc-pl b{color:#9be84a;text-shadow:-1px -1px 0 #0
 <script>
 const DATA = /*DATA*/;
 const RACIALS = /*RACIALS*/;
-const RAIDCOMP = /*RAIDCOMP*/;
 const EMBEDDED_BG = "/*BG*/";
 // Darker "ink" versions of each class colour so names stay readable on parchment
 const INK={};
@@ -1513,7 +1368,7 @@ const isPhone=()=>matchMedia("(max-width:820px)").matches;
 const sideBtns=()=>[...bar.querySelectorAll(".cls"),legBtn,racBtn,sbBtn,chgBtn,raidBtn];
 // Phones: Legacy Talents, Racial Abilities and Spellbook each open as their own panel directly under
 // their button and stay open alongside the class trees; tapping the button again closes it.
-const PANELS=[[legBtn,"legPanel"],[racBtn,"racials"],[sbBtn,"spellbook"],[chgBtn,"changes"],[raidBtn,"raid"]];
+const PANELS=[[legBtn,"legPanel"],[racBtn,"racials"],[sbBtn,"spellbook"],[chgBtn,"changes"]];
 const syncPanelBtns=()=>PANELS.forEach(([b,id])=>b.setAttribute("aria-pressed",String(!$(id).hidden)));
 function openLegPanel(){ setMTab("legacy"); $("legPanel").hidden=false; buildTrees(MODEL.legacy,$("legTrees")); render(); syncPanelBtns(); }
 PANELS.forEach(([b,id])=>b.addEventListener("click",e=>{
@@ -1523,7 +1378,6 @@ PANELS.forEach(([b,id])=>b.addEventListener("click",e=>{
   if(id==="legPanel") openLegPanel();
   else if(id==="racials") showRacials(curRace?curRace.key:null);
   else if(id==="changes") showChanges(chgClass);
-  else if(id==="raid") showRaid();
   else showSpellbook(sbClass,sbRace&&sbRace.key);
   requestAnimationFrame(()=>b.scrollIntoView({block:"start",behavior:"smooth"}));
 },true));
@@ -1599,7 +1453,7 @@ function selectClass(key){
   $("app").dataset.mode=cur.legacy?"legacy":"class";
   $("resetAll").textContent="Reset All";
   if(isPhone()){ bar.querySelectorAll(".cls").forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===key?"true":"false")); talClassBtns.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===key))); setMTab("talents"); }
-  else { $("racials").hidden=true; $("spellbook").hidden=true; $("changes").hidden=true; $("raid").hidden=true; $("legPanel").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===key?"true":"false")); }
+  else { $("racials").hidden=true; $("spellbook").hidden=true; $("changes").hidden=true; $("legPanel").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===key?"true":"false")); }
   if(window.ordReset) window.ordReset();   // Talent Order (or the Legacy Point Order) folds again for the new tree, until it has points
   buildTrees(); render(); runSearch();
 }
@@ -1643,7 +1497,7 @@ function placeTipAt(x0,y0){
 }
 function hideTip(){ $("tip").hidden=true; tipFor=null; }
 addEventListener("scroll",hideTip,{passive:true});
-if(!canHover){ document.body.classList.add("touch"); document.addEventListener("click",e=>{ if(!e.target.closest(".tal,.gs span,.sb-sp,.order2 li,.ri-c,.rt[data-n] .slot,.rt[data-n] .rn,#raid .rc-it,#raid .rc-ic,#raid .rc-slot.on")) hideTip(); }); }   // a tap elsewhere closes the tooltip (Raid Composition entries open their own)
+if(!canHover){ document.body.classList.add("touch"); document.addEventListener("click",e=>{ if(!e.target.closest(".tal,.gs span,.sb-sp,.order2 li,.ri-c,.rt[data-n] .slot,.rt[data-n] .rn")) hideTip(); }); }   // a tap elsewhere closes the tooltip
 
 function render(){
   const spent=totalSpent();
@@ -1723,7 +1577,6 @@ function orderTip(li,ev){ const t=li._t, r=li._r;
 // Search: highlights matching talents by name or description, dims the rest
 const talentHit=(t,q)=>t.name.toLowerCase().includes(q) || textAt(t,t.max).toLowerCase().includes(q);
 function runSearch(){
-  if(!$("raid").hidden){ rcSearch($("search").value.trim().toLowerCase()); return; }   // the Raid Composition page
   if($("app").dataset.mode==="spellbook"){
     const q=$("search").value.trim().toLowerCase();
     document.querySelectorAll("#sbGrid .sb-sp").forEach(r=>{ const on=!q||(r.dataset.q||"").includes(q); r.classList.toggle("dim",!on); });   // this page
@@ -1901,7 +1754,7 @@ function showRacials(key){
   const r=RACIALS.find(x=>x.key===key)||null; curRace=r; hideTip();   // no race chosen yet: just the race picker and a prompt
   $("racials").hidden=false;
   if(isPhone()) setMTab("racials");
-  else { $("app").dataset.mode="racials"; $("spellbook").hidden=true; $("changes").hidden=true; $("raid").hidden=true; document.title=r?`Forever ${r.name} Racials`:"Forever Racials";
+  else { $("app").dataset.mode="racials"; $("spellbook").hidden=true; $("changes").hidden=true; document.title=r?`Forever ${r.name} Racials`:"Forever Racials";
     sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===racBtn?"true":"false")); }
   raceBtns.forEach(b=>b.setAttribute("aria-pressed",String(!!r&&b.dataset.race===r.key)));
   $("racials").querySelector(".race-cols").hidden=!r; $("glanceCard").hidden=!r;   // nothing but the race picker until a race is chosen
@@ -1963,7 +1816,7 @@ const NORACE={key:"",name:"",traits:[],priest:[]};   // the Spellbook shows no r
 function showSpellbook(k,race,tab){
   hideTip(); $("spellbook").hidden=false;
   if(isPhone()) setMTab("spellbook");
-  else { $("app").dataset.mode="spellbook"; $("racials").hidden=true; $("changes").hidden=true; $("raid").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===sbBtn?"true":"false")); }
+  else { $("app").dataset.mode="spellbook"; $("racials").hidden=true; $("changes").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===sbBtn?"true":"false")); }
   // one spellbook per class: no race picker, so racial traits and the Priest racial spells are left out (NORACE)
   sbClass=SB[k]?k:null; sbRace=sbClass?NORACE:null;
   if(sbClass){ sbTab=tab!=null?tab:0; sbPage=0; }
@@ -2083,7 +1936,7 @@ const chgRows=list=>list.map(e=>chgRow(e,chgShown.push(e)-1)).join("");
 function showChanges(k,build){
   hideTip(); $("changes").hidden=false;
   if(isPhone()) setMTab("changes");
-  else { $("app").dataset.mode="changes"; $("racials").hidden=true; $("spellbook").hidden=true; $("raid").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===chgBtn?"true":"false")); }
+  else { $("app").dataset.mode="changes"; $("racials").hidden=true; $("spellbook").hidden=true; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===chgBtn?"true":"false")); }
   chgClass=MODEL[k]&&!MODEL[k].legacy?k:null;
   chgClassBtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===chgClass?"true":"false"));
   if(build!=null){ const i=CHANGES.updates.findIndex(u=>u.build===String(build)||(u.merged||[]).includes(String(build))); if(i>=0) chgUpd=i; }
@@ -2146,261 +1999,17 @@ $("changes").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.
 $("changes").addEventListener("mouseout",e=>{ const r=e.target.closest(".rt[data-n]"); if(r&&canHover&&!r.contains(e.relatedTarget)) hideTip(); });
 $("changes").addEventListener("click",e=>{ const r=e.target.closest(".rt[data-n]"); if(r&&!canHover&&e.target.closest(".slot,.rn")) chgTip(r); });   // phones: tap the icon or the name, as desktop hovers them
 
-// ---- Raid Composition: 8 groups of 5, filled from the spec bar; what the raid brings, from tc/raidcomp.json ----
-const RC_CLS=["druid","hunter","mage","paladin","priest","rogue","shaman","warlock","warrior"];
-const RC_SPECS=RC_CLS.flatMap(k=>MODEL[k].trees.map((tr,ti)=>({k,ti,name:tr.name,icon:tr.icon,cls:MODEL[k].name})));
-// Feral is the one tree with two roles: a Bear (tank) and a Cat (DPS) button, the same talents and data, so a roster
-// screenshot shows which. The Cat goes last (code "r") so older links, where Feral meant spec 1, open as Bear.
-RC_SPECS[1].name="Feral (Bear)";
-RC_SPECS.push({k:"druid",ti:1,name:"Feral (Cat)",icon:"ability_druid_catform",cls:"Druid"});
-const RC_CODE="0123456789abcdefghijklmnopqr";   // one character per slot (spec index), "-" for an empty slot
-const RC_SP=RAIDCOMP.spells;
-let rcSlots=Array(40).fill(-1), rcTab="cats";
-let rcAge=Array(40).fill(0), rcTick=0;
-let rcName=Array(40).fill("");   // a player's name typed over a slot ("" shows the spec), for a roster screenshot; kept in the link   // when each slot was filled, so right-clicking a spec takes out its latest copy (moves with its member)
-const RC_COL={shaman:"#3190ee",warlock:"#a1a2ff",warrior:"#d7b285"};   // on leather: the sidebar's Shaman and Warrior, a lighter Warlock
-const rcCol=k=>RC_COL[k]||MODEL[k].color;
-// on parchment: darker "ink" versions of the class colours, readable without an outline
-const RC_INK={druid:"#a84300",hunter:"#3f6b12",mage:"#0b6688",paladin:"#a8255f",priest:"#4d4d4d",rogue:"#7f6a00",shaman:"#0a52ad",warlock:"#5146b8",warrior:"#7a4f22"};
-const rcSpecsOf=k=>RC_SPECS.map((s,i)=>i).filter(i=>RC_SPECS[i].k===k).sort((a,b)=>RC_SPECS[a].ti-RC_SPECS[b].ti||a-b);   // a class's buttons, Cat right after Bear
-const rcHas=(si,e)=>{ const s=RC_SPECS[si]; return e.c===s.k&&e.s.includes(s.ti); };
-// a talent low enough in another tree that this spec can still take it with the 20 points left after its own 31
-const rcMay=(si,e)=>{ const s=RC_SPECS[si]; return !!e.o&&e.c===s.k&&e.o.includes(s.ti); };
-const rcSpellsOf=si=>RC_SP.map((e,i)=>i).filter(i=>rcHas(si,RC_SP[i]));
-const rcMaysOf=si=>RC_SP.map((e,i)=>i).filter(i=>rcMay(si,RC_SP[i]));
-const rcFilled=()=>rcSlots.filter(si=>si>=0);
-const rcCountSpell=i=>{ const e=RC_SP[i], f=rcFilled(); return [f.filter(si=>rcHas(si,e)).length,f.filter(si=>rcMay(si,e)).length]; };
-// a category: players who bring one of its spells, and players who could with a talent from another tree
-const rcCountCat=c=>{ const f=rcFilled(), sure=f.filter(si=>c.s.some(i=>rcHas(si,RC_SP[i])));
-  return [sure.length,f.filter(si=>!sure.includes(si)&&c.s.some(i=>rcMay(si,RC_SP[i]))).length]; };
-const rcColsCls=n=>n===4?"rc-across":"rc-cols";   // the one count where reading down the columns leaves a column empty
-const rcN=([a,b])=>`<span class="n">${a}</span>`;
-const rcN2=([a,b])=>`<span class="n2">(${a})</span>`;   // phones: the count after the name instead of in a column
-const RC_COULD=`<svg class="rc-mk rc-could" viewBox="0 0 16 16" overflow="visible" aria-label="Someone here could talent into it"><circle class="mk-o" stroke="#000" stroke-linejoin="round" cx="8" cy="8" r="5.6" fill="none" stroke-width="3.8" stroke-dasharray="3.6 0.8" stroke-dashoffset="0.5"/><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 1.8"/></svg>`;
-const rcCould=([a,b])=>!a&&b?RC_COULD:"";
-const rcNT=([a,b])=>`<span class="n">${a}</span>${b?`<span class="mb">(+${b} could)</span>`:""}`;   // tooltips spell it out
-const RC_MK={t:`<svg class="rc-mk" viewBox="0 0 16 16" overflow="visible" aria-hidden="true"><g class="mk-o" stroke="#000" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2" fill="none" stroke-width="4"/><circle cx="8" cy="8" r="2.6" fill="#000" stroke-width="2"/></g><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="2.6" fill="currentColor"/></svg>`,
-  p:`<svg class="rc-mk" viewBox="0 0 16 16" overflow="visible" aria-hidden="true"><g class="mk-o" stroke="#000" stroke-linejoin="round" fill="#000" stroke-width="2"><ellipse cx="8" cy="11" rx="3.6" ry="3"/><circle cx="3.2" cy="7" r="1.6"/><circle cx="6" cy="3.9" r="1.6"/><circle cx="10" cy="3.9" r="1.6"/><circle cx="12.8" cy="7" r="1.6"/></g><g fill="currentColor"><ellipse cx="8" cy="11" rx="3.6" ry="3"/><circle cx="3.2" cy="7" r="1.6"/><circle cx="6" cy="3.9" r="1.6"/><circle cx="10" cy="3.9" r="1.6"/><circle cx="12.8" cy="7" r="1.6"/></g></svg>`,
-  r:`<svg class="rc-mk" viewBox="0 0 16 16" overflow="visible" aria-hidden="true"><path class="mk-o" stroke="#000" stroke-linejoin="round" fill="#000" stroke-width="2" d="M8 1.5l1.9 4.1 4.5.5-3.3 3.1.9 4.4L8 11.4l-4 2.2.9-4.4L1.6 6.1l4.5-.5z"/><path fill="currentColor" d="M8 1.5l1.9 4.1 4.5.5-3.3 3.1.9 4.4L8 11.4l-4 2.2.9-4.4L1.6 6.1l4.5-.5z"/></svg>`};
-const rcMark=e=>e.t?RC_MK.t:e.p?RC_MK.p:e.r?RC_MK.r:"";
-const rcTree=e=>MODEL[e.c].trees[e.s[0]].name;
-const rcWhy=e=>e.t?`${rcTree(e)} talent`+(e.o?` (other specs: ${e.need} points in ${rcTree(e)})`:""):e.p?`Needs the ${e.p} pet`:e.r?`${e.r} Priests only`:"";
-const rcEncode=()=>{ const c=rcSlots.map(si=>si<0?"-":RC_CODE[si]).join("").replace(/-+$/,""), n=rcName.join(",").replace(/,+$/,"");
-  return c+(n?"~"+n.replace(/ /g,"_"):""); };   // "b9~Bob,,Ann": the slots, then each slot's name (spaces as _)
-// names keep to letters, digits, spaces, ' and -: the link is decoded once, and ~ , : = # ? & % _ would break it
-const rcClean=v=>v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu,"").replace(/\s+/g," ").trim().slice(0,25);   // 25: a WoW first and last name of 12 letters each, and the space
-function rcDecode(code){ rcSlots=Array(40).fill(-1); rcAge=rcSlots.map((x,i)=>i+1); rcTick=40; rcName=Array(40).fill("");
-  code=code||""; const t=code.indexOf("~"); if(t>=0){ code.slice(t+1).split(",").slice(0,40).forEach((v,i)=>{ rcName[i]=rcClean(v.replace(/_/g," ")); }); code=code.slice(0,t); }
-  [...code.slice(0,40)].forEach((ch,i)=>{ const si=RC_CODE.indexOf(ch); if(si>=0) rcSlots[i]=si; }); }
-const rcLink=()=>{ const c=rcEncode(); return "raid"+(c?":"+c:""); };
-const rcHit=(e,q)=>(e.n+" "+e.d).toLowerCase().includes(q);
-
-// the spec bar: a cluster of three spec icons per class, five classes on the top row and four below
-for(const k of RC_CLS){ const m=MODEL[k];
-  const g=document.createElement("div"); g.className="rc-cls"; g.style.setProperty("--c",rcCol(k));
-  g.innerHTML=`<div class="rc-specs">${rcSpecsOf(k).map(si=>{ const sp=RC_SPECS[si]; return `<button type="button" class="rc-spec" draggable="true" data-si="${si}" aria-label="Add ${esc(sp.name)} ${esc(m.name)}"><img src="${IMG(sp.icon)}" alt="" onerror="this.style.visibility='hidden'"></button>`; }).join("")}</div><span class="rc-cn">${esc(m.name)}</span>`;
-  $("rcBar").appendChild(g);
-  if(k==="priest") $("rcBar").insertAdjacentHTML("beforeend",'<span class="rc-br"></span>'); }
-function rcAdd(si,at){
-  const i=at!=null?at:rcSlots.indexOf(-1); if(i<0){ rcToast("The raid is full"); return; }
-  rcSlots[i]=si; rcAge[i]=++rcTick; rcName[i]=""; rcRender(); }
-// click (tap) a member's name to edit it in place: a caret appears after the name, Enter or clicking away keeps it, Esc
-// cancels, and an empty name (or the spec's own) shows the spec again
-function rcRename(slot){ const i=+slot.dataset.i, sn=slot.querySelector(".rc-sn"); if(!sn||sn.isContentEditable) return; hideTip();
-  const spec=RC_SPECS[rcSlots[i]].name; slot.draggable=false; sn.classList.add("edit"); sn.contentEditable="plaintext-only";
-  if(sn.contentEditable!=="plaintext-only") sn.contentEditable="true";   // older browsers: plain "true" (paste is kept plain below)
-  sn.spellcheck=false; sn.focus();
-  const r=document.createRange(); r.selectNodeContents(sn); r.collapse(false); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);   // caret at the end
-  let done=false;
-  const end=keep=>{ if(done) return; done=true; if(keep){ const v=rcClean(sn.textContent); rcName[i]=v===spec?"":v; } rcRender(); };
-  sn.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); end(true); } else if(e.key==="Escape"){ e.preventDefault(); end(false); } });
-  sn.addEventListener("input",()=>{ if(sn.textContent.length<=25) return; sn.textContent=sn.textContent.slice(0,25);   // 25 characters at most (rcClean)
-    const c=document.createRange(); c.selectNodeContents(sn); c.collapse(false); const s2=getSelection(); s2.removeAllRanges(); s2.addRange(c); });
-  sn.addEventListener("paste",e=>{ e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData("text").replace(/\s+/g," "); document.execCommand("insertText",false,t.slice(0,Math.max(0,25-sn.textContent.length))); });
-  sn.addEventListener("blur",()=>end(true)); }
-// right-click a spec: out goes the one of that spec added last (the highest slot when a link loaded them)
-function rcDrop(si){ let k=-1; rcSlots.forEach((x,j)=>{ if(x===si&&(k<0||rcAge[j]>=rcAge[k])) k=j; }); if(k>=0){ rcSlots[k]=-1; rcRender(); } }
-function rcToast(msg){ $("rcPrompt").textContent=msg; clearTimeout(rcToast.t); rcToast.t=setTimeout(rcPromptText,2200); }
-function rcPromptText(){ $("rcPrompt").textContent=""; }   // the line only shows a message such as "The raid is full"
-
-function rcRender(){
-  $("rcCount").textContent=rcFilled().length; rcPromptText();
-  rcSlots.forEach((si,i)=>{ if(si<0) rcName[i]=""; });   // a member taken out takes its name along
-  let h="";
-  for(let g=0;g<8;g++){
-    const members=rcSlots.slice(g*5,g*5+5);
-    h+=`<div class="rc-grp"><div class="rc-gh">Group ${g+1}</div><div class="rc-slots">`;
-    members.forEach((si,j)=>{ const i=g*5+j;
-      if(si<0){ h+=`<div class="rc-slot" data-i="${i}"></div>`; return; }
-      const s=RC_SPECS[si];
-      h+=`<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)};--tx:-${(i*137)%360}px -${(i*83+40)%360}px"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn${rcName[i]?" named":""}" title="${canHover?"Click to rename":""}">${esc(rcName[i]||s.name)}</span><button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}">×</button></div>`; });
-    // the group's own buffs (party-only stat, armor and regen buffs; raid-wide ones aren't repeated per group), with how
-    // many members bring each; only what the members bring now, not what they could with a talent from another tree
-    const pb=new Map(); members.forEach(si=>{ if(si<0) return;
-      RC_SP.forEach((e,i)=>{ if(!e.b) return; const has=rcHas(si,e); if(!has) return;
-        const v=pb.get(i)||[0,0]; v[has?0:1]++; pb.set(i,v); }); });
-    h+=`</div><div class="rc-pb">${[...pb].map(([i,[a,b]])=>`<span class="rc-ic${a?"":" may"}" data-sp="${i}" data-grp="${g}" style="--c:${rcCol(RC_SP[i].c)}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(RC_SP[i].n)}">${a>1?`<b>${a}</b>`:""}</span>`).join("")}</div></div>`;
-  }
-  $("rcBoard").innerHTML=h;
-  rcRenderSum(); rcRenderSecs();
-  if(!$("raid").hidden){ setLink(rcLink()); if($("search").value.trim()) runSearch(); }
-}
-const rcSort=list=>list.sort((a,b)=>RC_CLS.indexOf(RC_SP[a[0]].c)-RC_CLS.indexOf(RC_SP[b[0]].c)||RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
-const rcItem=(i,cnt)=>{ const e=RC_SP[i];
-  return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)};--tx:-${(i*137)%360}px -${(i*83+40)%360}px">${rcN(cnt)}<span class="rc-pill"><img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcN2(cnt)}${rcMark(e)}${rcCould(cnt)}</span></div>`; };
-function rcRenderSum(){
-  document.querySelectorAll(".rc-tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.t===rcTab)));
-  let h="";
-  for(const g of ["Buffs","Debuffs","Other"]){
-    const cats=RAIDCOMP.cats.map((c,ci)=>[c,ci]).filter(([c])=>c.g===g);
-    h+=`<div class="rc-grp-t">${g}</div>`;
-    if(rcTab==="cats") h+=`<div class="rc-list">${cats.map(([c,ci])=>{ const n=rcCountCat(c);
-        return `<div class="rc-it${n[0]||n[1]?"":" zero"}" data-cat="${ci}">${rcN(n)}<img class="si" src="${IMG(RC_SP[c.s[0]].i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(c.n)}</span>${rcN2(n)}${rcCould(n)}</div>`; }).join("")}</div>`;
-    else { const seen=new Set(), list=[];
-      cats.forEach(([c])=>c.s.forEach(i=>{ if(!seen.has(i)){ seen.add(i); const n=rcCountSpell(i); if(n[0]||n[1]) list.push([i,n]); } }));
-      h+=list.length?`<div class="rc-list ${rcColsCls(list.length)}">${rcSort(list).map(([i,n])=>rcItem(i,n)).join("")}</div>`:`<p class="rc-empty">None in this raid yet</p>`; }
-  }
-  $("rcSum").innerHTML=h;
-}
-// the lists under the board fold like Talent Order; which are folded is remembered on this browser
-const rcFold=new Set((()=>{ try{ return JSON.parse(localStorage.getItem("rcFold")||"[]"); }catch(e){ return []; } })());
-function rcRenderSecs(){
-  $("rcSecs").innerHTML=RAIDCOMP.secs.map(s=>{ const list=s.s.map(i=>[i,rcCountSpell(i)]).filter(x=>x[1][0]||x[1][1]);
-    const shut=rcFold.has(s.n);
-    return `<section class="card wood rc-sec${shut?" collapsed":""}" data-sec="${esc(s.n)}"><button type="button" class="hdr ord-tog" aria-expanded="${!shut}"><span>${esc(s.n)}</span><span class="ord-caret" aria-hidden="true">&#9660;</span></button><div class="parch">${list.length?`<div class="rc-list ${rcColsCls(list.length)}">${rcSort(list).map(([i,n])=>rcItem(i,n)).join("")}</div>`:`<p class="rc-empty">None in this raid yet</p>`}</div></section>`; }).join("");
-}
-$("rcLegend").innerHTML=`<span>${RC_MK.t} Talent</span><span>${RC_MK.p} Pet</span><span>${RC_MK.r} Priest racial</span><span>${RC_COULD} nobody has it yet, but someone here could talent into it (hover for who)</span><span><i>Assumed</i> stacking rules aren't confirmed for Forever yet: hover a category to see them</span>`;
-
-// tooltips: a spec, a category (every spell in it, the ones nobody brings greyed), a spell
-function rcSpecTip(si){
-  const s=RC_SPECS[si], mine=rcSpellsOf(si), out=[`<div class="rc-th" style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</div>`];
-  for(const g of ["Buffs","Debuffs","Other"]){
-    const cats=RAIDCOMP.cats.filter(c=>c.g===g&&c.s.some(i=>mine.includes(i)));
-    if(cats.length) out.push(`<div class="rc-h">${g}</div><div>${cats.map(c=>esc(c.n)).join(", ")}</div>`); }
-  const grp=mine.filter(i=>RC_SP[i].g);
-  if(grp.length) out.push(`<div class="rc-h">Group Buffs</div><div>${grp.map(i=>esc(RC_SP[i].n)).join(", ")}</div>`);
-  for(const sec of RAIDCOMP.secs){ const l=sec.s.filter(i=>mine.includes(i));
-    if(l.length) out.push(`<div class="rc-h">${esc(sec.n)}</div><div>${l.map(i=>rcMark(RC_SP[i])+esc(RC_SP[i].n)).join(", ")}</div>`); }
-  const may=rcMaysOf(si).filter(i=>RAIDCOMP.cats.some(c=>c.s.includes(i))||RAIDCOMP.secs.some(c=>c.s.includes(i)));
-  if(canHover&&rcSlots.includes(si)) out.push(`<div class="hint rm">Right-click to remove one</div>`);
-  if(may.length) out.push(`<div class="rc-note">Can also talent into: ${may.map(i=>{ const e=RC_SP[i]; return `${esc(e.n)} <span class="tk">(${e.need} in ${esc(rcTree(e))})</span>`; }).join(", ")}</div>`);
-  return out.join("");
-}
-// a spell's effect in a line: its first sentence, without "Summons a ... totem ... that" padding
-const rcShort=d=>{ let t=String(d||"").split(/\n/)[0].replace(/^Summons an? [^.]*? Totem with \d+ health at the feet of the caster(?: for [\d.]+ (?:sec|min))?\.?\s*(?:that |The totem )?/i,"");
-  t=t.charAt(0).toUpperCase()+t.slice(1); const m=t.match(/^.{20,}?\.(?=\s|$)/); return m?m[0]:t; };
-function rcCatTip(ci){
-  const c=RAIDCOMP.cats[ci];
-  return `<div class="rc-th">${esc(c.n)}</div>`+c.s.map(i=>{ const e=RC_SP[i], n=rcCountSpell(i);
-      return `<div class="rc-row${n[0]||n[1]?"":" off"}">${rcNT(n)}<img src="${IMG(e.i)}" alt=""><span style="color:${rcCol(e.c)}">${esc(e.n)}</span>${rcMark(e)}</div><div class="rc-eff${n[0]||n[1]?"":" off"}">${esc(rcShort(e.d))}</div>`; }).join("")
-    +(()=>{ const f=rcFilled(), could=f.filter(si=>!c.s.some(i=>rcHas(si,RC_SP[i]))&&c.s.some(i=>rcMay(si,RC_SP[i])));
-        return could.length?`<div class="rc-note">Could with a talent from another tree: ${could.map(si=>{ const s=RC_SPECS[si]; return `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`; }).join(", ")}</div>`:""; })()
-    +(c.note?`<div class="rc-note">${c.st?`<span class="rc-st ${c.st==="confirmed"?"ok":"as"}">${c.st==="confirmed"?"Confirmed":"Assumed"}:</span> `:""}${esc(c.note)}</div>`:"");
-}
-function rcSpellTip(i,grp){
-  const e=RC_SP[i], inG=j=>grp==null||Math.floor(j/5)===grp, sp=s=>`<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`;
-  const who=rcSlots.map((si,j)=>[si,j]).filter(([si,j])=>si>=0&&inG(j)&&rcHas(si,e)).map(([si])=>RC_SPECS[si]);
-  const could=rcSlots.map((si,j)=>[si,j]).filter(([si,j])=>si>=0&&inG(j)&&rcMay(si,e)).map(([si])=>RC_SPECS[si]);
-  const why=rcWhy(e), cats=RAIDCOMP.cats.filter(c=>c.s.includes(i)).map(c=>c.n);
-  return `<div class="rc-th" style="color:${rcCol(e.c)}">${esc(e.n)}</div>`+(why?`<div class="tk">${rcMark(e)} ${esc(why)}</div>`:"")+(e.g?`<div class="tk">Reaches only the caster's group</div>`:"")
-    +`<div class="td">${esc(e.d)}</div>`+(cats.length?`<div class="tl2">${esc(cats.join(" · "))}</div>`:"")
-    +(who.length||could.length?`<div class="rc-note">${who.length?`${grp!=null?"In this group":"In this raid"}: ${who.map(sp).join(", ")}`:""}${who.length&&could.length?"<br>":""}${could.length?`Could talent into it: ${could.map(sp).join(", ")}`:""}</div>`:"");
-}
-function rcTipEl(el){
-  if(el.dataset.cat!=null) return rcCatTip(+el.dataset.cat);
-  if(el.dataset.sp!=null) return rcSpellTip(+el.dataset.sp,el.dataset.grp!=null?+el.dataset.grp:null);
-  if(el.dataset.si!=null) return rcSpecTip(+el.dataset.si);
-  return null;
-}
-const RC_TIPS=".rc-spec,.rc-slot.on,.rc-it,.rc-ic";
-let rcTipOn=null, rcLP=0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
-function rcShowTip(el,ev){ const h=rcTipEl(el); if(!h) return; $("tip").innerHTML=h; tipFor=null; rcTipOn=el;
-  if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(el); }
-$("raid").addEventListener("mouseover",e=>{ if(!canHover||rcDrag&&e.buttons) return; const el=e.target.closest(RC_TIPS); if(el&&!e.target.closest(".rc-x,.rc-sn.edit")) rcShowTip(el,e); else hideTip(); });
-$("raid").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(RC_TIPS)) placeTipAt(e.clientX,e.clientY); });
-$("raid").addEventListener("mouseout",e=>{ const el=e.target.closest(RC_TIPS); if(el&&canHover&&!el.contains(e.relatedTarget)) hideTip(); });
-
-// click a spec: the next free slot; on a phone, tap a member, a group buff or a list entry for its tooltip
-$("raid").addEventListener("click",e=>{
-  if(!canHover&&Date.now()-rcLP<1000){ e.stopPropagation(); return; }   // the tap ending a long press: tooltip only (and the page's tap-elsewhere doesn't close it)
-  const x=e.target.closest(".rc-x"); if(x){ rcSlots[+x.closest(".rc-slot").dataset.i]=-1; hideTip(); rcRender(); return; }
-  const sp=e.target.closest(".rc-spec"); if(sp){ rcAdd(+sp.dataset.si); if(canHover) rcShowTip(sp,e); return; }
-  const fd=e.target.closest(".rc-sec>.ord-tog"); if(fd){ const sec=fd.parentNode, n=sec.dataset.sec, shut=!sec.classList.contains("collapsed");
-    sec.classList.toggle("collapsed",shut); fd.setAttribute("aria-expanded",String(!shut)); if(shut) rcFold.add(n); else rcFold.delete(n);
-    try{ localStorage.setItem("rcFold",JSON.stringify([...rcFold])); }catch(err){} hideTip(); return; }
-  const tb=e.target.closest(".rc-tab"); if(tb){ rcTab=tb.dataset.t; hideTip(); rcRenderSum(); if($("search").value.trim()) runSearch(); return; }
-  if(e.target.closest(".rc-sn.edit")) return;
-  const sn=e.target.closest(".rc-slot.on .rc-sn"); if(sn){ rcRename(sn.closest(".rc-slot")); return; }
-  const el=e.target.closest(".rc-it,.rc-ic,.rc-slot.on"); if(el){ if(!canHover&&rcTipOn===el&&!$("tip").hidden){ hideTip(); return; } rcShowTip(el,canHover?e:null); }
-});
-if(!canHover){ let timer=0, x0=0, y0=0;   // phones: a long press shows any entry's tooltip, a spec's too (a tap adds it)
-  $("raid").addEventListener("touchstart",e=>{ clearTimeout(timer); const el=e.target.closest(RC_TIPS); if(!el||e.target.closest(".rc-x,.rc-sn.edit")) return;
-    x0=e.touches[0].clientX; y0=e.touches[0].clientY; timer=setTimeout(()=>{ rcLP=Date.now(); rcShowTip(el); },450); },{passive:true});
-  $("raid").addEventListener("touchmove",e=>{ if(Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>10) clearTimeout(timer); },{passive:true});
-  ["touchend","touchcancel"].forEach(ev=>$("raid").addEventListener(ev,()=>clearTimeout(timer),{passive:true})); }
-$("raid").addEventListener("contextmenu",e=>{   // right-click removes, as on the talent trees: a member, or a spec's latest copy
-  if(!canHover){ const el=e.target.closest(RC_TIPS); if(el){ e.preventDefault(); if(Date.now()-rcLP>1000){ rcLP=Date.now(); rcShowTip(el); } } return; }   // Android sends a long press as a right-click: tooltip, never a removal
-  const sp=e.target.closest(".rc-spec"); if(sp){ e.preventDefault(); rcDrop(+sp.dataset.si); if(canHover) rcShowTip(sp,e); return; }
-  const s=e.target.closest(".rc-slot.on"); if(!s) return; e.preventDefault(); rcSlots[+s.dataset.i]=-1; hideTip(); rcRender(); });
-if(!canHover) document.addEventListener("click",e=>{ if(Date.now()-rcLP<1000) return; if(!e.target.closest("#raid .rc-it,#raid .rc-ic,#raid .rc-slot.on")&&!$("raid").hidden) hideTip(); });
-// drag a spec into a slot, a member to another slot (the two swap), or a member off the board to take it out
-let rcDrag=null;
-$("raid").addEventListener("dragstart",e=>{ const sp=e.target.closest(".rc-spec"), sl=e.target.closest(".rc-slot.on");
-  if(!sp&&!sl){ e.preventDefault(); return; }   // a list entry's icon: phones start dragging an image on a long press, which closed its tooltip
-  hideTip(); if(sp) rcDrag={si:+sp.dataset.si}; else { rcDrag={from:+sl.dataset.i}; sl.classList.add("drag"); }
-  e.dataTransfer.effectAllowed="move"; try{ e.dataTransfer.setData("text/plain",""); }catch(err){} });
-$("raid").addEventListener("dragover",e=>{ const sl=rcDrag&&e.target.closest(".rc-slot"); if(!sl) return; e.preventDefault(); e.dataTransfer.dropEffect="move";
-  document.querySelectorAll(".rc-slot.over").forEach(x=>x!==sl&&x.classList.remove("over")); sl.classList.add("over"); });
-$("raid").addEventListener("dragleave",e=>{ const sl=e.target.closest(".rc-slot"); if(sl&&!sl.contains(e.relatedTarget)) sl.classList.remove("over"); });
-$("raid").addEventListener("drop",e=>{ const sl=rcDrag&&e.target.closest(".rc-slot"); if(!sl) return; e.preventDefault();
-  const to=+sl.dataset.i;
-  if(rcDrag.from!=null){ const f=rcDrag.from, a=rcSlots[f], g=rcAge[f], n=rcName[f]; rcSlots[f]=rcSlots[to]; rcAge[f]=rcAge[to]; rcName[f]=rcName[to]; rcSlots[to]=a; rcAge[to]=g; rcName[to]=n; }
-  else { rcSlots[to]=rcDrag.si; rcAge[to]=++rcTick; rcName[to]=""; }
-  rcDrag=null; rcRender(); });   // the board is redrawn, so the dragged member's dragend never arrives: the drag ends here
-document.addEventListener("dragend",()=>{ if(!rcDrag) return;
-  if(rcDrag.from!=null){ rcSlots[rcDrag.from]=-1; rcRender(); }   // dropped outside the board: out of the raid
-  rcDrag=null; document.querySelectorAll(".rc-slot.over,.rc-slot.drag").forEach(x=>x.classList.remove("over","drag")); });
-$("rcReset").onclick=()=>{ rcSlots=Array(40).fill(-1); hideTip(); rcRender(); };
-// Copy Link: on the website, a short link (foreverinfo.io/raid/k3Xa9Q) from the Cloudflare Worker (worker/), which keeps
-// the roster; anywhere else, or if the Worker doesn't answer within 4 seconds, the long link with the roster in it
-function rcShortLink(code,long){
-  if(!rcFilled().length||location.hostname!=="foreverinfo.io") return Promise.resolve([long,false]);
-  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),4000);
-  return fetch("/raid-share",{method:"POST",body:code,signal:ac.signal}).then(r=>r.ok?r.json():null)
-    .then(j=>j&&/^https:\/\/foreverinfo\.io\/raid\/\w+$/.test(j.url)?[j.url,true]:[long,false]).catch(()=>[long,false]).finally(()=>clearTimeout(t)); }
-$("rcCopy").onclick=async()=>{ setLink(rcLink()); const long=location.href, got=rcShortLink(rcEncode(),long);
-  const done=([u,short])=>rcToast(short?"Short link copied":"Link copied");
-  try{
-    // Safari only copies during the click itself: hand the clipboard a promise of the link rather than waiting for it
-    if(window.ClipboardItem&&navigator.clipboard.write){ await navigator.clipboard.write([new ClipboardItem({"text/plain":got.then(([u])=>new Blob([u],{type:"text/plain"}))})]); done(await got); }
-    else { const r=await got; await navigator.clipboard.writeText(r[0]); done(r); }
-  }catch(e){ const [u]=await got; try{ await navigator.clipboard.writeText(u); rcToast("Link copied"); }catch(e2){ rcToast(u); } } };
-// the search box on this page: categories, spells and specs that match a spell's name or text stay lit, the rest fade
-function rcSearch(q){
-  const els=[];
-  document.querySelectorAll("#raid .rc-it").forEach(el=>{ let on=!q;
-    if(q){ if(el.dataset.cat!=null){ const c=RAIDCOMP.cats[+el.dataset.cat]; on=c.n.toLowerCase().includes(q)||c.s.some(i=>rcHit(RC_SP[i],q)); }
-      else on=rcHit(RC_SP[+el.dataset.sp],q); }
-    el.classList.toggle("dim",!on); el.classList.toggle("hit",!!q&&on); if(q&&on) els.push(el); });
-  if(!q){ $("searchInfo").innerHTML=""; return; }
-  $("searchInfo").innerHTML=`<div class="sr-n"><b>${els.length}</b> ${els.length===1?"match":"matches"} here</div>`+hitList(els.map(el=>{
-    const cat=el.dataset.cat!=null, c=cat&&RAIDCOMP.cats[+el.dataset.cat], e=!cat&&RC_SP[+el.dataset.sp];
-    return {el,icon:IMG(cat?RC_SP[c.s[0]].i:e.i),name:cat?c.n:e.n,sub:cat?`${c.g} category`:`${MODEL[e.c].name}${e.t?" · "+rcTree(e)+" talent":""}`,tip:()=>{ $("tip").innerHTML=rcTipEl(el); }}; }));
-}
-function showRaid(code){
-  hideTip(); $("raid").hidden=false;
-  if(code!=null) rcDecode(code);
-  if(isPhone()) setMTab("raid");
-  else { $("app").dataset.mode="raid"; $("racials").hidden=true; $("spellbook").hidden=true; $("changes").hidden=true; $("legPanel").hidden=true;
-    document.title="Forever Raid Composition"; sideBtns().forEach(b=>b.setAttribute("aria-pressed",b===raidBtn?"true":"false")); }
-  rcRender(); runSearch();
-}
-raidBtn.addEventListener("click",()=>showRaid());
+// ---- Raid Composition: its own page since Dec 2026 (tc/raid.html, foreverinfo.io/raid); the button and old links go there.
+// The offline files have no raid page: they open the website's.
+const RAID_URL=pathLinks()?"/raid":"https://foreverinfo.io/raid";
+const openRaid=(code,push)=>{ const u=RAID_URL+(code?"?"+code:""); if(push) location.href=u; else location.replace(u); };
+raidBtn.addEventListener("click",e=>{ e.stopImmediatePropagation(); openRaid("",true); });
 
 for(const [id,hash] of [["changesLink","changes"],["raidLink","raid"],["spellLink","spellbook"],["racialLink","racials"],["legacyLink","legacy"]]){
   const src=$(id); if(src.hidden) continue;
   const a=document.createElement("a"); a.className="lp-a"; a.dataset.h=hash; a.href=linkFor(hash);
-  a.addEventListener("click",e=>{ if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault(); setLink(hash,true); route(); });   // a new tab still opens the address
+  if(hash==="raid") a.href=RAID_URL;   // its own page
+  else a.addEventListener("click",e=>{ if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault(); setLink(hash,true); route(); });   // a new tab still opens the address
   a.innerHTML=`<span class="lp-i">${src.querySelector(".ci").innerHTML}</span><span>${src.querySelector(".ci+span").textContent}</span>`;
   $("lpLinks").appendChild(a); }
 // middle-click a page button (a class, a Quick Info page, a class on Class Changes): that page opens in a new tab, as a link would
@@ -2408,10 +2017,10 @@ const PAGEBTN="#classbar .cls,#chgClasses .rp,.legacy-link";
 const btnPage=b=>({changesLink:"changes",spellLink:"spellbook",racialLink:"racials",legacyLink:"legacy",raidLink:"raid"})[b.id]
   ||(b.dataset.k&&b.closest("#chgClasses")?"changes:"+b.dataset.k:MODEL[b.dataset.key]?b.dataset.key:null);
 document.addEventListener("mousedown",e=>{ if(e.button===1&&e.target.closest(PAGEBTN)) e.preventDefault(); });   // no autoscroll
-document.addEventListener("auxclick",e=>{ const b=e.button===1&&e.target.closest(PAGEBTN), h=b&&btnPage(b); if(h){ e.preventDefault(); open(linkFor(h),"_blank","noopener"); } });
+document.addEventListener("auxclick",e=>{ const b=e.button===1&&e.target.closest(PAGEBTN), h=b&&btnPage(b); if(h){ e.preventDefault(); open(h==="raid"?RAID_URL:linkFor(h),"_blank","noopener"); } });
 // ---- phones: the tab bar. Each tab is one page; the Quick Info pages open with their usual functions ----
-const MTABS=[["talents","Talents",null],["changes","Changes","changesLink"],["raid","Raid","raidLink"],["spellbook","Spellbook","spellLink"],["racials","Racials","racialLink"],["legacy","Legacy","legacyLink"]];
-const MTAB_PANEL={changes:"changes",spellbook:"spellbook",racials:"racials",legacy:"legPanel",raid:"raid"};
+const MTABS=[["talents","Talents",null],["changes","Changes","changesLink"],["spellbook","Spellbook","spellLink"],["racials","Racials","racialLink"],["legacy","Legacy","legacyLink"]];
+const MTAB_PANEL={changes:"changes",spellbook:"spellbook",racials:"racials",legacy:"legPanel"};
 for(const [k,label,src] of MTABS){
   const b=document.createElement("button"); b.type="button"; b.className="mtab"; b.dataset.tab=k;
   b.innerHTML=(src?$(src).querySelector(".ci").innerHTML:`<img src="${IMG("ability_marksmanship")}" alt="">`)+`<span>${label}</span>`;   // Talents: WoW icon 132222
@@ -2424,7 +2033,7 @@ function setMTab(k){   // called by the show functions on phones: mark the tab, 
   for(const [tk,id] of Object.entries(MTAB_PANEL)) if(tk!==k && !$(id).hidden){ $(id).hidden=true; if(id==="legPanel") MODEL.legacy.host=null; }
   syncPanelBtns();
   document.title=k==="talents"?(cur&&!cur.legacy?`Forever ${cur.name} Talents`:"Forever Talents")
-    :{changes:"Forever Class Changes",spellbook:"Forever Spellbook",racials:"Forever Racials",legacy:"Forever Legacy Talents",raid:"Forever Raid Composition"}[k];
+    :{changes:"Forever Class Changes",spellbook:"Forever Spellbook",racials:"Forever Racials",legacy:"Forever Legacy Talents"}[k];
   // start the new page at its top: if the bar is stuck to the top of the screen, scroll back to where it sits
   const top=$("app").getBoundingClientRect().top+scrollY;
   if(scrollY>top) scrollTo(0,top);
@@ -2438,7 +2047,6 @@ function openMTab(k){
   else if(k==="changes") showChanges(chgClass);
   else if(k==="spellbook") showSpellbook(sbClass,sbRace&&sbRace.key);
   else if(k==="racials") showRacials(curRace?curRace.key:null);
-  else if(k==="raid") showRaid();
   else selectClass("legacy");
 }
 function showLanding(){ hideTip(); $("app").hidden=true; $("landing").hidden=false; document.title=HOME_TITLE; scrollTo(0,0); }
@@ -2449,8 +2057,8 @@ function route(){
   if(h.startsWith("changes")){ if(!wasOpen) openApp(); keep(); const [,k,b]=h.split(":"); showChanges(k||null,b); }
   else if(h.startsWith("spellbook")){ const [,k,r]=h.split(":"); if(!wasOpen) openApp(); keep(); showSpellbook(k,r); }
   else if(h.startsWith("racials")){ if(!wasOpen) openApp(); keep(); showRacials(h.split(":")[1]); }
-  else if(/^raid(:|$)/.test(h)){ if(!wasOpen) openApp(); keep(); showRaid(h.split(":")[1]||""); }
-  if(/^(changes|spellbook|racials|raid(:|$))/.test(h)) setLink(/^spellbook/.test(h)?"spellbook"+(sbClass?":"+sbClass:""):h);   // an old spellbook link with a race loses it   // setting up the calculator above may have rewritten the link
+  else if(/^raid(:|$)/.test(h)){ openRaid(h.slice(5)); return; }   // its own page now
+  if(/^(changes|spellbook|racials)/.test(h)) setLink(/^spellbook/.test(h)?"spellbook"+(sbClass?":"+sbClass:""):h);   // an old spellbook link with a race loses it   // setting up the calculator above may have rewritten the link
   else if(h && MODEL[h.split(":")[0]]){ if(!wasOpen) openApp(); if(!loadCode(h)) selectClass(h.split(":")[0]); }
   else showLanding();
 }
@@ -2660,6 +2268,7 @@ const GOBLIN_LINES=["GoblinMaleGruffNPCGreeting01","GoblinMaleGruffNPCGreeting02
   ["pointerenter","pointerdown","focus"].forEach(ev=>$("thHallow").addEventListener(ev,warm,{once:true}));
   set(f); $("thAlly").onclick=()=>set("a"); $("thHorde").onclick=()=>set("h"); $("thHallow").onclick=()=>set("w",true); })();
 </script>
+<a class="xp-link xp-raid" href="raid">Raid</a>
 <a class="xp-link xp-census" href="census">Census</a>
 <a class="xp-link" href="sims">Sims</a>
 </body>
