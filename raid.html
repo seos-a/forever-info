@@ -142,6 +142,16 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* the remove button over the name's end, shown under the pointer, so a long spec name keeps the slot's width */
   .rc-x { position: absolute; right: 3px; top: 3px; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 2px; background: #141416e6; color: #d8d0bc; font: 700 15px/1 Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0; text-shadow: 0 1px 2px #000; }
   .rc-slot.on:hover .rc-x, .rc-x:focus-visible, .touch .rc-x { opacity: 1; }
+  /* Sim My Raid (prototype): each simmed player's DPS at the slot's end, the raid's total in the title row */
+  .rc-dps { flex: none; margin-left: auto; padding-right: 3px; font-size: 10px; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; }
+  .rc-dps.off { color: var(--color-fg-muted); font-weight: 400; }
+  .rc-slot.on:hover .rc-dps { visibility: hidden; }
+  .touch .rc-dps { margin-right: 17px; }   /* touch screens: the remove button always shows, so the number sits left of it */
+  .touch .rc-slot.on:hover .rc-dps { visibility: visible; }
+  .rc-raiddps { font-size: 10.5px; color: var(--color-fg); text-shadow: 0 1px 0 #000; white-space: nowrap; cursor: default; }
+  .rc-raiddps b { color: #ffd100; font-variant-numeric: tabular-nums; }
+  #rcFight button { font-size: 10px; line-height: 14px; padding: 1px 6px; }
+  .rc-btn:disabled { opacity: .7; cursor: progress; }
   .rc-x:hover { color: #ff8f84; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; }
@@ -232,7 +242,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   <section class="rc-card" aria-label="Raid groups">
       <div class="rc-cardhead"><h2>Raid Groups</h2>
         <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><span class="rc-count"><b id="rcCount">0</b>/ 40 players</span>
-          <button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
+          <span class="rc-raiddps" id="rcRaidDps" hidden></span><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-s="60">1m</button><button type="button" data-s="120">2m</button><button type="button" data-s="180">3m</button><button type="button" data-s="300">5m</button></div><button type="button" class="rr-reset rc-btn" id="rcSim">Sim My Raid</button><button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
       <div class="rc-board" id="rcBoard"></div>
       <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
     </section>
@@ -352,7 +362,7 @@ function rcRender() {
     members.forEach((si, j) => { const i = g * 5 + j;
       if (si < 0) { h += `<div class="rc-slot" data-i="${i}"></div>`; return; }
       const s = RC_SPECS[si];
-      h += `<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)}"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn" title="${canHover ? "Click to rename" : ""}">${esc(rcName[i] || s.name)}</span><button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}">×</button></div>`; });
+      h += `<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)}"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn" title="${canHover ? "Click to rename" : ""}">${esc(rcName[i] || s.name)}</span>${rcSimFor(i)}<button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}">×</button></div>`; });
     // the group's own buffs (party-only stat, armor and regen buffs; raid-wide ones aren't repeated per group), with how
     // many members bring each; only what the members bring now, not what they could with a talent from another tree
     const pb = new Map(); members.forEach(si => { if (si < 0) return;
@@ -360,7 +370,7 @@ function rcRender() {
     h += `</div><div class="rc-pb">${[...pb].map(([i, a]) => `<span class="rc-ic" data-sp="${i}" data-grp="${g}" style="--c:${rcCol(RC_SP[i].c)}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(RC_SP[i].n)}">${a > 1 ? `<b>${a}</b>` : ""}</span>`).join("")}</div></div>`;
   }
   $("rcBoard").innerHTML = h;
-  rcRenderSum(); rcRenderSecs(); setLink(); rcSearch();
+  rcRenderSum(); rcRenderSecs(); setLink(); rcSearch(); rcShowRaidDps();
 }
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
 const rcItem = (i, cnt) => { const e = RC_SP[i];
@@ -387,7 +397,8 @@ function rcRenderSecs() {
     return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
       + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid yet</p>`) + `</section>`; }).join("");
 }
-$("rcNotes").innerHTML = `<p><b>Markers</b>${RC_MK.t} a talent &nbsp; ${RC_MK.p} a pet's ability &nbsp; ${RC_MK.r} a Priest racial &nbsp; ${RC_COULD} nobody brings it yet, but someone here could with a talent from another tree (hover it to see who).</p>`;
+$("rcNotes").innerHTML = `<p><b>Sim My Raid</b>Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser (a 6 MB download the first time, then about 10 to 40 seconds depending on your computer): each DPS player and tank in their spec's top Sims-page build, against one level 63 boss for the fight length picked, 200 runs. Everyone gets only the buffs and debuffs this raid brings, party buffs from their own group, so a missing Curse of the Elements or Windfury shows in the numbers. Healers count for their buffs but aren't simmed. Hover the raid's total for each player's share.</p>`
+  + `<p><b>Markers</b>${RC_MK.t} a talent &nbsp; ${RC_MK.p} a pet's ability &nbsp; ${RC_MK.r} a Priest racial &nbsp; ${RC_COULD} nobody brings it yet, but someone here could with a talent from another tree (hover it to see who).</p>`;
 
 // ---- tooltips: a spec, a member, a category (every spell in it, the ones nobody brings greyed), a spell ----
 function rcSpecTip(si) {
@@ -424,6 +435,10 @@ function rcSpellTip(i, grp) {
     + (who.length || could.length ? `<div class="note">${who.length ? `${grp != null ? "In this group" : "In this raid"}: ${who.map(sp).join(", ")}` : ""}${who.length && could.length ? "<br>" : ""}${could.length ? `Could talent into it: ${could.map(sp).join(", ")}` : ""}</div>` : "");
 }
 function rcTipEl(el) {
+  if (el.id === "rcRaidDps") return rcSimOn() ? rcRaidTip() : null;
+  if (el.dataset.i != null && el.dataset.si != null && rcSimOn() && rcSimRes.dps[+el.dataset.i] != null) {   // a simmed member: their DPS first
+    const i = +el.dataset.i, b = rcBuilds && rcBuilds[rcSimSpec(+el.dataset.si)];
+    return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}</div>${b ? `<div class="k">Build: ${esc(b.build)}</div>` : ""}`); }
   if (el.dataset.cat != null) return rcCatTip(+el.dataset.cat);
   if (el.dataset.sp != null) return rcSpellTip(+el.dataset.sp, el.dataset.grp != null ? +el.dataset.grp : null);
   if (el.dataset.si != null) return rcSpecTip(+el.dataset.si);
@@ -452,7 +467,7 @@ function placeTipAt(x0, y0, below) {
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
-const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic";
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-raiddps";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
@@ -503,6 +518,57 @@ root.addEventListener("drop", e => { const sl = rcDrag && e.target.closest(".rc-
 document.addEventListener("dragend", () => { if (!rcDrag) return;
   if (rcDrag.from != null) { rcSlots[rcDrag.from] = -1; rcRender(); }   // dropped outside the board: out of the raid
   rcDrag = null; document.querySelectorAll(".rc-slot.over,.rc-slot.drag").forEach(x => x.classList.remove("over", "drag")); });
+// ---- Sim My Raid: WoWSims Forever's raid sim, run in the browser (simraid/: the engine, built by sync_raidsim.py, its
+// worker, raidsim.js and builds.json). Each DPS player and tank is simmed in its spec's top Sims-page build with only
+// the buffs and debuffs this raid brings; healers count for their buffs but aren't simmed. A result stays until the
+// roster changes (renaming a player keeps it) ----
+let rcSimRes = null;   // {code (the slots, not the names), secs, dps: {slot: dps}, tank: {slot: true}, raid, se, ms, brings, commit}
+let rcSecs = 180; try { rcSecs = +localStorage.getItem("rcFight") || 180; } catch (e) {}
+if (![60, 120, 180, 300].includes(rcSecs)) rcSecs = 180;
+const rcSlotCode = () => rcSlots.map(si => si < 0 ? "-" : RC_CODE[si]).join("");
+const rcSimOn = () => rcSimRes && rcSimRes.code === rcSlotCode();
+const rcSimSpec = si => { const s = RC_SPECS[si]; return si === RC_SPECS.length - 1 ? "Feral Druid" : s.name === "Feral (Bear)" ? "Feral Bear" : s.name + " " + s.cls; };
+const rcFmt = n => Math.round(n).toLocaleString("en-US");
+function rcSimFor(i) {
+  if (!rcSimOn()) return "";
+  const d = rcSimRes.dps[i]; return d == null ? `<span class="rc-dps off">–</span>` : `<span class="rc-dps">${rcFmt(d)}</span>`; }
+function rcShowRaidDps() { const on = rcSimOn(), el = $("rcRaidDps");
+  el.hidden = !on; if (on) el.innerHTML = `Raid DPS <b>${rcFmt(rcSimRes.raid)}</b>`; }
+function rcSeg() { document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.s === rcSecs))); }
+// the raid total's tooltip: every simmed player, best first, and what the sim assumed
+function rcRaidTip() {
+  const r = rcSimRes, rows = Object.entries(r.dps).map(([i, d]) => [+i, d]).sort((a, b) => b[1] - a[1]);
+  return `<div class="h">Raid DPS ${rcFmt(r.raid)} <span class="k">± ${rcFmt(r.se * 1.96)}</span></div>`
+    + `<div class="k">${r.secs / 60} min fight, one level 63 boss, ${r.runs} runs (${(r.ms / 1000).toFixed(1)} s)</div>`
+    + rows.map(([i, d]) => { const s = RC_SPECS[rcSlots[i]];
+      return `<div class="row"><span class="n">${rcFmt(d)}</span><img src="${IMG(s.icon)}" alt=""><span style="color:${rcCol(s.k)}">${esc(rcName[i] || s.name)}</span>${rcName[i] ? `<span class="mb">${esc(s.name)}</span>` : ""}${r.tank[i] ? `<span class="mb">(tank)</span>` : ""}</div>`; }).join("")
+    + `<div class="note">Each player is their spec's top build on the Sims page (its gear, talents, rotation and consumables), with only the buffs and debuffs this raid brings: party buffs from their own group, one Blessing and one Judgement per Paladin, one Curse per Warlock. The first tank tanks the boss. Healers count for their buffs but aren't simmed.</div>`
+    + (r.brings.length ? `<div class="note">This raid brings: ${esc(r.brings.join(", "))}</div>` : "")
+    + `<div class="note k">WoWSims Forever ${esc(r.commit)}, the Sims page's version</div>`;
+}
+const rcLoad = src => new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => bad(new Error("couldn't load the sim")); document.head.appendChild(sc); });
+let rcBuilds = null;
+$("rcFight").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcSecs = +b.dataset.s; rcSeg();
+  try { localStorage.setItem("rcFight", rcSecs); } catch (err) {} });
+rcSeg();
+$("rcSim").onclick = async () => {
+  const btn = $("rcSim"), code = rcSlotCode(), secs = rcSecs, runs = 200;
+  try {
+    btn.disabled = true; btn.textContent = "Loading…"; hideTip();
+    if (!window.RaidSim) await rcLoad("simraid/raidsim.js");
+    if (!rcBuilds) { const r = await fetch("simraid/builds.json"); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
+    const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
+    const { req, simmed, brings } = RaidSim.buildRequest(members, rcBuilds, secs);
+    if (!simmed.length) { rcMsg("Add a DPS player or a tank to sim"); return; }
+    btn.textContent = "Simming… 0%";
+    const r = await RaidSim.runRaid(req, { iters: runs, base: "simraid/", onProgress: p => { btn.textContent = `Simming… ${Math.round(p * 100)}%`; } });
+    const dps = {}, tank = {}; r.players.forEach(p => { dps[+p.name] = p.dps; });
+    simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
+    rcSimRes = { code, secs, runs, dps, tank, raid: r.raidDps, se: r.raidSe, ms: r.ms, brings, commit: rcBuilds._commit || "" };
+    rcRender(); rcMsg(`Simmed in ${(r.ms / 1000).toFixed(1)} s`);
+  } catch (e) { rcMsg("The sim failed: " + e.message); }
+  finally { btn.disabled = false; btn.textContent = "Sim My Raid"; }
+};
 $("rcReset").onclick = () => { rcSlots = Array(40).fill(-1); hideTip(); rcRender(); };
 
 // Copy Link: on the website, a short link (foreverinfo.io/raid/k3Xa9Q) from the Cloudflare Worker (worker/), which keeps

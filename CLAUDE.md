@@ -38,6 +38,21 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `raidcomp.page()` (`experiment.CSS`, then `experiment.SKIN`; window.__RAID holds the specs and `raidcomp.build()`'s result);
       `build.py` writes `web/raid.html`. A red "Raid" button sits above Census on every page; the main page's Quick Info
       button links to it, and its old `#raid:<code>` links are sent on to `/raid?<code>`
+    - Sim My Raid (the Raid Groups box's button, with a 1m / 2m / 3m / 5m fight switch; since Dec 5, 2026): sims the roster
+      in WoWSims Forever's raid sim right in the visitor's browser. Each DPS player and tank is its spec's top Sims-page build
+      (DPS: the highest average over races at 3 min in `experiment/data/sims.json`; tanks: the Tanks tab's builds, Protection
+      Warrior's "Pre-BiS (Balanced)", with their healing model); every buff and debuff comes from who is in the raid (party
+      buffs from the player's own group, one Blessing and one Judgement per Paladin, one Curse per Warlock, the first tank
+      tanks the boss); healers count for their buffs only. 200 runs against the Sims page's level 63 boss, on up to 8 web
+      workers (about 10 to 40 seconds). Each slot shows its DPS, the title row the raid's total (its tooltip: every
+      player, the ± and what the raid brought); a result stays until the roster changes. Files: `tc/simraid/` (`raidsim.js`
+      builds the request from the roster, `worker.js` runs it, `wasm_exec.js` is Go's loader, `builds.json` the builds),
+      copied by `build.py` to `web/simraid/`, and the engine `simraid/lib.wasm.gz` in the repo root (about 6.4 MB, published
+      as it is, not through `web/`). `tc/sync_raidsim.py --work <harness work folder>` rewrites `builds.json`,
+      `wasm_exec.js` and the engine from the race-sims harness's last rerun (its WoWSims checkout and `builds/`, the tank
+      builds from `results/<date>-<commit>/tankdump/`): run it after every sims rerun so the raid sim matches the Sims page
+      (`--no-wasm` refreshes only the builds). The engine is built with `-tags with_db` (the item database inside) and
+      `-trimpath`
   - Beta sync scripts (run from `tc/`, need internet):
     - `sync_talents.py`: updates the `<class>.json` files from Wowhead's WoW Forever talent feed
       (position, ranks, icon, prerequisite and each rank's full text, stored as a 9th field
@@ -179,6 +194,7 @@ Elsewhere use `python3`.
 cd tc
 py build.py
 cp ../web/*.html ../web/*.json ..
+cp ../web/simraid/* ../simraid/
 ```
 
 Check with `git diff --stat`: normally only the published pages (`index.html` and the section pages) and the source files you
