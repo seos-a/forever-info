@@ -155,7 +155,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-res .rc-sub b { color: var(--color-fg); font-weight: 600; }
   .rc-total { font-size: 11px; color: var(--color-fg-muted); }
   .rc-total b { display: block; font-size: 22px; line-height: 1.15; color: #ffd100; text-shadow: 0 1px 0 #000, 0 0 6px #000; font-variant-numeric: tabular-nums; }
-  .rc-total b small { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--color-fg-muted); text-shadow: 0 1px 0 #000; vertical-align: 3px; }   /* the 95% margin of error, beside the total */
+  .rc-total b small { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--color-fg-muted); text-shadow: 0 1px 0 #000; vertical-align: 3px; }
+  .rc-total b small .pm { font: 700 12px/1 Arial, Helvetica, sans-serif; margin-right: 2px; }   /* Verdana's ± reads crooked this small */   /* the 95% margin of error, beside the total */
   .rc-total i { font-style: normal; font-weight: 700; } .rc-total i.up { color: #1eff00; } .rc-total i.dn { color: #ff6b5e; }
   .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-rh:first-child { margin-top: 0; }
@@ -201,14 +202,20 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dlg .t { display: block; font: 700 12px/1.4 Verdana, Tahoma, sans-serif; color: #ffd100; }
   .rc-dlg .sb { min-height: 13px; margin-top: 3px; font: 10px/1.3 Verdana, Tahoma, sans-serif; color: #c8c0a8; }
   /* the progress bar as the game's own loading bar: a dark metal frame with pointed ends, a glossy blue fill */
-  .rc-dlg .seg { display: none; position: relative; height: 10px; margin: 12px 22px 0; background: #04060a; border: 1px solid #000;
-    box-shadow: 0 0 0 2px #6e7075, 0 0 0 3px #26282c, 0 0 0 4px #000, inset 0 1px 3px #000; }
-  .rc-dlg .seg::before, .rc-dlg .seg::after { content: ""; position: absolute; top: -6px; width: 16px; height: 22px; background: linear-gradient(180deg, #b9bbc0, #5c5e63 50%, #2c2d31);
-    clip-path: polygon(0 50%, 100% 0, 100% 100%); }
-  .rc-dlg .seg::before { left: -21px; } .rc-dlg .seg::after { right: -21px; transform: scaleX(-1); }
-  .rc-dlg .seg > i { display: block; height: 100%; width: 0; transition: width .25s;
-    background: linear-gradient(180deg, #a9d4f5 0%, #4f93d1 30%, #1e5ea3 55%, #123f72 75%, #2a6aa8 100%); box-shadow: inset 0 0 2px #000; }
+  .rc-dlg .seg { display: none; position: relative; height: 13px; margin: 8px 34px 0; border-radius: 3px; background: #0b0c0ecc;
+    border: 2px solid #34363b; box-shadow: 0 0 0 1px #000, 0 -1px 0 1px #73777e, inset 0 0 0 1px #000, inset 0 2px 4px #000; }
+  .rc-dlg .seg::before, .rc-dlg .seg::after { content: ""; position: absolute; top: 50%; width: 32px; height: 19px; margin-top: -9.5px;
+    background: linear-gradient(180deg, #8a8e95 0%, #4a4d53 40%, #1d1e22 70%, #3a3c41 100%);
+    clip-path: polygon(0 50%, 40% 30%, 72% 12%, 100% 0, 100% 100%, 72% 88%, 40% 70%); }   /* a spiked iron end, tapering out from the frame */
+  .rc-dlg .seg::before { left: -33px; } .rc-dlg .seg::after { right: -33px; transform: scaleX(-1); }
+  .rc-dlg .seg > i { display: block; height: 100%; width: 0; border-radius: 1px; transition: width .25s;
+    background: linear-gradient(180deg, #7cb1c9 0%, #4a83a0 35%, #2c5a74 62%, #386a85 100%); box-shadow: inset 0 1px 0 #a9d3e655, inset 0 -1px 1px #0008; }
   .rc-scene.chars .rc-dlg .seg { display: block; }
+  /* a loading-screen tip above the bar: "Tip:" in gold, the rest white, outlined in black */
+  .rc-dlg .tip { display: none; margin: 10px 4px 0; font: 10.5px/1.35 Verdana, Tahoma, sans-serif; color: #fff; text-align: left;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .rc-dlg .tip b { color: #ffd100; font-weight: 400; }
+  .rc-scene.chars .rc-dlg .tip { display: block; }
   .rc-dlg .rc-cancel { margin: 9px auto 0; display: block; min-width: 90px; }
   .rc-empty2 b { color: var(--color-fg); }
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
@@ -699,7 +706,7 @@ function rcRenderRes(status, p) {
         return `<div class="rc-row" data-ri="${i}" style="--c:${rcCol(s.k)}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
-  const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}<small>±${rcFmt(r.se * 1.96)}</small></b>${cmp && Math.abs(d) >= 0.5 ? `<i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)</i> since the last sim` : ""}</div>`
+  const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}<small><span class="pm">±</span>${rcFmt(r.se * 1.96)}</small></b>${cmp && Math.abs(d) >= 0.5 ? `<i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)</i> since the last sim` : ""}</div>`
     + (on ? "" : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
@@ -722,13 +729,18 @@ const RC_SIMV = "1e31fed0a8";
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
   $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="rc-dlg"><span class="t" id="rcSceneT"></span><div class="sb" id="rcSceneS"></div>`
-    + `<div class="seg"><i id="rcSceneBar"></i></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
+    + `<div class="tip"><b>Tip:</b> ${esc(RC_TIPS_LOAD[Math.floor(Math.random() * RC_TIPS_LOAD.length)])}</div><div class="seg"><i id="rcSceneBar"></i></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
   $("rcCancel").onclick = () => { rcCancelled = true; if (window.RaidSim) RaidSim.cancel(); };
 }
 const rcSay = (title, sub, chars, p) => { const sc = $("rcScene"); if (!sc) return; if (title != null) $("rcSceneT").textContent = title; if (sub != null) $("rcSceneS").textContent = sub;
   if (chars) sc.classList.add("chars"); if (p != null) $("rcSceneBar").style.width = Math.round(p * 100) + "%"; };
 const rcPause = ms => new Promise(ok => setTimeout(ok, ms));
 let rcCancelled = false;
+// the tips under the loading bar's dialog, one picked at random each sim
+const RC_TIPS_LOAD = ["Sim Raid again with no changes to add 200 more fights and sharpen the numbers.",
+  "Hover a bar to see a player's share of the raid's damage and their change since the last sim.",
+  "Optimize Buffs tries every Blessing, Judgement and Curse your Paladins and Warlocks could bring.",
+  "Copy Link shares your raid, player names and all."];
 // the buffs Optimize Buffs last found, kept for the same players (in any groups): a sim with the box unchecked uses them
 // rather than the usual picks, until the roster changes
 let rcBestSaved = null;   // {key, assign}
@@ -764,9 +776,9 @@ $("rcSim").onclick = async () => {
       rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice() };
       btn.disabled = false; rcRender(); return;
     }
-    await rcPause(Math.max(0, 700 - (performance.now() - t1))); check();
-    rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""} · ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(700); check();
-    rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(700); check();
+    await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
+    rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""} · ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(1500); check();
+    rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(1500); check();
     rcSay(best ? "Trying each buff pick" : "Simming 200 fights", "0%", true);
     const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV } };
     const pct = (p, label) => rcSay(p >= 0.95 && !label ? "Counting the damage" : label || null, `${Math.round(Math.min(p, 0.99) * 100)}%`, false, Math.min(p, 1));   // the engine's last seconds total up its results, with no progress to report
