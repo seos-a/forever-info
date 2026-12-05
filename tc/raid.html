@@ -125,20 +125,12 @@
   .rc-dlg .t { display: block; font: 700 12px/1.4 Verdana, Tahoma, sans-serif; color: #ffd100; }
   .rc-dlg .sb { min-height: 13px; margin-top: 3px; font: 10px/1.3 Verdana, Tahoma, sans-serif; color: #c8c0a8; }
   /* the progress bar as the game's own loading bar: a dark metal frame with pointed ends, a glossy blue fill */
-  .rc-dlg .seg { display: none; position: relative; height: 12px; margin: 10px 40px 0; border-radius: 6px; background: #050607;
-    border: 2px solid #1b1c20; box-shadow: 0 0 0 1px #000, 0 -1px 0 1px #5f636a, 0 1px 0 1px #2a2b2f, inset 0 0 0 1px #000, inset 0 2px 3px #000; }
-  /* the ends: a dark iron spike with grey edge highlights and a claw curling round the bar, as on the game's loading bar */
-  .rc-dlg .seg::before, .rc-dlg .seg::after { content: ""; position: absolute; top: 50%; width: 46px; height: 24px; margin-top: -12px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a4d53'/%3E%3Cstop offset='.45' stop-color='%231c1d21'/%3E%3Cstop offset='1' stop-color='%230b0b0d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M1 12 L13 10.2 Q19 9 23 6.5 Q26 4.2 30.5 4.6 Q27.5 6.2 27.6 8.6 L46 7.4 L46 16.6 L27.6 15.4 Q27.5 17.8 30.5 19.4 Q26 19.8 23 17.5 Q19 15 13 13.8 Z' fill='url(%23g)' stroke='%23000' stroke-width='1'/%3E%3Cpath d='M3 11.6 L13 10.4 Q19 9.2 23 6.8 Q26 4.6 29.5 4.9' fill='none' stroke='%238a8e95' stroke-width='.8' stroke-opacity='.85'/%3E%3Cpath d='M27.8 9 Q31 10 33 12 Q31 14 27.8 15' fill='none' stroke='%236d7178' stroke-width='.9'/%3E%3Cpath d='M33 8 Q37 9.5 38 12 Q37 14.5 33 16' fill='none' stroke='%2355585e' stroke-width='.9'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-  .rc-dlg .seg::before { left: -46px; } .rc-dlg .seg::after { right: -46px; transform: scaleX(-1); }   /* each cap meets the frame's outer edge */
-  .rc-dlg .seg > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width .25s;
-    background: linear-gradient(180deg, #5e9cb3 0%, #3a7690 35%, #22566b 65%, #2b6278 100%); box-shadow: inset 0 1px 0 #9fd0e344, inset 0 -1px 1px #0008; }
-  .rc-scene.chars .rc-dlg .seg { display: block; }
-  /* a loading-screen tip above the bar: "Tip:" in gold, the rest white, outlined in black */
-  .rc-dlg .tip { display: none; margin: 10px 4px 0; font: 10.5px/1.35 Verdana, Tahoma, sans-serif; color: #fff; text-align: left;
-    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
-  .rc-dlg .tip b { color: #ffd100; font-weight: 400; }
-  .rc-scene.chars .rc-dlg .tip { display: block; }
+  .rc-dlg .sb:empty { display: none; }
+  .rc-dlg .segrow { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+  .rc-scene.chars .rc-dlg .segrow { display: flex; }
+  .rc-dlg .seg { height: 12px; width: 220px; max-width: 70%; padding: 1px; border: 1px solid #8d6a35; background: #000; box-sizing: border-box; }
+  .rc-dlg .seg > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ffd100 0 7px, transparent 7px 9px); }
+  .rc-dlg .pc { min-width: 3ch; font: 10px/1 Verdana, Tahoma, sans-serif; color: #c8c0a8; text-align: left; font-variant-numeric: tabular-nums; }   /* the % beside the bar */
   .rc-dlg .rc-cancel { margin: 9px auto 0; display: block; min-width: 90px; }
   .rc-empty2 b { color: var(--color-fg); }
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
@@ -585,7 +577,7 @@ function rcRowTip(i) {
     + `<div class="l2">${(v / r.raid * 100).toFixed(1)}% of the raid's damage · #${rank} of ${n}</div>`
     + (cmp ? (was == null ? `<div class="l2" style="color:#69ccf0">New since the last sim</div>`
       : Math.abs(dl) < 0.5 ? `<div class="l2">Since the last sim: no change</div>` : `<div class="l2">Since the last sim: <span class="${dl >= 0 ? "ok" : "rm"}">${dl >= 0 ? "+" : "−"}${rcFmt(Math.abs(dl))} (${dl >= 0 ? "+" : "−"}${Math.abs(dl / was * 100).toFixed(1)}%)</span></div>`) : "")
-    + (b ? `<div class="note k">Build: ${esc(b.build)} (the Sims page's top ${esc(s.name)} build)</div>` : "");
+    + (b ? `<div class="note k">Build: ${esc(b.build)}</div>` : "");
 }
 // the buffs a sim used, a heading each (Curse / Curses, Judgement / Judgements, Blessings; "Best" when Optimize Buffs
 // picked them)
@@ -652,18 +644,13 @@ const RC_SIMV = "/*SIMV*/";
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
   $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="rc-dlg"><span class="t" id="rcSceneT"></span><div class="sb" id="rcSceneS"></div>`
-    + `<div class="tip"><b>Tip:</b> ${esc(RC_TIPS_LOAD[Math.floor(Math.random() * RC_TIPS_LOAD.length)])}</div><div class="seg"><i id="rcSceneBar"></i></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
+    + `<div class="segrow"><div class="seg"><i id="rcSceneBar"></i></div><span class="pc" id="rcScenePc"></span></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
   $("rcCancel").onclick = () => { rcCancelled = true; if (window.RaidSim) RaidSim.cancel(); };
 }
 const rcSay = (title, sub, chars, p) => { const sc = $("rcScene"); if (!sc) return; if (title != null) $("rcSceneT").textContent = title; if (sub != null) $("rcSceneS").textContent = sub;
-  if (chars) sc.classList.add("chars"); if (p != null) $("rcSceneBar").style.width = Math.round(p * 100) + "%"; };
+  if (chars) sc.classList.add("chars"); if (p != null) { $("rcSceneBar").style.width = Math.round(p * 100) + "%"; $("rcScenePc").textContent = Math.round(Math.min(p, 0.99) * 100) + "%"; } };
 const rcPause = ms => new Promise(ok => setTimeout(ok, ms));
 let rcCancelled = false;
-// the tips under the loading bar's dialog, one picked at random each sim
-const RC_TIPS_LOAD = ["Sim Raid again with no changes to add 200 more fights and sharpen the numbers.",
-  "Hover a bar to see a player's share of the raid's damage and their change since the last sim.",
-  "Optimize Buffs tries every Blessing, Judgement and Curse your Paladins and Warlocks could bring.",
-  "Copy Link shares your raid, player names and all."];
 // the buffs Optimize Buffs last found, kept for the same players (in any groups): a sim with the box unchecked uses them
 // rather than the usual picks, until the roster changes
 let rcBestSaved = null;   // {key, assign}
@@ -688,10 +675,10 @@ $("rcSim").onclick = async () => {
     await RaidSim.ready("simraid/", RC_SIMV, f => rcSay(null, `Starting the sim ${Math.round(f * 100)}%`));
     if (more) {
       const old = rcSimRes, total = old.fights + 200;
-      rcSay(`Adding 200 more fights`, `${old.fights} → ${total}`, true, 0);
+      rcSay("Adding 200 more fights", "", true, 0);
       const req = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: old.assign }).req;
       const r = await RaidSim.runRaid(req, { base: "simraid/", v: RC_SIMV, iters: 200, seed: 1000 + old.runs * 1000,
-        onProgress: p => rcSay(p >= 0.95 ? "Counting the damage" : null, `${old.fights} → ${total} · ${Math.round(Math.min(p, 0.99) * 100)}%`, false, Math.min(p, 1)) });
+        onProgress: p => rcSay(p >= 0.95 ? "Counting the damage" : null, null, false, Math.min(p, 1)) });
       check();
       const dps = { ...old.dps }; r.players.forEach(p => { const i = +p.name; dps[i] = (old.dps[i] * old.fights + p.dps * 200) / total; });
       const samples = old.samples.concat(r.samples), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / total;
@@ -702,9 +689,9 @@ $("rcSim").onclick = async () => {
     await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
     rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""} · ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(1500); check();
     rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(1500); check();
-    rcSay(best ? "Trying each buff pick" : "Simming 200 fights", "0%", true);
+    rcSay(best ? "Trying each buff pick" : "Simming 200 fights", "", true, 0);
     const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV } };
-    const pct = (p, label) => rcSay(p >= 0.95 && !label ? "Counting the damage" : label || null, `${Math.round(Math.min(p, 0.99) * 100)}%`, false, Math.min(p, 1));   // the engine's last seconds total up its results, with no progress to report
+    const pct = (p, label) => rcSay(p >= 0.95 && !label ? "Counting the damage" : label || null, null, false, Math.min(p, 1));   // the engine's last seconds total up its results, with no progress to report
     let r;
     if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => pct(p, p >= 0.95 && /best pick/.test(label) ? "Counting the damage" : label.replace(/^Simming the best pick$/, "Simming the best pick")) });
     else r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: p => pct(p) }), assign: first.assign };
