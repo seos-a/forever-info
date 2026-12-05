@@ -89,13 +89,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc button { font-family: inherit; }
   .rc button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: -2px; }
 
-  /* along the top, on the background picture: one small panel per class (as the Census page's filter panels), its spec
-     icons over its name in the class colour; click or drag a spec into the raid */
-  .rc-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-  .rc-cls { display: grid; justify-items: center; gap: 4px; padding: 6px 6px 4px; background: var(--color-panel); border: 1px solid #000; border-radius: 3px;
+  /* under the board: one small panel per class (as the Census page's filter panels), its spec icons over its name in the
+     class colour; click or drag a spec into the raid */
+  .rc-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; padding-top: 8px; border-top: 1px solid #b8913f38; }   /* under the board, in the Raid Groups box: pick a spec next to where it lands */
+  .rc-cls { display: grid; justify-items: center; gap: 3px; padding: 4px 5px 3px; background: var(--color-panel); border: 1px solid #000; border-radius: 3px;
     box-shadow: inset 0 0 0 1px #b8913f66, 0 0 0 1px #3a2a10, 0 4px 10px #000a; }
-  .rc-specs { display: flex; gap: 4px; }
-  .rc-spec { width: 30px; height: 30px; padding: 0; margin: 0; border: 1px solid #000; border-radius: 3px; background: #111; cursor: grab; overflow: hidden;
+  .rc-specs { display: flex; gap: 3px; }
+  .rc-spec { width: 26px; height: 26px; padding: 0; margin: 0; border: 1px solid #000; border-radius: 3px; background: #111; cursor: grab; overflow: hidden;
     box-shadow: 0 0 0 1px #b8bcc4, 0 0 0 2px #000; touch-action: manipulation; transition: box-shadow .12s, filter .12s; }
   .rc-spec img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; transform: scale(1.08); }
   .rc-spec:hover { box-shadow: 0 0 0 1px var(--c), 0 0 0 2px #000, 0 0 9px var(--c); filter: brightness(1.15); }
@@ -107,7 +107,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rc-specs { gap: 3px; width: 100%; justify-content: space-evenly; }
     .rc-spec { flex: 0 1 28px; width: auto; height: auto; aspect-ratio: 1; min-width: 0; } }   /* Druid's four shrink to fit its panel */
 
-  .rc-card { background: var(--color-panel); padding: var(--ui-pad-lg); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
+  .rc-card { background: var(--color-panel); padding: 12px 14px; display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
   .rc-cardhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-top: -6px; }
   .rc-cardhead h2 { color: var(--gold-text); font-weight: 700; text-shadow: 0 1px 0 #000; font-size: 10px; }   /* the Sims and Census pages' title size (experiment.SKIN) */
   .rc-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }
@@ -122,37 +122,36 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-seg button:last-child { border-right: 0; }
   .rc input[type="search"] { font: inherit; font-size: 11px; padding: 2px 6px; width: 11.5rem; max-width: 100%; box-sizing: border-box; }
 
-  /* the board: eight groups of five, in one row on a wide screen, then two rows of four, then four of two on phones */
-  .rc-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px 8px; }
-  @media (max-width: 1100px) { .rc-board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* the board: eight groups of five, two rows of four (four rows of two on phones) */
+  .rc-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }   /* compact, so a 1080p screen shows the board, the picker and most of Raid Coverage */
   @media (max-width: 700px) { .rc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; } }
-  .rc-gh { font-size: 10.5px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 0 0 4px 2px; }
-  .rc-slots { display: grid; gap: 3px; padding: 3px; border-radius: 2px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; }
-  .rc-slot { position: relative; display: flex; align-items: center; gap: 6px; height: 31px; padding: 0 4px 0 3px; border-radius: 2px; min-width: 0; box-sizing: border-box;
+  .rc-gh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 0 0 2px 2px; }
+  .rc-slots { display: grid; gap: 2px; padding: 2px; border-radius: 2px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; }
+  .rc-slot { position: relative; display: flex; align-items: center; gap: 5px; height: 23px; padding: 0 4px 0 2px; border-radius: 2px; min-width: 0; box-sizing: border-box;
     background: #0f0f11; box-shadow: inset 0 0 0 1px #ffffff0d; }
   .rc-slot.on { cursor: grab; color: var(--c); font-weight: 700; font-size: 10.5px; letter-spacing: -.01em; text-shadow: 0 1px 0 #000, 0 0 3px #000;
     background: #18181b; box-shadow: inset 0 0 0 1px #ffffff17; }
   .rc-slot.on:hover { background: #222226; }
   .rc-slot.over { box-shadow: inset 0 0 0 1px #ffd100, 0 0 8px #ffd10088; }
   .rc-slot.drag { opacity: .45; }
-  .rc-si { width: 20px; height: 20px; flex: none; margin-left: 2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; overflow: hidden; background: #222; }
+  .rc-si { width: 17px; height: 17px; flex: none; margin-left: 2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; overflow: hidden; background: #222; }
   .rc-si img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; transform: scale(1.08); }
   .rc-sn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 3px 2px 1px; margin: -1px -3px -2px -1px; }
   .rc-slot.on .rc-sn { cursor: text; }
   .rc-sn.edit { outline: none; text-overflow: clip; caret-color: #fff; user-select: text; -webkit-user-select: text; }
   /* the remove button over the name's end, shown under the pointer, so a long spec name keeps the slot's width */
-  .rc-x { position: absolute; right: 3px; top: 6px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 2px; background: #141416e6; color: #d8d0bc; font: 700 15px/1 Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0; text-shadow: 0 1px 2px #000; }
+  .rc-x { position: absolute; right: 3px; top: 3px; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 2px; background: #141416e6; color: #d8d0bc; font: 700 15px/1 Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0; text-shadow: 0 1px 2px #000; }
   .rc-slot.on:hover .rc-x, .rc-x:focus-visible, .touch .rc-x { opacity: 1; }
   .rc-x:hover { color: #ff8f84; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
-  .rc-pb { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; min-height: 20px; }
+  .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; }
   .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
-  .rc-ic { position: relative; width: 18px; height: 18px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px var(--c, #8a6a2a); background: #222; cursor: default; }
+  .rc-ic { position: relative; width: 15px; height: 15px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px var(--c, #8a6a2a); background: #222; cursor: default; }
   .rc-ic img { width: 100%; height: 100%; display: block; object-fit: cover; }
   .rc-ic b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 
   /* the coverage lists: a gold heading per group (Buffs, Debuffs, Other), then the rows */
-  .rc-grp-t { font-size: 10.5px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 8px 0 3px; padding-bottom: 3px; border-bottom: 1px solid #b8913f38; }
+  .rc-grp-t { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 6px 0 2px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-grp-t:first-child { margin-top: 0; }
   .rc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1px 10px; }
   .rc-cols { display: block; column-width: 165px; column-gap: 10px; }
@@ -161,14 +160,14 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   #rcSum .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* full width: five columns, wide enough for "Increased Magic Damage Taken" */
   #rcSum .rc-cols { column-width: 200px; }
   .rc-sec .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* "Blessing of Protection" in full */
-  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 21px; padding: 1px 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
+  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 18px; padding: 0 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
   .rc-it:hover { background: #ffffff0f; }
   .rc-it .n { min-width: 1.8ch; text-align: right; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000; }
   .rc-it .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rc-it.sp .t { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
   .rc-it.zero { opacity: .4; }
   .rc-it.zero .n { color: var(--color-fg-muted); }
-  .rc-it img.si { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }
+  .rc-it img.si { width: 14px; height: 14px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }
   .rc-it.dim, .rc-spec.dim { opacity: .2; }
   .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }
   .rc-ic.may { opacity: .45; }
@@ -230,12 +229,12 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 </style>
 
 <div class="rc" id="rc">
-  <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
   <section class="rc-card" aria-label="Raid groups">
       <div class="rc-cardhead"><h2>Raid Groups</h2>
         <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><span class="rc-count"><b id="rcCount">0</b>/ 40 players</span>
           <button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
       <div class="rc-board" id="rcBoard"></div>
+      <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
     </section>
     <section class="rc-card" aria-label="What the raid brings">
       <div class="rc-cardhead"><h2>Raid Coverage</h2>
@@ -434,11 +433,17 @@ const tip = $("rcTip");
 function placeTip(el) {   // phones: centred above the entry (below if there's no room)
   const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
   const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
-  let y = r.top - h - 12; if (y < 8) y = r.bottom + 12;
+  let y = el.matches(".rc-spec") ? r.bottom + 12 : r.top - h - 12;   // a spec button: below it, clear of the groups above
+  if (y < 8 || y + h > innerHeight - 8) y = y < 8 ? r.bottom + 12 : r.top - h - 12;
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
-function placeTipAt(x0, y0) {
+function placeTipAt(x0, y0, below) {
   const w = tip.offsetWidth, h = tip.offsetHeight;
+  if (below) {   // a spec button: under the pointer (clear of the gauntlet's hand), so the groups above stay in view; with no
+    // room below, beside the pointer and as low as the window allows, so it covers as little of the groups as it can
+    let x = x0 - w / 2, y = y0 + 24;
+    if (y + h > innerHeight - 8) { y = Math.max(8, innerHeight - h - 8); x = x0 + 22 + w <= innerWidth - 8 ? x0 + 22 : x0 - w - 12; }
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; tip.style.top = y + "px"; return; }
   // above and to the left of the pointer, which sits at its bottom-right corner, as on the Census page (the gauntlet
   // cursor's hand, drawn down and right of its point, then never covers it); to the right with no room on the left, below
   // with none above
@@ -450,11 +455,11 @@ addEventListener("scroll", hideTip, { passive: true });
 const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
-  if (ev && canHover) placeTipAt(ev.clientX, ev.clientY); else placeTip(el); }
+  if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
 const root = $("rc");
 root.addEventListener("mouseover", e => { if (!canHover || rcDrag && e.buttons) return; const el = e.target.closest(RC_TIPS);
   if (el && !e.target.closest(".rc-x,.rc-sn.edit")) rcShowTip(el, e); else hideTip(); });
-root.addEventListener("mousemove", e => { if (canHover && !tip.hidden && e.target.closest(RC_TIPS)) placeTipAt(e.clientX, e.clientY); });
+root.addEventListener("mousemove", e => { const el = canHover && !tip.hidden && e.target.closest(RC_TIPS); if (el) placeTipAt(e.clientX, e.clientY, el.matches(".rc-spec")); });
 root.addEventListener("mouseout", e => { const el = e.target.closest(RC_TIPS); if (el && canHover && !el.contains(e.relatedTarget)) hideTip(); });
 
 // click a spec: the next free slot; on a phone, tap a member, a group buff or a list entry for its tooltip
