@@ -38,7 +38,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `raidcomp.page()` (`experiment.CSS`, then `experiment.SKIN`; window.__RAID holds the specs and `raidcomp.build()`'s result);
       `build.py` writes `web/raid.html`. A red "Raid" button sits above Census on every page; the main page's Quick Info
       button links to it, and its old `#raid:<code>` links are sent on to `/raid?<code>`
-    - Sim My Raid (the Raid DPS box under Raid Groups: its controls in the title row; since Dec 5, 2026): sims the roster in WoWSims Forever's
+    - Raid DPS Sim (the box under Raid Groups, its controls and Sim Raid button in its title row; since Dec 5, 2026): sims the roster in WoWSims Forever's
       raid sim right in the visitor's browser (nothing is sent anywhere; the engine is a static file Cloudflare caches). Each
       DPS player and tank is its spec's top Sims-page build (DPS: the highest average over races at 3 min in
       `experiment/data/sims.json`; tanks: the Tanks tab's builds, Protection Warrior's "Pre-BiS (Balanced)", with their
@@ -50,9 +50,10 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       1 or 2 Paladins or a single Warlock): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
       keeps its own best), then the winner at 200. Before a sim the box says "No sim ran yet"; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
       black box with a gold double rule and Cancel, no backdrop: Connecting, Retrieving raid information, Logging in to the
-      raid, then the fights with a segmented progress bar; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
-      row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in) and beside it the
-      raid's total with its ± (95%), the Curses / Judgements / Blessings used (spells with their icons, hoverable, in yellow; classes in their
+      raid, then the fights with a copy of the game's loading bar: a metal frame with pointed ends, a blue fill; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
+      row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in; rows grow to the box's height; hover a row for its share of
+      the raid, rank, change in DPS and % and build) and beside it the
+      raid's total with its ± (95%), the Curse(s), Judgement(s) and Blessings used, a heading each ("Best ..." after Optimize Buffs; spells with their icons, hoverable, in yellow; classes in their
       colours) and the players out and in since the last sim. Changes (green / red) show only between comparable sims: the same scenario,
       fight length and number of players. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
       `worker.js` runs the engine, `wasm_exec.js` is Go's loader, `builds.json` the builds), copied by `build.py` to
