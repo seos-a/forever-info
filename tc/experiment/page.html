@@ -1954,7 +1954,7 @@ function drawBreakdown(p, item, data, fitH) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
     .style('stroke', (a) => (a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
-  g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(valText);
+  g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
   // Hovering the bar (or its value) shows its numbers; the icon has Wowhead's tooltip of its own.
@@ -3506,7 +3506,7 @@ function drawBreakdown(p, item, data, fitH) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
     .style('stroke', (a) => (a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
-  g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(valText);
+  g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
   // Hovering the bar (or its value) shows its numbers; the icon has Wowhead's tooltip of its own.
