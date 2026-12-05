@@ -53,7 +53,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       raid, then the fights with a copy of the game's loading bar: a metal frame with pointed ends, a blue fill; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
       row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in; rows grow to the box's height; hover a row for its share of
       the raid, rank, change in DPS and % and build) and beside it the
-      raid's total with its ± (95%), the Curse(s), Judgement(s) and Blessings used, a heading each ("Best ..." after Optimize Buffs; spells with their icons, hoverable, in yellow; classes in their
+      raid's total with its ± (95% margin, beside it), the Curse(s), Judgement(s) and Blessings used, a heading each ("Best ..." after Optimize Buffs; spells with their icons, hoverable, in yellow; classes in their
       colours) and the players out and in since the last sim. Sim Raid again with nothing changed (roster, scenario, length, Optimize Buffs) adds 200 more fights to the result
       (new seeds, the buffs it already found; averages and ± over all of them, "400 fights"). Changes (green / red) show only between comparable sims: the same scenario,
       fight length and number of players. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,

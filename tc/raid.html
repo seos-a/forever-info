@@ -79,6 +79,7 @@
   .rc-res .rc-sub b { color: var(--color-fg); font-weight: 600; }
   .rc-total { font-size: 11px; color: var(--color-fg-muted); }
   .rc-total b { display: block; font-size: 22px; line-height: 1.15; color: #ffd100; text-shadow: 0 1px 0 #000, 0 0 6px #000; font-variant-numeric: tabular-nums; }
+  .rc-total b small { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--color-fg-muted); text-shadow: 0 1px 0 #000; vertical-align: 3px; }   /* the 95% margin of error, beside the total */
   .rc-total i { font-style: normal; font-weight: 700; } .rc-total i.up { color: #1eff00; } .rc-total i.dn { color: #ff6b5e; }
   .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-rh:first-child { margin-top: 0; }
@@ -622,7 +623,7 @@ function rcRenderRes(status, p) {
         return `<div class="rc-row" data-ri="${i}" style="--c:${rcCol(s.k)}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
-  const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}</b>± ${rcFmt(r.se * 1.96)} (95%)${cmp && Math.abs(d) >= 0.5 ? ` · <i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)</i> since the last sim` : ""}</div>`
+  const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}<small>±${rcFmt(r.se * 1.96)}</small></b>${cmp && Math.abs(d) >= 0.5 ? `<i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)</i> since the last sim` : ""}</div>`
     + (on ? `<div class="rc-rtext k">Sim Raid again with no changes to add 200 more fights.</div>` : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
