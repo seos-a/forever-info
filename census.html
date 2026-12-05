@@ -272,8 +272,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (hover: none), (max-width: 760px) { .cz-scroll { padding-bottom: 8px; } }
   .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
   @media (min-width: 900px) { .cz table { font-size: 12.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma) */
-  #czTable, #czList { font-size: 12px; }   /* the race x class table's and the combinations list's numbers at 12px on every screen (10.5px on a desktop, 11px on a phone, until the owner asked for larger, 2026-12-04) */
-  #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 12px; }   /* their race (and class) names at a whole 12px, as the numbers (Tahoma looks soft and wide at in-between sizes) */
+  #czTable, #czList, #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 12px; }   /* phones: the race x class table and the combinations list at 12px (11px until the owner asked for larger, 2026-12-04) */
+  @media (min-width: 900px) { #czTable, #czList { font-size: 10.5px; } #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 11px; } }   /* desktop kept as it was (owner): numbers at 10.5px, race (and class) names at a whole 11px, as the Sims tables' (Tahoma looks soft and wide at in-between sizes) */
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
   .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: 3px calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
@@ -1237,7 +1237,7 @@ draw();
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:10px}   /* 10px: the longest spec's "Racial Bonus" title (Enhancement Shaman) and its switches share one line in a half-width box */
-.rr .lx-matrix,.hr .lx-matrix{font-size:12px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 /* phones: the race / spec tables a step smaller (iPhones have no Tahoma, so they show the wider Verdana), with tighter
    cells, so more specs fit the screen and the numbers sit under the note's size */

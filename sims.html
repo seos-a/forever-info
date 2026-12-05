@@ -363,7 +363,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .su-col { display: grid; gap: 12px; align-content: start; }
   .su-col > div + div { border-top: 1px solid #ffffff12; padding-top: 10px; }
   @media (max-width: 899px) { .su-cols { grid-template-columns: minmax(0, 1fr); } .su-cols > div { padding: 0; } .su-cols > div + div { border-left: 0; border-top: 1px solid #ffffff12; padding-top: var(--ui-gap-md); } }   /* phones: one column again */
-  .su-congrp .su-statgh { margin: 0; }   /* the grid's gap spaces it from its chips */
+  .su-congrp .su-statgh { margin: 0; padding-bottom: 0; border-bottom: 0; }   /* the grid's gap spaces it from its chips; no rule under Before the pull / During the fight (owner, 2026-12-04) */
   .su-stat.su-hasbd { cursor: help; }
   .su-stat.su-hasbd:hover { background: #ffffff08; }
   .su-tip .su-tipnote { max-width: 240px; white-space: normal; margin-top: 4px; color: var(--color-fg-muted); }
@@ -381,8 +381,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .tl-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }
   .tl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .rr .tl-table th { position: static; background: none; text-align: left; font-weight: 600; font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); padding: 4px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .tl-table td { padding: 3px 8px; border-bottom: 1px solid #ffffff0a; white-space: nowrap; }
-  .tl-table tfoot td { border-bottom: 0; }  /* the timeline's own border follows */
+  .rr .tl-table td { padding: 2px 8px; border-bottom: 1px solid #ffffff0a; white-space: nowrap; }   /* .rr: over the page's .rr td (4px, which won before); rows a little closer (owner, 2026-12-04) */
+  .rr .tl-table tfoot td { border-bottom: 0; }  /* the timeline's own border follows */
   .rr .tl-table th.n, .tl-table td.n { text-align: right; }
   .rr .tl-table th { cursor: pointer; user-select: none; }
   .rr .tl-table th:hover { color: var(--color-fg); }
@@ -1222,7 +1222,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
 .rr-cardhead h2,.hr-cardhead h2,.cz .cz-crumbs,.cz h2,.cz #czListCount{font-size:10px}   /* 10px: the longest spec's "Racial Bonus" title (Enhancement Shaman) and its switches share one line in a half-width box */
-.rr .lx-matrix,.hr .lx-matrix{font-size:12px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-matrix,.hr .lx-matrix{font-size:11px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 .cz table{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
 /* phones: the race / spec tables a step smaller (iPhones have no Tahoma, so they show the wider Verdana), with tighter
    cells, so more specs fit the screen and the numbers sit under the note's size */
@@ -2396,7 +2396,8 @@ const pickSpec = (s, scroll = true) => { unfold('#spec'); dash.setParams({ lineS
 // each build (in any fight-length and faction view), with every ability's damage and threat per second.
 const BD_KEY = () => 'dps';
 // WoW's combat-log school colours (what Details! and Warcraft Logs use), softened a little for a dark page.
-const SCHOOL_COLOR = { Physical: '#f0d24a', Holy: '#ffe680', Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
+const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680',   // Physical in a tan (the Warrior's class colour) rather than a yellow next to Holy's (owner, 2026-12-04)
+  Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
 const KIND_LABEL = { direct: 'Direct', dot: 'Over time', channel: 'Channel', auto: 'Auto attack', proc: 'Proc', resource: 'Resource gained' };
 // Physical damage over time is a bleed: it ignores armor (so armor debuffs don't raise it), and some bosses are immune.
 const kindLabel = (a) => (a.kind === 'dot' && a.school === 'Physical' ? 'Bleed' : KIND_LABEL[a.kind]);
@@ -2640,7 +2641,7 @@ function drawTimeline(p, item, minH) {
       const wh = (window.ABILITY_LINKS || {})[name];  // the icon shows Wowhead's tooltip
       if (wh) { const a = el('a', 'tl-wh'); a.href = 'https://www.wowhead.com/forever/' + wh; a.target = '_blank'; a.rel = 'noopener'; a.append(ic); d.append(a, name); } else d.append(ic, name);
       nm.append(d);
-      bar.style.width = Math.max(1, (n / top) * 120) + 'px'; a.append(el('span', null, fx((n / total) * 100, 1) + '%'), bar); amt.append(a);
+      bar.style.width = Math.max(1, (n / top) * 120) + 'px'; bar.style.background = specColor(item.key); a.append(el('span', null, fx((n / total) * 100, 1) + '%'), bar); amt.append(a);
       tr.append(nm, el('td', 'n', fx(n, 1)), amt, el('td', 'n', fx(n / (fight / 60), 1)), el('td', 'n', up == null ? '–' : fx(up, 1) + '%'));
       return tr;
     }));
@@ -3075,7 +3076,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
-  $('.lx-dethead').replaceChildren('Sim Results by Build – ', specName(p.detailSpec));
+  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
@@ -5183,7 +5184,8 @@ const pickSpec = (s, scroll = true) => { unfold('#t-spec'); setP({ lineSpec: s, 
 // each build (in any fight-length and faction view), with every ability's damage and threat per second.
 const BD_KEY = (p) => (p.measure === 'dps' ? 'dps' : 'tps');
 // WoW's combat-log school colours (what Details! and Warcraft Logs use), softened a little for a dark page.
-const SCHOOL_COLOR = { Physical: '#f0d24a', Holy: '#ffe680', Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
+const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680',   // Physical in a tan (the Warrior's class colour) rather than a yellow next to Holy's (owner, 2026-12-04)
+  Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
 const KIND_LABEL = { direct: 'Direct', dot: 'Over time', channel: 'Channel', auto: 'Auto attack', proc: 'Proc', resource: 'Resource gained' };
 // Physical damage over time is a bleed: it ignores armor (so armor debuffs don't raise it), and some bosses are immune.
 const kindLabel = (a) => (a.kind === 'dot' && a.school === 'Physical' ? 'Bleed' : KIND_LABEL[a.kind]);
@@ -5427,7 +5429,7 @@ function drawTimeline(p, item, minH) {
       const wh = (window.ABILITY_LINKS || {})[name];  // the icon shows Wowhead's tooltip
       if (wh) { const a = el('a', 'tl-wh'); a.href = 'https://www.wowhead.com/forever/' + wh; a.target = '_blank'; a.rel = 'noopener'; a.append(ic); d.append(a, name); } else d.append(ic, name);
       nm.append(d);
-      bar.style.width = Math.max(1, (n / top) * 120) + 'px'; a.append(el('span', null, fx((n / total) * 100, 1) + '%'), bar); amt.append(a);
+      bar.style.width = Math.max(1, (n / top) * 120) + 'px'; bar.style.background = specColor(item.key); a.append(el('span', null, fx((n / total) * 100, 1) + '%'), bar); amt.append(a);
       tr.append(nm, el('td', 'n', fx(n, 1)), amt, el('td', 'n', fx(n / (fight / 60), 1)), el('td', 'n', up == null ? '–' : fx(up, 1) + '%'));
       return tr;
     }));
@@ -5862,7 +5864,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
-  $('.lx-dethead').replaceChildren('Sim Results by Build – ', specName(p.detailSpec));
+  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
   // Top Race's target switch: threat and DPS only (only the first target attacks).
