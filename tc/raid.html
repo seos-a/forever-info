@@ -592,7 +592,6 @@ function rcPicksSecs(a, ks, best) {
 // what changed between the last sim and this one (comparable ones: the same fight and raid size)
 function rcDiff() {
   const a = rcSimPrev, b = rcSimRes, out = [], specName = si => { const s = RC_SPECS[si]; return `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`; };
-  if (a.best !== b.best) out.push(b.best ? "Optimize Buffs turned on" : "Optimize Buffs turned off");
   const tally = code => { const m = new Map(); [...code].forEach(ch => { const si = RC_CODE.indexOf(ch); if (si >= 0) m.set(si, (m.get(si) || 0) + 1); }); return m; };
   const ta = tally(a.code), tb = tally(b.code), add = [], rem = [];
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
@@ -613,10 +612,10 @@ function rcRenderRes(status, p) {
     body.innerHTML = `<p class="rc-empty2">No sim ran yet</p>`; return; }
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
-  sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : ""} · ${(r.took / 1000).toFixed(0)} s`;
+  sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""} · ${(r.took / 1000).toFixed(0)} s`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
-  const picks = rcPicksSecs(r.assign, r.ks, r.best), diff = cmp ? rcDiff() : [];
+  const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
@@ -652,6 +651,10 @@ const rcSay = (title, sub, chars, p) => { const sc = $("rcScene"); if (!sc) retu
   if (chars) sc.classList.add("chars"); if (p != null) $("rcSceneBar").style.width = Math.round(p * 100) + "%"; };
 const rcPause = ms => new Promise(ok => setTimeout(ok, ms));
 let rcCancelled = false;
+// the buffs Optimize Buffs last found, kept for the same players (in any groups): a sim with the box unchecked uses them
+// rather than the usual picks, until the roster changes
+let rcBestSaved = null;   // {key, assign}
+const rcRosterKey = code => [...code].filter(c => c !== "-").sort().join("");
 $("rcSim").onclick = async () => {
   const t0 = performance.now(), btn = $("rcSim"), code = rcSlotCode(), secs = rcSecs, scen = rcScen, best = !$("rcBest").disabled && $("rcBest").checked;
   const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
@@ -666,7 +669,8 @@ $("rcSim").onclick = async () => {
     if (!window.RaidSim) await rcLoad("simraid/raidsim.js?v=" + RC_SIMV);
     if (!rcBuilds) { const r = await fetch("simraid/builds.json?v=" + RC_SIMV); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
     check();
-    const first = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen });
+    const kept = !best && rcBestSaved && rcBestSaved.key === rcRosterKey(code) ? rcBestSaved.assign : null;
+    const first = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: kept || undefined });
     if (!first.simmed.length) throw new Error("Add a DPS player or a tank to sim");
     await RaidSim.ready("simraid/", RC_SIMV, f => rcSay(null, `Starting the sim ${Math.round(f * 100)}%`));
     if (more) {
@@ -696,7 +700,8 @@ $("rcSim").onclick = async () => {
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
     const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
-    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
+    if (best) rcBestSaved = { key: rcRosterKey(code), assign: r.assign };
+    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, kept: !!kept, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
   } catch (e) { if (!rcCancelled && e.message !== "cancelled") failed = e.message; }
   btn.disabled = false;
   if (failed) {   // as the game's disconnect: the reason, and Okay back to the last results
