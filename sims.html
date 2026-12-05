@@ -3920,7 +3920,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(0, x(direct(a)) - x(0))).style('fill', (a) => (isChannel(a) ? `url(#${pid}-ch)` : c)).attr('fill-opacity', (a) => (isAbsorb(a) ? 0.25 : 0.9)).style('stroke', (a) => (isAbsorb(a) ? c : 'none')).attr('stroke-width', 1.5);
   g.append('rect').attr('x', (a) => x(direct(a))).attr('height', bh).attr('width', (a) => Math.max(0, x(a.hps) - x(direct(a)))).style('fill', `url(#${pid})`);
   g.append('rect').attr('x', (a) => x(a.hps)).attr('height', bh).attr('width', (a) => Math.max(0, x(a.hps + a.over) - x(a.hps))).style('fill', c).attr('fill-opacity', 0.18);
-  g.append('text').attr('x', (a) => x(a.hps + a.over) + 6).attr('y', bh / 2 + 4).text(valText);
+  g.append('text').attr('x', (a) => x(a.hps + a.over) + 6).attr('y', bh / 2 + 4).style('fill', '#fff').text(valText);
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
   g.append('rect').attr('x', 0).attr('y', -gap / 2).attr('width', W).attr('height', bh + gap).attr('fill', 'transparent')
     .on('mousemove', (ev, a) => {
