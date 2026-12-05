@@ -102,9 +102,9 @@
     return pool;
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
-  // few iterations of a big raid), worker w with seed 1000 + w (the same seeds every run, so two runs differ only by
+  // few iterations of a big raid), worker w with seed `seed` + w (1000 by default, the same every run, so two runs differ only by
   // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps}], ms}
-  async function runRaid(req, { iters = 200, base = "", v = "", onLoad, onProgress } = {}) {
+  async function runRaid(req, { iters = 200, base = "", v = "", seed = 1000, onLoad, onProgress } = {}) {
     const P = getPool(base, onLoad, v); await P.readyP;
     const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
     const t0 = performance.now(), raid = [], sums = new Map(), prog = per.map(() => 0);
@@ -119,12 +119,12 @@
         raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]));
         if (--left === 0) { P.jobs.delete(id); P.fails.delete(id); ok(); }
       });
-      per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: 1000 + w }));
+      per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: seed + w }));
     });
     // the raid's standard error from the spread between the workers' averages, each over its own iterations
     const mean = raid.reduce((a, [v, k]) => a + v * k, 0) / iters;
     const varMean = raid.length > 1 ? raid.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / (raid.length - 1) / iters : 0;
-    return { raidDps: mean, raidSe: Math.sqrt(varMean), players: [...sums].map(([name, s]) => ({ name, dps: s / iters })), ms: performance.now() - t0 };
+    return { raidDps: mean, raidSe: Math.sqrt(varMean), samples: raid, players: [...sums].map(([name, s]) => ({ name, dps: s / iters })), ms: performance.now() - t0 };
   }
 
   // finds the best Curses, Judgements and Blessings for this raid: every Curse x Judgement pick (raid-wide) at `scout`

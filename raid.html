@@ -689,7 +689,7 @@ function rcRenderRes(status, p) {
     body.innerHTML = `<p class="rc-empty2">No sim ran yet</p>`; return; }
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
-  sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · 200 fights${r.best ? " after trying each buff pick" : ""} · ${(r.took / 1000).toFixed(0)} s`;
+  sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : ""} · ${(r.took / 1000).toFixed(0)} s`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
   const picks = rcPicksSecs(r.assign, r.ks, r.best), diff = cmp ? rcDiff() : [];
@@ -700,7 +700,7 @@ function rcRenderRes(status, p) {
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}</b>± ${rcFmt(r.se * 1.96)} (95%)${cmp && Math.abs(d) >= 0.5 ? ` · <i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)</i> since the last sim` : ""}</div>`
-    + (!on ? `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>` : "")
+    + (on ? `<div class="rc-rtext k">Sim Raid again with no changes to add 200 more fights.</div>` : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
     + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
@@ -716,7 +716,7 @@ $("rcFight").addEventListener("click", e => { const b = e.target.closest("button
 $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcScen = b.dataset.v; rcSegs(); try { localStorage.setItem("rcScen", rcScen); } catch (err) {} });
 rcSegs();
 // the sim files' version (build.py: a hash of them), in their addresses
-const RC_SIMV = "796ee8018a";
+const RC_SIMV = "1e31fed0a8";
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
@@ -733,6 +733,8 @@ $("rcSim").onclick = async () => {
   const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
   const check = () => { if (rcCancelled) throw new Error("cancelled"); };
   let failed = "";
+  // the same raid and settings as the result showing: 200 more fights, added to it (new seeds, the same buffs it used)
+  const more = !!(rcSimRes && rcSimRes.code === code && rcSimRes.scen === scen && rcSimRes.secs === secs && rcSimRes.best === best);
   rcCancelled = false; btn.disabled = true; hideTip(); rcScene();
   try {
     rcSay("Connecting", "Loading the sim (a 6 MB download the first time)");
@@ -743,6 +745,19 @@ $("rcSim").onclick = async () => {
     const first = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen });
     if (!first.simmed.length) throw new Error("Add a DPS player or a tank to sim");
     await RaidSim.ready("simraid/", RC_SIMV, f => rcSay(null, `Starting the sim ${Math.round(f * 100)}%`));
+    if (more) {
+      const old = rcSimRes, total = old.fights + 200;
+      rcSay(`Adding 200 more fights`, `${old.fights} → ${total}`, true, 0);
+      const req = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: old.assign }).req;
+      const r = await RaidSim.runRaid(req, { base: "simraid/", v: RC_SIMV, iters: 200, seed: 1000 + old.runs * 1000,
+        onProgress: p => rcSay(p >= 0.95 ? "Counting the damage" : null, `${old.fights} → ${total} · ${Math.round(Math.min(p, 0.99) * 100)}%`, false, Math.min(p, 1)) });
+      check();
+      const dps = { ...old.dps }; r.players.forEach(p => { const i = +p.name; dps[i] = (old.dps[i] * old.fights + p.dps * 200) / total; });
+      const samples = old.samples.concat(r.samples), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / total;
+      const se = Math.sqrt(samples.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / Math.max(1, samples.length - 1) / total);
+      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice() };
+      btn.disabled = false; rcRender(); return;
+    }
     await rcPause(Math.max(0, 700 - (performance.now() - t1))); check();
     rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""} · ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(700); check();
     rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(700); check();
@@ -757,7 +772,7 @@ $("rcSim").onclick = async () => {
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
     const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
-    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, took: performance.now() - t0 };
+    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
   } catch (e) { if (!rcCancelled && e.message !== "cancelled") failed = e.message; }
   btn.disabled = false;
   if (failed) {   // as the game's disconnect: the reason, and Okay back to the last results
