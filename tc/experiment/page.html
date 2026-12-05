@@ -863,6 +863,7 @@
       <div><b>Sim</b><ul>
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix.</li>
         <li>Each spec casts by the sim's spell priorities for its role (raid or tanks).</li>
+        <li>On the tanks, Holy and Discipline Priests shield only in an emergency (a tank below half health and dropping). Shielding on cooldown left Discipline out of mana even at Light damage.</li>
         <li>40 runs per result, on the same seeds.</li>
       </ul></div>
       <div><b>Setup</b><ul>
@@ -891,10 +892,11 @@
         <li>Each healing spec was simmed in a solo scenario as each of its available races, and once with no racial bonuses to compare against.</li>
         <li>The race boxes use Heavy and Extreme damage only. Below that there is too little to heal for race to matter.</li>
         <li>Racial abilities are used on cooldown (Eureka! saved for Prayer of Healing).</li>
+        <li>Read Leyline (Alliance Skyborne) is cast when mana is below 85% and no one is below half health. It adds 50% to Spirit regeneration only, not to gear or buff mana per 5 sec.</li>
       </ul></div>
       <div><b>Not measured</b><ul>
         <li>Haste: the sim moves in 0.05 second steps, so a 2% haste bonus mostly rounds away. Skyborne's and Troll's haste racials show no gain for that reason.</li>
-        <li>Read Leyline and Cannibalize.</li>
+        <li>Cannibalize.</li>
       </ul></div>
     </div>
   </section>
@@ -1404,6 +1406,7 @@ function openMenu(btn, param, current, opts) {
   menu = { el: list, btn };
   (list.querySelector('[aria-checked="true"]') || list.firstChild).focus({ preventScroll: true });
 }
+const specName = (spec) => { const n = el('span', null, spec); n.style.color = specColor(spec); return n; };
 const specPicker = (spec, param) => {
   const b = el('button', 'rr-pick', spec);
   b.type = 'button'; b.style.color = specColor(spec);
@@ -2520,8 +2523,9 @@ function draw() {
   SPECS = specs;
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
-  $('.lx-lenhead').replaceChildren(specPicker(p.lineSpec, 'lineSpec'), ' Race Standings over Time');
-  $('.lx-gainhead').replaceChildren(specPicker(p.gainSpec, 'gainSpec'), ' Racial Bonus');
+  // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
+  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
+  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
@@ -2974,6 +2978,7 @@ function openMenu(btn, param, current, opts) {
   menu = { el: list, btn };
   (list.querySelector('[aria-checked="true"]') || list.firstChild).focus({ preventScroll: true });
 }
+const specName = (spec) => { const n = el('span', null, spec); n.style.color = specColor(spec); return n; };
 const specPicker = (spec, param) => {
   const b = el('button', 'rr-pick', spec);
   b.type = 'button'; b.style.color = specColor(spec);
@@ -4069,8 +4074,9 @@ function draw() {
   SPECS = specs;
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
-  $('.lx-lenhead').replaceChildren(specPicker(p.lineSpec, 'lineSpec'), ' Race Standings over Time');
-  $('.lx-gainhead').replaceChildren(specPicker(p.gainSpec, 'gainSpec'), ' Racial Bonus');
+  // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
+  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
+  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
