@@ -35,9 +35,6 @@
   .rc-cardhead h2 { color: var(--gold-text); font-weight: 700; text-shadow: 0 1px 0 #000; font-size: 10px; }   /* the Sims and Census pages' title size (experiment.SKIN) */
   .rc-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }
   /* the player count: a small framed box, as the Census page's character count */
-  .rc-count { font-size: 10.5px; font-weight: var(--ui-font-weight-medium); white-space: nowrap; background: var(--color-panel); border: 1px solid #000;
-    box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000; border-radius: 2px; padding: 0 8px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; }
-  .rc-count b { color: #ffd100; font-variant-numeric: tabular-nums; margin-right: .35em; }
   .rc-btn { font-size: 10px; line-height: 14px; padding: 1px 9px; cursor: pointer; }   /* experiment.SKIN's red .rr-reset */
   .rc-msg { font-size: 10.5px; color: #ffd100; text-shadow: 0 1px 0 #000; white-space: nowrap; }   /* "Link copied", "The raid is full": in the Raid Groups title row */
   .rc-seg { display: inline-flex; overflow: hidden; }   /* the Census page's switch; experiment.SKIN (.rr-seg) colours it */
@@ -71,9 +68,22 @@
   .rc-slot.on:hover .rc-dps { visibility: hidden; }
   .touch .rc-dps { margin-right: 17px; }   /* touch screens: the remove button always shows, so the number sits left of it */
   .touch .rc-slot.on:hover .rc-dps { visibility: visible; }
-  .rc-raiddps { font-size: 10.5px; color: var(--color-fg); text-shadow: 0 1px 0 #000; white-space: nowrap; cursor: default; }
+  .rc-dps i, .rc-raiddps i { font-style: normal; font-weight: 400; font-size: 9.5px; margin-left: 4px; }
+  .rc-dps i.up, .rc-raiddps i.up { color: #1eff00; } .rc-dps i.dn, .rc-raiddps i.dn { color: #ff6b5e; }
+  @media (max-width: 600px) { .rc-dps i { display: none; } }   /* phones: no room for a member's change */
+  /* the sim's row under the spec picker: scenario, fight length, the best-picks option, the button and the raid's total */
+  .rc-simbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin-top: 8px; }
+  .rc-simbar .rc-seg button { font-size: 10px; line-height: 14px; padding: 1px 7px; }
+  .rc-opt { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--color-fg); cursor: pointer; white-space: nowrap; }
+  .rc-opt .k { color: var(--color-fg-muted); }
+  .rc-opt input { margin: 0; accent-color: #b8913f; cursor: pointer; }
+  .rc-opt.off { opacity: .45; cursor: default; } .rc-opt.off input { cursor: default; }
+  .rc-simbtn { min-width: 92px; }
+  .rc-raiddps { font-size: 11px; color: var(--color-fg); text-shadow: 0 1px 0 #000; white-space: nowrap; }
   .rc-raiddps b { color: #ffd100; font-variant-numeric: tabular-nums; }
-  #rcFight button { font-size: 10px; line-height: 14px; padding: 1px 6px; }
+  .rc-raiddps .k { color: var(--color-fg-muted); font-size: 10px; }
+  .rc-simnote { margin: 6px 0 0 !important; text-align: center; font-size: 10px; line-height: 1.5; color: var(--color-fg-muted); }
+  .rc-simnote b { color: var(--color-fg); font-weight: 600; }
   .rc-btn:disabled { opacity: .7; cursor: progress; }
   .rc-x:hover { color: #ff8f84; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
@@ -147,6 +157,7 @@
   .rc-tip .eff { margin: 0 0 2px 34px; color: #c8c9d4; font-size: 10px; line-height: 1.35; }
   .rc-tip .note { margin-top: 6px; padding-top: 5px; border-top: 1px solid #ffffff22; color: #c8c9d4; font-size: 10px; }
   .rc-tip .rm { color: #ff8f84; margin-top: 5px; }
+  .rc-tip .ok { color: #1eff00; } .rc-tip .d .rm { margin: 0; }
   .rc-tip .rc-mk { color: #ffd100; width: 11px; height: 11px; }
   .touch .rc-tip .rm { display: none; }
 
@@ -163,11 +174,18 @@
 
 <div class="rc" id="rc">
   <section class="rc-card" aria-label="Raid groups">
-      <div class="rc-cardhead"><h2>Raid Groups</h2>
-        <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><span class="rc-count"><b id="rcCount">0</b>/ 40 players</span>
-          <span class="rc-raiddps" id="rcRaidDps" hidden></span><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-s="60">1m</button><button type="button" data-s="120">2m</button><button type="button" data-s="180">3m</button><button type="button" data-s="300">5m</button></div><button type="button" class="rr-reset rc-btn" id="rcSim">Sim My Raid</button><button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
+      <div class="rc-cardhead"><div class="rc-title"><h2>Raid Groups</h2><span class="rc-sub" id="rcCount"></span></div>
+        <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
       <div class="rc-board" id="rcBoard"></div>
       <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
+      <div class="rc-simbar">
+        <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk" title="One boss">Patchwerk</button><button type="button" data-v="cleave" title="The boss and one add">Cleave</button><button type="button" data-v="council" title="Three bosses">Council</button><button type="button" data-v="aoe" title="Five targets">AoE</button></div>
+        <div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1m</button><button type="button" data-v="120">2m</button><button type="button" data-v="180">3m</button><button type="button" data-v="300">5m</button></div>
+        <label class="rc-opt" id="rcBestL"><input type="checkbox" id="rcBest"> Best Blessings, Judgements &amp; Curses <span class="k">(slower)</span></label>
+        <button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim My Raid</button>
+        <span class="rc-raiddps" id="rcRaidDps" hidden></span>
+      </div>
+      <p class="rc-simnote" id="rcSimNote" hidden></p>
     </section>
     <section class="rc-card" aria-label="What the raid brings">
       <div class="rc-cardhead"><h2>Raid Coverage</h2>
@@ -177,7 +195,7 @@
     </section>
   <div class="rc-secs" id="rcSecs"></div>
   <section class="rc-card collapsed" id="rcNotesCard">
-    <div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="false" aria-label="Expand How It Works"></button><h2>How It Works</h2></div></div>
+    <div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="false" aria-label="Expand About the Data"></button><h2>About the Data</h2></div></div>
     <div class="rc-notes" id="rcNotes"></div>
   </section>
 </div>
@@ -276,7 +294,7 @@ function rcRename(slot) {
 function rcDrop(si) { let k = -1; rcSlots.forEach((x, j) => { if (x === si && (k < 0 || rcAge[j] >= rcAge[k])) k = j; }); if (k >= 0) { rcSlots[k] = -1; rcRender(); } }
 
 function rcRender() {
-  $("rcCount").textContent = rcFilled().length;
+  const nP = rcFilled().length; $("rcCount").textContent = nP ? `${nP} player${nP > 1 ? "s" : ""}` : "";
   rcSlots.forEach((si, i) => { if (si < 0) rcName[i] = ""; });   // a member taken out takes its name along
   let h = "";
   for (let g = 0; g < 8; g++) {
@@ -320,7 +338,8 @@ function rcRenderSecs() {
     return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
       + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid yet</p>`) + `</section>`; }).join("");
 }
-$("rcNotes").innerHTML = `<p><b>Sim My Raid</b>Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser (a 6 MB download the first time, then about 10 to 40 seconds depending on your computer): each DPS player and tank in their spec's top Sims-page build, against one level 63 boss for the fight length picked, 200 runs. Everyone gets only the buffs and debuffs this raid brings, party buffs from their own group, so a missing Curse of the Elements or Windfury shows in the numbers. Healers count for their buffs but aren't simmed. Hover the raid's total for each player's share.</p>`
+$("rcNotes").innerHTML = `<p><b>Sim My Raid</b>Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser: nothing is sent anywhere. Each DPS player and tank plays their spec's top Sims-page build, 200 fights against the Sims page's level 63 boss: Patchwerk (one boss), Cleave (the boss and an add), Council (three bosses) or AoE (five targets), for the fight length picked. The first tank tanks the boss and the next ones the adds; tanks take the boss's hits and the Tanks tab's healing. Everyone gets only the buffs and debuffs this raid brings, party buffs from their own group, so a missing Curse of the Elements or Windfury shows in the numbers. Sim again after a change to see each player's and the raid's gain or loss. With 20 players or fewer, Best Blessings, Judgements &amp; Curses sims each choice the Paladins and a lone Warlock have and keeps the best (a few times longer).</p>`
+  + `<p><b>Limits</b>Healers aren't simmed: they count for their buffs only. Each player keeps their build's preset race, so a raid can mix Alliance and Horde. Each spec always plays its top build; there's no picking another build. Fights are on one spot with no movement or boss mechanics.</p>`
   + `<p><b>Markers</b>${RC_MK.t} a talent &nbsp; ${RC_MK.p} a pet's ability &nbsp; ${RC_MK.r} a Priest racial &nbsp; ${RC_COULD} nobody brings it yet, but someone here could with a talent from another tree (hover it to see who).</p>`;
 
 // ---- tooltips: a spec, a member, a category (every spell in it, the ones nobody brings greyed), a spell ----
@@ -358,10 +377,9 @@ function rcSpellTip(i, grp) {
     + (who.length || could.length ? `<div class="note">${who.length ? `${grp != null ? "In this group" : "In this raid"}: ${who.map(sp).join(", ")}` : ""}${who.length && could.length ? "<br>" : ""}${could.length ? `Could talent into it: ${could.map(sp).join(", ")}` : ""}</div>` : "");
 }
 function rcTipEl(el) {
-  if (el.id === "rcRaidDps") return rcSimOn() ? rcRaidTip() : null;
   if (el.dataset.i != null && el.dataset.si != null && rcSimOn() && rcSimRes.dps[+el.dataset.i] != null) {   // a simmed member: their DPS first
     const i = +el.dataset.i, b = rcBuilds && rcBuilds[rcSimSpec(+el.dataset.si)];
-    return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}</div>${b ? `<div class="k">Build: ${esc(b.build)}</div>` : ""}`); }
+    return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}${rcDelta(i) ? ` <span class="${rcDelta(i) > 0 ? "ok" : "rm"}">(${rcDelta(i) > 0 ? "+" : ""}${rcFmt(rcDelta(i))} since the last sim)</span>` : ""}</div>${b ? `<div class="k">Build: ${esc(b.build)}</div>` : ""}`); }
   if (el.dataset.cat != null) return rcCatTip(+el.dataset.cat);
   if (el.dataset.sp != null) return rcSpellTip(+el.dataset.sp, el.dataset.grp != null ? +el.dataset.grp : null);
   if (el.dataset.si != null) return rcSpecTip(+el.dataset.si);
@@ -390,7 +408,7 @@ function placeTipAt(x0, y0, below) {
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
-const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-raiddps";
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
@@ -443,54 +461,67 @@ document.addEventListener("dragend", () => { if (!rcDrag) return;
   rcDrag = null; document.querySelectorAll(".rc-slot.over,.rc-slot.drag").forEach(x => x.classList.remove("over", "drag")); });
 // ---- Sim My Raid: WoWSims Forever's raid sim, run in the browser (simraid/: the engine, built by sync_raidsim.py, its
 // worker, raidsim.js and builds.json). Each DPS player and tank is simmed in its spec's top Sims-page build with only
-// the buffs and debuffs this raid brings; healers count for their buffs but aren't simmed. A result stays until the
-// roster changes (renaming a player keeps it) ----
-let rcSimRes = null;   // {code (the slots, not the names), secs, dps: {slot: dps}, tank: {slot: true}, raid, se, ms, brings, commit}
-let rcSecs = 180; try { rcSecs = +localStorage.getItem("rcFight") || 180; } catch (e) {}
-if (![60, 120, 180, 300].includes(rcSecs)) rcSecs = 180;
+// the buffs and debuffs this raid brings; healers count for their buffs but aren't simmed. A result shows until the
+// roster changes (renaming a player keeps it); the next sim shows each member's and the raid's change from it ----
+let rcSimRes = null, rcSimPrev = null;   // {code (the slots, not the names), dps: {slot: dps}, tank: {slot: true}, raid, se, ms, note}
+const rcPref = (k, ok, d) => { try { const v = localStorage.getItem(k); return ok.includes(v) ? v : d; } catch (e) { return d; } };
+let rcSecs = +rcPref("rcFight", ["60", "120", "180", "300"], "180"), rcScen = rcPref("rcScen", ["patchwerk", "cleave", "council", "aoe"], "patchwerk");
+const RC_SCEN = { patchwerk: "Patchwerk", cleave: "Cleave", council: "Council", aoe: "AoE" };
 const rcSlotCode = () => rcSlots.map(si => si < 0 ? "-" : RC_CODE[si]).join("");
 const rcSimOn = () => rcSimRes && rcSimRes.code === rcSlotCode();
 const rcSimSpec = si => { const s = RC_SPECS[si]; return si === RC_SPECS.length - 1 ? "Feral Druid" : s.name === "Feral (Bear)" ? "Feral Bear" : s.name + " " + s.cls; };
 const rcFmt = n => Math.round(n).toLocaleString("en-US");
+// a member's change since the last sim: the same spec in the same slot
+const rcDelta = i => { if (!rcSimOn() || !rcSimPrev || rcSimPrev.dps[i] == null || rcSimRes.dps[i] == null || rcSimPrev.code[i] !== rcSimRes.code[i]) return 0;
+  const d = rcSimRes.dps[i] - rcSimPrev.dps[i]; return Math.abs(d) >= 0.5 ? d : 0; };
+const rcDeltaTag = d => d ? `<i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))}</i>` : "";
 function rcSimFor(i) {
   if (!rcSimOn()) return "";
-  const d = rcSimRes.dps[i]; return d == null ? `<span class="rc-dps off">–</span>` : `<span class="rc-dps">${rcFmt(d)}</span>`; }
-function rcShowRaidDps() { const on = rcSimOn(), el = $("rcRaidDps");
-  el.hidden = !on; if (on) el.innerHTML = `Raid DPS <b>${rcFmt(rcSimRes.raid)}</b>`; }
-function rcSeg() { document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.s === rcSecs))); }
-// the raid total's tooltip: every simmed player, best first, and what the sim assumed
-function rcRaidTip() {
-  const r = rcSimRes, rows = Object.entries(r.dps).map(([i, d]) => [+i, d]).sort((a, b) => b[1] - a[1]);
-  return `<div class="h">Raid DPS ${rcFmt(r.raid)} <span class="k">± ${rcFmt(r.se * 1.96)}</span></div>`
-    + `<div class="k">${r.secs / 60} min fight, one level 63 boss, ${r.runs} runs (${(r.ms / 1000).toFixed(1)} s)</div>`
-    + rows.map(([i, d]) => { const s = RC_SPECS[rcSlots[i]];
-      return `<div class="row"><span class="n">${rcFmt(d)}</span><img src="${IMG(s.icon)}" alt=""><span style="color:${rcCol(s.k)}">${esc(rcName[i] || s.name)}</span>${rcName[i] ? `<span class="mb">${esc(s.name)}</span>` : ""}${r.tank[i] ? `<span class="mb">(tank)</span>` : ""}</div>`; }).join("")
-    + `<div class="note">Each player is their spec's top build on the Sims page (its gear, talents, rotation and consumables), with only the buffs and debuffs this raid brings: party buffs from their own group, one Blessing and one Judgement per Paladin, one Curse per Warlock. The first tank tanks the boss. Healers count for their buffs but aren't simmed.</div>`
-    + (r.brings.length ? `<div class="note">This raid brings: ${esc(r.brings.join(", "))}</div>` : "")
-    + `<div class="note k">WoWSims Forever ${esc(r.commit)}, the Sims page's version</div>`;
+  const d = rcSimRes.dps[i]; return d == null ? `<span class="rc-dps off">–</span>` : `<span class="rc-dps">${rcFmt(d)}${rcDeltaTag(rcDelta(i))}</span>`; }
+function rcShowRaidDps() {
+  const on = rcSimOn(), el = $("rcRaidDps"), note = $("rcSimNote"), busy = $("rcSim").disabled;
+  el.hidden = !on;
+  if (on) { const r = rcSimRes, d = rcSimPrev ? r.raid - rcSimPrev.raid : 0;
+    el.innerHTML = `Raid DPS <b>${rcFmt(r.raid)}</b> <span class="k">± ${rcFmt(r.se * 1.96)}</span>${rcDeltaTag(Math.abs(d) >= 0.5 ? d : 0)}`; }
+  if (!busy) { note.hidden = !on; if (on) note.innerHTML = rcSimRes.note; }
+  // the best-picks option: only with something to pick, and up to 20 players
+  const n = rcFilled().length, pals = rcSlots.filter(si => si >= 0 && RC_SPECS[si].k === "paladin").length, locks = rcSlots.filter(si => si >= 0 && RC_SPECS[si].k === "warlock").length;
+  const why = n > 20 ? "Up to 20 players: a bigger raid has every Blessing and Curse anyway" : !(pals && pals < 3) && locks !== 1 ? "Nothing to pick: add a Paladin (1 or 2) or a single Warlock" : "";
+  $("rcBest").disabled = !!why; $("rcBestL").classList.toggle("off", !!why); $("rcBestL").title = why || "Sims each choice of Curse, Judgement and Blessings and keeps the best (several sims: a few times longer)";
 }
+function rcSegs() {
+  document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
+  document.querySelectorAll("#rcScen button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === rcScen))); }
 const rcLoad = src => new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => bad(new Error("couldn't load the sim")); document.head.appendChild(sc); });
 let rcBuilds = null;
-$("rcFight").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcSecs = +b.dataset.s; rcSeg();
-  try { localStorage.setItem("rcFight", rcSecs); } catch (err) {} });
-rcSeg();
+$("rcFight").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcSecs = +b.dataset.v; rcSegs(); try { localStorage.setItem("rcFight", rcSecs); } catch (err) {} });
+$("rcScen").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcScen = b.dataset.v; rcSegs(); try { localStorage.setItem("rcScen", rcScen); } catch (err) {} });
+rcSegs();
+const RC_PLURAL = Object.fromEntries(RC_CLS.map(k => [k, CLS[k].name + "s"]));
 $("rcSim").onclick = async () => {
-  const btn = $("rcSim"), code = rcSlotCode(), secs = rcSecs, runs = 200;
+  const t0 = performance.now(), btn = $("rcSim"), note = $("rcSimNote"), code = rcSlotCode(), secs = rcSecs, scen = rcScen, best = !$("rcBest").disabled && $("rcBest").checked;
+  const say = t => { note.hidden = false; note.textContent = t; };
   try {
-    btn.disabled = true; btn.textContent = "Loading…"; hideTip();
+    btn.disabled = true; btn.textContent = "Loading…"; hideTip(); say("Loading the sim (a 6 MB download the first time)…");
     if (!window.RaidSim) await rcLoad("simraid/raidsim.js");
     if (!rcBuilds) { const r = await fetch("simraid/builds.json"); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
     const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
-    const { req, simmed, brings } = RaidSim.buildRequest(members, rcBuilds, secs);
-    if (!simmed.length) { rcMsg("Add a DPS player or a tank to sim"); return; }
-    btn.textContent = "Simming… 0%";
-    const r = await RaidSim.runRaid(req, { iters: runs, base: "simraid/", onProgress: p => { btn.textContent = `Simming… ${Math.round(p * 100)}%`; } });
+    const opts = { secs, scenario: scen, run: { base: "simraid/", onLoad: f => { btn.textContent = `Loading ${Math.round(f * 100)}%`; } } };
+    const first = RaidSim.buildRequest(members, rcBuilds, opts);
+    if (!first.simmed.length) { rcMsg("Add a DPS player or a tank to sim"); return; }
+    const pct = p => { btn.textContent = p >= 0.95 ? "Finishing…" : `${Math.round(p * 100)}%`; };   // the engine's last seconds total up its results, with no progress to report
+    let r;
+    if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => { pct(p); say(label + "…"); } });
+    else { say("Simming 200 fights…"); r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: pct }), assign: first.assign }; }
     const dps = {}, tank = {}; r.players.forEach(p => { dps[+p.name] = p.dps; });
-    simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
-    rcSimRes = { code, secs, runs, dps, tank, raid: r.raidDps, se: r.raidSe, ms: r.ms, brings, commit: rcBuilds._commit || "" };
-    rcRender(); rcMsg(`Simmed in ${(r.ms / 1000).toFixed(1)} s`);
+    first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
+    const picks = RaidSim.describe(r.assign, Object.fromEntries(first.simmed.map(m => [m.k, RC_PLURAL[m.k]])));
+    const head = `<b>${RC_SCEN[scen]}, ${secs / 60} min</b> · 200 fights${best ? " (after trying each pick)" : ""}, ${((performance.now() - t0) / 1000).toFixed(0)} s`;
+    if (rcSimRes) rcSimPrev = rcSimRes;
+    rcSimRes = { code, dps, tank, raid: r.raidDps, se: r.raidSe, ms: r.ms,
+      note: head + (picks.length ? ` · ${best ? "<b>Best picks:</b> " : ""}${esc(picks.join(" · "))}` : "") };
   } catch (e) { rcMsg("The sim failed: " + e.message); }
-  finally { btn.disabled = false; btn.textContent = "Sim My Raid"; }
+  finally { btn.disabled = false; btn.textContent = "Sim My Raid"; rcRender(); }
 };
 $("rcReset").onclick = () => { rcSlots = Array(40).fill(-1); hideTip(); rcRender(); };
 

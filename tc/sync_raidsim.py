@@ -21,6 +21,52 @@ import argparse, collections, glob, gzip, json, os, shutil, subprocess, sys
 HARNESS = r'C:\Users\austi\Documents\GitHub\race-sims-harness'
 TANK_PICK = {'Protection Warrior': 'Pre-BiS (Balanced)'}
 
+# Added to the engine for the build only (sim/wasm/, removed after): the raid sim with the request and result as JSON
+# and a progress callback, cb(done, total) as the iterations run, so the Raid page's button shows real progress (the
+# engine's own async call speaks binary protobuf, which the page has no decoder for)
+GO_PROGRESS = '''//go:build wasm
+
+package main
+
+import (
+	"syscall/js"
+
+	"github.com/wowsims/forever/sim/core"
+	proto "github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/core/simsignals"
+	protojson "google.golang.org/protobuf/encoding/protojson"
+)
+
+func init() {
+	js.Global().Set("raidSimJsonProgress", js.FuncOf(func(this js.Value, args []js.Value) any {
+		rsr := &proto.RaidSimRequest{}
+		if err := protojson.Unmarshal([]byte(args[0].String()), rsr); err != nil {
+			return nil
+		}
+		cb := args[1]
+		// a Promise, so the worker's event loop runs while the sim does: the engine sleeps 1 ms after each progress
+		// report to yield to it, and the reports reach the page as they come
+		return js.Global().Get("Promise").New(js.FuncOf(func(this js.Value, pa []js.Value) any {
+			resolve := pa[0]
+			go func() {
+				progress := make(chan *proto.ProgressMetrics, 64)
+				go core.RunSim(rsr, progress, simsignals.CreateSignals())
+				for m := range progress {
+					if m.FinalRaidResult != nil {
+						out, _ := protojson.MarshalOptions{EmitUnpopulated: true}.Marshal(m.FinalRaidResult)
+						resolve.Invoke(string(out))
+						return
+					}
+					cb.Invoke(m.CompletedIterations, m.TotalIterations)
+				}
+				resolve.Invoke(js.Null())
+			}()
+			return nil
+		}))
+	}))
+}
+'''
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -64,7 +110,13 @@ def main():
         return
     env = dict(os.environ, GOOS='js', GOARCH='wasm')
     raw = os.path.abspath('simraid/lib.wasm')
-    subprocess.run(['go', 'build', '-trimpath', '-tags', 'with_db', '-ldflags', '-w -s', '-o', raw, './sim/wasm/'], cwd=sims_dir, env=env, check=True)
+    extra = os.path.join(sims_dir, 'sim', 'wasm', 'zz_foreverinfo.go')
+    with open(extra, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(GO_PROGRESS)
+    try:
+        subprocess.run(['go', 'build', '-trimpath', '-tags', 'with_db', '-ldflags', '-w -s', '-o', raw, './sim/wasm/'], cwd=sims_dir, env=env, check=True)
+    finally:
+        os.remove(extra)
     goroot = subprocess.run(['go', 'env', 'GOROOT'], cwd=sims_dir, capture_output=True, text=True, check=True).stdout.strip()
     src = next(p for p in (os.path.join(goroot, 'lib', 'wasm', 'wasm_exec.js'), os.path.join(goroot, 'misc', 'wasm', 'wasm_exec.js')) if os.path.exists(p))
     shutil.copyfile(src, 'simraid/wasm_exec.js')

@@ -1,38 +1,66 @@
-// Sim My Raid (the Raid page's button): turns a raid roster into one WoWSims Forever RaidSimRequest and runs it on web
-// workers (worker.js, each with its own copy of the engine, ../../simraid/lib.wasm.gz). Each DPS player and tank is its
-// spec's build in builds.json (written by sync_raidsim.py: the Sims page's top build per DPS spec, the Tanks tab's
-// tank builds with their healing model). Every buff and debuff comes from who is actually in the raid, healers
-// included (they aren't simmed): raid-wide buffs from anyone, party buffs from the player's own group, one Blessing per
-// Paladin on each player, one Judgement per Paladin and one Curse per Warlock on the boss. The first tank tanks the boss.
+// Sim My Raid (the Raid page's button): turns a raid roster into a WoWSims Forever RaidSimRequest and runs it on a pool of
+// web workers (worker.js, each with its own copy of the engine, lib.wasm.gz). Each DPS player and tank is its spec's
+// build in builds.json (written by sync_raidsim.py: the Sims page's top build per DPS spec, the Tanks tab's tank builds
+// with their healing model). Every buff and debuff comes from who is actually in the raid, healers included (they
+// aren't simmed): raid-wide buffs from anyone, party buffs from the player's own group, Greater Blessings per class (one
+// per Paladin), one Judgement per Paladin and one Curse per Warlock on the boss. Tank n tanks target n.
 // members: [{spec: "Fury Warrior" (as builds.json names it, or a healer spec), k: "warrior", group: 0..7, name}]
 (function () {
-  const PHYS = /Hunter|Rogue|Warrior|Feral|Retribution|Enhancement|Protection/;   // Might over Wisdom
+  const PHYS = /Hunter|Rogue|Warrior|Feral|Retribution|Enhancement|Protection/;   // Might first, else Wisdom
   const TARGET = { id: 31146, name: "Raid Target", level: 63, mobType: "MobTypeUnknown", swingSpeed: 2, minBaseDamage: 2601,
     parryHaste: true, canCrush: true, damageSpread: 0.5,
     stats: Array.from({ length: 39 }, (_, i) => ({ 14: 320, 24: 54, 27: 3731, 29: 1428900 })[i] || 0) };   // the UI's default boss, as the Sims page's
-  const encounter = secs => ({ duration: secs, executeProportion20: 0.2, executeProportion35: 0.35, targets: [TARGET] });
+  // scenarios: copies of the boss; each target is tanked by the tank of the same number, one with no tank left deals no damage
+  const SCENARIOS = { patchwerk: 1, cleave: 2, council: 3, aoe: 5 };
+  const encounter = (secs, n, nTanks) => ({ duration: secs, executeProportion20: 0.2, executeProportion35: 0.35,
+    targets: Array.from({ length: n }, (_, i) => ({ ...TARGET, name: i ? `Add ${i}` : TARGET.name, tankIndex: i < nTanks ? i : 99 })) });
 
-  function buildRequest(members, B, secs = 180) {
-    const has = (k, re) => members.filter(m => m.k === k && (!re || re.test(m.spec))).length;
-    const raidBuffs = {}, debuffs = {}, brings = [];   // brings: what the raid gets, for the results' note
-    const add = (o, f, v, label) => { o[f] = v; if (label) brings.push(label); };
-    if (has("mage")) add(raidBuffs, "arcaneIntellect", true, "Arcane Brilliance");
-    if (has("priest")) { add(raidBuffs, "powerWordFortitude", true, "Fortitude"); add(raidBuffs, "prayerOfSpirit", true, "Spirit"); }
-    if (has("druid")) add(raidBuffs, "markOfTheWild", true, "Gift of the Wild");
-    if (has("shaman")) { add(raidBuffs, "strengthOfEarthTotem", 1, "Strength of Earth"); add(raidBuffs, "graceOfAirTotem", 1, "Grace of Air"); add(raidBuffs, "windfuryTotem", true, "Windfury"); }
-    if (has("warrior")) add(raidBuffs, "battleShout", 1, "Battle Shout");
-    if (has("hunter", /Marksmanship/)) add(raidBuffs, "trueshotAura", true, "Trueshot Aura");
-    if (has("druid", /Feral/)) add(raidBuffs, "leaderOfThePack", true, "Leader of the Pack");
-    if (has("druid", /Balance/)) add(raidBuffs, "moonkinAura", true, "Moonkin Aura");
-    if (has("warrior")) add(debuffs, "sunderArmor", true, "Sunder Armor"); else if (has("rogue")) add(debuffs, "exposeArmor", true, "Expose Armor");
-    if (has("druid")) add(debuffs, "faerieFire", true, "Faerie Fire");
-    if (has("hunter")) add(debuffs, "huntersMark", true, "Hunter's Mark");
-    if (has("druid", /Balance/)) add(debuffs, "insectSwarm", true, "Insect Swarm");
-    [["curseOfElements", "Curse of the Elements"], ["curseOfRecklessness", "Curse of Recklessness"]].slice(0, has("warlock")).forEach(([f, l]) => add(debuffs, f, true, l));
-    const pals = has("paladin");
-    [["judgementOfTheCrusader", "TristateEffectRegular", "Judgement of the Crusader"], ["judgementOfWisdom", true, "Judgement of Wisdom"], ["judgementOfLight", true, "Judgement of Light"]]
-      .slice(0, pals).forEach(([f, v, l]) => add(debuffs, f, v, l));
-    if (pals) brings.push(pals > 1 ? "Kings and Might or Wisdom on everyone" : "Might or Kings on everyone");
+  const CURSES = [["curseOfElements", "Curse of the Elements"], ["curseOfRecklessness", "Curse of Recklessness"]];
+  const JUDGES = [["judgementOfTheCrusader", "Crusader"], ["judgementOfWisdom", "Wisdom"], ["judgementOfLight", "Light"]];
+  const BLESS = [["greaterBlessingOfMight", "Might"], ["greaterBlessingOfKings", "Kings"], ["greaterBlessingOfWisdom", "Wisdom"]];
+  const combos = (list, n) => n <= 0 ? [[]] : n >= list.length ? [list.slice()] : list.flatMap((x, i) => combos(list.slice(i + 1), n - 1).map(c => [x, ...c]));
+  const count = (members, k, re) => members.filter(m => m.k === k && (!re || re.test(m.spec))).length;
+
+  // the choices Paladins and Warlocks leave open: which Curses (one per Warlock), which Judgements (one per Paladin) and,
+  // for each class, which Greater Blessings (one per Paladin). defaultAssign() is the usual pick
+  function choices(members) {
+    const locks = count(members, "warlock"), pals = count(members, "paladin");
+    return { curses: combos(CURSES.map(c => c[0]), locks), judges: combos(JUDGES.map(c => c[0]), pals), bless: combos(BLESS.map(c => c[0]), pals) };
+  }
+  function defaultAssign(members) {
+    const pals = count(members, "paladin"), bless = {};
+    members.forEach(m => { const order = PHYS.test(m.spec) ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"];
+      bless[m.k] = bless[m.k] || order.slice(0, pals); });
+    return { curses: CURSES.map(c => c[0]).slice(0, count(members, "warlock")), judges: JUDGES.map(c => c[0]).slice(0, pals), bless };
+  }
+  // the assignment in words, for the results line (Blessings only for the classes in classNames: those with a simmed player)
+  function describe(a, classNames) {
+    const nm = (list, f) => (list.find(x => x[0] === f) || [, f])[1], out = [];
+    if (a.curses.length) out.push(a.curses.map(f => nm(CURSES, f)).join(" + "));
+    if (a.judges.length) out.push("Judgement of " + a.judges.map(f => nm(JUDGES, f)).join(" + "));
+    const by = {}; Object.entries(a.bless).forEach(([k, fs]) => { if (fs.length && classNames[k]) { const key = BLESS.filter(b => fs.includes(b[0])).map(b => b[1]).join(" + "); (by[key] = by[key] || []).push(classNames[k] || k); } });
+    Object.entries(by).forEach(([b, ks]) => out.push(`${b} on ${ks.join(", ")}`));
+    return out;
+  }
+
+  function buildRequest(members, B, { secs = 180, scenario = "patchwerk", assign } = {}) {
+    assign = assign || defaultAssign(members);
+    const has = (k, re) => count(members, k, re);
+    const raidBuffs = {}, debuffs = {};
+    if (has("mage")) raidBuffs.arcaneIntellect = true;
+    if (has("priest")) { raidBuffs.powerWordFortitude = true; raidBuffs.prayerOfSpirit = true; }
+    if (has("druid")) raidBuffs.markOfTheWild = true;
+    if (has("shaman")) { raidBuffs.strengthOfEarthTotem = 1; raidBuffs.graceOfAirTotem = 1; raidBuffs.windfuryTotem = true; }
+    if (has("warrior")) raidBuffs.battleShout = 1;
+    if (has("hunter", /Marksmanship/)) raidBuffs.trueshotAura = true;
+    if (has("druid", /Feral/)) raidBuffs.leaderOfThePack = true;
+    if (has("druid", /Balance/)) raidBuffs.moonkinAura = true;
+    if (has("warrior")) debuffs.sunderArmor = true; else if (has("rogue")) debuffs.exposeArmor = true;
+    if (has("druid")) debuffs.faerieFire = true;
+    if (has("hunter")) debuffs.huntersMark = true;
+    if (has("druid", /Balance/)) debuffs.insectSwarm = true;
+    assign.curses.forEach(f => { debuffs[f] = true; });
+    assign.judges.forEach(f => { debuffs[f] = f === "judgementOfTheCrusader" ? "TristateEffectRegular" : true; });
     const simmed = [], parties = [], tanks = [];
     for (let g = 0; g < 8; g++) {
       const mine = members.filter(m => m.group === g), inG = (k, re) => mine.some(m => m.k === k && (!re || re.test(m.spec)));
@@ -44,35 +72,84 @@
       const players = [];
       mine.forEach(m => { const b = B[m.spec]; if (!b) return;   // a healer: in the raid for its buffs, not simmed
         const p = structuredClone(b.player); p.name = m.name || m.spec;
-        const order = PHYS.test(m.spec) ? ["greaterBlessingOfMight", "greaterBlessingOfKings"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom"];
-        p.buffs = {}; order.slice(0, pals).forEach(f => { p.buffs[f] = f === "greaterBlessingOfKings" ? true : 1; });
+        p.buffs = {}; (assign.bless[m.k] || []).forEach(f => { p.buffs[f] = f === "greaterBlessingOfKings" ? true : 1; });
         if (b.tank) tanks.push({ type: "Player", index: g * 5 + players.length });
-        players.push(p); simmed.push({ group: g, spec: m.spec, name: p.name, tank: !!b.tank }); });
+        players.push(p); simmed.push({ group: g, spec: m.spec, k: m.k, name: p.name, tank: !!b.tank }); });
       parties.push({ players, buffs });
     }
-    return { req: { raid: { parties, buffs: raidBuffs, debuffs, tanks }, encounter: encounter(secs) }, simmed, brings };
+    return { req: { raid: { parties, buffs: raidBuffs, debuffs, tanks }, encounter: encounter(secs, SCENARIOS[scenario] || 1, tanks.length) }, simmed, assign };
   }
 
-  // runs `iters` iterations in chunks spread over `workers` workers; onProgress(0..1). Resolves {raidDps, raidSe,
-  // players: [{party, name, dps}], ms}. raidSe: the raid DPS's standard error, from the spread between chunks
-  function runRaid(req, { iters = 200, workers = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)), chunk = 25, base = "", onProgress } = {}) {
-    const chunks = Math.ceil(iters / chunk), per = Array.from({ length: Math.min(workers, chunks) }, (_, w) => Math.floor(chunks / workers) + (w < chunks % workers ? 1 : 0)).filter(n => n);
-    const t0 = performance.now(), prog = per.map(() => 0), results = [];
-    return new Promise((ok, bad) => {
-      const ws = per.map((n, w) => { const wk = new Worker(base + "worker.js");
-        wk.onerror = e => { ws.forEach(x => x.terminate()); bad(new Error(e.message || "the sim couldn't start")); };
+  // ---- the worker pool: started once, each worker loading the engine once; jobs are chunks of iterations ----
+  let pool = null;
+  function getPool(base, onLoad) {
+    if (pool) return pool;
+    const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+    pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), next: 1 };
+    pool.readyP = new Promise((ok, bad) => {
+      for (let w = 0; w < n; w++) {
+        const wk = new Worker(base + "worker.js");
+        wk.onerror = e => { bad(new Error(e.message || "the sim couldn't start")); };
         wk.onmessage = e => { const d = e.data;
-          if (d.error) { ws.forEach(x => x.terminate()); bad(new Error(d.error)); return; }
-          if (d.progress != null) { prog[w] = d.progress * n; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / chunks); }
-          if (d.done) { results[w] = { n, d }; wk.terminate();
-            if (results.filter(Boolean).length === per.length) {   // average the workers, weighted by their chunks
-              const players = results[0].d.players.map((p, i) => ({ ...p, dps: results.reduce((a, r) => a + r.d.players[i].dps * r.n, 0) / chunks }));
-              const all = results.flatMap(r => r.d.raidChunks), mean = all.reduce((a, b) => a + b, 0) / all.length;
-              const sd = Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, all.length - 1));
-              ok({ raidDps: mean, raidSe: sd / Math.sqrt(all.length), players, ms: performance.now() - t0 }); } } };
-        wk.postMessage({ req, chunks: n, iters: chunk, seed: 1000 + w * 1000 });
-        return wk; });
+          if (d.ready) { pool.ready++; onLoad && onLoad(pool.ready / n); if (pool.ready === n) ok(); return; }
+          if (d.loadError) { bad(new Error(d.loadError)); return; }
+          const job = pool.jobs.get(d.job); if (job) job(d); };
+        pool.workers.push(wk);
+      }
     });
+    pool.readyP.catch(() => { pool.workers.forEach(w => w.terminate()); pool = null; });
+    return pool;
   }
-  window.RaidSim = { buildRequest, runRaid };
+  // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
+  // few iterations of a big raid), worker w with seed 1000 + w (the same seeds every run, so two runs differ only by
+  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps}], ms}
+  async function runRaid(req, { iters = 200, base = "", onLoad, onProgress } = {}) {
+    const P = getPool(base, onLoad); await P.readyP;
+    const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
+    const t0 = performance.now(), raid = [], sums = new Map(), prog = per.map(() => 0);
+    await new Promise((ok, bad) => {
+      const id = P.next++, json = JSON.stringify(req);
+      let left = per.length;
+      P.jobs.set(id, d => {
+        if (d.error) { P.jobs.delete(id); bad(new Error(d.error)); return; }
+        if (d.prog != null) { prog[d.w] = d.prog; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters); return; }
+        prog[d.w] = per[d.w]; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters);
+        raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]));
+        if (--left === 0) { P.jobs.delete(id); ok(); }
+      });
+      per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: 1000 + w }));
+    });
+    // the raid's standard error from the spread between the workers' averages, each over its own iterations
+    const mean = raid.reduce((a, [v, k]) => a + v * k, 0) / iters;
+    const varMean = raid.length > 1 ? raid.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / (raid.length - 1) / iters : 0;
+    return { raidDps: mean, raidSe: Math.sqrt(varMean), players: [...sums].map(([name, s]) => ({ name, dps: s / iters })), ms: performance.now() - t0 };
+  }
+
+  // finds the best Curses, Judgements and Blessings for this raid: every Curse x Judgement pick (raid-wide) at `scout`
+  // iterations with the usual Blessings, then each Blessing pick with the best of those (a class's Blessings change
+  // only that class, so each class takes its own best), then the winner at `iters`. onProgress(0..1, stage text)
+  async function optimize(members, B, opts, { iters = 200, scout = 100, onProgress } = {}) {
+    const ch = choices(members), base = defaultAssign(members), wide = [];
+    ch.curses.forEach(c => ch.judges.forEach(j => wide.push({ ...base, curses: c, judges: j })));
+    const blessRuns = ch.bless.length > 1 ? ch.bless.length : 0, total = (wide.length > 1 ? wide.length : 0) * scout + blessRuns * scout + iters;
+    let spent = 0;
+    const run = async (assign, n, label) => { const r = await runRaid(buildRequest(members, B, { ...opts, assign }).req, { ...opts.run, iters: n,
+      onProgress: p => onProgress && onProgress((spent + p * n) / total, label) }); spent += n; return r; };
+    let best = base;
+    if (wide.length > 1) { let top = -1;
+      for (let i = 0; i < wide.length; i++) { const r = await run(wide[i], scout, `Trying Curses and Judgements (${i + 1} of ${wide.length})`); if (r.raidDps > top) { top = r.raidDps; best = wide[i]; } } }
+    if (blessRuns) {
+      const ks = Object.keys(base.bless), score = {};   // per class: its players' DPS under each Blessing pick
+      for (let i = 0; i < ch.bless.length; i++) {
+        const a = { ...best, bless: Object.fromEntries(ks.map(k => [k, ch.bless[i]])) };
+        const req = buildRequest(members, B, { ...opts, assign: a }), r = await run(a, scout, `Trying Blessings (${i + 1} of ${ch.bless.length})`);
+        const dps = new Map(r.players.map(p => [p.name, p.dps]));
+        req.simmed.forEach(m => { (score[m.k] = score[m.k] || Array(ch.bless.length).fill(0))[i] += dps.get(m.name) || 0; });
+      }
+      best = { ...best, bless: Object.fromEntries(ks.map(k => [k, score[k] ? ch.bless[score[k].indexOf(Math.max(...score[k]))] : best.bless[k]])) };
+    }
+    const r = await run(best, iters, "Simming the best pick");
+    return { ...r, assign: best };
+  }
+  window.RaidSim = { buildRequest, runRaid, optimize, choices, defaultAssign, describe, SCENARIOS };
 })();
