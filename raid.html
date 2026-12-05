@@ -160,7 +160,26 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-total i { font-style: normal; font-weight: 700; } .rc-total i.up { color: #1eff00; } .rc-total i.dn { color: #ff6b5e; }
   .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-rh:first-child { margin-top: 0; }
-  .rc-side .rc-rh { color: #fff; }   /* the side column's headings in white */
+  /* the side column in the game's look: gold headings outlined in black (no rules), the total as a character-sheet line */
+  .rc-side .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 12px 0 5px; font-size: 11px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .rc-tot { font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; white-space: nowrap; }
+  .rc-tot span { color: #fff; }
+  .rc-tot b { font-variant-numeric: tabular-nums; }
+  .rc-tot em { font-style: normal; font-weight: 400; font-size: 11px; color: var(--color-fg-muted); text-shadow: 0 1px 0 #000; }
+  .rc-tot .pm { font: 700 11px/1 Arial, Helvetica, sans-serif; color: inherit; }
+  .rc-chg { margin-top: 2px; font-size: 10.5px; font-weight: 700; } .rc-chg.up { color: #1eff00; } .rc-chg.dn { color: #ff6b5e; }
+  .rc-chg span { color: var(--color-fg-muted); font-weight: 400; }
+  .rc-abrow { display: flex; gap: 5px; }
+  .rc-ab { display: inline-block; width: 26px; height: 26px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; cursor: default; flex: none; }
+  .rc-ab img { width: 100%; height: 100%; display: block; border-radius: 2px; }
+  .rc-ab.sm { width: 18px; height: 18px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
+  .rc-ab:hover { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffd100, 0 0 0 3px #000; }
+  .rc-abn { margin-top: 5px; font-size: 10px; color: var(--color-fg-muted); }
+  .rc-bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+  .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .rc-brow .ci { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; }
+  .rc-brow .cn { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-brow .bi { display: flex; gap: 4px; flex: none; }
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
@@ -546,7 +565,7 @@ function placeTipAt(x0, y0, below) {
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
-const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,#rcBestL,.rc-row";
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,.rc-ab,#rcBestL,.rc-row";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
@@ -660,12 +679,18 @@ function rcRowTip(i) {
 }
 // the buffs a sim used, a heading each (Curse / Curses, Judgement / Judgements, Blessings; "Best" when Optimize Buffs
 // picked them)
+// as the game shows them: Curses and Judgements as a row of spell icons (hover for each one's tooltip) with their names
+// under; Blessings as a grid, a row per class (its icon and name, then its Blessings' icons), as raid frames read
+function rcAb(f, small) { const [n, label] = RC_PICK[f] || [f], i = RC_SP.findIndex(e => e.n === n);
+  return i < 0 ? "" : `<span class="rc-ab${small ? " sm" : ""}" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(label || n)}"></span>`; }
+const rcAbName = f => { const [n, label] = RC_PICK[f] || [f]; return label || n; };
 function rcPicksSecs(a, ks, best) {
-  const sec = (name, many, lines) => lines.length ? `<div class="rc-rh">${best ? "Best " : ""}${name}${many ? "s" : ""}</div><div class="rc-rtext">${lines.map(x => `<div>${x}</div>`).join("")}</div>` : "";
-  const by = new Map(); RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length).forEach(k => { const key = RC_BLESS.filter(f => a.bless[k].includes(f)).join(","); by.set(key, [...(by.get(key) || []), k]); });
-  return sec("Curse", a.curses.length > 1, a.curses.length ? [a.curses.map(rcPick).join(" + ")] : [])
-    + sec("Judgement", a.judges.length > 1, a.judges.length ? [a.judges.map(rcPick).join(" + ")] : [])
-    + sec("Blessing", true, [...by].map(([key, cl]) => `${key.split(",").map(rcPick).join(" + ")} on ${cl.map(rcClsName).join(", ")}`));
+  const head = (name, many) => `<div class="rc-rh">${best ? "Best " : ""}${name}${many ? "s" : ""}</div>`;
+  const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div><div class="rc-abn">${fs.map(f => esc(rcAbName(f))).join(" · ")}</div>`;
+  const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
+  return (a.curses.length ? head("Curse", a.curses.length > 1) + row(a.curses) : "")
+    + (a.judges.length ? head("Judgement", a.judges.length > 1) + row(a.judges) : "")
+    + (cls.length ? head("Blessing", true) + `<div class="rc-bgrid">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
 // what changed between the last sim and this one (comparable ones: the same fight and raid size)
 function rcDiff() {
@@ -701,7 +726,8 @@ function rcRenderRes(status, p) {
         return `<div class="rc-row" data-ri="${i}" style="--c:${rcCol(s.k)}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
-  const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}<small><span class="pm">±</span>${rcFmt(r.se * 1.96)}</small></b>${cmp && Math.abs(d) >= 0.5 ? `<i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)</i> since the last sim` : ""}</div>`
+  const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
+    + (cmp && Math.abs(d) >= 0.5 ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>since the last sim</span></div>` : "")
     + (on ? "" : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
