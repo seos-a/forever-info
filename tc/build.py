@@ -262,7 +262,11 @@ assert RAID_OG.count(RAID_DESC)==2 and f'{SITE}raid' in RAID_OG
 _mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 _vy,_vm,_vd=VER['date'].split('-') if VER.get('date') else ('','','')
 RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('build') else '')+' (Beta)'+(f"<br>{_mon[int(_vm)-1]} {int(_vd)} {_vy}" if _vy else '')
-open('../web/raid.html','w',encoding='utf-8',newline='\n').write(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1))
+import hashlib
+# Sim My Raid's files' version, in their addresses (?v=), so a browser or Cloudflare (which caches them 4 hours) never
+# mixes an old engine or script with a new page
+SIMV=hashlib.sha1(b''.join(open(f,'rb').read() for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','../simraid/lib.wasm.gz'))).hexdigest()[:10]
+open('../web/raid.html','w',encoding='utf-8',newline='\n').write(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1).replace('/*SIMV*/',SIMV))
 # Sim My Raid's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
 # last two and the engine, ../simraid/lib.wasm.gz, which is published from the repo root as it is)
 import shutil

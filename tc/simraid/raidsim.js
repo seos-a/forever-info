@@ -82,13 +82,13 @@
 
   // ---- the worker pool: started once, each worker loading the engine once; jobs are chunks of iterations ----
   let pool = null;
-  function getPool(base, onLoad) {
+  function getPool(base, onLoad, v = "") {
     if (pool) return pool;
     const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
     pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), next: 1 };
     pool.readyP = new Promise((ok, bad) => {
       for (let w = 0; w < n; w++) {
-        const wk = new Worker(base + "worker.js");
+        const wk = new Worker(base + "worker.js?v=" + v);
         wk.onerror = e => { bad(new Error(e.message || "the sim couldn't start")); };
         wk.onmessage = e => { const d = e.data;
           if (d.ready) { pool.ready++; onLoad && onLoad(pool.ready / n); if (pool.ready === n) ok(); return; }
@@ -103,8 +103,8 @@
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
   // few iterations of a big raid), worker w with seed 1000 + w (the same seeds every run, so two runs differ only by
   // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps}], ms}
-  async function runRaid(req, { iters = 200, base = "", onLoad, onProgress } = {}) {
-    const P = getPool(base, onLoad); await P.readyP;
+  async function runRaid(req, { iters = 200, base = "", v = "", onLoad, onProgress } = {}) {
+    const P = getPool(base, onLoad, v); await P.readyP;
     const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
     const t0 = performance.now(), raid = [], sums = new Map(), prog = per.map(() => 0);
     await new Promise((ok, bad) => {

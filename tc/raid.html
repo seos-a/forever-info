@@ -497,16 +497,18 @@ let rcBuilds = null;
 $("rcFight").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcSecs = +b.dataset.v; rcSegs(); try { localStorage.setItem("rcFight", rcSecs); } catch (err) {} });
 $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcScen = b.dataset.v; rcSegs(); try { localStorage.setItem("rcScen", rcScen); } catch (err) {} });
 rcSegs();
+// the sim files' version (build.py: a hash of them), in their addresses
+const RC_SIMV = "/*SIMV*/";
 const RC_PLURAL = Object.fromEntries(RC_CLS.map(k => [k, CLS[k].name + "s"]));
 $("rcSim").onclick = async () => {
   const t0 = performance.now(), btn = $("rcSim"), note = $("rcSimNote"), code = rcSlotCode(), secs = rcSecs, scen = rcScen, best = !$("rcBest").disabled && $("rcBest").checked;
   const say = t => { note.hidden = false; note.textContent = t; };
   try {
     btn.disabled = true; btn.textContent = "Loading…"; hideTip(); say("Loading the sim (a 6 MB download the first time)…");
-    if (!window.RaidSim) await rcLoad("simraid/raidsim.js");
-    if (!rcBuilds) { const r = await fetch("simraid/builds.json"); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
+    if (!window.RaidSim) await rcLoad("simraid/raidsim.js?v=" + RC_SIMV);
+    if (!rcBuilds) { const r = await fetch("simraid/builds.json?v=" + RC_SIMV); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
     const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
-    const opts = { secs, scenario: scen, run: { base: "simraid/", onLoad: f => { btn.textContent = `Loading ${Math.round(f * 100)}%`; } } };
+    const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV, onLoad: f => { btn.textContent = `Loading ${Math.round(f * 100)}%`; } } };
     const first = RaidSim.buildRequest(members, rcBuilds, opts);
     if (!first.simmed.length) { rcMsg("Add a DPS player or a tank to sim"); return; }
     const pct = p => { btn.textContent = p >= 0.95 ? "Finishing…" : `${Math.round(p * 100)}%`; };   // the engine's last seconds total up its results, with no progress to report

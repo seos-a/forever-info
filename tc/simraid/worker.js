@@ -2,10 +2,11 @@
 // page's thread. It posts {ready} once the engine is loaded. Each message {job, req (a RaidSimRequest as protojson
 // text), w (the worker's number, echoed back), iters, seed} runs that many iterations, posting {job, w, prog: iterations
 // done} as it goes, and answers {job, w, raidDps, players: [{name, dps}]} or {job, w, error}.
-importScripts("wasm_exec.js");
+const V = self.location.search;   // "?v=<the sim files' version>", passed on to the engine's files
+importScripts("wasm_exec.js" + V);
 const ready = (async () => {
   const go = new Go();
-  const res = await fetch("lib.wasm.gz");
+  const res = await fetch("lib.wasm.gz" + V);
   if (!res.ok) throw new Error("couldn't load the sim engine");
   const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
