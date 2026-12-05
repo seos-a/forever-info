@@ -618,9 +618,9 @@
   .lx-wide .rr-spec .l, .lx-wide .hr-spec .l { font-size: 12px; margin-top: 2px; }
   .lx-wide .l .ru { font-weight: 600; }
   @media (max-width: 700px) { .lx-wide .rr-specs, .lx-wide .hr-specs { flex-wrap: wrap; } .lx-wide .rr-spec, .lx-wide .hr-spec { flex-basis: 100%; } }
-  /* Best Race for Each Healer: each card as wide as its longest name needs (--card-w), the row centred (owner, 2026-12-03:
-     no empty space inside the cards) */
-  @media (min-width: 701px) { #h-best .hr-spec { flex: 0 0 var(--card-w, 11rem); min-height: 0; padding: 6px 10px; column-gap: .6rem; } #h-best .hr-spec .pic { width: 2.2rem; height: 2.2rem; } #h-best .hr-spec .pic .hr-ricon { width: 1.3rem; height: 1.3rem; right: -6px; bottom: -6px; } }
+  /* Best Race for Each Healer: each card at least as wide as its longest name needs (--card-w), all five growing to fill
+     the row as the Tanks tab's (owner, 2026-12-04; centred at their own width since 2026-12-03) */
+  @media (min-width: 701px) { #h-best .hr-spec { flex: 1 1 var(--card-w, 11rem); min-height: 0; padding: 6px 10px; column-gap: .6rem; } #h-best .hr-spec .pic { width: 2.2rem; height: 2.2rem; } #h-best .hr-spec .pic .hr-ricon { width: 1.3rem; height: 1.3rem; right: -6px; bottom: -6px; } }
   /* the Top Race cards: as wide as their longest name needs, beside the icon (--card-w, measured as they're drawn) */
   .rr-specs .rr-spec, .hr-specs .hr-spec { flex-basis: var(--card-w, 11rem); }
   /* phones: slimmer boxes, and the Top Race cards two to a row */
