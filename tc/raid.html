@@ -39,11 +39,11 @@
   .rc-seg { display: inline-flex; overflow: hidden; }   /* the Census page's switch; experiment.SKIN (.rr-seg) colours it */
   .rc-seg button { border: 0; border-right: 1px solid #000; cursor: pointer; }
   .rc-seg button:last-child { border-right: 0; }
-  .rc input[type="search"] { -webkit-appearance: none; appearance: none; font: inherit; font-size: 11px; height: 20px; padding: 0 6px 0 21px; width: 12rem; max-width: 100%; box-sizing: border-box;
-    color: #fff; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000, inset 0 1px 4px #000;
-    background: #0b0b0d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5' fill='none' stroke='%23b8913f' stroke-width='1.8'/%3E%3Cpath d='M10 10l4 4' stroke='%23b8913f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 6px 50% / 11px no-repeat; }
-  .rc input[type="search"]::placeholder { color: #7d7a72; }
-  .rc input[type="search"]:focus { outline: none; box-shadow: 0 0 0 1px #ffd100, 0 0 0 2px #000, inset 0 1px 4px #000; }
+  /* the search field as the 2008 WoW site's: a dark navy field, a thin pale-blue rim inside a black edge, rounded corners */
+  .rc input[type="search"] { -webkit-appearance: none; appearance: none; font: inherit; font-size: 11px; height: 20px; padding: 0 8px; width: 12rem; max-width: 100%; box-sizing: border-box;
+    color: #fff; background: #0a0e16; border: 1px solid #000; border-radius: 4px; box-shadow: inset 0 0 0 1px #8fa6c4, inset 0 2px 4px #000c, 0 1px 0 #ffffff14; }
+  .rc input[type="search"]::placeholder { color: #8b97a8; }
+  .rc input[type="search"]:focus { outline: none; box-shadow: inset 0 0 0 1px #c9dcf2, inset 0 2px 4px #000c, 0 0 5px #8fb4e066; }
   .rc input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
   /* the board: eight groups of five, two rows of four (four rows of two on phones) */
@@ -166,7 +166,7 @@
   .rc-ic b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 
   /* the coverage lists: a gold heading per group (Buffs, Debuffs, Other), then the rows */
-  .rc-grp-t { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 6px 0 2px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
+  .rc-grp-t { font-size: 11px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; margin: 8px 0 3px; }   /* gold, outlined in black, no rule (the game's section titles) */
   .rc-grp-t:first-child { margin-top: 0; }
   .rc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1px 10px; }
   .rc-cols { display: block; column-width: 165px; column-gap: 10px; }
@@ -175,7 +175,7 @@
   #rcSum .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* full width: five columns, wide enough for "Increased Magic Damage Taken" */
   #rcSum .rc-cols { column-width: 200px; }
   .rc-sec .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* "Blessing of Protection" in full */
-  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 18px; padding: 0 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
+  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 22px; padding: 0 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
   .rc-it:hover { background: #ffffff0f; }
   .rc-it .n { min-width: 1.8ch; text-align: right; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000; }
   .rc-it .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -185,9 +185,10 @@
     .rc-it { font-size: 10px; gap: 4px; padding: 1px 2px; }
     .rc-it .t { white-space: normal; line-height: 1.15; } }
   .rc-it.sp .t { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
-  .rc-it.zero { opacity: .4; }
-  .rc-it.zero .n { color: var(--color-fg-muted); }
-  .rc-it img.si { width: 14px; height: 14px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }
+  .rc-it.zero { color: #6e6b64; }   /* nobody brings it: dull grey text and a greyed icon, as the game greys an unusable spell */
+  .rc-it.zero .n { color: #6e6b64; }
+  .rc-it.zero img.si { filter: grayscale(1) brightness(.6); }
+  .rc-it img.si { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95, 0 0 0 3px #000; margin: 0 2px; }
   .rc-it.dim, .rc-spec.dim { opacity: .2; }
   .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }
   .rc-ic.may { opacity: .45; }
