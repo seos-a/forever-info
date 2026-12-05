@@ -609,7 +609,7 @@ function rcRenderRes(status, p) {
   if (status != null) { box.classList.remove("stale"); sub.textContent = "";
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
   if (!rcSimRes) { sub.textContent = "";
-    body.innerHTML = `<p class="rc-empty2">No sim ran yet</p>`; return; }
+    body.innerHTML = `<p class="rc-empty2">Select a raid composition above and click "Sim Raid"</p>`; return; }
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
   sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""} · ${(r.took / 1000).toFixed(0)} s`;

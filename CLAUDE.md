@@ -48,7 +48,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
       workers, one engine call each, with live progress. "Optimize Buffs" (20 players or fewer; its tooltip explains it, with
       1 or 2 Paladins or a single Warlock): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
-      keeps its own best), then the winner at 200. Before a sim the box says "No sim ran yet"; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
+      keeps its own best), then the winner at 200. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
       black box with a gold double rule and Cancel, no backdrop: Connecting, Retrieving raid information, Logging in to the
       raid, then the fights with a copy of the game's loading bar: a metal frame with pointed ends, a blue fill; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
       row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in; rows grow to the box's height; hover a row for its share of
