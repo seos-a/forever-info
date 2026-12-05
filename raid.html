@@ -189,24 +189,19 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
   .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
-  /* while a sim runs: the game's log-in screens. A dialog over a warm backdrop (Connecting, Retrieving raid information,
-     Logging in to the raid), then the backdrop turns to snow as the character list's does, the dialog with a spinner */
-  .rc-scene { position: relative; height: 220px; border-radius: 2px; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #000; }
-  .rc-scene .bg { position: absolute; inset: 0; transition: opacity .9s; }
-  .rc-scene .bg.a { background: radial-gradient(ellipse 55% 75% at 50% 30%, #fff1c8 0%, #f1c47c 22%, #c77a32 48%, #6b3410 72%, #2a1305 100%); }
-  .rc-scene .bg.b { opacity: 0; background: radial-gradient(ellipse 65% 85% at 50% 35%, #f6f9fb 0%, #c9d7e1 28%, #7b93a6 55%, #34465a 78%, #141c25 100%); }
-  .rc-scene.chars .bg.b { opacity: 1; }
-  .rc-dlg { position: relative; width: min(470px, 88%); box-sizing: border-box; padding: 12px 20px 14px; text-align: center; border: 2px solid #8d6a35;
-    background: linear-gradient(180deg, #3a2814d9, #22170cd9); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 8px 22px #000b; transition: background .9s; }
-  .rc-scene.chars .rc-dlg { background: linear-gradient(180deg, #2a3644e0, #18212be0); }
-  .rc-dlg .cr { position: absolute; width: 7px; height: 7px; background: linear-gradient(135deg, #f0d79a, #8d6a35); border: 1px solid #000; transform: rotate(45deg); }
-  .rc-dlg .cr:nth-child(1) { left: -6px; top: -6px; } .rc-dlg .cr:nth-child(2) { right: -6px; top: -6px; } .rc-dlg .cr:nth-child(3) { left: -6px; bottom: -6px; } .rc-dlg .cr:nth-child(4) { right: -6px; bottom: -6px; }
-  .rc-dlg .t { display: block; font: 700 20px/1.25 Georgia, "Times New Roman", serif; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 5px #000; }
-  .rc-dlg .sb { min-height: 15px; margin-top: 4px; font-size: 10.5px; color: #e9dfc7; text-shadow: 0 1px 0 #000; }
-  .rc-dlg .spin { display: none; width: 22px; height: 22px; margin: 6px auto 0; color: #efe6cf; filter: drop-shadow(0 1px 1px #000); animation: rcSpin 1.1s linear infinite; }
-  .rc-scene.chars .rc-dlg .spin { display: block; }
-  @keyframes rcSpin { to { transform: rotate(360deg); } }
-  .rc-dlg .rc-cancel { display: block; width: 200px; max-width: 100%; margin: 10px auto 0; padding: 3px 0; font: 700 13px/1.3 Georgia, "Times New Roman", serif; letter-spacing: .01em; cursor: pointer; }
+  /* while a sim runs: the game's log-in dialogs (Connecting, Retrieving raid information, Logging in to the raid, then the
+     fights), drawn the plain way the early-2000s web did: a black box with a thin gold double rule, small Verdana, a
+     segmented progress bar and the site's red button. No backdrop */
+  .rc-scene { display: grid; place-items: center; padding: 22px 0; }
+  .rc-dlg { width: min(380px, 92%); box-sizing: border-box; padding: 10px 14px 12px; text-align: center; background: #000;
+    border: 3px double #8d6a35; }
+  .rc-dlg .t { display: block; font: 700 12px/1.4 Verdana, Tahoma, sans-serif; color: #ffd100; }
+  .rc-dlg .sb { min-height: 13px; margin-top: 3px; font: 10px/1.3 Verdana, Tahoma, sans-serif; color: #c8c0a8; }
+  .rc-dlg .seg { display: none; height: 12px; margin: 8px auto 0; width: 220px; max-width: 100%; padding: 1px; border: 1px solid #8d6a35; background: #000;
+    box-sizing: border-box; }
+  .rc-dlg .seg > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ffd100 0 7px, transparent 7px 9px); }
+  .rc-scene.chars .rc-dlg .seg { display: block; }
+  .rc-dlg .rc-cancel { margin: 9px auto 0; display: block; min-width: 90px; }
   .rc-empty2 b { color: var(--color-fg); }
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
   .rc-pc { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }   /* a class name in the picks */
@@ -691,15 +686,15 @@ $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"
 rcSegs();
 // the sim files' version (build.py: a hash of them), in their addresses
 const RC_SIMV = "796ee8018a";
-// the log-in screens while a sim runs (rcScene builds them, rcSay changes their words), and their Cancel
-const RC_SPIN = `<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19.5 9A8 8 0 0 0 5 7.2"/><path d="M4.5 15A8 8 0 0 0 19 16.8"/></g><path fill="currentColor" d="M3 3.5v6h6zM21 20.5v-6h-6z"/></svg>`;
+// the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
-  $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="bg a"></div><div class="bg b"></div><div class="rc-dlg"><i class="cr"></i><i class="cr"></i><i class="cr"></i><i class="cr"></i>`
-    + `<span class="t" id="rcSceneT"></span>${RC_SPIN}<div class="sb" id="rcSceneS"></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
+  $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="rc-dlg"><span class="t" id="rcSceneT"></span><div class="sb" id="rcSceneS"></div>`
+    + `<div class="seg"><i id="rcSceneBar"></i></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
   $("rcCancel").onclick = () => { rcCancelled = true; if (window.RaidSim) RaidSim.cancel(); };
 }
-const rcSay = (title, sub, chars) => { const sc = $("rcScene"); if (!sc) return; if (title != null) $("rcSceneT").textContent = title; if (sub != null) $("rcSceneS").textContent = sub; if (chars) sc.classList.add("chars"); };
+const rcSay = (title, sub, chars, p) => { const sc = $("rcScene"); if (!sc) return; if (title != null) $("rcSceneT").textContent = title; if (sub != null) $("rcSceneS").textContent = sub;
+  if (chars) sc.classList.add("chars"); if (p != null) $("rcSceneBar").style.width = Math.round(p * 100) + "%"; };
 const rcPause = ms => new Promise(ok => setTimeout(ok, ms));
 let rcCancelled = false;
 $("rcSim").onclick = async () => {
@@ -722,7 +717,7 @@ $("rcSim").onclick = async () => {
     rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(700); check();
     rcSay(best ? "Trying each buff pick" : "Simming 200 fights", "0%", true);
     const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV } };
-    const pct = (p, label) => rcSay(p >= 0.95 && !label ? "Counting the damage" : label || null, `${Math.round(Math.min(p, 0.99) * 100)}%`);   // the engine's last seconds total up its results, with no progress to report
+    const pct = (p, label) => rcSay(p >= 0.95 && !label ? "Counting the damage" : label || null, `${Math.round(Math.min(p, 0.99) * 100)}%`, false, Math.min(p, 1));   // the engine's last seconds total up its results, with no progress to report
     let r;
     if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => pct(p, p >= 0.95 && /best pick/.test(label) ? "Counting the damage" : label.replace(/^Simming the best pick$/, "Simming the best pick")) });
     else r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: p => pct(p) }), assign: first.assign };
