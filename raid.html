@@ -150,7 +150,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-opt input { margin: 0; accent-color: #b8913f; cursor: pointer; }
   .rc-opt.off { opacity: .45; cursor: default; } .rc-opt.off input { cursor: default; }
   .rc-simbtn { min-width: 92px; }
-  .rc-pk { color: #ffd100; font-weight: 700; text-shadow: 0 1px 0 #000; cursor: default; border-bottom: 1px dotted #ffd10088; }   /* a spell in the picks, in the site's yellow: hover for its tooltip */
+  .rc-pk { color: #ffd100; font-weight: 700; text-shadow: 0 1px 0 #000; cursor: default; border-bottom: 1px dotted #ffd10088; white-space: nowrap; }
+  .rc-pk img { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }   /* a spell in the picks, in the site's yellow: hover for its tooltip */
   /* the Sim Results box, under the groups once a sim runs: the total, the buffs used, what changed, every player */
   .rc-res .rc-sub b { color: var(--color-fg); font-weight: 600; }
   .rc-total { font-size: 11px; color: var(--color-fg-muted); }
@@ -184,9 +185,28 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .br { height: 100%; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
   .rc-row .vl i { font-style: normal; font-size: 10px; margin-left: 5px; } .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
+  .rc-row .vl i.nw { color: #69ccf0; font-weight: 700; text-transform: uppercase; font-size: 9px; letter-spacing: .04em; }   /* swapped in since the last sim */
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
-  .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); }
+  .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
+  /* while a sim runs: the game's log-in screens. A dialog over a warm backdrop (Connecting, Retrieving raid information,
+     Logging in to the raid), then the backdrop turns to snow as the character list's does, the dialog with a spinner */
+  .rc-scene { position: relative; height: 220px; border-radius: 2px; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px #000; }
+  .rc-scene .bg { position: absolute; inset: 0; transition: opacity .9s; }
+  .rc-scene .bg.a { background: radial-gradient(ellipse 55% 75% at 50% 30%, #fff1c8 0%, #f1c47c 22%, #c77a32 48%, #6b3410 72%, #2a1305 100%); }
+  .rc-scene .bg.b { opacity: 0; background: radial-gradient(ellipse 65% 85% at 50% 35%, #f6f9fb 0%, #c9d7e1 28%, #7b93a6 55%, #34465a 78%, #141c25 100%); }
+  .rc-scene.chars .bg.b { opacity: 1; }
+  .rc-dlg { position: relative; width: min(470px, 88%); box-sizing: border-box; padding: 12px 20px 14px; text-align: center; border: 2px solid #8d6a35;
+    background: linear-gradient(180deg, #3a2814d9, #22170cd9); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 8px 22px #000b; transition: background .9s; }
+  .rc-scene.chars .rc-dlg { background: linear-gradient(180deg, #2a3644e0, #18212be0); }
+  .rc-dlg .cr { position: absolute; width: 7px; height: 7px; background: linear-gradient(135deg, #f0d79a, #8d6a35); border: 1px solid #000; transform: rotate(45deg); }
+  .rc-dlg .cr:nth-child(1) { left: -6px; top: -6px; } .rc-dlg .cr:nth-child(2) { right: -6px; top: -6px; } .rc-dlg .cr:nth-child(3) { left: -6px; bottom: -6px; } .rc-dlg .cr:nth-child(4) { right: -6px; bottom: -6px; }
+  .rc-dlg .t { display: block; font: 700 20px/1.25 Georgia, "Times New Roman", serif; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 2px 5px #000; }
+  .rc-dlg .sb { min-height: 15px; margin-top: 4px; font-size: 10.5px; color: #e9dfc7; text-shadow: 0 1px 0 #000; }
+  .rc-dlg .spin { display: none; width: 22px; height: 22px; margin: 6px auto 0; color: #efe6cf; filter: drop-shadow(0 1px 1px #000); animation: rcSpin 1.1s linear infinite; }
+  .rc-scene.chars .rc-dlg .spin { display: block; }
+  @keyframes rcSpin { to { transform: rotate(360deg); } }
+  .rc-dlg .rc-cancel { display: block; width: 200px; max-width: 100%; margin: 10px auto 0; padding: 3px 0; font: 700 13px/1.3 Georgia, "Times New Roman", serif; letter-spacing: .01em; cursor: pointer; }
   .rc-empty2 b { color: var(--color-fg); }
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
   .rc-pc { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }   /* a class name in the picks */
@@ -609,7 +629,7 @@ const RC_PICK = { curseOfElements: ["Curse of the Elements"], curseOfRecklessnes
   greaterBlessingOfMight: ["Greater Blessing of Might", "Might"], greaterBlessingOfKings: ["Greater Blessing of Kings", "Kings"], greaterBlessingOfWisdom: ["Greater Blessing of Wisdom", "Wisdom"] };
 const RC_BLESS = ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"];
 function rcPick(f) { const [n, label] = RC_PICK[f] || [f], i = RC_SP.findIndex(e => e.n === n);
-  return i < 0 ? esc(label || n) : `<span class="rc-pk" data-sp="${i}" style="--c:${rcCol(RC_SP[i].c)}">${esc(label || n)}</span>`; }
+  return i < 0 ? esc(label || n) : `<span class="rc-pk" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="">${esc(label || n)}</span>`; }
 const rcClsName = k => `<span class="rc-pc" style="--c:${rcCol(k)}">${esc(CLS[k].name)}s</span>`;
 function rcPicksHtml(a, ks) {   // ks: the classes with a simmed player (the only ones whose Blessings matter)
   const out = [];
@@ -628,8 +648,6 @@ function rcDiff() {
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
   if (add.length || rem.length) out.push(`${rem.length ? `Out: ${rem.map(specName).join(", ")}` : ""}${add.length && rem.length ? "<br>" : ""}${add.length ? `In: ${add.map(specName).join(", ")}` : ""}`);
   if (!add.length && !rem.length && a.code !== b.code) out.push("Players moved between groups");
-  const ks = a.ks.filter(k => b.ks.includes(k)), pa = rcPicksHtml(a.assign, ks).join(" · "), pb = rcPicksHtml(b.assign, ks).join(" · ");   // only the classes in both: a class joining or leaving isn't a buff change
-  if (pa !== pb) out.push(`Buffs now: ${pb || "none"}<div class="k">were ${pa || "none"}</div>`);
   return out;
 }
 // the Raid DPS box: the sim's controls in its title row; before a sim, what it does; while one runs, its progress; then
@@ -642,7 +660,7 @@ function rcRenderRes(status, p) {
   if (status != null) { box.classList.remove("stale"); sub.textContent = "";
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
   if (!rcSimRes) { sub.textContent = "";
-    body.innerHTML = `<p class="rc-empty2">Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser: each DPS player and tank in their spec's top build, with only the buffs and debuffs this raid brings. Pick a scenario and fight length, then <b>Sim My Raid</b>.</p>`; return; }
+    body.innerHTML = `<p class="rc-empty2">No sim ran yet</p>`; return; }
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
   sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · 200 fights${r.best ? " after trying each buff pick" : ""} · ${(r.took / 1000).toFixed(0)} s`;
@@ -653,14 +671,14 @@ function rcRenderRes(status, p) {
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
         return `<div class="rc-row" style="--c:${rcCol(s.k)}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}${r.tank[i] ? ` <small>(tank)</small>` : ""}</span></div>`
-          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : ""}</span></div></div>`; }).join("")
+          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `<div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-total">Raid DPS<b>${rcFmt(r.raid)}</b>± ${rcFmt(r.se * 1.96)} (95%)${cmp && Math.abs(d) >= 0.5 ? ` · <i class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))}</i> since the last sim` : ""}</div>`
     + (!on ? `<div class="rc-rtext k">The raid has changed since this sim: Sim My Raid again for its numbers.</div>` : "")
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + `<div class="rc-rh">${r.best ? "Best Buffs Found" : "Paladin and Warlock Buffs"}</div><div class="rc-rtext">${picks.length ? picks.map(x => `<div>${x}</div>`).join("") : `<span class="k">No Paladin or Warlock in the raid</span>`}</div>`
     + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
-    + (Object.keys(r.dps).length < r.n ? `<div class="rc-rtext k" style="margin-top:8px">Healers aren't simmed: they count for their buffs only.</div>` : "") + `</div>`;
+    + `</div>`;
   body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>`;
 }
 function rcSegs() {
@@ -672,29 +690,54 @@ $("rcFight").addEventListener("click", e => { const b = e.target.closest("button
 $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcScen = b.dataset.v; rcSegs(); try { localStorage.setItem("rcScen", rcScen); } catch (err) {} });
 rcSegs();
 // the sim files' version (build.py: a hash of them), in their addresses
-const RC_SIMV = "c1b23b940a";
+const RC_SIMV = "796ee8018a";
+// the log-in screens while a sim runs (rcScene builds them, rcSay changes their words), and their Cancel
+const RC_SPIN = `<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19.5 9A8 8 0 0 0 5 7.2"/><path d="M4.5 15A8 8 0 0 0 19 16.8"/></g><path fill="currentColor" d="M3 3.5v6h6zM21 20.5v-6h-6z"/></svg>`;
+function rcScene() {
+  $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
+  $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="bg a"></div><div class="bg b"></div><div class="rc-dlg"><i class="cr"></i><i class="cr"></i><i class="cr"></i><i class="cr"></i>`
+    + `<span class="t" id="rcSceneT"></span>${RC_SPIN}<div class="sb" id="rcSceneS"></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
+  $("rcCancel").onclick = () => { rcCancelled = true; if (window.RaidSim) RaidSim.cancel(); };
+}
+const rcSay = (title, sub, chars) => { const sc = $("rcScene"); if (!sc) return; if (title != null) $("rcSceneT").textContent = title; if (sub != null) $("rcSceneS").textContent = sub; if (chars) sc.classList.add("chars"); };
+const rcPause = ms => new Promise(ok => setTimeout(ok, ms));
+let rcCancelled = false;
 $("rcSim").onclick = async () => {
   const t0 = performance.now(), btn = $("rcSim"), code = rcSlotCode(), secs = rcSecs, scen = rcScen, best = !$("rcBest").disabled && $("rcBest").checked;
-  let stage = "", prog = 0; const say = t => { stage = t; rcRenderRes(stage, prog); };
+  const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
+  const check = () => { if (rcCancelled) throw new Error("cancelled"); };
+  let failed = "";
+  rcCancelled = false; btn.disabled = true; hideTip(); rcScene();
   try {
-    btn.disabled = true; btn.textContent = "Loading…"; hideTip(); say("Loading the sim (a 6 MB download the first time)…");
+    rcSay("Connecting", "Loading the sim (a 6 MB download the first time)");
+    const t1 = performance.now();
     if (!window.RaidSim) await rcLoad("simraid/raidsim.js?v=" + RC_SIMV);
     if (!rcBuilds) { const r = await fetch("simraid/builds.json?v=" + RC_SIMV); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
-    const members = rcSlots.map((si, i) => si < 0 ? null : { spec: rcSimSpec(si), k: RC_SPECS[si].k, group: Math.floor(i / 5), name: String(i) }).filter(Boolean);
-    const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV, onLoad: f => { btn.textContent = `Loading ${Math.round(f * 100)}%`; } } };
-    const first = RaidSim.buildRequest(members, rcBuilds, opts);
-    if (!first.simmed.length) { rcMsg("Add a DPS player or a tank to sim"); return; }
-    const pct = p => { prog = p; btn.textContent = p >= 0.95 ? "Finishing…" : `${Math.round(p * 100)}%`; rcRenderRes(stage, p); };   // the engine's last seconds total up its results, with no progress to report
+    check();
+    const first = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen });
+    if (!first.simmed.length) throw new Error("Add a DPS player or a tank to sim");
+    await RaidSim.ready("simraid/", RC_SIMV, f => rcSay(null, `Starting the sim ${Math.round(f * 100)}%`));
+    await rcPause(Math.max(0, 700 - (performance.now() - t1))); check();
+    rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""} · ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(700); check();
+    rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(700); check();
+    rcSay(best ? "Trying each buff pick" : "Simming 200 fights", "0%", true);
+    const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV } };
+    const pct = (p, label) => rcSay(p >= 0.95 && !label ? "Counting the damage" : label || null, `${Math.round(Math.min(p, 0.99) * 100)}%`);   // the engine's last seconds total up its results, with no progress to report
     let r;
-    if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => { pct(p); say(label + "…"); } });
-    else { say("Simming 200 fights…"); r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: pct }), assign: first.assign }; }
+    if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => pct(p, p >= 0.95 && /best pick/.test(label) ? "Counting the damage" : label.replace(/^Simming the best pick$/, "Simming the best pick")) });
+    else r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: p => pct(p) }), assign: first.assign };
+    check();
     const dps = {}, tank = {}; r.players.forEach(p => { dps[+p.name] = p.dps; });
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
     const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
     rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, took: performance.now() - t0 };
-  } catch (e) { rcMsg("The sim failed: " + e.message); rcRenderRes("The sim failed: " + e.message, 0); stage = "failed"; }
-  finally { btn.disabled = false; btn.textContent = "Sim My Raid"; if (stage !== "failed") rcRender(); }
+  } catch (e) { if (!rcCancelled && e.message !== "cancelled") failed = e.message; }
+  btn.disabled = false;
+  if (failed) {   // as the game's disconnect: the reason, and Okay back to the last results
+    rcSay("Disconnected", failed); const c = $("rcCancel"); if (c) { c.textContent = "Okay"; c.onclick = () => rcRender(); }
+  } else rcRender();
+  if (rcCancelled) rcMsg("Sim cancelled");
 };
 $("rcReset").onclick = () => { rcSlots = Array(40).fill(-1); hideTip(); rcRender(); };
 

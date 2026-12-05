@@ -85,8 +85,9 @@
   function getPool(base, onLoad, v = "") {
     if (pool) return pool;
     const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
-    pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), next: 1 };
+    pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), fails: new Map(), next: 1 };
     pool.readyP = new Promise((ok, bad) => {
+      pool.failReady = bad;
       for (let w = 0; w < n; w++) {
         const wk = new Worker(base + "worker.js?v=" + v);
         wk.onerror = e => { bad(new Error(e.message || "the sim couldn't start")); };
@@ -97,7 +98,7 @@
         pool.workers.push(wk);
       }
     });
-    pool.readyP.catch(() => { pool.workers.forEach(w => w.terminate()); pool = null; });
+    const me = pool; pool.readyP.catch(() => { me.workers.forEach(w => w.terminate()); if (pool === me) pool = null; });
     return pool;
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
@@ -110,12 +111,13 @@
     await new Promise((ok, bad) => {
       const id = P.next++, json = JSON.stringify(req);
       let left = per.length;
+      P.fails.set(id, bad);
       P.jobs.set(id, d => {
         if (d.error) { P.jobs.delete(id); bad(new Error(d.error)); return; }
         if (d.prog != null) { prog[d.w] = d.prog; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters); return; }
         prog[d.w] = per[d.w]; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters);
         raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]));
-        if (--left === 0) { P.jobs.delete(id); ok(); }
+        if (--left === 0) { P.jobs.delete(id); P.fails.delete(id); ok(); }
       });
       per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: 1000 + w }));
     });
@@ -151,5 +153,16 @@
     const r = await run(best, iters, "Simming the best pick");
     return { ...r, assign: best };
   }
-  window.RaidSim = { buildRequest, runRaid, optimize, choices, defaultAssign, describe, SCENARIOS };
+  // stops whatever is running: the workers are ended (the next sim starts a fresh pool) and every run waiting on them
+  // fails with "cancelled"
+  function cancel() {
+    if (!pool) return;
+    const P = pool; pool = null;
+    P.workers.forEach(w => w.terminate());
+    P.failReady(new Error("cancelled"));
+    P.fails.forEach(bad => bad(new Error("cancelled")));
+  }
+  // starts the workers (each loading the engine) and resolves once all are ready; onLoad(0..1) as they come up
+  const ready = (base = "", v = "", onLoad) => getPool(base, onLoad, v).readyP;
+  window.RaidSim = { buildRequest, runRaid, optimize, choices, defaultAssign, describe, cancel, ready, SCENARIOS };
 })();

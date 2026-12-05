@@ -48,10 +48,12 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
       workers, one engine call each, with live progress. "Optimize Buffs" (20 players or fewer; its tooltip explains it, with
       1 or 2 Paladins or a single Warlock): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
-      keeps its own best), then the winner at 200. Before a sim the box says what it does; while one runs, its progress; then a chart like the Sims page's DPS chart (a
-      row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change) and beside it the
-      raid's total with its ± (95%), the Curses / Judgements / Blessings used (spells hoverable, in yellow; classes in their
-      colours) and what changed since the last sim. Changes (green / red) show only between comparable sims: the same scenario,
+      keeps its own best), then the winner at 200. Before a sim the box says "No sim ran yet"; while one runs, the game's log-in screens (a dialog with Cancel over a
+      warm backdrop: Connecting, Retrieving raid information, Logging in to the raid; then the backdrop turns to snow and the
+      dialog shows a spinner and the percentage, as the character list's; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
+      row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in) and beside it the
+      raid's total with its ± (95%), the Curses / Judgements / Blessings used (spells with their icons, hoverable, in yellow; classes in their
+      colours) and the players out and in since the last sim. Changes (green / red) show only between comparable sims: the same scenario,
       fight length and number of players. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
       `worker.js` runs the engine, `wasm_exec.js` is Go's loader, `builds.json` the builds), copied by `build.py` to
       `web/simraid/`, and the engine `simraid/lib.wasm.gz` in the repo root (about 6.4 MB, published as it is, not through
