@@ -115,6 +115,7 @@
   .rc-row .vl i.nw { color: #69ccf0; font-weight: 700; text-transform: uppercase; font-size: 9px; letter-spacing: .04em; }   /* swapped in since the last sim */
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
+  .rc-foot { margin: 8px 0 0 !important; text-align: center; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time */
   .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
   /* while a sim runs: the game's log-in dialogs (Connecting, Retrieving raid information, Logging in to the raid, then the
      fights), drawn the plain way the early-2000s web did: a black box with a thin gold double rule, small Verdana, a
@@ -611,7 +612,8 @@ function rcRenderRes(status, p) {
     body.innerHTML = `<p class="rc-empty2">Select a raid composition above and click "Sim Raid"</p>`; return; }
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
-  sub.innerHTML = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""} · ${(r.took / 1000).toFixed(0)} s`;
+  sub.textContent = "";   // the sim's details go under the results, so a screenshot of them needs no title row
+  const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""} · ${(r.took / 1000).toFixed(0)} s`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
   const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones
@@ -627,7 +629,7 @@ function rcRenderRes(status, p) {
     + picks
     + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
     + `</div>`;
-  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>`;
+  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><p class="rc-foot">${foot}</p>`;
 }
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
