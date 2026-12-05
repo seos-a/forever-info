@@ -38,7 +38,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `raidcomp.page()` (`experiment.CSS`, then `experiment.SKIN`; window.__RAID holds the specs and `raidcomp.build()`'s result);
       `build.py` writes `web/raid.html`. A red "Raid" button sits above Census on every page; the main page's Quick Info
       button links to it, and its old `#raid:<code>` links are sent on to `/raid?<code>`
-    - Sim My Raid (the row under the Raid Groups box's spec picker; since Dec 5, 2026): sims the roster in WoWSims Forever's
+    - Sim My Raid (in the Raid Groups box's title row; since Dec 5, 2026): sims the roster in WoWSims Forever's
       raid sim right in the visitor's browser (nothing is sent anywhere; the engine is a static file Cloudflare caches). Each
       DPS player and tank is its spec's top Sims-page build (DPS: the highest average over races at 3 min in
       `experiment/data/sims.json`; tanks: the Tanks tab's builds, Protection Warrior's "Pre-BiS (Balanced)", with their
@@ -46,11 +46,11 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       Blessings per class, one per Paladin, one Judgement per Paladin, one Curse per Warlock); healers count for their buffs
       only. Scenarios: Patchwerk (1 target), Cleave (2), Council (3), AoE (5), copies of the Sims page's level 63 boss, tank n
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
-      workers, one engine call each, with live progress. "Best Blessings, Judgements & Curses" (20 players or fewer, with
+      workers, one engine call each, with live progress. "Optimize Buffs" (20 players or fewer; its tooltip explains it, with
       1 or 2 Paladins or a single Warlock): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
       keeps its own best), then the winner at 200. Each slot shows its DPS and its change since the last sim (green / red),
-      the row the raid's total, ± (95%) and change, and a line naming the scenario and the Curses / Judgements / Blessings
-      used. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
+      the row the raid's total, ± (95%) and change (its tooltip: what changed since the last sim: fight, players, buffs), and
+      a line naming the scenario and the Curses / Judgements / Blessings used (spells hoverable, classes in their colours). Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
       `worker.js` runs the engine, `wasm_exec.js` is Go's loader, `builds.json` the builds), copied by `build.py` to
       `web/simraid/`, and the engine `simraid/lib.wasm.gz` in the repo root (about 6.4 MB, published as it is, not through
       `web/`). `tc/sync_raidsim.py --work <harness work folder>` rewrites `builds.json`, `wasm_exec.js` and the engine from
