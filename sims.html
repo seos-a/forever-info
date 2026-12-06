@@ -920,7 +920,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       </div>
     </div>
     <div class="rr-scroll"><table class="lx-matrix" data-source="matrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-metricnote"></p>
   </section>
 
   <section class="rr-card" id="detail" data-collapsed>
@@ -1105,7 +1104,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       </div>
     </div>
     <div class="rr-scroll"><table class="lx-matrix" data-source="tankMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-metricnote"></p>
   </section>
 
   <section class="rr-card" id="t-detail" data-collapsed>
@@ -1155,6 +1153,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-card,.hr-card,.cz-card,.rc-card{background:var(--color-panel);border:1px solid #000;border-radius:3px;
   box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .rr-cardhead h2,.hr-cardhead h2,.cz-card h2,.cz-root{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000}
+.rr .lx-matrix th:first-child button,.hr .lx-matrix th:first-child button{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000}   /* the race tables' Race heading in gold, as the box titles */
 .rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
 /* the unpicked ones as the game's greyed-out buttons (the quest log's Share): flat charcoal, a faint light rim along the
    top, dim grey text; lighter under the pointer */
@@ -1543,14 +1542,20 @@ window.rankScale = (items, hi, ml, W, tail, ticks) => {
 // has no room on the left, below where the window has none above.
 // Every tooltip is placed from where the pointer is on screen (the last mouse position), whatever box it sits in, as the
 // census page's: the cursor at its bottom-right corner; to the right with no room on the left, below with none above.
-let lastPt = null;
-document.addEventListener('mousemove', (e) => { lastPt = [e.clientX, e.clientY]; }, true);
+// A row under the pointer (whatever it is over, if under 60px tall: a bar, a table row) stays in view: the tooltip sits just
+// above its top edge, or just below its bottom with no room above.
+let lastPt = null, lastEl = null;
+document.addEventListener('mousemove', (e) => { lastPt = [e.clientX, e.clientY]; lastEl = e.target; }, true);
+const tipY = (el, cy, h) => {
+  const r = el && el.getBoundingClientRect && el.getBoundingClientRect(), row = r && r.height > 0 && r.height <= 60;
+  const y = (row ? Math.min(cy + 1, r.top - 2) : cy + 1) - h;   // 1px under the point: the rounded corner reaches the fingertip
+  return y >= 8 ? y : row ? Math.max(cy + 20, r.bottom + 2) : cy + 20;
+};
 window.tipAt = (tip, box, mx, my) => {
   const bb = box.getBoundingClientRect(), [cx, cy] = lastPt || [bb.left + mx, bb.top + my];
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  let x = cx - w + 1, y = cy - h + 1;   // 1px under the point: the rounded corner reaches the fingertip
+  let x = cx - w + 1, y = tipY(lastPt && lastEl, cy, h);
   if (x < 8) x = Math.min(innerWidth - w - 8, cx + 14);
-  if (y < 8) y = cy + 20;
   const op = tip.offsetParent || document.body, o = op.getBoundingClientRect();   // the tooltip is placed inside its box
   tip.style.left = x - o.left - op.clientLeft + op.scrollLeft + 'px';
   tip.style.top = y - o.top - op.clientTop + op.scrollTop + 'px';
@@ -1585,9 +1590,9 @@ window.tipAt = (tip, box, mx, my) => {
     tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: same ? b.dataset.about : name }),
       ...(same ? [] : [Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about })]));
     tip.hidden = false;
-    const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1, y = e.clientY - h + 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1;
     tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
-    tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
+    tip.style.top = tipY(b, e.clientY, h) + 'px';
   });
   addEventListener('scroll', hide, { passive: true });
   document.addEventListener('mouseleave', hide);
@@ -2070,11 +2075,10 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = "A gold edge marks each spec's best. Click a spec to sort by it, or a race to order the specs by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };
@@ -3582,7 +3586,7 @@ function drawRaceTable(scope, f) {
       const r = scope.find((x) => x.race === race && x.cls === c);
       if (!r) { const td = el('td', 'na', ''); td.title = `A ${HEALER_NAME[c]} can't be ${race}`; tr.append(td); continue; }
       const td = el('td', r.gain === best[c] ? 'top best' : '', sign(r.gain, 2) + '%');
-      td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : accent()} ${r.gain < 0 ? 22 : Math.round(6 + (Math.max(0, r.gain) / hi) * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${r.gain < 0 ? 22 : Math.round(6 + (Math.max(0, r.gain) / hi) * 34)}%, transparent)`;
       const o = r.byEnc || {};
       td.title = `${race} ${HEALER_NAME[c]}: ${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight. ` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ');
       tr.append(td);
@@ -3594,7 +3598,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Differences under 0.5% are too small to trust.`;
+  $('.lx-racenote').textContent = `Extra healing over no racials. Differences under 0.5% are too small to trust.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme
@@ -4875,11 +4879,10 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = "A gold edge marks each spec's best. Click a spec to sort by it, or a race to order the specs by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };

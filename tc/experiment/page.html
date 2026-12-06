@@ -769,7 +769,6 @@
       </div>
     </div>
     <div class="rr-scroll"><table class="lx-matrix" data-source="matrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-metricnote"></p>
   </section>
 
   <section class="rr-card" id="detail" data-collapsed>
@@ -954,7 +953,6 @@
       </div>
     </div>
     <div class="rr-scroll"><table class="lx-matrix" data-source="tankMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-metricnote"></p>
   </section>
 
   <section class="rr-card" id="t-detail" data-collapsed>
@@ -997,14 +995,20 @@
 // has no room on the left, below where the window has none above.
 // Every tooltip is placed from where the pointer is on screen (the last mouse position), whatever box it sits in, as the
 // census page's: the cursor at its bottom-right corner; to the right with no room on the left, below with none above.
-let lastPt = null;
-document.addEventListener('mousemove', (e) => { lastPt = [e.clientX, e.clientY]; }, true);
+// A row under the pointer (whatever it is over, if under 60px tall: a bar, a table row) stays in view: the tooltip sits just
+// above its top edge, or just below its bottom with no room above.
+let lastPt = null, lastEl = null;
+document.addEventListener('mousemove', (e) => { lastPt = [e.clientX, e.clientY]; lastEl = e.target; }, true);
+const tipY = (el, cy, h) => {
+  const r = el && el.getBoundingClientRect && el.getBoundingClientRect(), row = r && r.height > 0 && r.height <= 60;
+  const y = (row ? Math.min(cy + 1, r.top - 2) : cy + 1) - h;   // 1px under the point: the rounded corner reaches the fingertip
+  return y >= 8 ? y : row ? Math.max(cy + 20, r.bottom + 2) : cy + 20;
+};
 window.tipAt = (tip, box, mx, my) => {
   const bb = box.getBoundingClientRect(), [cx, cy] = lastPt || [bb.left + mx, bb.top + my];
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  let x = cx - w + 1, y = cy - h + 1;   // 1px under the point: the rounded corner reaches the fingertip
+  let x = cx - w + 1, y = tipY(lastPt && lastEl, cy, h);
   if (x < 8) x = Math.min(innerWidth - w - 8, cx + 14);
-  if (y < 8) y = cy + 20;
   const op = tip.offsetParent || document.body, o = op.getBoundingClientRect();   // the tooltip is placed inside its box
   tip.style.left = x - o.left - op.clientLeft + op.scrollLeft + 'px';
   tip.style.top = y - o.top - op.clientTop + op.scrollTop + 'px';
@@ -1039,9 +1043,9 @@ window.tipAt = (tip, box, mx, my) => {
     tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: same ? b.dataset.about : name }),
       ...(same ? [] : [Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about })]));
     tip.hidden = false;
-    const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1, y = e.clientY - h + 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1;
     tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
-    tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
+    tip.style.top = tipY(b, e.clientY, h) + 'px';
   });
   addEventListener('scroll', hide, { passive: true });
   document.addEventListener('mouseleave', hide);
@@ -1520,11 +1524,10 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = "A gold edge marks each spec's best. Click a spec to sort by it, or a race to order the specs by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };
@@ -3089,11 +3092,10 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : accent()} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
-  $('.lx-metricnote').textContent = "A gold edge marks each spec's best. Click a spec to sort by it, or a race to order the specs by it.";
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };

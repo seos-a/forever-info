@@ -375,7 +375,7 @@ function drawRaceTable(scope, f) {
       const r = scope.find((x) => x.race === race && x.cls === c);
       if (!r) { const td = el('td', 'na', ''); td.title = `A ${HEALER_NAME[c]} can't be ${race}`; tr.append(td); continue; }
       const td = el('td', r.gain === best[c] ? 'top best' : '', sign(r.gain, 2) + '%');
-      td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : accent()} ${r.gain < 0 ? 22 : Math.round(6 + (Math.max(0, r.gain) / hi) * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${r.gain < 0 ? 22 : Math.round(6 + (Math.max(0, r.gain) / hi) * 34)}%, transparent)`;
       const o = r.byEnc || {};
       td.title = `${race} ${HEALER_NAME[c]}: ${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight. ` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ');
       tr.append(td);
@@ -387,7 +387,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Gold edge: each spec’s best race. Click a spec to sort, or a race to reorder the specs. Differences under 0.5% are too small to trust.`;
+  $('.lx-racenote').textContent = `Extra healing over no racials. Differences under 0.5% are too small to trust.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme
