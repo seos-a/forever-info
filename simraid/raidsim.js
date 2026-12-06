@@ -30,16 +30,16 @@
     // Judgement of Light only heals and Wisdom only adds mana, so for damage Wisdom is never worse: Light is tried only
     // when 3 Paladins judge all three anyway (simming it would cost fights and could only win by chance)
     const judges = pals >= JUDGES.length ? JUDGES : JUDGES.filter(j => j[0] !== "judgementOfLight");
-    // a Druid's Faerie Fire is the boss's minor armor reduction, which Recklessness shares in Forever: one Warlock then
-    // casts Elements, with nothing to try
-    const curses = locks === 1 && count(members, "druid") ? [["curseOfElements"]] : combos(CURSES.map(c => c[0]), locks);
+    // a Druid's Faerie Fire is the boss's minor armor reduction, which Recklessness shares in Forever: then one Warlock
+    // casts Elements and any others no Curse (their GCDs go to damage), with nothing to try
+    const curses = locks && count(members, "druid") ? [["curseOfElements"]] : combos(CURSES.map(c => c[0]), locks);
     return { curses, judges: combos(judges.map(c => c[0]), pals), bless: combos(BLESS.map(c => c[0]), pals) };
   }
   function defaultAssign(members) {
     const pals = count(members, "paladin"), bless = {};
     members.forEach(m => { const order = PHYS.test(m.spec) ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"];
       bless[m.k] = bless[m.k] || order.slice(0, pals); });
-    return { curses: CURSES.map(c => c[0]).slice(0, count(members, "warlock")), judges: JUDGES.map(c => c[0]).slice(0, pals), bless };
+    return { curses: CURSES.map(c => c[0]).slice(0, count(members, "druid") ? 1 : count(members, "warlock")), judges: JUDGES.map(c => c[0]).slice(0, pals), bless };
   }
   // the assignment in words, for the results line (Blessings only for the classes in classNames: those with a simmed player)
   function describe(a, classNames) {
