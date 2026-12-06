@@ -1525,10 +1525,14 @@ function placeTip(el){
     y=r.top-h-14; if(y<8) y=r.bottom+14; }
   tip.style.left=x+"px"; tip.style.top=y+"px";
 }
-function placeTipAt(x0,y0){
+// above and to the left of the pointer, which sits at its bottom-right corner, as on the Sims, Census and Raid pages (the
+// gauntlet cursor's hand, drawn down and right of its point, then never covers it); to the right with no room on the left,
+// below with none above. A row (an entry under 60px tall) stays in view: the tooltip sits just above its top edge, or below it
+function placeTipAt(x0,y0,el){
   const tip=$("tip"); tip.hidden=false; const tb=tip.getBoundingClientRect(), w=tb.width, h=tb.height;
-  let x=x0+18, y=y0+18; if(x+w>innerWidth-8) x=x0-w-14; if(y+h>innerHeight-8) y=Math.max(8,y0-h-14); if(x<8) x=8;
-  tip.style.left=x+"px"; tip.style.top=y+"px";
+  const r=el&&el.getBoundingClientRect(), row=r&&r.height<=60;
+  const x=x0-w+1, y=(row?Math.min(y0+1,r.top-2):y0+1)-h;
+  tip.style.left=(x>=8?x:Math.min(innerWidth-w-8,x0+14))+"px"; tip.style.top=(y>=8?y:row?Math.max(y0+20,r.bottom+2):y0+20)+"px";
 }
 function hideTip(){ $("tip").hidden=true; tipFor=null; }
 addEventListener("scroll",hideTip,{passive:true});
@@ -1602,10 +1606,10 @@ function renderOrder(m=cur,ol=$("order"),empty=$("orderEmpty")){
 function orderTip(li,ev){ const t=li._t, r=li._r;
   $("tip").innerHTML=`<div class="tn">${esc(t.name)}</div><div class="tr">Rank ${r}/${t.max}</div>`+metaRows(t,r)
     +`<div class="td">${esc(textAt(t,r))}</div><div class="tl2">${li._at}</div>`;
-  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(li); }
+  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY,li); else placeTip(li); }
 ["order","legOrder"].forEach(id=>{ const ol=$(id);
   ol.addEventListener("mouseover",e=>{ const li=e.target.closest("li"); if(li&&li._t&&canHover){ orderTip(li,e); document.querySelectorAll(".tal.ord-hl").forEach(x=>x.classList.remove("ord-hl")); li._t.el.classList.add("ord-hl"); } });
-  ol.addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest("li")) placeTipAt(e.clientX,e.clientY); });
+  ol.addEventListener("mousemove",e=>{ const t=canHover&&!$("tip").hidden&&e.target.closest("li"); if(t) placeTipAt(e.clientX,e.clientY,t); });
   ol.addEventListener("mouseout",e=>{ const li=e.target.closest("li"); if(li&&canHover&&!li.contains(e.relatedTarget)){ hideTip(); if(li._t) li._t.el.classList.remove("ord-hl"); } });
   ol.addEventListener("click",e=>{ const li=e.target.closest("li"); if(li&&li._t&&!canHover) orderTip(li); });
 });
@@ -1814,9 +1818,9 @@ function showRacials(key){
 // class icon tooltip: name in its class colour, and whether this race can play it
 function riTip(el,ev){ const m=MODEL[el.dataset.k], on=el.classList.contains("on");
   $("tip").innerHTML=`<div class="tn" style="color:${m.color}">${m.name}</div><div class="${on?"tr":"bad"}">${on?"Available":"Not available"} for ${esc(curRace.name)}</div>`;
-  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(el); }
+  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY,el); else placeTip(el); }
 $("raceInfo").addEventListener("mouseover",e=>{ const c=e.target.closest(".ri-c"); if(c&&canHover) riTip(c,e); });
-$("raceInfo").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(".ri-c")) placeTipAt(e.clientX,e.clientY); });
+$("raceInfo").addEventListener("mousemove",e=>{ const t=canHover&&!$("tip").hidden&&e.target.closest(".ri-c"); if(t) placeTipAt(e.clientX,e.clientY,t); });
 $("raceInfo").addEventListener("mouseout",e=>{ const c=e.target.closest(".ri-c"); if(c&&canHover&&!c.contains(e.relatedTarget)) hideTip(); });
 $("raceInfo").addEventListener("click",e=>{ const c=e.target.closest(".ri-c"); if(c&&!canHover) riTip(c); });
 $("glance").innerHTML=RACIALS.filter(r=>r.priest.length).map(r=>`<div class="gl" data-race="${r.key}"><img class="gr" src="${IMG(r.icon)}" alt="" onerror="this.style.visibility='hidden'"><span class="gn">${esc(r.name)}</span><span class="gs">${r.priest.map((p,i)=>`<span data-i="${i}"><img src="${IMG(p[1])}" alt="" onerror="this.style.visibility='hidden'">${esc(p[0])}</span>`).join("")}</span></div>`).join("");
@@ -1830,10 +1834,10 @@ function spellTip(sp,ev){
   const row=(l,rr)=>l||rr?`<div class="tx"><span>${esc(l)}</span><span>${esc(rr)}</span></div>`:"";
   $("tip").innerHTML=`<div class="tn">${esc(p[0])}</div>`+row(range,"")+row(cast,cd)+`<div class="td">${esc(p[3])}</div>`
     +(lv?`<div class="tl2">${lv}</div>`:"")+`<div class="hint">${r.name} Priests only</div>`;
-  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(sp);
+  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY,sp); else placeTip(sp);
 }
 $("glance").addEventListener("mouseover",e=>{ const sp=e.target.closest(".gs span"); if(sp&&canHover) spellTip(sp,e); });
-$("glance").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(".gs span")) placeTipAt(e.clientX,e.clientY); });
+$("glance").addEventListener("mousemove",e=>{ const t=canHover&&!$("tip").hidden&&e.target.closest(".gs span"); if(t) placeTipAt(e.clientX,e.clientY,t); });
 $("glance").addEventListener("mouseout",e=>{ const sp=e.target.closest(".gs span"); if(sp&&canHover&&!sp.contains(e.relatedTarget)) hideTip(); });
 // the overview only informs: hover a spell (tap it on a phone) for its tooltip; it doesn't switch race
 $("glance").addEventListener("click",e=>{ const sp=e.target.closest(".gs span"); if(sp&&!canHover) spellTip(sp); });
@@ -1913,7 +1917,7 @@ function sbTip(el,ev){ const e=__sb[+el.dataset.i]; if(e) sbTipFor(e,el,ev); }
 function sbTipFor(e,el,ev){
   if(e.talent){   // talent ability: name, "Talent", cost/range and cast/cooldown rows, max-rank text
     $("tip").innerHTML=`<div class="tn">${esc(e.n)}</div><div class="tr">Talent</div>`+metaRows(e.talent,e.talent.max)+`<div class="td">${esc(e.d)}</div>`;
-    tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(el); return; }
+    tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY,el); else placeTip(el); return; }
   const RT=e.rt||{};   // cost / range / cast time / cooldown (tc/rank_tips.json)
   const row=(l,r)=>l||r?`<div class="tx"><span>${esc(l||"")}</span><span>${esc(r||"")}</span></div>`:"";
   const rk=/Rank \d+/.test(e.sub||"")?e.sub.match(/Rank \d+/)[0]:(/Passive/.test(e.sub||"")?"Passive":"");
@@ -1922,9 +1926,9 @@ function sbTipFor(e,el,ev){
     +(/Racial/.test(e.sub||"")?`<div class="tr">Racial</div>`:"")
     +row(RT.c,RT.r)+row(RT.t||(e.meta||""),RT.cd)
     +(e.d?`<div class="td">${esc(e.d)}</div>`:"")+(lv?`<div class="tl2">${lv}</div>`:"");
-  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY); else placeTip(el); }
+  tipFor=null; if(ev&&canHover) placeTipAt(ev.clientX,ev.clientY,el); else placeTip(el); }
 $("sbGrid").addEventListener("mouseover",e=>{ const el=e.target.closest(".sb-sp"); if(el&&canHover) sbTip(el,e); });
-$("sbGrid").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(".sb-sp")) placeTipAt(e.clientX,e.clientY); });
+$("sbGrid").addEventListener("mousemove",e=>{ const t=canHover&&!$("tip").hidden&&e.target.closest(".sb-sp"); if(t) placeTipAt(e.clientX,e.clientY,t); });
 $("sbGrid").addEventListener("mouseout",e=>{ const el=e.target.closest(".sb-sp"); if(el&&canHover&&!el.contains(e.relatedTarget)) hideTip(); });
 $("sbGrid").addEventListener("click",e=>{ const el=e.target.closest(".sb-sp"); if(el&&!canHover) sbTip(el); });
 if(!canHover){ let timer=0, x0=0, y0=0;   // phones: a long press shows the spell's tooltip too, not the phone's image preview or text selection
@@ -2030,7 +2034,7 @@ function chgEntry(row){
 }
 const chgTip=(row,ev)=>{ const e=chgEntry(row); if(e) sbTipFor(e,row.querySelector(".slot")||row,ev); };
 $("changes").addEventListener("mouseover",e=>{ const r=e.target.closest(".rt[data-n]"); if(!r||!canHover) return; if(e.target.closest(".slot,.rn")) chgTip(r,e); else hideTip(); });   // only over the icon and the name, not the text beside them
-$("changes").addEventListener("mousemove",e=>{ if(canHover&&!$("tip").hidden&&e.target.closest(".rt[data-n] :is(.slot,.rn)")) placeTipAt(e.clientX,e.clientY); });
+$("changes").addEventListener("mousemove",e=>{ const t=canHover&&!$("tip").hidden&&e.target.closest(".rt[data-n] :is(.slot,.rn)"); if(t) placeTipAt(e.clientX,e.clientY,t); });
 $("changes").addEventListener("mouseout",e=>{ const r=e.target.closest(".rt[data-n]"); if(r&&canHover&&!r.contains(e.relatedTarget)) hideTip(); });
 $("changes").addEventListener("click",e=>{ const r=e.target.closest(".rt[data-n]"); if(r&&!canHover&&e.target.closest(".slot,.rn")) chgTip(r); });   // phones: tap the icon or the name, as desktop hovers them
 

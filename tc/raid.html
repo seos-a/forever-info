@@ -32,7 +32,7 @@
   .rc-card { background: var(--color-panel); padding: 12px 14px; display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
   .rc-cardhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-top: -6px; }
   .rc-cardhead h2 { color: var(--gold-text); font-weight: 700; text-shadow: 0 1px 0 #000; font-size: 10px; }   /* the Sims and Census pages' title size (experiment.SKIN) */
-  .rc-lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }   /* the sim box's scenario and fight-length buttons, left */
+  .rc-lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }   /* the sim box's scenario buttons, left */
   .rc-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }
   /* the player count: a small framed box, as the Census page's character count */
   .rc-btn { font-size: 10px; line-height: 14px; padding: 1px 9px; cursor: pointer; }   /* experiment.SKIN's red .rr-reset */
@@ -74,7 +74,7 @@
   .rc-x { position: absolute; right: 3px; top: 3px; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 2px; background: #141416e6; color: #d8d0bc; font: 700 15px/1 Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0; text-shadow: 0 1px 2px #000; }
   .rc-slot.on:hover .rc-x, .rc-x:focus-visible, .touch .rc-x { opacity: 1; }
   /* Sim My Raid (prototype): each simmed player's DPS at the slot's end, the raid's total in the title row */
-  /* the sim's row: scenario and fight length on the left, the button on the right */
+  /* the sim's row: the scenarios on the left, fight length and the button on the right */
   .rc-res .rc-seg button { font-size: 10px; line-height: 14px; padding: 1px 7px; }
   .rc-simbtn { min-width: 92px; }
   .rc-pk { color: #ffd100; font-weight: 700; text-shadow: 0 1px 0 #000; cursor: default; white-space: nowrap; }
@@ -339,9 +339,8 @@
     </section>
     <section class="rc-card rc-res" id="rcRes" aria-label="Raid sim">
       <div class="rc-cardhead"><div class="rc-lead">
-          <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div>
-          <div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div></div>
-        <div class="rc-tools"><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
+          <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div></div>
+        <div class="rc-tools"><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
       <div id="rcResBody"></div>
     </section>
     <section class="rc-card rc-bdcard" id="rcBdCard" aria-label="Player breakdown" hidden>
