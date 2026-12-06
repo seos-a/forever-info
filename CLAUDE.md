@@ -39,7 +39,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `raidcomp.page()` (`experiment.CSS`, then `experiment.SKIN`; window.__RAID holds the specs and `raidcomp.build()`'s result);
       `build.py` writes `web/raid.html`. A red "Raid" button sits above Census on every page; the main page's Quick Info
       button links to it, and its old `#raid:<code>` links are sent on to `/raid?<code>`
-    - Raid DPS Sim (the box under Raid Groups, its controls and Sim Raid button in its title row; since Dec 5, 2026): sims the roster in WoWSims Forever's
+    - Raid DPS Sim (the box under Raid Groups, no title: its scenario and fight-length buttons on the left of its top row, Sim Raid on the right; since Dec 5, 2026): sims the roster in WoWSims Forever's
       raid sim right in the visitor's browser (nothing is sent anywhere; the engine is a static file Cloudflare caches). Each
       DPS player and tank is its spec's top Sims-page build (DPS: the highest average over races at 3 min in
       `experiment/data/sims.json`; tanks: the Tanks tab's builds, Protection Warrior's "Pre-BiS (Balanced)", with their
@@ -48,16 +48,14 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       target, as the Sims page assumes, since Dec 5, 2026: a tank's consumable that takes no other's place); healers count for their buffs
       only. Scenarios: Patchwerk (1 target), Cleave (2), Council (3), AoE (5), copies of the Sims page's level 63 boss, tank n
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
-      workers, one engine call each, with live progress. "Optimize Buffs" (20 players or fewer; its tooltip explains it, with
-      1 or 2 Paladins or a single Warlock): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
+      workers, one engine call each, with live progress. Every sim first finds the best buffs when the Paladins (1 or 2) or Warlock (one) have a choice (an "Optimize Buffs" switch until Dec 5, 2026): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
       keeps its own best), then the winner at 200. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
       black box with a gold double rule and Cancel, no backdrop: Connecting, Retrieving raid information, Logging in to the
       raid, then the fights with a segmented gold progress bar, its % to the right; each early stage stays 1.5 s so it can be read; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
       row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in; rows grow to the box's height; hover a row for its share of
       the raid, rank, change in DPS and % and build) and beside it the
-      raid's total with its ± (95% margin, beside it), the Curse(s), Judgement(s) and Blessings used, a heading each ("Best ..." after Optimize Buffs; spells with their icons, hoverable, in yellow; classes in their
-      colours) and the players out and in since the last sim. The buffs Optimize Buffs found are kept for the same players (in any groups): a sim with the box unchecked uses them
-      ("the optimized buffs") until the roster changes, then the usual picks. Sim Raid again with nothing changed (roster, scenario, length, Optimize Buffs) adds 200 more fights to the result
+      raid's total with its ± (95% margin, beside it), the Curse(s), Judgement(s) and Blessings used, a heading each ("Best ..." when the sim had a choice; spells with their icons, hoverable, in yellow; classes in their
+      colours) and the players out and in since the last sim. Sim Raid again with nothing changed (roster, scenario, length) adds 200 more fights to the result
       (new seeds, the buffs it already found; averages and ± over all of them, "400 fights"). Changes (green / red) show only between comparable sims: the same scenario,
       fight length and number of players. The scenario and fight-length buttons have the page's own tooltips (what each fights). Click a bar (Enter on it, or tap on a phone) for that player's breakdown in its own box under the sim's (Player Breakdown, with Close; faded with the result once the raid changes): their abilities as the Sims
       page's breakdown (DPS, %, casts, average hit, crit, counted as WoWSims' own results page counts them; pets' abilities
