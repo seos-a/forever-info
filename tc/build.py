@@ -197,11 +197,16 @@ for n in INLINE_STATIC:
 # Burning Crusade-era WoW site's: a parchment panel with a red title bar. It borrows the page's own textures. ----
 _T=open('template2.html',encoding='utf-8').read()
 _vars='\n'.join(l for l in _T.split('\n')[:60] if _re.match(r'\s*--(tex-weather|tex-paper|tex-fibre|tex-speck|tex-stain|parch-bg):',l))
-P404=open('page404.html',encoding='utf-8').read().replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid').replace('.png">',f'.png?v={ICONV}">')
+# both in the 2008 frame (experiment.oldframe) with the site's background along the top; its search offers Talents and Spellbook
+def _framed(t):
+    import experiment as _xp
+    return (t.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('/*OFRAME*/',_xp.oldframe('',[('talents','Talents','/'),('spellbook','Spellbook','/spellbook')]))
+            .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BG))
+P404=_framed(open('page404.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid').replace('.png">',f'.png?v={ICONV}">')
 open('../404.html','w',encoding='utf-8',newline='\n').write(P404)
 # ---- the footer's pages (the Raid page's old-site footer: experiment.oldframe): Online Privacy Policy, Legal Documents
 # and Policies, in the 404 page's frame (pageinfo.html), their text in pages/<name>.html (a TITLE and DESC comment first) ----
-_PI=open('pageinfo.html',encoding='utf-8').read().replace('/*VARS*/',_vars).replace('.png">',f'.png?v={ICONV}">')
+_PI=_framed(open('pageinfo.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('.png">',f'.png?v={ICONV}">')
 for _slug in ('privacy','legal','policies'):
     _src=open(f'pages/{_slug}.html',encoding='utf-8').read()
     _ttl=_re.search(r'<!--TITLE (.*?)-->',_src).group(1); _dsc=_re.search(r'<!--DESC (.*?)-->',_src).group(1)
@@ -260,15 +265,16 @@ assert CENSUS_OG.count(CENSUS_DESC)==2 and f'{SITE}census' in CENSUS_OG
 open('../web/census.html','w',encoding='utf-8',newline='\n').write(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1))
 # the Over Time graph's points, loaded by the page once it shows (census.history())
 open('../web/census-history.json','w',encoding='utf-8',newline='\n').write(json.dumps(census.history(),separators=(',',':')))
-# the Raid page's top search (experiment.oldframe): every talent and every spellbook spell by name, for its results
-# dropdown when Talents or Spellbook is picked; loaded the first time it's needed
-_SKL=__import__('spellbook').SKILL
-_SIX={'talents':[[t[3],k,t[4],tr['n']] for k,_,_ in CLASSES for tr in data[k]['trees'] for t in tr['t']],'spells':[]}
+# the 2008 frame's top search (experiment.oldframe): every talent and every spellbook spell, [name, class, icon, tree,
+# text], for its results dropdown when Talents or Spellbook is picked (matched by name, class, tree or text); loaded the
+# first time it's needed. The text is the top rank's, without markup.
+def _plain(t): return _re.sub(r'\s+',' ',_re.sub(r'<!--.*?-->|<[^>]+>','',t or '')).strip()
+_SIX={'talents':[[t[3],k,t[4],tr['n'],_plain(t[9][-1] if len(t)>9 and t[9] else t[5])] for k,_,_ in CLASSES for tr in data[k]['trees'] for t in tr['t']],'spells':[]}
 for k,_,_ in CLASSES:
     _seen=set()
     for sp in SBK[k]['spells']:
         if sp[0] in _seen: continue
-        _seen.add(sp[0]); _SIX['spells'].append([sp[0],k,sp[1],data[k]['trees'][sp[2]]['n'] if sp[2]<len(data[k]['trees']) else ''])
+        _seen.add(sp[0]); _SIX['spells'].append([sp[0],k,sp[1],data[k]['trees'][sp[2]]['n'] if sp[2]<len(data[k]['trees']) else '',_plain(sp[5])])
 open('../web/search-index.json','w',encoding='utf-8',newline='\n').write(json.dumps(_SIX,ensure_ascii=False,separators=(',',':')))
 # ---- the Raid Composition page (foreverinfo.io/raid): its own page, framed like Sims and Census (raidcomp.page, tc/raid.html).
 # The Cloudflare Worker (worker/) points its link-preview picture at the roster in the link. ----

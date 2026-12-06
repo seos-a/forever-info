@@ -108,7 +108,7 @@ def page(data, rcd, head_extra='', stamp=''):
 {body}
 </div>
 <style>{experiment.SKIN}{experiment.OLDFRAME_CSS}</style>
-{experiment.oldframe('raid', [('raid', 'Raid', 'raid'), ('talents', 'Talents', '/'), ('spellbook', 'Spellbook', 'spellbook')], own='rcQ')}
+{experiment.oldframe('raid', [('raid', 'Raid', '/raid'), ('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook')], own='rcQ')}
 {experiment.OLDFRAME_JS}
 <div class="xp-stamp">{stamp}</div>
 <a class="xp-quit xp-up2" href="census">Census</a>

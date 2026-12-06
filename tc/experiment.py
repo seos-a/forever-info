@@ -113,10 +113,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .xp-quit{position:absolute;right:10px;bottom:8px;z-index:30;width:125px;height:19px;padding:0 0 2px;box-sizing:border-box;   /* the word 1px above the middle, as .xp-link */
   display:flex;align-items:center;justify-content:center;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;
   color:#ffd100;text-decoration:none;text-shadow:1px 1px 0 #000,0 0 3px #000;border-radius:3px;
-  background:linear-gradient(180deg,#c21a10 0%,#8e0c06 45%,#6a0703 55%,#4a0402 100%);border:1px solid #000;
-  box-shadow:inset 0 1px 0 #ff6a4a66,inset 0 0 6px #000a,0 0 0 1px #8d8d8d,0 0 0 2px #3a3a3a,0 0 0 3px #000,0 2px 5px #000}
-.xp-quit:hover{color:#fff;background:linear-gradient(180deg,#e0281a 0%,#a8140a 45%,#7e0c05 55%,#580703 100%)}
-.xp-quit:active{background:linear-gradient(180deg,#4a0402 0%,#6a0703 45%,#8e0c06 100%);padding:2px 0 0}
+  background:var(--btn-red);border:1px solid #000;   /* flat, as the page's other red buttons (SKIN's .rr-reset) */
+  box-shadow:inset 0 0 2px #000a,0 0 0 1px #8d8d8d,0 0 0 2px #3a3a3a,0 0 0 3px #000,0 2px 5px #000}
+.xp-quit:hover{color:var(--gold-hi);background:var(--btn-red-hi)}
+.xp-quit:active{background:var(--btn-red);padding:2px 0 0}
 .xp-quit.xp-up{bottom:34px}.xp-quit.xp-up2{bottom:60px}   /* three stacked: Raid / Census / Sims, then Home */
 #dash-root{padding-bottom:104px}
 @media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}.xp-quit.xp-up2{bottom:98px}}   /* phones: centered above the stamp */
@@ -462,47 +462,58 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 # 404 page), the statue standing on the strip left of the content on a window wide enough to keep it clear. Phones: the
 # blue bar and its links only.
 OLDFRAME_CSS = """
-.of-top{position:absolute;left:0;right:0;top:0;z-index:40;height:25px;background:#072540 url("images/oldsite/topnav-bg.gif") 50% 0;border-bottom:1px solid #000}
-.of-top::before{content:"";position:absolute;inset:0;background:url("images/oldsite/topnav-topbg.gif") no-repeat 50% 0;pointer-events:none}
-.of-in{position:relative;max-width:1200px;height:100%;margin:0 auto;padding:0 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end}
+:root{--of-w:1000px}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */
+.of-top{position:absolute;left:0;right:0;top:0;z-index:40;height:25px;background:#072540 url("/images/oldsite/topnav-bg.gif") 50% 0;border-bottom:1px solid #000}
+.of-top::before{content:"";position:absolute;inset:0;background:url("/images/oldsite/topnav-topbg.gif") no-repeat 50% 0;pointer-events:none}
+.of-in{position:relative;max-width:var(--of-w);height:100%;margin:0 auto;padding:0 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end}
 .of-links{display:flex;align-items:center}
 .of-links a{font:bold 11px Tahoma,Verdana,sans-serif;color:#d0a803;text-decoration:none;padding:2px;margin:0 13px}
 .of-links a:hover{color:#fff}
 .of-links img{width:5px;height:9px}
-.of-iron{position:absolute;left:0;right:0;z-index:39;height:15px;background:#000 url("images/oldsite/ironframe-bg.jpg") repeat-x 0 0}
-.of-iron.t{top:26px;height:58px;background:#000 url("images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
+.of-iron{position:absolute;left:0;right:0;z-index:39;height:15px;background:#000 url("/images/oldsite/ironframe-bg.jpg") repeat-x 0 0}
+.of-iron.t{top:26px;height:58px;background:#000 url("/images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
 .of-search{position:absolute;top:29px;right:16px;z-index:41;display:flex;height:34px}   /* on the spikes, as the old site's (3px under the blue bar) */
 .of-sw{position:absolute;left:0;right:0;top:0;z-index:41;pointer-events:none}
 .of-sw .of-in{display:block;height:0;pointer-events:none}
 .of-search{pointer-events:auto}
-.of-search .l{width:16px;background:url("images/oldsite/search-left.gif")}
-.of-search .m{display:flex;align-items:center;gap:5px;padding:0 3px 0 2px;background:url("images/oldsite/search-bg.gif") repeat-x}
-.of-search .r{width:8px;background:url("images/oldsite/search-right.gif")}
+.of-search .l{width:16px;background:url("/images/oldsite/search-left.gif")}
+.of-search .m{display:flex;align-items:center;gap:5px;padding:0 3px 0 2px;background:url("/images/oldsite/search-bg.gif") repeat-x}
+.of-search .r{width:8px;background:url("/images/oldsite/search-right.gif")}
 .of-search input,.of-search select{box-sizing:border-box;height:19px;margin-top:1px;background:#040d1a;border:1px solid #7f7f7f;color:#ffac04;font:11px Verdana,Tahoma,sans-serif;border-radius:0}
 .of-search input{width:170px;padding:0 4px}
 .of-search input:focus,.of-search select:focus{outline:1px solid #ffac04;outline-offset:-1px}
 .of-search select{width:96px;padding:0 2px;cursor:pointer}
-.of-search button{height:20px;margin-top:1px;padding:0 12px;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,0 0 3px #000;border-radius:3px;cursor:pointer;
-  background:linear-gradient(180deg,#c21a10 0%,#8e0c06 45%,#6a0703 55%,#4a0402 100%);border:1px solid #000;box-shadow:inset 0 1px 0 #ff6a4a66,inset 0 0 6px #000a}
-.of-search button:hover{color:#fff;background:linear-gradient(180deg,#e0281a 0%,#a8140a 45%,#7e0c05 55%,#580703 100%)}
-#dash-root{padding-top:84px}   /* the content right under the iron */
+.of-search .go{height:20px;margin-top:1px;padding:0 12px;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;border-radius:2px;cursor:pointer;
+  background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;box-shadow:inset 0 0 2px #000a;   /* flat, as the page's red buttons */
+  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+.of-search .go:hover{color:#ffe14d;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
+#dash-root{max-width:var(--of-w);padding-top:84px}   /* the content right under the iron */
 .of-iron.b{bottom:88px}
-#dash-root{padding-bottom:122px}
-.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - 584px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
-  background:url("images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
-@media (min-width:1660px){.of-statue{display:block}}   /* only where it stands clear of the content */
+#dash-root{padding-bottom:103px}   /* the last box ends on the iron (88 + its 15px) */
+#dash-root>:last-child,#dash-root>:last-child>:last-child{margin-bottom:0}
+.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
+  background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
+@media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
 .of-foot{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;text-align:center;white-space:nowrap;font:11px/1.45 Arial,Helvetica,sans-serif;color:#8f8f8f}
 .of-foot a{color:#ffb100;font-weight:bold;text-decoration:underline}
 .of-foot a:hover{color:#fff}
-/* the results dropdown under the search box (Talents / Spellbook picked): the old site's dark blue field and grey edge */
-.of-res{position:absolute;left:18px;top:31px;width:300px;max-height:330px;overflow-y:auto;padding:2px;background:#040d1a;border:1px solid #7f7f7f;box-shadow:0 6px 16px #000c;z-index:42}
+/* the results dropdown under the search box (Talents / Spellbook picked): one of the site's boxes (SKIN's cards: near
+   black, a thin gold trim), icons framed as the site's (black, silver ring, black), names in gold, class in its colour */
+.of-res{position:absolute;left:16px;top:31px;width:340px;max-height:372px;overflow-y:auto;padding:3px;box-sizing:border-box;z-index:42;
+  background:#0d0d0f;border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10;
+  scrollbar-width:thin;scrollbar-color:#6b5426 #0d0d0f}
 .of-res[hidden]{display:none}
-.of-res button{display:flex;align-items:center;gap:7px;width:100%;padding:3px 5px;background:none;border:0;border-radius:2px;text-align:left;cursor:pointer;font:11px/1.25 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#fff}
-.of-res button:hover,.of-res button.on{background:#ffac0426}
-.of-res img{width:18px;height:18px;flex:none;border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #b8bcc4}
-.of-res .n{font-weight:700;color:#ffac04}
-.of-res .s{display:block;font-size:10px;color:var(--c,#8f8f8f)}
-.of-res .none{padding:6px;font:11px Verdana,Tahoma,sans-serif;color:#8f8f8f}
+.of-res .hit{display:flex;align-items:flex-start;gap:8px;width:100%;margin:0;padding:4px 6px;background:none;border:1px solid transparent;border-radius:2px;text-align:left;cursor:pointer;
+  font:11px/1.35 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#fff}
+.of-res .hit:hover,.of-res .hit.on{background:#ffffff0f;border-color:#8a6a2a}
+.of-res img{width:22px;height:22px;flex:none;margin:2px;box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
+.of-res .n{display:block;font-weight:700;color:#ffd100;text-shadow:0 1px 0 #000}
+.of-res .s{display:block;font-size:10px;color:var(--c,#a39a84)}
+.of-res .s i{font-style:normal;color:#a39a84}
+.of-res .x{display:block;margin-top:1px;font-size:10px;line-height:1.3;color:#a39a84}
+.of-res .x b{color:#fff;font-weight:400}
+.of-res .none{padding:6px 8px;font:italic 11px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
+.of-res .more{padding:4px 8px 3px;font:10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
 @media (max-width:600px){#dash-root{padding-top:36px}.of-in{justify-content:center}.of-links a{margin:0 9px}}
 """
@@ -513,13 +524,13 @@ def oldframe(here, pages, own=''):
     (value, label, address), `here` the value of this page; `own`: the id of the page's own search box, which the top
     one drives while `here` is picked), the iron strips, the statue and the footer. OLDFRAME_JS runs the search."""
     opts = ''.join(f'<option value="{v}" data-href="{h}"{" selected" if v == here else ""}>{l}</option>' for v, l, h in pages)
-    div = '<img src="images/oldsite/topnav-div.gif" alt="">'
+    div = '<img src="/images/oldsite/topnav-div.gif" alt="">'
     return ('<div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site">'
-            f'<a href="/">ForeverInfo.io</a>{div}<a href="sims">Sims</a>{div}<a href="census">Census</a></nav></div></div>'
+            f'<a href="/">ForeverInfo.io</a>{div}<a href="/sims">Sims</a>{div}<a href="/census">Census</a></nav></div></div>'
             '<div class="of-iron t"></div>'
             f'<div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search" data-here="{here}" data-own="{own}"><span class="l"></span><span class="m">'
             '<input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off">'
-            f'<select id="ofWhere" aria-label="Where to search">{opts}</select><button type="submit">Search</button></span><span class="r"></span>'
+            f'<select id="ofWhere" aria-label="Where to search">{opts}</select><button type="submit" class="go">Search</button></span><span class="r"></span>'
             '<div class="of-res" id="ofRes" role="listbox" hidden></div></form></div></div>'
             '<div class="of-iron b"></div><div class="of-statue"></div>'
             '<div class="of-foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a>'
@@ -544,26 +555,50 @@ OLDFRAME_JS = """<script>(() => {
   const ph = () => { q.placeholder = here() ? "Search spells" : "Search " + w.selectedOptions[0].textContent.toLowerCase(); };
   const toOwn = v => { if (own && own.value !== v) { own.value = v; own.dispatchEvent(new Event("input")); } };
   const close = () => { res.hidden = true; on = -1; };
-  async function load() { if (!idx) { try { const r = await fetch("search-index.json"); idx = r.ok ? await r.json() : { talents: [], spells: [] }; } catch (e) { idx = { talents: [], spells: [] }; } } return idx; }
+  async function load() { if (!idx) { try { const r = await fetch("/search-index.json"); idx = r.ok ? await r.json() : { talents: [], spells: [] }; } catch (e) { idx = { talents: [], spells: [] }; } } return idx; }
+  // every word typed must be somewhere in the name, class, tree or text; the name's matches first (exact, then starting
+  // with it, then holding it), then the class / tree's, then the text's, which show the words in their sentence
+  const norm = t => t.trim().toLowerCase().split(" ").filter(Boolean).join(" "), words = v => v.split(" ");
+  function rank(x, v, ws) {
+    const n = x[0].toLowerCase(), ct = (x[1] + " " + x[3]).toLowerCase(), t = (x[4] || "").toLowerCase();
+    if (!ws.every(k => n.includes(k) || ct.includes(k) || t.includes(k))) return -1;
+    if (n === v) return 0; if (n.startsWith(v)) return 1; if (n.includes(v)) return 2;
+    if (ws.every(k => n.includes(k))) return 3; if (ws.every(k => n.includes(k) || ct.includes(k))) return 4; return 5;
+  }
+  function snip(t, ws) {   // about 90 characters of the text around the first word found, the words in white
+    const lo = t.toLowerCase(); let i = Math.min(...ws.map(k => { const j = lo.indexOf(k); return j < 0 ? 1e9 : j; }));
+    if (i > 1e8) return ""; let a = Math.max(0, i - 30), b = Math.min(t.length, a + 90);
+    if (a > 0) a = t.indexOf(" ", a) + 1 || a;
+    const part = t.slice(a, b), pl = part.toLowerCase(); let out = "", p = 0;   // (no regex: this is a Python string)
+    for (;;) { let at = -1, len = 0;
+      for (const k of ws) { const j = pl.indexOf(k, p); if (j >= 0 && (at < 0 || j < at || (j === at && k.length > len))) { at = j; len = k.length; } }
+      if (at < 0) break; out += esc(part.slice(p, at)) + "<b>" + esc(part.slice(at, at + len)) + "</b>"; p = at + len; }
+    out += esc(part.slice(p));
+    return (a > 0 ? "…" : "") + out.trim() + (b < t.length ? "…" : "");
+  }
+  const MAX = 30;
   async function show() {
-    const v = q.value.trim().toLowerCase();
+    const v = norm(q.value);
     if (here() || !v) { hits = []; close(); return; }
     const list = (await load())[w.value === "talents" ? "talents" : "spells"] || [];
-    if (q.value.trim().toLowerCase() !== v) return;   // typed on while it loaded
-    hits = list.filter(x => x[0].toLowerCase().includes(v))
-      .sort((a, b) => (b[0].toLowerCase() === v) - (a[0].toLowerCase() === v) || (b[0].toLowerCase().startsWith(v)) - (a[0].toLowerCase().startsWith(v)) || a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])).slice(0, 12);
-    on = -1;
-    res.innerHTML = hits.length ? hits.map((x, i) => `<button type="button" role="option" data-i="${i}" style="--c:${COL[x[1]]}"><img src="images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${CLS(x[1])}${x[3] ? " · " + esc(x[3]) : ""}</span></span></button>`).join("")
-      : `<div class="none">No ${w.value === "talents" ? "talents" : "spells"} named like that</div>`;
+    if (norm(q.value) !== v) return;   // typed on while it loaded
+    const ws = words(v);
+    const all = list.map(x => [rank(x, v, ws), x]).filter(r => r[0] >= 0)
+      .sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]) || a[1][1].localeCompare(b[1][1]));
+    hits = all.slice(0, MAX).map(r => r[1]); on = -1;
+    const kind = w.value === "talents" ? "talents" : "spells";
+    res.innerHTML = hits.length ? all.slice(0, MAX).map(([r, x], i) => `<button type="button" class="hit" role="option" data-i="${i}" style="--c:${COL[x[1]]}"><img src="/images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${CLS(x[1])}${x[3] ? " <i>·</i> " + esc(x[3]) : ""}</span>${r >= 5 && x[4] ? `<span class="x">${snip(x[4], ws)}</span>` : ""}</span></button>`).join("")
+        + (all.length > MAX ? `<div class="more">${all.length - MAX} more: type more to narrow it down</div>` : "")
+      : `<div class="none">No ${kind} found.</div>`;
     res.hidden = false;
   }
   function go(x) {
     const page = w.value, v = x ? x[0] : q.value.trim();
     try { localStorage.setItem("ofSearch", JSON.stringify({ page, q: v, pick: !!x, t: Date.now() })); } catch (e) {}
-    const href = !x ? w.selectedOptions[0].dataset.href : page === "talents" ? "/" + x[1] : "spellbook?" + x[1];
+    const href = !x ? w.selectedOptions[0].dataset.href : page === "talents" ? "/" + x[1] : "/spellbook?" + x[1];
     window.open(href, "_blank", "noopener"); close();
   }
-  const mark = () => res.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
+  const mark = () => res.querySelectorAll("button.hit").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
   ph();
   w.addEventListener("change", () => { ph(); toOwn(here() ? q.value : ""); show(); });
   q.addEventListener("input", () => { if (here()) toOwn(q.value); show(); });
