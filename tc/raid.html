@@ -823,10 +823,13 @@ const rcAbName = f => { const [n, label] = RC_PICK[f] || [f]; return label || n;
 // (tanks left out), one entry per slot, the most missed first. A slot several spells fill shows its usual one (Sunder
 // Armor for the armor debuff), the others named in its tooltip. Left out: what the raid chose against (a Curse, a
 // Judgement or a Blessing its Warlock or Paladin could have given: the picks above say which won), what a spec casts
-// itself, and what can't add damage (stamina, threat, the boss's hit and attack power, mana cooldowns)
+// itself, and what can't add damage or adds little (stamina, threat, the boss's hit and attack power, mana regeneration)
 const RC_MISS_PREF = { majorArmor: "sunderArmor", minorArmor: "faerieFire", raidCrit: "leaderOfThePack" };
 const RC_MISS_SKIP = new Set(["curseOfWeakness", "vindication", "demoralizingShout", "demoralizingRoar", "insectSwarm", "scorpidSting", "judgementOfLight",
-  "innervates", "manaTideTotems", "darkInspiration", "powerWordFortitude", "giftOfArthas", "shadowProtection"]);
+  "innervates", "manaTideTotems", "darkInspiration", "powerWordFortitude", "giftOfArthas", "shadowProtection",
+  // mana regeneration alone: in a 1 to 5 minute fight it adds little damage, and a party buff such as Mana Spring would
+  // be missing from nearly every raid (more groups than Shamans)
+  "manaSpringTotem", "greaterBlessingOfWisdom", "judgementOfWisdom", "prayerOfSpirit"]);
 const RC_MISS_CHOSEN = { curseOfElements: "warlock", curseOfRecklessness: "warlock", judgementOfTheCrusader: "paladin", judgementOfWisdom: "paladin",
   greaterBlessingOfMight: "paladin", greaterBlessingOfKings: "paladin", greaterBlessingOfWisdom: "paladin" };
 let rcMissList = [];

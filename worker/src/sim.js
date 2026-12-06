@@ -1,7 +1,5 @@
 // Shared Raid DPS Sim results (the Raid page's sim box, Copy Link): checks a result the page sends, and draws it as a
-// PNG-ready SVG for link previews, in the roster picture's style (roster.js): a row per simmed player, best first, with
-// the spec icon, the player's name (or the spec's) in its class colour, a bar in that colour and the DPS, under the
-// raid's total and the fight.
+// PNG-ready SVG for link previews, in the roster picture's style (roster.js) and the sim box's layout (simSvg).
 import { RC_CODE, SPECS } from "./specs.js";
 import { parseRoster, encodeRoster, playerCount, clean } from "./roster.js";
 
@@ -61,27 +59,50 @@ const W = 1200, M = 36;
 export const simSize = res => [W, Object.keys(res.dps).length <= 10 ? 630 : 900];
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const EM = 0.48;
+const EM = 0.48;   // Roboto Condensed ExtraBold: about 0.45em a character, 0.48 to be safe
 const cut = (s, px, size) => { if (s.length * size * EM <= px) return s; const max = Math.floor(px / (size * EM)); return s.slice(0, Math.max(1, max - 1)) + "…"; };
+const STROKE = size => `stroke="#000" stroke-width="${2 * Math.max(2, Math.round(size / 14))}" stroke-linejoin="round" paint-order="stroke"`;
 const text = (x, y, size, color, s, anchor = "start") =>
-  `<text x="${x}" y="${y}" font-size="${size}" font-family="Roboto Condensed" font-weight="800" fill="${color}" stroke="#000" stroke-width="${2 * Math.max(2, Math.round(size / 14))}" stroke-linejoin="round" paint-order="stroke" text-anchor="${anchor}">${esc(s)}</text>`;
+  `<text x="${x}" y="${y}" font-size="${size}" font-family="Roboto Condensed" font-weight="800" fill="${color}" ${STROKE(size)} text-anchor="${anchor}">${esc(s)}</text>`;
+// one line in several colours: parts [[text, colour, size?]]
+const spans = (x, y, size, parts) =>
+  `<text x="${x}" y="${y}" font-size="${size}" font-family="Roboto Condensed" font-weight="800" ${STROKE(size)}>${parts.map(([t, c, sz]) => `<tspan fill="${c}"${sz ? ` font-size="${sz}"` : ""}>${esc(t)}</tspan>`).join("")}</text>`;
 const icon = (x, y, size, href) => `<rect x="${x - 1}" y="${y - 1}" width="${size + 2}" height="${size + 2}" rx="2" fill="#000"/>` +
   (href ? `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#2a2a2a"/>`);
+// the axis's step, as the page's chart picks it (tc/raid.html: rcNiceStep): about five gridlines
+const niceStep = max => { const raw = max / 5, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 
+// The page's result, as it looks in the sim box: on the left a row per simmed player, best first (the spec icon, the
+// player's name or the spec alone in its class colour, a bar in that colour, the DPS), over gridlines and an axis; on the
+// right the fight (scenario, length, players, iterations) in grey over "Raid DPS: 7,557 (±5)".
 // icons: { iconName: "data:image/jpeg;base64,..." }
 export function simSvg(res, icons = {}) {
   const [, H] = simSize(res), rows = rowsOf(res), top = rows.length ? rows[0][1] : 1;
-  const th = 92, rh = (H - th - M - 6) / Math.max(rows.length, 6), gap = Math.max(4, Math.round(rh * 0.16)), bh = rh - gap;
-  const isz = Math.round(bh), fs = Math.min(34, Math.round(bh * 0.62)), lw = 330, bx = M + isz + 12 + lw, vw = 110, bmax = W - M - bx - vw;
-  let body = text(M, 62, 46, "#ffd100", `Raid DPS ${fmt(res.raid)}`)
-    + text(W - M, 60, 30, "#c8c8c8", `${SCEN[res.scen]} · ${res.secs / 60} min · ${res.n} player${res.n === 1 ? "" : "s"}`, "end");
-  rows.forEach(([i, v, sp], k) => {
-    const y = th + k * rh, w = Math.max(2, (v / top) * bmax), name = res.names[i] || `${sp.name} ${sp.cls}`;
+  const PX = W - M - 360, cr = PX - 44;                       // the right-hand panel, and the chart's right edge
+  const y0 = M, axisH = 40, y1 = H - M - axisH;               // the rows, then the axis's numbers under them
+  const rh = (y1 - y0) / Math.max(rows.length, 6), bh = Math.round(rh * 0.78), isz = bh, fs = Math.min(30, Math.round(bh * 0.6));
+  const label = ([i, , sp]) => res.names[i] || sp.name;
+  const lw = Math.min(250, Math.max(...rows.map(r => label(r).length * fs * EM), 60));
+  const bx = M + isz + 14 + lw + 14, vw = 7 * fs * EM + 12, ax = cr - vw;   // bars from bx; the axis ends at ax, the values may pass it
+  const step = niceStep(top), end = Math.ceil(top / step) * step, X = v => bx + (v / end) * (ax - bx);
+  const ticks = Array.from({ length: Math.round(end / step) + 1 }, (_, k) => k * step);
+  const rowsH = rows.length * rh;
+  let body = ticks.map(t => `<rect x="${(X(t) - 1).toFixed(1)}" y="${y0}" width="2" height="${rowsH.toFixed(1)}" fill="#262626"/>`).join("")
+    + ticks.map(t => text(X(t).toFixed(1), y0 + rowsH + 32, 22, "#9a9a9a", fmt(t), "middle")).join("");
+  rows.forEach((r, k) => {
+    const [, v, sp] = r, y = y0 + k * rh + (rh - bh) / 2, w = Math.max(2, X(v) - bx);
     body += icon(M, y, isz, icons[sp.icon]);
-    body += text(M + isz + 12, y + bh / 2 + fs * 0.36, fs, sp.color, cut(name, lw - 10, fs));
-    body += `<rect x="${bx}" y="${y}" width="${w.toFixed(1)}" height="${bh}" rx="2" fill="${sp.color}"/>`;
-    body += text(bx + w + 10, y + bh / 2 + fs * 0.36, fs, "#ffffff", fmt(v));
+    body += text(M + isz + 14, y + bh / 2 + fs * 0.36, fs, sp.color, cut(label(r), lw, fs));
+    body += `<rect x="${bx}" y="${y}" width="${w.toFixed(1)}" height="${bh}" fill="${sp.color}"/>`;
+    body += text((bx + w + 10).toFixed(1), y + bh / 2 + fs * 0.36, fs, "#ffffff", fmt(v));
   });
+  // the panel: the fight on one line (two if it doesn't fit), then the raid's DPS as large as fits
+  const pw = W - M - PX, fight = [`${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`, `${fmt(res.fights)} iterations`];
+  const ifs = 26, one = fight.join(", "), lines = one.length * ifs * EM <= pw ? [one] : fight;
+  const pm = `(±${fmt(res.se * 1.96)})`, dps = fmt(res.raid), big = Math.min(58, Math.floor(pw / (("Raid DPS: " + dps).length * EM + pm.length * EM * 0.6)));
+  const blockH = lines.length * (ifs + 8) + 14 + big, by = (y0 + y1) / 2 - blockH / 2;
+  lines.forEach((l, k) => { body += text(PX, by + ifs + k * (ifs + 8), ifs, "#9a9a9a", l); });
+  body += spans(PX, by + lines.length * (ifs + 8) + 14 + big * 0.8, big, [["Raid DPS: ", "#ffffff"], [dps, "#ffd100"], [" " + pm, "#9a9a9a", Math.round(big * 0.6)]]);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="#121212"/>
 ${body}
