@@ -31,17 +31,14 @@
     "Seduction": {"class": "warlock", "icon": "spell_shadow_mindsteal", "pet": "Succubus / Incubus", "d": "Seduces the target, preventing all actions for up to 15 sec. Any damage caused will remove the effect. Only works against Humanoids."}
   },
   "party": ["Blood Pact", "Dark Inspiration", "Devotion Aura", "Retribution Aura", "Concentration Aura", "Mana Spring Totem", "Mana Tide Totem",
-            "Healing Stream Totem", "Stoneskin Totem", "Windwall Totem", "Tremor Totem", "Grounding Totem", "Poison Cleansing Totem",
-            "Disease Cleansing Totem", "Aspect of the Pack", "Vampiric Embrace", "Paranoia"],
+            "Healing Stream Totem", "Stoneskin Totem", "Tremor Totem", "Aspect of the Pack", "Vampiric Embrace", "Paranoia"],
   "choose": [
     {"n": "Paladin Aura", "s": ["Devotion Aura", "Retribution Aura", "Concentration Aura"],
      "note": "Each Paladin runs one aura at a time: one of these or a resistance aura (which reaches the raid)."},
-    {"n": "Water Totem", "s": ["Mana Spring Totem", "Healing Stream Totem", "Poison Cleansing Totem", "Disease Cleansing Totem"],
+    {"n": "Water Totem", "s": ["Mana Spring Totem", "Healing Stream Totem"],
      "note": "Each Shaman keeps one Water totem down at a time (Mana Tide Totem takes its place while it lasts)."},
     {"n": "Earth Totem", "s": ["Stoneskin Totem", "Tremor Totem"],
-     "note": "Each Shaman keeps one Earth totem down at a time: one of these or Strength of Earth Totem (which reaches the raid)."},
-    {"n": "Air Totem", "s": ["Windwall Totem", "Grounding Totem"],
-     "note": "Each Shaman keeps one Air totem down at a time: one of these or Windfury or Grace of Air Totem (which reach the raid)."}
+     "note": "Each Shaman keeps one Earth totem down at a time: one of these or Strength of Earth Totem (which reaches the raid)."}
   ],
   "categories": [
     {"g": "Buffs", "n": "Stamina", "s": ["Prayer of Fortitude", "Blood Pact"],

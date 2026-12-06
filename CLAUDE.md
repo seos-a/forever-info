@@ -29,7 +29,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     - `raidcomp.json`: the Raid Composition page (`/raid`): buff / debuff / other categories with each one's stacking note,
       the utility / cooldown / crowd
       control lists, which buffs and effects reach only the caster's group (`party`, shown under each group, utility ones too), the ones a caster runs one of at a time
-      (`choose`: a Paladin's aura, a Shaman's totem of each element; shown as one framed set, counted once per caster), and `extra` for pet abilities, renamed spells and
+      (`choose`: a Paladin's aura, a Shaman's Water and Earth totems; shown as one framed set, counted once per caster; the cleansing, Windwall and Grounding totems left out on purpose), and `extra` for pet abilities, renamed spells and
       text newer than the spellbook's. Spells are named as in the spellbook or a talent tree; `raidcomp.py` works out each
       one's class, icon, text and specs (a talent: its tree; a trainer spell: all three) and `build.py` prints
       `raid comp problems: [...]` (should be `[]`) for a name that no longer matches. The page's link is one character
