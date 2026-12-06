@@ -748,8 +748,10 @@ const RC_PHYS = /Hunter|Rogue|Warrior|Feral|Retribution|Enhancement|Protection/,
 const RC_PHYS_ONLY = new Set(["battleShout", "strengthOfEarthTotem", "graceOfAirTotem", "windfuryTotem", "trueshotAura", "greaterBlessingOfMight",
   "sunderArmor", "exposeArmor", "faerieFire", "curseOfRecklessness", "huntersMark", "giftOfArthas"]);
 const RC_MANA_ONLY = new Set(["arcaneIntellect", "prayerOfSpirit", "manaSpringTotem", "manaTideTotems", "innervates", "greaterBlessingOfWisdom", "judgementOfWisdom"]);
+// Gift of Arthas isn't listed: a tank's consumable (the boss catches it by hitting whoever drank it), which the Sims page
+// assumes on the boss for most physical builds but no raid member brings here
 const rcMatters = (k, spec) => { const key = k.split("=")[0];
-  return !(RC_PHYS_ONLY.has(key) && !RC_PHYS.test(spec)) && !(RC_MANA_ONLY.has(key) && RC_NOMANA.test(spec)); };
+  return key !== "giftOfArthas" && !(RC_PHYS_ONLY.has(key) && !RC_PHYS.test(spec)) && !(RC_MANA_ONLY.has(key) && RC_NOMANA.test(spec)); };
 // abilities per fight: rows [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit ticks, hit
 // attempts] (worker.js), kept rounded (they're shared too)
 const rcAbRound = ab => (ab || []).map(([k, pet, d, ...v]) => [k, pet, Math.round(d), ...v.map((x, j) => j === 3 ? Math.round(x) : +x.toFixed(2))]);
