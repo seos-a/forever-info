@@ -90,14 +90,31 @@
 
   // ---- the worker pool: started once, each worker loading the engine once; jobs are chunks of iterations ----
   let pool = null;
+  // the engine, fetched and compiled once on the page and shared by every worker of every pool (a compiled Module is
+  // sent to workers as it is, not copied), so starting the workers, again after a Cancel or a failure too, only
+  // instantiates it. null where it can't be (an old browser without DecompressionStream): each worker loads its own
+  let engineP = null;
+  function engine(base, v) {
+    if (!engineP) engineP = (async () => {
+      if (typeof DecompressionStream === "undefined") return null;
+      const res = await fetch(base + "lib.wasm.gz?v=" + v);
+      if (!res.ok) throw new Error("couldn't load the sim engine");
+      return WebAssembly.compile(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+    })();
+    engineP.catch(() => { engineP = null; });   // a failed download is tried again by the next sim
+    return engineP;
+  }
   function getPool(base, onLoad, v = "") {
     if (pool) return pool;
     const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
     const me = pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), fails: new Map(), next: 1 };
     me.readyP = new Promise((ok, bad) => {
       me.failReady = bad;
+      const mod = engine(base, v);
+      mod.catch(err => bad(err));
       for (let w = 0; w < n; w++) {
         const wk = new Worker(base + "worker.js?v=" + v);
+        mod.then(module => { if (!me.dropped) wk.postMessage({ module }); }, () => {});
         // a worker that dies (an error the engine didn't catch, or the engine itself stopping: worker.js `dead`) takes the
         // pool with it, failing whatever was running, so a run never waits forever and the next sim starts fresh workers
         wk.onerror = e => { e.preventDefault && e.preventDefault(); drop(me, new Error(e.message || "the sim stopped")); };

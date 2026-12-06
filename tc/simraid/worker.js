@@ -1,5 +1,7 @@
 // Sim My Raid's worker: WoWSims Forever's raid sim (lib.wasm.gz next to this file, built by sync_raidsim.py) off the
-// page's thread. It posts {ready} once the engine is loaded. Each message {job, req (a RaidSimRequest as protojson
+// page's thread. Its first message is {module}: the engine, compiled once by the page (raidsim.js: engine) and shared by
+// every worker, or null to fetch and compile it here. It posts {ready} once the engine is running. Each message after
+// {job, req (a RaidSimRequest as protojson
 // text), w (the worker's number, echoed back), iters, seed} runs that many iterations, posting {job, w, prog: iterations
 // done} as it goes, and answers {job, w, raidDps, players: [{name, dps, ab}]} or {job, w, error}. ab is the player's
 // abilities (and its pets'), per fight: [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit
@@ -7,20 +9,25 @@
 // (sync_raidsim.py: GO_NAMES) keys them.
 const V = self.location.search;   // "?v=<the sim files' version>", passed on to the engine's files
 importScripts("wasm_exec.js" + V);
-const ready = (async () => {
+let ready = null;
+async function start(module) {
   const go = new Go();
-  const res = await fetch("lib.wasm.gz" + V);
-  if (!res.ok) throw new Error("couldn't load the sim engine");
-  const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
+  let instance;
+  if (module) instance = await WebAssembly.instantiate(module, go.importObject);   // a Module gives the Instance itself
+  else {
+    const res = await fetch("lib.wasm.gz" + V);
+    if (!res.ok) throw new Error("couldn't load the sim engine");
+    const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    ({ instance } = await WebAssembly.instantiate(bytes, go.importObject));
+  }
   const up = new Promise(ok => { self.wasmready = ok; });   // the engine's main() calls wasmready() once its functions are set
   // the engine's main() never returns: if it stops (a crash in the engine, out of memory) every call after would fail
   // or never answer, so the page is told and starts fresh workers (raidsim.js: drop)
   go.run(instance).then(() => postMessage({ dead: "the sim engine stopped" }));
   await up;
-})();
-ready.then(() => postMessage({ ready: true }), err => postMessage({ loadError: err.message }));
+}
 onmessage = async (e) => {
+  if (!ready) { ready = start(e.data.module); ready.then(() => postMessage({ ready: true }), err => postMessage({ loadError: err.message })); return; }
   const { job, w, iters, seed } = e.data;
   try { await ready; } catch (err) { postMessage({ job, w, error: err.message }); return; }
   const req = JSON.parse(e.data.req);
