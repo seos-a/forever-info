@@ -108,8 +108,9 @@ func init() {
 # Added to the engine for the build only (sim/core/buffs/, removed after): the raid's Judgements (a raid debuff: from a
 # Paladin the Raid page doesn't sim, a Holy one) sat on every target from the pull, so in a 5-target fight Judgement of
 # Wisdom gave mana from every target hit (Fire Mages +50% in AoE). One Paladin judges one target at a time: before the
-# pull the first target, then a new one each time Judgement is off cooldown (10 sec), round the targets, each landing
-# lasting the debuff's own duration (Wisdom 40 sec: up to 4 targets covered at once, 5 each 80% of the time). With one
+# pull the first target, then a new one each time Judgement is off cooldown (8 sec: 10 less Improved Judgement's 2, which a
+# Holy Paladin takes), round the targets, each landing lasting the debuff's own duration (Wisdom 40 sec: 5 targets
+# covered once all are judged, a 6th 83% of the time). With one
 # target nothing changes: it stays on for good. A Ret or Prot Paladin's own Judgement is its rotation's, untouched
 GO_JUDGE = '''package buffs
 
@@ -119,7 +120,7 @@ import (
 	"github.com/wowsims/forever/sim/core"
 )
 
-const raidJudgementCooldown = 10 * time.Second
+const raidJudgementCooldown = 8 * time.Second
 
 func rotateJudgement(aura *core.Aura) *core.Aura {
 	duration, target := aura.Duration, aura.Unit
