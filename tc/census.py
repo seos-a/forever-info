@@ -58,7 +58,7 @@ def build(head_extra=''):
 <title>Population Census – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/census">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-{experiment.HALLOW_JS}<style>{experiment.CSS}{bg}</style>
+{experiment.HALLOW_JS}<style>{experiment.CSS}{bg}{experiment.OLDFRAME_HEAD_CSS}</style>
 <script>window.__CENSUS = {blob};</script>
 {head_extra}</head>
 <body>

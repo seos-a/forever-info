@@ -100,7 +100,7 @@ def page(data, rcd, head_extra='', stamp=''):
 <title>Raid Composition – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/raid">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-{experiment.HALLOW_JS}<style>{experiment.CSS}{bg}</style>
+{experiment.HALLOW_JS}<style>{experiment.CSS}{bg}{experiment.OLDFRAME_HEAD_CSS}</style>
 <script>window.__RAID = {blob};</script>
 {head_extra}</head>
 <body>

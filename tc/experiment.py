@@ -411,7 +411,7 @@ def build(head_extra=''):
 <title>Simulations – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/sims">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-{HALLOW_JS}<style>{CSS}{bg}</style>
+{HALLOW_JS}<style>{CSS}{bg}{OLDFRAME_HEAD_CSS}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <!-- Wowhead's tooltips on the Character setup's item, enchant and buff links (left as the page draws them) -->
 <script>const whTooltips = {{colorLinks: false, iconizeLinks: false, renameLinks: false}};</script>
@@ -534,6 +534,11 @@ OLDFRAME_CSS = """
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
 @media (max-width:600px){#dash-root{padding-top:36px;padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 """
+
+
+# the frame's content width, in each page's head: the pages draw their charts while they load, before OLDFRAME_CSS (after
+# the content) applies, and Census fitted its bar labels to the old 1200px until this (they ran past the box's edge)
+OLDFRAME_HEAD_CSS = ':root{--of-w:1000px}#dash-root{max-width:var(--of-w)}'
 
 
 # the top search's page picker on pages with no search of their own (Sims, Census, the 404 and footer pages)

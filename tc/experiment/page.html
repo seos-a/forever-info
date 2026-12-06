@@ -604,6 +604,12 @@
   /* the race/spec tables: each race's portrait with a faction-coloured border in place of the dot (scales with the table) */
   .lx-matrix td.lx-raceface::before { display: none; }
   .lx-matrix td.lx-raceface img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; }
+  /* the race x spec grid: the races as portraits only (the name on hover), centred, so the numbers (no unit; it heads
+     this column) can be larger */
+  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 4px; padding-right: 4px; }
+  .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }
+  .lx-matrix td.lx-raceonly.picked::after { content: none; }
+  .rr table.lx-matrix td:not(:first-child) { font-size: 12px; }
   .rr-spec .s, .hr-spec .s { font-size: 12.5px; font-weight: 600; }
   .rr-spec .r, .hr-spec .r { font-size: 12px; }
   /* the filter rows: buttons only (no labels), and the Healing tab's TESTING note beside them so the page doesn't move */
@@ -1322,9 +1328,9 @@ const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
 const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
-  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s DPS for each spec, averaged over its builds.' },
-  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
-  gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
+  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', cell: (v) => fx(v, 2), unit: '%', high: true, note: 'Share of the best race’s DPS for each spec, averaged over its builds.' },
+  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', cell: (v) => sign(v, 2), unit: '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
+  gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), unit: 'DPS', high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
 };
 const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailRace: 'all', detailMark: 'all', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
@@ -1511,7 +1517,9 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric && atTargets(r)).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
+  // the races as their portraits only (the name on hover); the grid's numbers without their unit, which heads the Race column
+  const unit = m.unit || (typeof UNIT === 'function' ? UNIT(p) : '');
+  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
@@ -1525,9 +1533,10 @@ function drawMatrix(p, rows, specs, overall) {
     (c, r) => {
       if (c.field === 'race') {
         const td = raceCell(r), icon = raceIcon(r.race, r.faction);
+        td.textContent = ''; td.classList.add('lx-raceonly'); td.setAttribute('aria-label', r.race);   // the portrait alone, its name on hover
         if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } // the race's portrait, bordered in its faction's colour, for the dot
         td.classList.add('lx-pickrace'); td.classList.toggle('picked', r.race === colRace); td.dataset.race = r.race; td.tabIndex = 0; td.setAttribute('role', 'button');
-        td.title = r.race === colRace ? 'Put the specs back in class order' : `Order the specs by ${r.race}’s results, best first`;
+        td.title = r.race + ': ' + (r.race === colRace ? 'put the specs back in class order' : 'order the specs by its results, best first');
         return td;
       }
       const v = r[c.field];
@@ -2882,8 +2891,8 @@ const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
 const SHORT = { 'Protection Warrior': 'Prot Warrior', 'Protection Paladin': 'Prot Paladin', 'Feral Bear': 'Bear', 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
-  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Each race against the best race for each spec, averaged over its builds (for damage taken and spikes, the lowest value counts as 100%).' },
-  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'Improvement over the same builds with no race, as a percentage (for damage taken and spikes, a drop counts as a gain).' },
+  pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', cell: (v) => fx(v, 2), unit: '%', high: true, note: 'Each race against the best race for each spec, averaged over its builds (for damage taken and spikes, the lowest value counts as 100%).' },
+  gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', cell: (v) => sign(v, 2), unit: '%', high: true, note: 'Improvement over the same builds with no race, as a percentage (for damage taken and spikes, a drop counts as a gain).' },
   gapDps: { label: 'Behind best', fmt: (v) => fx(v, 2), high: false, note: 'How far each race is from the best race on each build, in the measure’s own units. 0 is the best race.' },
 };
 const P = () => {
@@ -3080,7 +3089,9 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  const cols = [{ field: 'race', label: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
+  // the races as their portraits only (the name on hover); the grid's numbers without their unit, which heads the Race column
+  const unit = m.unit || (typeof UNIT === 'function' ? UNIT(p) : '');
+  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
@@ -3094,9 +3105,10 @@ function drawMatrix(p, rows, specs, overall) {
     (c, r) => {
       if (c.field === 'race') {
         const td = raceCell(r), icon = raceIcon(r.race, r.faction);
+        td.textContent = ''; td.classList.add('lx-raceonly'); td.setAttribute('aria-label', r.race);   // the portrait alone, its name on hover
         if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } // the race's portrait, bordered in its faction's colour, for the dot
         td.classList.add('lx-pickrace'); td.classList.toggle('picked', r.race === colRace); td.dataset.race = r.race; td.tabIndex = 0; td.setAttribute('role', 'button');
-        td.title = r.race === colRace ? 'Put the specs back in class order' : `Order the specs by ${r.race}’s results, best first`;
+        td.title = r.race + ': ' + (r.race === colRace ? 'put the specs back in class order' : 'order the specs by its results, best first');
         return td;
       }
       const v = r[c.field];
