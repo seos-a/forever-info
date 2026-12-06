@@ -57,7 +57,6 @@ def build(data, sbk):
         spells.append(e)
         return index[name]
 
-    buffs = {n for k in R['categories'] if k['g'] == 'Buffs' for n in k['s']}
     cats = []
     for k in R['categories']:
         cats.append({'g': k['g'], 'n': k['n'], 's': [i for i in map(ref, k['s']) if i is not None],
@@ -66,10 +65,17 @@ def build(data, sbk):
     for p in R['party']:
         if p not in index:
             ref(p)
-    for name, i in index.items():   # group-only buffs from the Buffs categories: the icons under each group
-        if spells[i].get('g') and name in buffs:
+    for name, i in index.items():   # group-only buffs and effects (utility ones too): the icons under each group
+        if spells[i].get('g'):
             spells[i]['b'] = 1
-    return {'spells': spells, 'cats': cats, 'secs': secs}, problems
+    # party effects a caster runs one of at a time (a Paladin's aura, a Shaman's totem of each element): one set under a group
+    choose = []
+    for k, c in enumerate(R.get('choose', [])):
+        ids = [i for i in map(ref, c['s']) if i is not None]
+        for i in ids:
+            spells[i]['ch'] = k
+        choose.append({'n': c['n'], 's': ids, 'note': c.get('note', '')})
+    return {'spells': spells, 'cats': cats, 'secs': secs, 'choose': choose}, problems
 
 
 def page(data, rcd, head_extra='', stamp=''):

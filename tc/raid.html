@@ -232,6 +232,11 @@
   .rc-it.dim, .rc-spec.dim { opacity: .2; }
   .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }
   .rc-ic.may { opacity: .45; }
+  /* a set a caster runs one of (a Paladin's aura, a Shaman's totem of each element): its icons in one frame, the count of
+     casters (how many of them the group gets) after it */
+  .rc-chs { position: relative; display: inline-flex; gap: 2px; padding: 1px; border-radius: 3px; box-shadow: 0 0 0 1px var(--c, #8a6a2a); background: #0008; }
+  .rc-chs .rc-ic { box-shadow: none; }
+  .rc-chs > b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
   .rc-mk { display: inline-block; flex: none; width: 12px; height: 12px; vertical-align: -2px; color: #b8913f; }
   .rc-it.sp .rc-mk { color: var(--c); filter: drop-shadow(0 1px 1px #000); }
   .rc-mk .mk-o { display: none; }
@@ -300,7 +305,8 @@
     .rc-slots { grid-column: 1 / -1; grid-row: 2; gap: 1px; padding: 1px; }
     .rc-pb, .rc-pb:empty { grid-column: 3; grid-row: 1; justify-self: end; flex-wrap: nowrap; gap: 3px; margin: 0 1px 4px 4px; min-height: 0; }
     .rc-ic { width: 11px; height: 11px; }
-    .rc-ic b { font-size: 8.5px; right: -3px; bottom: -4px; }
+    .rc-ic b, .rc-chs > b { font-size: 8.5px; right: -3px; bottom: -4px; }
+    .rc-chs .rc-ic:not(:first-child) { display: none; }   /* a set as its first icon (its tooltip names the rest) */
     .rc-slot { height: 19px; gap: 4px; }
     .rc-slot.on { font-size: 10px; }
     .rc-si { width: 13px; height: 13px; }
@@ -448,11 +454,19 @@ function rcRender() {
       if (si < 0) { h += `<div class="rc-slot" data-i="${i}"></div>`; return; }
       const s = RC_SPECS[si];
       h += `<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)}"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn" title="${canHover ? "Click to rename" : ""}">${esc(rcName[i] || s.name)}</span>${rcSimFor(i)}<button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}">×</button></div>`; });
-    // the group's own buffs (party-only stat, armor and regen buffs; raid-wide ones aren't repeated per group), with how
-    // many members bring each; only what the members bring now, not what they could with a talent from another tree
-    const pb = new Map(); members.forEach(si => { if (si < 0) return;
-      RC_SP.forEach((e, i) => { if (e.b && rcHas(si, e)) pb.set(i, (pb.get(i) || 0) + 1); }); });
-    h += `</div><div class="rc-pb">${[...pb].map(([i, a]) => `<span class="rc-ic" data-sp="${i}" data-grp="${g}" style="--c:${rcCol(RC_SP[i].c)}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(RC_SP[i].n)}">${a > 1 ? `<b>${a}</b>` : ""}</span>`).join("")}</div></div>`;
+    // the group's own buffs and effects (party-only; raid-wide ones aren't repeated per group), with how many members
+    // bring each; only what the members bring now, not what they could with a talent from another tree. Those a caster runs
+    // one of at a time (a Paladin's aura, a Shaman's totem of each element) are one set, counted once per caster
+    const pb = new Map(), ch = new Map(); members.forEach(si => { if (si < 0) return;
+      const sets = new Set();
+      RC_SP.forEach((e, i) => { if (!e.b || !rcHas(si, e)) return;
+        if (e.ch != null) { sets.add(e.ch); const c = ch.get(e.ch) || { n: 0, s: new Set() }; c.s.add(i); ch.set(e.ch, c); }
+        else pb.set(i, (pb.get(i) || 0) + 1); });
+      sets.forEach(k => { ch.get(k).n++; }); });
+    const ic = (i, a) => `<span class="rc-ic" data-sp="${i}" data-grp="${g}" style="--c:${rcCol(RC_SP[i].c)}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(RC_SP[i].n)}">${a > 1 ? `<b>${a}</b>` : ""}</span>`;
+    h += `</div><div class="rc-pb">${[...pb].map(([i, a]) => ic(i, a)).join("")}`
+      + [...ch].sort((x, y) => x[0] - y[0]).map(([k, c]) => { const ids = RAIDCOMP.choose[k].s.filter(i => c.s.has(i));
+          return `<span class="rc-chs" style="--c:${rcCol(RC_SP[ids[0]].c)}">${ids.map(i => ic(i, 0)).join("")}${c.n > 1 ? `<b>${c.n}</b>` : ""}</span>`; }).join("") + `</div></div>`;
   }
   $("rcBoard").innerHTML = h;
   rcRenderSum(); rcRenderSecs(); setLink(); rcSearch(); rcShowRaidDps();
@@ -511,12 +525,18 @@ function rcCatTip(ci) {
     + (could.length ? `<div class="note">Could with a talent from another tree: ${could.map(si => { const s = RC_SPECS[si]; return `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`; }).join(", ")}</div>` : "")
     + (c.note ? `<div class="note">${esc(c.note)}</div>` : "");
 }
+// how many of a one-at-a-time set (Paladin Aura...) a group has: one per caster who has any of it
+function rcChooseIn(k, grp) {
+  const c = RAIDCOMP.choose[k], n = rcSlots.slice(grp * 5, grp * 5 + 5).filter(si => si >= 0 && c.s.some(i => rcHas(si, RC_SP[i]))).length;
+  return `${n} ${c.n}${n === 1 ? "" : "s"} in all`;
+}
 function rcSpellTip(i, grp) {
   const e = RC_SP[i], inG = j => grp == null || Math.floor(j / 5) === grp, sp = s => `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`;
   const who = rcSlots.map((si, j) => [si, j]).filter(([si, j]) => si >= 0 && inG(j) && rcHas(si, e)).map(([si]) => RC_SPECS[si]);
   const could = rcSlots.map((si, j) => [si, j]).filter(([si, j]) => si >= 0 && inG(j) && rcMay(si, e)).map(([si]) => RC_SPECS[si]);
   const why = rcWhy(e), cats = RAIDCOMP.cats.filter(c => c.s.includes(i)).map(c => c.n);
   return `<div class="h" style="color:${rcCol(e.c)}">${esc(e.n)}</div>` + (why ? `<div class="k">${rcMark(e)} ${esc(why)}</div>` : "") + (e.g ? `<div class="k">Reaches only the caster's group</div>` : "")
+    + (e.ch != null ? `<div class="k">${esc(RAIDCOMP.choose[e.ch].note)}${grp != null ? ` This group: ${rcChooseIn(e.ch, grp)}.` : ""}</div>` : "")
     + `<div class="d">${esc(e.d)}</div>` + (cats.length ? `<div class="l2">${esc(cats.join(" · "))}</div>` : "")
     + (who.length || could.length ? `<div class="note">${who.length ? `${grp != null ? "In this group" : "In this raid"}: ${who.map(sp).join(", ")}` : ""}${who.length && could.length ? "<br>" : ""}${could.length ? `Could talent into it: ${could.map(sp).join(", ")}` : ""}</div>` : "");
 }

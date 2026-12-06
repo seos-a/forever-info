@@ -5,7 +5,9 @@
     "text and which specs have it (a talent: its tree only; a trainer spell: all three). Write 'class:Name' when two classes",
     "share a name. 'extra' holds what neither file has (pet abilities, renamed spells) or text newer than the spellbook's.",
     "Priest racial spells are marked by build.py from racials.json.",
-    "'party' = buffs that reach only the caster's group (shown under each group); everything else reaches the raid or is a debuff."
+    "'party' = buffs and effects that reach only the caster's group (shown under each group); everything else reaches the raid or is a debuff.",
+    "'choose' = party effects a caster runs only one of at a time (a Paladin's aura, a Shaman's totem of each element): shown",
+    "under a group as one set, counted once per caster who has any of them."
   ],
   "extra": {
     "Battle Shout": {"d": "The warrior shouts, increasing the melee attack power of all party or raid members within 20 yards by 140. Lasts 3 min."},
@@ -31,6 +33,16 @@
   "party": ["Blood Pact", "Dark Inspiration", "Devotion Aura", "Retribution Aura", "Concentration Aura", "Mana Spring Totem", "Mana Tide Totem",
             "Healing Stream Totem", "Stoneskin Totem", "Windwall Totem", "Tremor Totem", "Grounding Totem", "Poison Cleansing Totem",
             "Disease Cleansing Totem", "Aspect of the Pack", "Vampiric Embrace", "Paranoia"],
+  "choose": [
+    {"n": "Paladin Aura", "s": ["Devotion Aura", "Retribution Aura", "Concentration Aura"],
+     "note": "Each Paladin runs one aura at a time: one of these or a resistance aura (which reaches the raid)."},
+    {"n": "Water Totem", "s": ["Mana Spring Totem", "Healing Stream Totem", "Poison Cleansing Totem", "Disease Cleansing Totem"],
+     "note": "Each Shaman keeps one Water totem down at a time (Mana Tide Totem takes its place while it lasts)."},
+    {"n": "Earth Totem", "s": ["Stoneskin Totem", "Tremor Totem"],
+     "note": "Each Shaman keeps one Earth totem down at a time: one of these or Strength of Earth Totem (which reaches the raid)."},
+    {"n": "Air Totem", "s": ["Windwall Totem", "Grounding Totem"],
+     "note": "Each Shaman keeps one Air totem down at a time: one of these or Windfury or Grace of Air Totem (which reach the raid)."}
+  ],
   "categories": [
     {"g": "Buffs", "n": "Stamina", "s": ["Prayer of Fortitude", "Blood Pact"],
      "note": "Blood Pact (Imp, caster's group only) stacks with Prayer of Fortitude in Classic."},
