@@ -2108,7 +2108,8 @@ function openMenu(btn, param, current, opts) {
   menu = { el: list, btn };
   (list.querySelector('[aria-checked="true"]') || list.firstChild).focus({ preventScroll: true });
 }
-const specName = (spec) => { const n = el('span', null, spec); n.style.color = specColor(spec); return n; };
+// short: the spec alone ("Survival"), for the Racial Bonus / Race Standings titles; the class colour still says which class
+const specName = (spec, short) => { const n = el('span', null, short ? spec.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '') : spec); n.style.color = specColor(spec); return n; };
 const specPicker = (spec, param) => {
   const b = el('button', 'rr-pick', spec);
   b.type = 'button'; b.style.color = specColor(spec);
@@ -3226,8 +3227,8 @@ function draw() {
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
-  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
-  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
+  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec, true));
+  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec, true));
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
@@ -3800,9 +3801,10 @@ function drawHealer(p, cells) {
   const enc = ENC.find((e) => e.id === f.enc);
   const encText = enc ? enc.label.toLowerCase() : 'every encounter';
   // the healer is picked in Best Race for Each Healer (owner, 2026-12-03: no menu here)
-  const who0 = el('span', null, name); who0.style.color = healerColor(name);
+  const short = name.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '');   // the spec alone in the titles ("Holy"); the colour says which class
+  const who0 = el('span', null, short); who0.style.color = healerColor(name);
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', who0);
-  const who = el('span', null, name); who.style.color = healerColor(name);
+  const who = el('span', null, short); who.style.color = healerColor(name);
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', who);
   const list = raceGains(cells, cls, f, p.faction);
   $('.lx-gainabout').textContent = 'Healing each race adds over the same spec with no racials (Human base stats), stat differences included.';
@@ -4916,7 +4918,8 @@ function openMenu(btn, param, current, opts) {
   menu = { el: list, btn };
   (list.querySelector('[aria-checked="true"]') || list.firstChild).focus({ preventScroll: true });
 }
-const specName = (spec) => { const n = el('span', null, spec); n.style.color = specColor(spec); return n; };
+// short: the spec alone ("Survival"), for the Racial Bonus / Race Standings titles; the class colour still says which class
+const specName = (spec, short) => { const n = el('span', null, short ? spec.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '') : spec); n.style.color = specColor(spec); return n; };
 const specPicker = (spec, param) => {
   const b = el('button', 'rr-pick', spec);
   b.type = 'button'; b.style.color = specColor(spec);
@@ -6013,8 +6016,8 @@ function draw() {
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
-  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec));
-  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec));
+  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec, true));
+  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec, true));
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);

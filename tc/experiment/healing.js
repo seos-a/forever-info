@@ -426,9 +426,10 @@ function drawHealer(p, cells) {
   const enc = ENC.find((e) => e.id === f.enc);
   const encText = enc ? enc.label.toLowerCase() : 'every encounter';
   // the healer is picked in Best Race for Each Healer (owner, 2026-12-03: no menu here)
-  const who0 = el('span', null, name); who0.style.color = healerColor(name);
+  const short = name.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '');   // the spec alone in the titles ("Holy"); the colour says which class
+  const who0 = el('span', null, short); who0.style.color = healerColor(name);
   $('.lx-gainhead').replaceChildren('Racial Bonus – ', who0);
-  const who = el('span', null, name); who.style.color = healerColor(name);
+  const who = el('span', null, short); who.style.color = healerColor(name);
   $('.lx-lenhead').replaceChildren('Race Standings over Time – ', who);
   const list = raceGains(cells, cls, f, p.faction);
   $('.lx-gainabout').textContent = 'Healing each race adds over the same spec with no racials (Human base stats), stat differences included.';
