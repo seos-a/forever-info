@@ -105,6 +105,58 @@ func init() {
 }
 '''
 
+# Added to the engine for the build only (sim/core/buffs/, removed after): the raid's Judgements (a raid debuff: from a
+# Paladin the Raid page doesn't sim, a Holy one) sat on every target from the pull, so in a 5-target fight Judgement of
+# Wisdom gave mana from every target hit (Fire Mages +50% in AoE). One Paladin judges one target at a time: before the
+# pull the first target, then a new one each time Judgement is off cooldown (10 sec), round the targets, each landing
+# lasting the debuff's own duration (Wisdom 40 sec: up to 4 targets covered at once, 5 each 80% of the time). With one
+# target nothing changes: it stays on for good. A Ret or Prot Paladin's own Judgement is its rotation's, untouched
+GO_JUDGE = '''package buffs
+
+import (
+	"time"
+
+	"github.com/wowsims/forever/sim/core"
+)
+
+const raidJudgementCooldown = 10 * time.Second
+
+func rotateJudgement(aura *core.Aura) *core.Aura {
+	duration, target := aura.Duration, aura.Unit
+	var schedule *core.PendingAction
+	prev := aura.OnReset
+	aura.OnReset = func(aura *core.Aura, sim *core.Simulation) {
+		if prev != nil {
+			prev(aura, sim)
+		}
+		if schedule != nil {
+			schedule.Cancel(sim)
+			schedule = nil
+		}
+		n := len(target.Env.Encounter.AllTargetUnits)
+		if n <= 1 {
+			aura.Duration = core.NeverExpires
+			aura.Activate(sim)
+			return
+		}
+		aura.Duration = duration
+		land := func(sim *core.Simulation) {
+			if !target.RaidDebuffsDisabled() {
+				aura.Activate(sim)
+			}
+		}
+		opts := core.PeriodicActionOptions{Period: time.Duration(n) * raidJudgementCooldown, OnAction: land}
+		if target.Index == 0 {
+			land(sim)
+		} else {
+			opts.FirstTickAfter = time.Duration(target.Index) * raidJudgementCooldown
+		}
+		schedule = core.StartPeriodicAction(sim, opts)
+	}
+	return aura
+}
+'''
+
 # Added to the checkout for one native run (sim/zzraidnames/, removed after): sims each build alone with its own buffs
 # at 1 and 5 targets and names every action it (or its pet) uses, keyed as the page's workers key them (raidsim.js:
 # actKey): s<spell>, i<item>, o<OtherAction name>:<tag>, with #<tag> on a tagged spell or item. Written to
@@ -420,25 +472,44 @@ def main():
 def build_wasm(sims_dir):
     env = dict(os.environ, GOOS='js', GOARCH='wasm')
     raw = os.path.abspath('simraid/lib.wasm')
-    extra = os.path.join(sims_dir, 'sim', 'wasm', 'zz_foreverinfo.go')
-    with open(extra, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(GO_PROGRESS)
-    # WoWSims panics once a unit has 200 auras (a guard against registering one every iteration). In a raid the boss
-    # holds every player's debuffs and DoTs, one aura per spell rank, so 20 players pass 200 while the sim is set up:
-    # raised for the build only, then restored
-    aura_go = os.path.join(sims_dir, 'sim', 'core', 'aura.go')
-    with open(aura_go, encoding='utf-8', newline='') as f:
-        aura_src = f.read()
-    if aura_src.count('len(at.auras) > 200') != 1:
-        sys.exit('sim/core/aura.go: the 200-aura check moved; update sync_raidsim.py')
-    with open(aura_go, 'w', encoding='utf-8', newline='') as f:
-        f.write(aura_src.replace('len(at.auras) > 200', 'len(at.auras) > 5000'))
+    extras = {os.path.join(sims_dir, 'sim', 'wasm', 'zz_foreverinfo.go'): GO_PROGRESS,
+              os.path.join(sims_dir, 'sim', 'core', 'buffs', 'zz_foreverinfo_judge.go'): GO_JUDGE}
+    # the engine's own files, changed for the build only, then restored: (file, text, replacement), each text found once
+    # - WoWSims panics once a unit has 200 auras (a guard against registering one every iteration). In a raid the boss
+    #   holds every player's debuffs and DoTs, one aura per spell rank, so 20 players pass 200 while the sim is set up
+    # - the raid's Judgements (Paladins not simmed) rotate over the targets instead of sitting on all of them (GO_JUDGE)
+    patches = [('sim/core/aura.go', 'len(at.auras) > 200', 'len(at.auras) > 5000')] + [
+        ('sim/core/buffs/drivers.go', f'core.MakePermanent(NewSpellDataJudgementOf{j}Aura(target, false, 0))',
+         f'rotateJudgement(NewSpellDataJudgementOf{j}Aura(target, false, 0))') for j in ('Light', 'Wisdom')] + [
+        ('sim/core/buffs/debuffs.go', 'core.MakePermanent(NewSpellDataJudgementOfTheCrusaderAuraRank(target, rank))',
+         'rotateJudgement(NewSpellDataJudgementOfTheCrusaderAuraRank(target, rank))')]
+    saved = {}
+    for rel, was, now in patches:
+        path = os.path.join(sims_dir, *rel.split('/'))
+        if path not in saved:
+            with open(path, encoding='utf-8', newline='') as f:
+                saved[path] = f.read()
+        with open(path, encoding='utf-8', newline='') as f:
+            text = f.read()
+        if text.count(was) != 1:
+            for q, t in saved.items():
+                with open(q, 'w', encoding='utf-8', newline='') as f:
+                    f.write(t)
+            sys.exit(f'{rel}: {was!r} not found once; update sync_raidsim.py')
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(text.replace(was, now))
     try:
+        for path, text in extras.items():
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text)
         subprocess.run(['go', 'build', '-trimpath', '-tags', 'with_db', '-ldflags', '-w -s', '-o', raw, './sim/wasm/'], cwd=sims_dir, env=env, check=True)
     finally:
-        os.remove(extra)
-        with open(aura_go, 'w', encoding='utf-8', newline='') as f:
-            f.write(aura_src)
+        for path in extras:
+            if os.path.exists(path):
+                os.remove(path)
+        for path, text in saved.items():
+            with open(path, 'w', encoding='utf-8', newline='') as f:
+                f.write(text)
     goroot = subprocess.run(['go', 'env', 'GOROOT'], cwd=sims_dir, capture_output=True, text=True, check=True).stdout.strip()
     src = next(p for p in (os.path.join(goroot, 'lib', 'wasm', 'wasm_exec.js'), os.path.join(goroot, 'misc', 'wasm', 'wasm_exec.js')) if os.path.exists(p))
     shutil.copyfile(src, 'simraid/wasm_exec.js')

@@ -91,7 +91,10 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `-trimpath`, and one Go file the script adds for the build only (`raidSimJsonProgress`: the raid sim with JSON in and
       out and a progress callback, returning a Promise; the result trimmed first to what the
       page reads: every ability rank kept a row against every unit in the raid, 34.5 MB of JSON for 20 players that took
-      about 4 s per call to write). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
+      about 4 s per call to write; and, since Dec 6, 2026, the raid's Judgements (`GO_JUDGE`: from a Paladin the page
+      doesn't sim) no longer on every target: one Paladin judges the first target before the pull and a new one each
+      10 sec cooldown, round the targets, each lasting the debuff's 40 sec, so 4 targets stay covered and a 5th 80% of the
+      time; one target unchanged, results identical). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
       build (the boss holds every player's debuffs and DoTs, one aura per rank, and 20 players passed 200: "Over 200
       registered auras when registering Fireball Rank 12-17!")
   - Beta sync scripts (run from `tc/`, need internet):
