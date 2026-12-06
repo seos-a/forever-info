@@ -116,12 +116,18 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-seg { display: inline-flex; overflow: hidden; }   /* the Census page's switch; experiment.SKIN (.rr-seg) colours it */
   .rc-seg button { border: 0; border-right: 1px solid #000; cursor: pointer; }
   .rc-seg button:last-child { border-right: 0; }
-  /* the search field as the 2008 WoW site's: a dark navy field, a thin pale-blue rim inside a black edge, rounded corners */
-  .rc input[type="search"] { -webkit-appearance: none; appearance: none; font: inherit; font-size: 11px; height: 20px; padding: 0 8px; width: 12rem; max-width: 100%; box-sizing: border-box;
-    color: #fff; background: #0b0b0b; border: 1px solid #000; border-radius: 4px; box-shadow: inset 0 0 0 1px #8a8e95, inset 0 2px 4px #000c, 0 1px 0 #ffffff14; }
-  .rc input[type="search"]::placeholder { color: #8a8a8a; }
-  .rc input[type="search"]:focus { outline: none; box-shadow: inset 0 0 0 1px #d0d0d0, inset 0 2px 4px #000c, 0 0 5px #ffffff33; }
-  .rc input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+  /* the search field as the main site's (template2.html: .srch-row, #searchClear): a cream field with dark bold text, a
+     brown edge and a faint gold rim, and inside it on the right a dark red clear button with a gold cross */
+  .rc-srch { position: relative; width: 13rem; max-width: 100%; }
+  .rc-srch input { -webkit-appearance: none; appearance: none; display: block; width: 100%; box-sizing: border-box; height: 24px; padding: 0 26px 0 7px;
+    font: inherit; font-size: 12px; font-weight: 700; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
+    box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #c9a24c99; }
+  .rc-srch input::placeholder { color: #7a6a55; font-weight: 700; }
+  .rc-srch input:focus { outline: none; box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #ffd100cc; }
+  .rc-srch input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .rc-srch button { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; padding: 0; margin: 0; cursor: pointer;
+    font-size: 0; color: transparent; border: 1px solid #000; border-radius: 3px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><g transform='translate(9 9.5) rotate(45) scale(1.05)'><path d='M-1.5 -5.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z' fill='%23000' opacity='.6'/></g><g transform='translate(9 9) rotate(45) scale(1.05)'><path d='M-1.5 -5.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z' fill='%23ffd100'/></g></svg>") center/100% 100% no-repeat, linear-gradient(180deg, #4a1410, #2a0806 60%, #170403); }
+  .rc-srch button:hover { filter: brightness(1.2); }
 
   /* the board: eight groups of five, two rows of four (four rows of two on phones) */
   .rc-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }   /* compact, so a 1080p screen shows the board, the picker and most of Raid Coverage */
@@ -378,7 +384,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 600px) {
     .rc-cardhead { row-gap: 6px; }
     .rc-tools { margin-left: 0; width: 100%; }
-    .rc input[type="search"] { flex: 1; width: auto; }
+    .rc-srch { flex: 1; width: auto; }
     /* phones: the whole raid and the spec picker in one screen. The Raid Groups title and its buttons on one line, a
        compact board (shorter slots, smaller icons) and each group's party buffs beside its name instead of under it */
     #rc > .rc-card:first-child { padding: 10px 10px 12px; }
@@ -426,7 +432,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <section class="rc-card" aria-label="What the raid brings">
       <div class="rc-cardhead"><h2>Raid Coverage</h2>
         <div class="rc-tools"><div class="rr-seg rc-seg" id="rcTabs" role="group" aria-label="Show"><button type="button" data-t="cats" aria-pressed="true">Categories</button><button type="button" data-t="spells" aria-pressed="false">Spells</button></div>
-          <input id="rcQ" type="search" placeholder="Search spells" aria-label="Search spells"></div></div>
+          <div class="rc-srch"><input id="rcQ" type="search" placeholder="Search spells" aria-label="Search spells" spellcheck="false"><button type="button" id="rcQx" aria-label="Clear search">×</button></div></div></div>
       <div id="rcSum"></div>
     </section>
   <div class="rc-secs" id="rcSecs"></div>
@@ -1112,6 +1118,7 @@ function rcSearch() {
   document.querySelectorAll("#rcBar .rc-spec").forEach(b => b.classList.toggle("dim", !!q && !hits.some(i => rcHas(+b.dataset.si, RC_SP[i]) || rcMay(+b.dataset.si, RC_SP[i]))));
 }
 $("rcQ").addEventListener("input", rcSearch);
+$("rcQx").onclick = () => { $("rcQ").value = ""; rcSearch(); $("rcQ").focus(); };
 
 rcDecode(linkCode());
 // a shared sim result (Copy Link in the sim box): the Worker puts it in the page, for the raid in the link
