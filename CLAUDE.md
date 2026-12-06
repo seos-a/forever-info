@@ -49,7 +49,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       only. Scenarios: Patchwerk (1 target), Cleave (2), Council (3), AoE (5), copies of the Sims page's level 63 boss, tank n
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
       workers, one engine call each, with live progress. Every sim first finds the best buffs when the Paladins (1 or 2) or Warlock (one) have a choice (an "Optimize Buffs" switch until Dec 5, 2026): every Curse x Judgement pick at 100 fights, then each Blessing pick (each class
-      keeps its own best), then the winner at 200. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
+      keeps its own best, never one with a Blessing that can't add to its damage: Might for casters, Wisdom for Warriors and Rogues), then the winner at 200. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
       black box with a gold double rule and Cancel, no backdrop: Connecting, Retrieving raid information, Logging in to the
       raid, then the fights with a segmented gold progress bar, its % to the right; each early stage stays 1.5 s so it can be read; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
       row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in; rows grow to the box's height; hover a row for its share of

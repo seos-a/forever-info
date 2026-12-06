@@ -61,7 +61,7 @@ window.xZoomClip = (svg, left, right, height) => {
 };
 // On a narrow screen (a phone), charts shorten spec names so their bars keep room: "Prot Warrior", "Resto Druid".
 window.shortSpec = (n) => n.replace(/^Protection /, 'Prot ').replace(/^Restoration /, 'Resto ').replace(/^Beast Mastery /, 'BM ')
-  .replace(/^Marksmanship /, 'MM ').replace(/^Enhancement /, 'Enh ').replace(/^Assassination /, 'Assassin ').replace(/^Demonology /, 'Demo ')
+  .replace(/^Marksmanship /, 'MM ').replace(/^Enhancement /, 'Enh ').replace(/^Assassination /, 'Assa ').replace(/^Survival /, 'Surv ').replace(/^Demonology /, 'Demo ')
   .replace(/^Destruction /, 'Destro ').replace(/^Affliction /, 'Affli ').replace(/^Elemental /, 'Ele ').replace(/^Retribution /, 'Ret ').replace(/^Subtlety /, 'Sub ');
 window.narrowChart = (W) => W < 560;
 // A touch screen has no hover, so the charts' notes say "tap" and leave out what hovering shows.

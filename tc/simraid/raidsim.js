@@ -190,14 +190,22 @@
       const what = [ch.curses.length > 1 ? "Curses" : "", ch.judges.length > 1 ? "Judgements" : ""].filter(Boolean).join(" and ");
       for (let i = 0; i < wide.length; i++) { const r = await run(wide[i], scout, `Trying ${what} (${i + 1} of ${wide.length})`); if (r.raidDps > top) { top = r.raidDps; best = wide[i]; } } }
     if (blessRuns) {
-      const ks = Object.keys(base.bless), score = {};   // per class: its players' DPS under each Blessing pick
+      const ks = Object.keys(base.bless), score = {}, simmed = new Set(buildRequest(members, B, { ...opts, assign: best }).simmed.map(m => m.name));   // per class: its players' DPS under each Blessing pick
       for (let i = 0; i < ch.bless.length; i++) {
         const a = { ...best, bless: Object.fromEntries(ks.map(k => [k, ch.bless[i]])) };
         const req = buildRequest(members, B, { ...opts, assign: a }), r = await run(a, scout, `Trying Blessings (${i + 1} of ${ch.bless.length})`);
         const dps = new Map(r.players.map(p => [p.name, p.dps]));
         req.simmed.forEach(m => { (score[m.k] = score[m.k] || Array(ch.bless.length).fill(0))[i] += dps.get(m.name) || 0; });
       }
-      best = { ...best, bless: Object.fromEntries(ks.map(k => [k, score[k] ? ch.bless[score[k].indexOf(Math.max(...score[k]))] : best.bless[k]])) };
+      // a pick with a Blessing that can't add to the class's damage never wins, even by a lucky 100 fights: Might for
+      // casters (a Shadow Priest, a Mage), Wisdom for Warriors and Rogues (no mana)
+      const useless = k => { const sp = members.filter(m => m.k === k && simmed.has(m.name)).map(m => m.spec), u = new Set();
+        if (sp.length && sp.every(x => !PHYS.test(x))) u.add("greaterBlessingOfMight");
+        if (sp.length && sp.every(x => /Warrior|Rogue/.test(x))) u.add("greaterBlessingOfWisdom");
+        return u; };
+      const pick = k => { const u = useless(k), ok = ch.bless.map(fs => !fs.some(f => u.has(f))), any = ok.some(Boolean);
+        let at = -1; score[k].forEach((v, i) => { if ((ok[i] || !any) && (at < 0 || v > score[k][at])) at = i; }); return ch.bless[at]; };
+      best = { ...best, bless: Object.fromEntries(ks.map(k => [k, score[k] ? pick(k) : best.bless[k]])) };
     }
     const r = await run(best, iters, "Simming the best pick");
     return { ...r, assign: best };

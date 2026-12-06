@@ -187,12 +187,12 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
   .rc-bgrid { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 16px; }   /* each column as wide as its longest class name: Shaman and Warlock in full */
   .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
-  .rc-brow .ci { width: 20px; height: 20px; flex: none; border: 1px solid #000; border-radius: 2px; box-sizing: border-box; }
-  .rc-brow .cn { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-brow .ci { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; box-sizing: border-box; }
+  .rc-brow .cn { flex: 1; min-width: 0; font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rc-brow .bi { display: flex; gap: 6px; flex: none; padding: 0 2px; }
   /* the Blessing icons as large as the class icon (their 2px ring outside it), easy to tell apart; a row each class when
      3 Paladins give every class three, which two columns can't fit beside the chart */
-  .rc-brow .bi .rc-ab.sm { width: 20px; height: 20px; }
+  .rc-brow .bi .rc-ab.sm { width: 16px; height: 16px; }
   .rc-bgrid { gap: 6px 16px; }
   .rc-bgrid.one { grid-template-columns: max-content; }
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
@@ -223,7 +223,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .lb span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: color-mix(in srgb, var(--c) 85%, var(--color-fg)); }
   .rc-row .lb small { font-size: 9.5px; color: var(--color-fg-muted); }
   .rc-row .lb em { font-style: normal; }
-  @media (max-width: 600px) { .rc-row .lb em { display: none; } }   /* phones: the spec alone */
+  .rc-row .lb i { font-style: normal; } .rc-row .lb .ss { display: none; }
+  @media (max-width: 600px) { .rc-row .lb em, .rc-row .lb .sf { display: none; } .rc-row .lb .ss { display: inline; } }   /* phones: the spec alone, shortened as on the Sims page ("BM", "Surv") */
   .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); }
   .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
@@ -896,7 +897,7 @@ function rcPicksSecs(a, ks, best) {
   // Wisdom (Light never adds damage) and 3 Paladins every Judgement and Blessing
   const head = (name, many, chose = true) => `<div class="rc-rh">${best && chose ? "Best " : ""}${name}${many ? "s" : ""}</div>`;
   const nb = Math.max(0, ...Object.values(a.bless).map(fs => fs.length));
-  const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div><div class="rc-abn">${fs.map(f => esc(rcAbName(f))).join(" · ")}</div>`;
+  const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div>`;   // icons only: hover one for its name and tooltip
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
   return (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2) + row(a.curses) : "")
     + (a.judges.length ? head("Judgement", a.judges.length > 1, a.judges.length < 2) + row(a.judges) : "")
@@ -945,7 +946,7 @@ function rcRenderRes(status, p) {
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
-        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
+        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i><em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
@@ -969,7 +970,10 @@ $("rcFight").addEventListener("click", e => { const b = e.target.closest("button
 $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rcScen = b.dataset.v; rcSegs(); try { localStorage.setItem("rcScen", rcScen); } catch (err) {} });
 rcSegs();
 // the sim files' version (build.py: a hash of them), in their addresses
-const RC_SIMV = "dd41496b67";
+// the Sims page's phone names for specs (experiment/xzoom.js shortSpec), for the sim's rows on a phone
+const RC_SHORT = { "Beast Mastery": "BM", Marksmanship: "MM", Survival: "Surv", Assassination: "Assa", Subtlety: "Sub", Enhancement: "Enh", Elemental: "Ele",
+  Retribution: "Ret", Demonology: "Demo", Destruction: "Destro", Affliction: "Affli", Protection: "Prot", Restoration: "Resto" };
+const RC_SIMV = "fdd8126b91";
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcRes").classList.remove("stale");
@@ -1240,7 +1244,8 @@ rcRender();
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
-.rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rr-notes,.hr-notes,.cz-notes,.rc-notes,.rc-foot,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them, not the dashboard's muted grey */
+.rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
+.rr-note.lx-gainnote,.hr-note.lx-gainnote{color:var(--color-fg-muted)}
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 /* breadcrumb titles, alike on both pages: every part in the title's bold, the way back in the title's gold, a bronze
    chevron, and each part that opens a menu (a spec, build, race, healer, class) followed by a small gold arrow */

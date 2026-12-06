@@ -1273,7 +1273,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
-.rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rr-notes,.hr-notes,.cz-notes,.rc-notes,.rc-foot,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them, not the dashboard's muted grey */
+.rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
+.rr-note.lx-gainnote,.hr-note.lx-gainnote{color:var(--color-fg-muted)}
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 /* breadcrumb titles, alike on both pages: every part in the title's bold, the way back in the title's gold, a bronze
    chevron, and each part that opens a menu (a spec, build, race, healer, class) followed by a small gold arrow */
@@ -1512,7 +1513,7 @@ window.xZoomClip = (svg, left, right, height) => {
 };
 // On a narrow screen (a phone), charts shorten spec names so their bars keep room: "Prot Warrior", "Resto Druid".
 window.shortSpec = (n) => n.replace(/^Protection /, 'Prot ').replace(/^Restoration /, 'Resto ').replace(/^Beast Mastery /, 'BM ')
-  .replace(/^Marksmanship /, 'MM ').replace(/^Enhancement /, 'Enh ').replace(/^Assassination /, 'Assassin ').replace(/^Demonology /, 'Demo ')
+  .replace(/^Marksmanship /, 'MM ').replace(/^Enhancement /, 'Enh ').replace(/^Assassination /, 'Assa ').replace(/^Survival /, 'Surv ').replace(/^Demonology /, 'Demo ')
   .replace(/^Destruction /, 'Destro ').replace(/^Affliction /, 'Affli ').replace(/^Elemental /, 'Ele ').replace(/^Retribution /, 'Ret ').replace(/^Subtlety /, 'Sub ');
 window.narrowChart = (W) => W < 560;
 // A touch screen has no hover, so the charts' notes say "tap" and leave out what hovering shows.
@@ -1860,7 +1861,7 @@ const CLASS_OF = { 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warri
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
 const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
-const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assassin', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
+const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
   pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Share of the best race’s DPS for each spec, averaged over its builds.' },
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
@@ -4655,7 +4656,7 @@ const CLASS_OF = { 'Protection Warrior': 'warrior', 'Protection Paladin': 'palad
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
 const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
 const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
-const SHORT = { 'Protection Warrior': 'Prot Warrior', 'Protection Paladin': 'Prot Paladin', 'Feral Bear': 'Bear', 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assassin', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
+const SHORT = { 'Protection Warrior': 'Prot Warrior', 'Protection Paladin': 'Prot Paladin', 'Feral Bear': 'Bear', 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
   pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', high: true, note: 'Each race against the best race for each spec, averaged over its builds (for damage taken and spikes, the lowest value counts as 100%).' },
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', high: true, note: 'Improvement over the same builds with no race, as a percentage (for damage taken and spikes, a drop counts as a gain).' },
