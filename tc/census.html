@@ -209,7 +209,8 @@
   .cz td { text-align: center; padding: 2px calc(var(--ui-pad-sm) * var(--mz, 1)); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .cz td.top { font-weight: 600; }
   .cz td.best { box-shadow: inset 3px 0 0 var(--gold); }
-  .cz td.tot { color: var(--color-fg-muted); }
+  .cz td.tot { color: var(--color-fg); }
+  .cz #czTable th:last-child button { color: var(--gold-text); }   /* All, like Race, in gold: not a class */
   .cz td.r { color: #fff; text-align: left; position: sticky; left: 0; z-index: 2; background: var(--color-panel); cursor: pointer; width: 1%; font-size: .92em; padding-right: calc(var(--ui-pad-sm) * var(--mz, 1) + 1.2em); }   /* the race names a size under the numbers, with room after the longest, as on the Sims page */
   .cz td.r:hover { text-decoration: underline; }
   .cz td.r.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
