@@ -494,23 +494,89 @@ OLDFRAME_CSS = """
 .of-foot{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;text-align:center;white-space:nowrap;font:11px/1.45 Arial,Helvetica,sans-serif;color:#8f8f8f}
 .of-foot a{color:#ffb100;font-weight:bold;text-decoration:underline}
 .of-foot a:hover{color:#fff}
+/* the results dropdown under the search box (Talents / Spellbook picked): the old site's dark blue field and grey edge */
+.of-res{position:absolute;left:18px;top:31px;width:300px;max-height:330px;overflow-y:auto;padding:2px;background:#040d1a;border:1px solid #7f7f7f;box-shadow:0 6px 16px #000c;z-index:42}
+.of-res[hidden]{display:none}
+.of-res button{display:flex;align-items:center;gap:7px;width:100%;padding:3px 5px;background:none;border:0;border-radius:2px;text-align:left;cursor:pointer;font:11px/1.25 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#fff}
+.of-res button:hover,.of-res button.on{background:#ffac0426}
+.of-res img{width:18px;height:18px;flex:none;border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #b8bcc4}
+.of-res .n{font-weight:700;color:#ffac04}
+.of-res .s{display:block;font-size:10px;color:var(--c,#8f8f8f)}
+.of-res .none{padding:6px;font:11px Verdana,Tahoma,sans-serif;color:#8f8f8f}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
 @media (max-width:600px){#dash-root{padding-top:36px}.of-in{justify-content:center}.of-links a{margin:0 9px}}
 """
 
 
-def oldframe(here, pages):
+def oldframe(here, pages, own=''):
     """The 2008 frame's markup: the top bar (gold links, the search box with its page picker: `pages` is a list of
-    (value, label, address), `here` the value of this page), the iron strips and the statue. The page wires the search
-    itself (form#ofSearch: its own search for `here`, another page in a new tab)."""
+    (value, label, address), `here` the value of this page; `own`: the id of the page's own search box, which the top
+    one drives while `here` is picked), the iron strips, the statue and the footer. OLDFRAME_JS runs the search."""
     opts = ''.join(f'<option value="{v}" data-href="{h}"{" selected" if v == here else ""}>{l}</option>' for v, l, h in pages)
     div = '<img src="images/oldsite/topnav-div.gif" alt="">'
     return ('<div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site">'
             f'<a href="/">ForeverInfo.io</a>{div}<a href="sims">Sims</a>{div}<a href="census">Census</a></nav></div></div>'
             '<div class="of-iron t"></div>'
-            '<div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search"><span class="l"></span><span class="m">'
+            f'<div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search" data-here="{here}" data-own="{own}"><span class="l"></span><span class="m">'
             '<input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off">'
-            f'<select id="ofWhere" aria-label="Where to search">{opts}</select><button type="submit">Search</button></span><span class="r"></span></form></div></div>'
+            f'<select id="ofWhere" aria-label="Where to search">{opts}</select><button type="submit">Search</button></span><span class="r"></span>'
+            '<div class="of-res" id="ofRes" role="listbox" hidden></div></form></div></div>'
             '<div class="of-iron b"></div><div class="of-statue"></div>'
             '<div class="of-foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a>'
             '<br>&copy;2026 Forever Info Entertainment. All rights reserved.</div>')
+
+
+# The top search's behaviour (oldframe's form#ofSearch). The page's own value (data-here): typing drives the page's own
+# search box (data-own), whose highlights clear when another page is picked. Talents / Spellbook: a dropdown of matching
+# names from search-index.json (build.py: every talent and spellbook spell, loaded once); a pick (click, arrows + Enter,
+# or Search for the first) opens the class page or its spellbook in a new tab and leaves the name in localStorage
+# ("ofSearch": {page, q, pick, t}), which template2.html reads to open that talent or spell. Nothing goes in the address:
+# the main site reads a #hash as an old link.
+OLDFRAME_JS = """<script>(() => {
+  const f = document.getElementById("ofSearch"); if (!f) return;
+  const q = document.getElementById("ofQ"), w = document.getElementById("ofWhere"), res = document.getElementById("ofRes");
+  const own = f.dataset.own && document.getElementById(f.dataset.own), HERE = f.dataset.here;
+  const COL = { druid: "#FF7C0A", hunter: "#AAD372", mage: "#3FC7EB", paladin: "#F48CBA", priest: "#FFFFFF", rogue: "#FFF468", shaman: "#3190ee", warlock: "#a1a2ff", warrior: "#d7b285" };
+  const CLS = k => k[0].toUpperCase() + k.slice(1);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let idx = null, hits = [], on = -1;
+  const here = () => w.value === HERE;
+  const ph = () => { q.placeholder = here() ? "Search spells" : "Search " + w.selectedOptions[0].textContent.toLowerCase(); };
+  const toOwn = v => { if (own && own.value !== v) { own.value = v; own.dispatchEvent(new Event("input")); } };
+  const close = () => { res.hidden = true; on = -1; };
+  async function load() { if (!idx) { try { const r = await fetch("search-index.json"); idx = r.ok ? await r.json() : { talents: [], spells: [] }; } catch (e) { idx = { talents: [], spells: [] }; } } return idx; }
+  async function show() {
+    const v = q.value.trim().toLowerCase();
+    if (here() || !v) { hits = []; close(); return; }
+    const list = (await load())[w.value === "talents" ? "talents" : "spells"] || [];
+    if (q.value.trim().toLowerCase() !== v) return;   // typed on while it loaded
+    hits = list.filter(x => x[0].toLowerCase().includes(v))
+      .sort((a, b) => (b[0].toLowerCase() === v) - (a[0].toLowerCase() === v) || (b[0].toLowerCase().startsWith(v)) - (a[0].toLowerCase().startsWith(v)) || a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])).slice(0, 12);
+    on = -1;
+    res.innerHTML = hits.length ? hits.map((x, i) => `<button type="button" role="option" data-i="${i}" style="--c:${COL[x[1]]}"><img src="images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${CLS(x[1])}${x[3] ? " · " + esc(x[3]) : ""}</span></span></button>`).join("")
+      : `<div class="none">No ${w.value === "talents" ? "talents" : "spells"} named like that</div>`;
+    res.hidden = false;
+  }
+  function go(x) {
+    const page = w.value, v = x ? x[0] : q.value.trim();
+    try { localStorage.setItem("ofSearch", JSON.stringify({ page, q: v, pick: !!x, t: Date.now() })); } catch (e) {}
+    const href = !x ? w.selectedOptions[0].dataset.href : page === "talents" ? "/" + x[1] : "spellbook?" + x[1];
+    window.open(href, "_blank", "noopener"); close();
+  }
+  const mark = () => res.querySelectorAll("button").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
+  ph();
+  w.addEventListener("change", () => { ph(); toOwn(here() ? q.value : ""); show(); });
+  q.addEventListener("input", () => { if (here()) toOwn(q.value); show(); });
+  q.addEventListener("focus", show);
+  if (own) own.addEventListener("input", () => { if (here()) q.value = own.value; });
+  q.addEventListener("keydown", e => {
+    if (res.hidden || !hits.length) { if (e.key === "Escape") close(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); on = e.key === "ArrowDown" ? (on + 1) % hits.length : on <= 0 ? hits.length - 1 : on - 1; mark(); }
+    else if (e.key === "Escape") close(); });
+  res.addEventListener("mousedown", e => e.preventDefault());   // keep the box focused
+  res.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) go(hits[+b.dataset.i]); });
+  document.addEventListener("click", e => { if (!f.contains(e.target)) close(); });
+  f.addEventListener("submit", e => { e.preventDefault(); const v = q.value.trim();
+    if (here()) { toOwn(v); if (own) own.closest("section").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (on >= 0 && hits[on]) go(hits[on]); else if (hits.length) go(hits[0]); else if (v) go(null); });
+})();</script>"""

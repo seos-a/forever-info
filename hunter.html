@@ -2103,6 +2103,14 @@ function route(){
 }
 route();
 window.addEventListener("popstate",route);
+// a talent or spell picked in the Raid page's top search (experiment.oldframe): it opens this page in a new tab with the
+// address of the class or spellbook and leaves its name in localStorage ("ofSearch": {page, q, pick, t}); here it goes
+// into the search box, and the result of that exact name is opened (its tree scrolled to, or its spellbook tab and page)
+try{ const o=JSON.parse(localStorage.getItem("ofSearch")||"null"); localStorage.removeItem("ofSearch");
+  if(o&&o.q&&Date.now()-o.t<120000&&!$("app").hidden) setTimeout(()=>{ $("search").value=o.q; $("search").dispatchEvent(new Event("input"));
+    if(!o.pick) return; srAll=true; runSearch();
+    const b=[...$("searchInfo").querySelectorAll(".sr-hit")].find(x=>{ const n=x.querySelector(".sh-n"); return n&&n.textContent.toLowerCase()===o.q.toLowerCase(); });
+    if(b) b.click(); },60); }catch(e){}
 matchMedia("(max-width:820px)").addEventListener("change",()=>{ if(!$("app").hidden && cur) selectClass(cur.legacy?(lastClass||"warrior"):cur.key); });
 
 try{ const ob=$("orderHead").closest(".orderbox");

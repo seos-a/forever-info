@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal Documents – Forever Info</title>
+<meta name="description" content="Forever Info is an unofficial fan site: who owns what, and where the site's data comes from.">
+<link rel="canonical" href="https://foreverinfo.io/legal">
+<meta name="theme-color" content="#1a0d04">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<style>
+/* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
+@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* The footer's Online Privacy Policy, Legal Documents and Policies pages (tc/pages/*.html, the text), in the 404 page's
+   frame (page404.html: a parchment panel with a red title bar). build.py writes ../privacy.html, ../legal.html and
+   ../policies.html with the main page's textures filled in. */
+:root{
+  --tex-weather:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='60'><filter id='b' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .08 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.72'/></filter><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .6 0 0 0 1.4 -.95'/></filter><filter id='s' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.004 .9' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .7 0 0 0 3 -2.55'/></filter><rect width='100%' height='100%' filter='url(%23b)'/><rect width='100%' height='100%' filter='url(%23g)' opacity='.35'/><rect width='100%' height='100%' filter='url(%23s)' opacity='.4'/></svg>");
+  --tex-paper:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='5' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .16 0 0 0 .9 -.2'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  --tex-fibre:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .3 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  --tex-speck:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='s' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='1' seed='12' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .25 0 0 0 0 .14 0 0 0 0 .05 0 0 0 9 -6.1'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
+  --tex-stain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='420'><filter id='w' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='21' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .27 0 0 0 0 .08 0 0 0 2.2 -1.15'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>");
+  --parch-bg:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(118deg,transparent 47%,#fff0c01c 49.5%,#6b3e1222 50.5%,transparent 53%),linear-gradient(180deg,#ebd294,#d8b26c);
+  --bar-c:#841e18 0%,#60140f 40%,#380a08 80%,#230605 100%;
+  color-scheme:dark}
+html,body{margin:0;min-height:100%;background:#000;font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif}
+main{min-height:100vh;box-sizing:border-box;display:grid;align-content:start;justify-items:center;gap:26px;padding:40px 16px}
+.logo{width:min(520px,90vw);height:auto;image-rendering:pixelated}
+.panel{width:min(760px,100%);padding:3px;background:#0d0d0f;border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 8px 22px #000d,0 0 0 1px #3a2a10}
+.bar{display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 14px;color:#ffd100;
+  font-family:"Courier New",sans-serif,verdana,arial;font-size:12pt;font-weight:bold;font-variant:small-caps;letter-spacing:2px;   /* the old page's title bar text (span.date) */
+  text-shadow:0 1px 0 #000,0 -1px 0 #2a0200,0 0 6px #000;
+  background:var(--tex-weather) 0 0/300px 60px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-c));
+  border:1px solid #000;border-radius:2px;box-shadow:inset 0 0 0 1px #000,inset 0 0 12px #000d,inset 0 1px 0 #ff7a5a22,0 0 0 1px #c9a24c,0 0 0 2px #7a5618,0 0 0 3px #000,0 2px 5px #000}
+.parch{margin-top:7px;color:#2b1a0a;padding:20px 24px 24px;border-radius:2px;border:1px solid #5c3d16;background:var(--parch-bg);
+  box-shadow:inset 0 0 0 1px #f9eccb66,inset 0 0 28px #6b3e12aa,inset 0 0 70px #7a461477,inset 0 0 3px #5c3d16,0 0 0 1px #000}
+h1{margin:0 0 8px;font-family:palatino,georgia,"times new roman",serif;font-size:13pt;font-weight:bold;color:#640909}   /* the old page's .title heading */
+.row{display:flex;align-items:center;gap:22px}
+.oops{flex:none;display:grid;justify-items:center;padding:0 8px}   /* "Oops!" centred above the peon */
+.oops img{width:42px;height:60px}   /* the old site's peon, at its own 42x60 */
+/* the message and links exactly as on the old site's page: 12px Arial, 140% line height, black text; links bold,
+   underlined, #1E4378, red #C60000 on hover */
+p,ul{font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:140%;color:#000}
+p{margin:0 0 10px}
+ul{margin:0;padding-left:20px;list-style-type:disc}
+a{color:#1E4378;font-weight:bold;text-decoration:underline;background-color:transparent}
+a:hover,a:focus-visible{color:#C60000}
+h2{margin:18px 0 6px;font-family:palatino,georgia,"times new roman",serif;font-size:11.5pt;font-weight:bold;color:#640909}
+h2:first-of-type{margin-top:4px}
+li{margin:0 0 5px}
+.upd{font-size:11px;color:#5a4528;font-style:italic}
+.home{margin-top:16px}
+.foot{font:11px/1.45 Arial,Helvetica,sans-serif;color:#8f8f8f;text-align:center}
+.foot a{color:#ffb100}
+.foot a:hover{color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <a href="/" aria-label="Forever Info home"><img class="logo" src="/images/logo-nobeta.png" alt="Forever Info" width="980" height="215"></a>
+  <section class="panel">
+    <h1 class="bar" style="margin:0">Legal Documents</h1>
+    <div class="parch">
+      <p class="upd">Last updated December 6, 2026</p>
+      <h2>An unofficial fan site</h2>
+      <p>Forever Info is a free, unofficial fan site for World of Warcraft: Forever. It is not affiliated with, endorsed,
+        sponsored or approved by Blizzard Entertainment, Inc., or by any of the sites and projects named below.
+        "Forever Info Entertainment" is a joke at the old World of Warcraft website's expense, not a company.</p>
+      <h2>Blizzard Entertainment</h2>
+      <p>World of Warcraft, WoW Forever, Warcraft and Blizzard Entertainment are trademarks or registered trademarks of
+        Blizzard Entertainment, Inc. in the U.S. and/or other countries. The game's text, spell and talent data, icons,
+        portraits and other artwork shown here belong to Blizzard Entertainment and are used for fan, informational and
+        non-commercial purposes only.</p>
+      <p>The page frame on the Raid page (the blue bar, the iron and spike borders, the search box and the statue) and the
+        peon on the 404 page are images from the 2008 worldofwarcraft.com website, saved by the Internet Archive's Wayback
+        Machine. They belong to Blizzard Entertainment.</p>
+      <h2>Where the data comes from</h2>
+      <ul>
+        <li><a href="https://www.wowhead.com/forever" target="_blank" rel="noopener">Wowhead</a>: talent trees, spell and rank
+          tooltips, the Legacy tree, racial traits, and the build-to-build change pages behind Class Changes. Item and spell
+          tooltips on the Sims page are Wowhead's own. Spell icons are served from Wowhead's image servers and saved here.</li>
+        <li><a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims Forever</a>: the simulator
+          behind the Sims page and the Raid DPS Sim, and the builds, gear and rotations they use. WoWSims is open source under
+          the MIT License; the Raid DPS Sim runs a build of it in your browser.</li>
+        <li><a href="https://forever.raiderio.com/population" target="_blank" rel="noopener">Raider.IO</a>: the Population
+          Census (the characters Raider.IO tracks, by race, class, region and ruleset).</li>
+        <li><a href="https://wago.tools" target="_blank" rel="noopener">wago.tools</a>: the game client's data tables, for the
+          changes on Class Changes marked as found in the game's client files.</li>
+        <li>Blizzard's patch servers: the beta version and build number shown in the corner of each page.</li>
+      </ul>
+      <p>Forever Info uses this information as a fan resource. Corrections, credits or removal requests from any of the
+        owners above are welcome and will be acted on.</p>
+      <h2>Fonts</h2>
+      <p>Marcellus (the combat-text digits) is copyright 2012 Brian J. Bonislawsky DBA Astigmatic (AOETI), used under the
+        SIL Open Font License 1.1. DejaVu Sans, used on devices without Verdana or Tahoma, is free software under its own
+        license (Bitstream Vera and public domain changes).</p>
+      <h2>No warranty</h2>
+      <p>Everything on this site is gathered automatically from the sources above or simulated, during a beta whose
+        numbers change often. It may be wrong, incomplete or out of date. It is provided as is, with no warranty of any
+        kind; check the game itself before relying on it.</p>
+      <p class="home"><a href="/">Return to main</a></p>
+    </div>
+  </section>
+  <div class="foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a><br>&copy;2026 Forever Info Entertainment. All rights reserved.</div>
+</main>
+</body>
+</html>

@@ -37,7 +37,17 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       then optionally `~` and the player names typed over the slots, comma-separated in slot order, spaces as `_` (`/raid?036~Bob,,Ann_Lee`).
       Since Dec 4, 2026 it is its own page, framed like Sims and Census: `raid.html` (layout, style, script) wrapped by
       `raidcomp.page()` (`experiment.CSS`, then `experiment.SKIN`; window.__RAID holds the specs and `raidcomp.build()`'s result);
-      `build.py` writes `web/raid.html`. A red "Raid" button sits above Census on every page; the main page's Quick Info
+      `build.py` writes `web/raid.html`. Since Dec 6, 2026 it wears the 2008 worldofwarcraft.com frame (`experiment.OLDFRAME_CSS` /
+      `oldframe()`, meant for Sims and Census later; its exact images, from the Wayback Machine's 16 May 2008 copy, in
+      `images/oldsite/`): the blue top bar with gold links (ForeverInfo.io, Sims, Census), the leather, spikes and iron under
+      it (`page-bg-top.jpg`'s top 58px, without the fel-green band) with a search box and page picker (`experiment.OLDFRAME_JS`; Raid: drives the
+      page's own spell search, whose box lower down is then hidden on desktop, and picking another page clears its highlights;
+      Talents / Spellbook: a dropdown of matching names from `search-index.json` (every talent and spellbook spell, written by
+      `build.py`, loaded once), a pick opening the class page or `spellbook?<class>` in a new tab with the name left in
+      localStorage `ofSearch` ({page, q, pick, t}), which `template2.html` reads after `route()`: the name goes in its search box
+      and the result of that exact name is opened; not in the address: the main site reads a #hash as an old link), the iron strip at the
+      bottom over the old footer (Online Privacy Policy | Legal Documents | Policies, "©2026 Forever Info Entertainment") and the
+      Burning Crusade statue left of the content from 1660px wide; phones: the blue bar and links only. A red "Raid" button sits above Census on every page; the main page's Quick Info
       button links to it, and its old `#raid:<code>` links are sent on to `/raid?<code>`
     - Raid DPS Sim (the box under Raid Groups, no title: its scenario and fight-length buttons on the left of its top row, Sim Raid on the right; since Dec 5, 2026): sims the roster in WoWSims Forever's
       raid sim right in the visitor's browser (nothing is sent anywhere; the engine is a static file Cloudflare caches). Each
@@ -220,7 +230,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
    (`wow.zamimg.com`) become local `images/...` paths, and the GoatCounter
    analytics snippet is added before `</head>`, along with the icon links and the link-preview (Open Graph) tags,
    which point at `https://foreverinfo.io/`. The preview picture `images/og.png` is made by `tc/art/og_image.py`;
-   `favicon.png`, `favicon.ico`, the larger icons (`apple-touch-icon.png` for iPhone bookmarks, `favicon-48.png` / `favicon-96.png` for Google results, `icon-192.png` / `icon-512.png` for Android; all made by `tc/art/touch_icon.py`; the browser-tab icons (`favicon.png`, `favicon.ico`) are transparent behind the murloc, the rest sit on black, since home screens and Google fill transparency with white; after changing them, bump `ICONV` in `build.py` so browsers fetch the new files), `site.webmanifest` (Android home screen), `404.html` (GitHub Pages shows it for any address that doesn't exist; `build.py` writes it from `tc/page404.html` with the main page's parchment textures, styled after the Burning Crusade-era WoW site's 404 page), `robots.txt` and `sitemap.xml` sit in the repo root. The head also gets a WebSite structured-data tag naming the site "Forever Info" for Google results. It asserts that no `zamimg` URLs
+   `favicon.png`, `favicon.ico`, the larger icons (`apple-touch-icon.png` for iPhone bookmarks, `favicon-48.png` / `favicon-96.png` for Google results, `icon-192.png` / `icon-512.png` for Android; all made by `tc/art/touch_icon.py`; the browser-tab icons (`favicon.png`, `favicon.ico`) are transparent behind the murloc, the rest sit on black, since home screens and Google fill transparency with white; after changing them, bump `ICONV` in `build.py` so browsers fetch the new files), `site.webmanifest` (Android home screen), `404.html` (GitHub Pages shows it for any address that doesn't exist; `build.py` writes it from `tc/page404.html` with the main page's parchment textures, styled after the Burning Crusade-era WoW site's 404 page), `privacy.html`, `legal.html` and `policies.html` (the Raid page footer's Online Privacy Policy, Legal Documents (credits and disclaimers: Blizzard, Wowhead, WoWSims, Raider.IO, wago.tools) and Policies (a joke code of conduct); `build.py` writes them from `tc/pageinfo.html`, the 404 page's frame, with their text in `tc/pages/<name>.html`), `robots.txt` and `sitemap.xml` sit in the repo root. The head also gets a WebSite structured-data tag naming the site "Forever Info" for Google results. It asserts that no `zamimg` URLs
    remain, then writes:
    - `../web/index.html`: the site
    - `../web/<section>.html`: the same page for each class, `legacy`, `racials`, `spellbook` and `changes`, with its own
