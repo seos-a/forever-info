@@ -54,8 +54,9 @@ export const describeSim = res => `Raid DPS ${fmt(res.raid)} · ${SCEN[res.scen]
 const rowsOf = res => Object.entries(res.dps).map(([i, v]) => [+i, v, SPECS[RC_CODE.indexOf(res.code[+i])]]).filter(r => r[2]).sort((a, b) => b[1] - a[1]);
 export const simIcons = res => [...new Set(rowsOf(res).map(r => r[2].icon))];
 
-const W = 1200, M = 36;
-// 1200x630 for up to 10 rows, taller for more (chat apps show a preview about 400 wide, so rows stay readable)
+const W = 1260, M = 36;
+// 2:1 (1260x630) for up to 10 rows, the widest link previews keep whole (X's large card is 2:1); taller for more, so
+// rows stay readable in a chat app's preview, about 400 wide
 export const simSize = res => [W, Object.keys(res.dps).length <= 10 ? 630 : 900];
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -73,13 +74,13 @@ const icon = (x, y, size, href) => `<rect x="${x - 1}" y="${y - 1}" width="${siz
 const niceStep = max => { const raw = max / 5, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 
 // The page's result, as it looks in the sim box: on the left a row per simmed player, best first (the spec icon, the
-// player's name or the spec alone in its class colour, a bar in that colour, the DPS), over gridlines and an axis; on the
-// right the fight (scenario, length, players, iterations) in grey over "Raid DPS: 7,557 (±5)".
+// player's name or the spec alone in its class colour, a bar in that colour, the DPS), over gridlines; on the
+// right the fight (scenario, length, players) in grey over "Raid DPS: 7,557 (±5)".
 // icons: { iconName: "data:image/jpeg;base64,..." }
 export function simSvg(res, icons = {}) {
   const [, H] = simSize(res), rows = rowsOf(res), top = rows.length ? rows[0][1] : 1;
   const PX = W - M - 360, cr = PX - 44;                       // the right-hand panel, and the chart's right edge
-  const y0 = M, axisH = 40, y1 = H - M - axisH;               // the rows, then the axis's numbers under them
+  const y0 = M, y1 = H - M;                                   // the rows
   const rh = (y1 - y0) / Math.max(rows.length, 6), bh = Math.round(rh * 0.78), isz = bh, fs = Math.min(30, Math.round(bh * 0.6));
   const label = ([i, , sp]) => res.names[i] || sp.name;
   const lw = Math.min(250, Math.max(...rows.map(r => label(r).length * fs * EM), 60));
@@ -87,8 +88,7 @@ export function simSvg(res, icons = {}) {
   const step = niceStep(top), end = Math.ceil(top / step) * step, X = v => bx + (v / end) * (ax - bx);
   const ticks = Array.from({ length: Math.round(end / step) + 1 }, (_, k) => k * step);
   const rowsH = rows.length * rh;
-  let body = ticks.map(t => `<rect x="${(X(t) - 1).toFixed(1)}" y="${y0}" width="2" height="${rowsH.toFixed(1)}" fill="#262626"/>`).join("")
-    + ticks.map(t => text(X(t).toFixed(1), y0 + rowsH + 32, 22, "#9a9a9a", fmt(t), "middle")).join("");
+  let body = ticks.map(t => `<rect x="${(X(t) - 1).toFixed(1)}" y="${y0}" width="2" height="${rowsH.toFixed(1)}" fill="#262626"/>`).join("");   // gridlines, no numbers
   rows.forEach((r, k) => {
     const [, v, sp] = r, y = y0 + k * rh + (rh - bh) / 2, w = Math.max(2, X(v) - bx);
     body += icon(M, y, isz, icons[sp.icon]);
@@ -96,10 +96,10 @@ export function simSvg(res, icons = {}) {
     body += `<rect x="${bx}" y="${y}" width="${w.toFixed(1)}" height="${bh}" fill="${sp.color}"/>`;
     body += text((bx + w + 10).toFixed(1), y + bh / 2 + fs * 0.36, fs, "#ffffff", fmt(v));
   });
-  // the panel: the fight on one line (two if it doesn't fit), then the raid's DPS as large as fits
-  const pw = W - M - PX, fight = [`${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`, `${fmt(res.fights)} iterations`];
-  const ifs = 26, one = fight.join(", "), lines = one.length * ifs * EM <= pw ? [one] : fight;
-  const pm = `(±${fmt(res.se * 1.96)})`, dps = fmt(res.raid), big = Math.min(58, Math.floor(pw / (("Raid DPS: " + dps).length * EM + pm.length * EM * 0.6)));
+  // the panel: the fight on one line, then the raid's DPS as large as fits
+  const pw = W - M - PX, one = `${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`;
+  const ifs = Math.min(28, Math.floor(pw / (one.length * EM))), lines = [one];
+  const pm = `(±${fmt(res.se * 1.96)})`, dps = fmt(res.raid), big = Math.min(64, Math.floor(pw / (("Raid DPS: " + dps).length * 0.44 + pm.length * 0.44 * 0.6)));   // measured: this line runs about 0.38em a character
   const blockH = lines.length * (ifs + 8) + 14 + big, by = (y0 + y1) / 2 - blockH / 2;
   lines.forEach((l, k) => { body += text(PX, by + ifs + k * (ifs + 8), ifs, "#9a9a9a", l); });
   body += spans(PX, by + lines.length * (ifs + 8) + 14 + big * 0.8, big, [["Raid DPS: ", "#ffffff"], [dps, "#ffd100"], [" " + pm, "#9a9a9a", Math.round(big * 0.6)]]);
