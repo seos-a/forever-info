@@ -48,8 +48,14 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       target, as the Sims page assumes, since Dec 5, 2026: a tank's consumable that takes no other's place); healers count for their buffs
       only. Scenarios: Patchwerk (1 target), Cleave (2), Council (3), AoE (5), copies of the Sims page's level 63 boss, tank n
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
-      workers, one engine call each, with live progress. Every sim first finds the best buffs when the Paladins (1 or 2) or Warlock (one) have a choice (an "Optimize Buffs" switch until Dec 5, 2026): every Curse x Judgement pick at 100 fights (with a Druid, one Warlock casts Elements untried and any others no Curse: Faerie Fire fills the armor slot Recklessness shares), then each Blessing pick (each class
-      keeps its own best, never one with a Blessing that can't add to its damage: Might for casters, Wisdom for Warriors and Rogues), then the winner at 200. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
+      workers, one engine call each, with live progress. Every sim first finds the best buffs when the Paladins (1 or 2) or Warlock (one) have a choice (an "Optimize Buffs" switch until Dec 5, 2026): every Curse x Judgement pick at 100 fights (with a Druid, one Warlock casts Elements untried and any others no Curse: Faerie Fire fills the armor slot Recklessness shares), then, with one Paladin only, the Blessings in two
+      runs of 100 (each class keeps its own best: Might or Kings for a physical class, Kings or Wisdom for casters; two Paladins
+      give the usual two, Might and Kings or Kings and Wisdom, untried since Dec 6, 2026: the full search always agreed), then
+      the winner at 200, its 100 fights from its try counted and only 100 more simmed (seed 1500) when it was one of the tries.
+      The 8 workers' seeds are 1,000,003 apart (the engine seeds fight i with seed + i: until Dec 6, 2026 workers 1 apart
+      replayed almost the same fights, 200 fights being about 32 different ones and the ± about 8x too small). Measured on a
+      16-thread PC, a 20-player raid: 200 fights about 13.5 s (about 6 s of it per-call setup), 1000 about 44 s; more than 8
+      workers saved about 13% at 100% CPU, so the cap stays 8. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
       black box with a gold double rule and Cancel, no backdrop: Connecting, Retrieving raid information, Logging in to the
       raid, then the fights with a segmented gold progress bar, its % to the right; each early stage stays 1.5 s so it can be read; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
       row per simmed player, best first: icon, name, a bar in the class colour, the DPS and its change, or NEW for a player swapped in; rows grow to the box's height; hover a row for its share of
