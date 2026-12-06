@@ -6,7 +6,7 @@
      sorted like the Sims page's "DPS by Race and Spec". The boxes copy experiment/page.html's look (.rr-card, .rr-seg,
      .rr-tip, its ranking chart and its .lx-matrix table). -->
 <style>
-  .cz { --al: #3f7fd9; --ho: #d2423b; --gold: #e2b23c; --accent: #5b9bd5; display: flex; flex-direction: column; gap: var(--ui-gap-lg); color: var(--color-fg); }
+  .cz { --al: #3f7fd9; --ho: #d2423b; --gold: #e2b23c; --accent: var(--trim); display: flex; flex-direction: column; gap: var(--ui-gap-lg); color: var(--color-fg); }
   .cz p { margin: 0; }
   .cz a { color: #ffd100; text-underline-offset: 2px; }
   .cz-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
@@ -201,6 +201,7 @@
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
   .cz th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: 3px calc(var(--ui-pad-sm) * var(--mz, 1)); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .cz th button:hover, .cz th[aria-sort] button { filter: brightness(1.25); }
+  .cz #czTable th:first-child button { color: var(--gold-text); }   /* the Race heading in gold, as on the Sims page's race tables */
   .cz th.t button { padding-left: calc(var(--ui-pad-sm) * var(--mz, 1) - 1.5px); }   /* "Race" starts at the race portraits' outer rim, not 1.5px in from it */
   .cz th.t button:hover, .cz th.t[aria-sort] button { color: var(--color-fg); filter: none; }
   .cz th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
@@ -343,7 +344,6 @@
   <section class="cz-card" aria-label="Race and class">
     <div class="cz-cardhead"><div class="cz-seg" id="czMetric" role="group" aria-label="Show"></div></div>
     <div class="cz-scroll"><table id="czTable"><thead></thead><tbody></tbody></table></div>
-    <p class="cz-note" id="czMetricNote"></p>
   </section>
 
   <section class="cz-card collapsed" id="czListCard" aria-label="Every race and class">
@@ -991,7 +991,6 @@ function table(g, raceTot, classTot, total) {
     if (v.length) { best[j] = Math.max(...v); ext[j] = [Math.min(...v), Math.max(...v)]; }
   }
   const sortAttr = (k) => S.sort === k ? ` aria-sort="${S.sortDir === 'asc' ? 'ascending' : 'descending'}"` : '';
-  $('czMetricNote').textContent = "A gold edge marks each class's highest. Click a class to sort by it, or a race to order the classes by it.";
   $('czTable').tHead.innerHTML = `<tr><th class="t"${sortAttr('race')}><button type="button" data-sort="race">Race</button></th>`
     + cols.map((j) => `<th${sortAttr(j)}><button type="button" data-sort="${j}" style="color:${soft(CLASS_COLOR[CLASSES[j]])}">${CLASSES[j]}</button></th>`).join('')
     + `<th${sortAttr('all')}><button type="button" data-sort="all">All</button></th></tr>`;
@@ -1001,7 +1000,7 @@ function table(g, raceTot, classTot, total) {
       const v = val(j, i), n = g[j][i], [lo, hi] = ext[j] || [0, 0], t = hi > lo ? (v - lo) / (hi - lo) : 1;
       tips[`t${j}_${i}`] = `<div class="h"><span style="color:${FAC_TEXT[FACTION(i)]}">${RACES[i]}</span> <span style="color:${CLASS_COLOR[CLASSES[j]]}">${CLASSES[j]}</span></div>`
         + tipRows([['Characters', fmt(n)], [`Of ${CLASSES[j]}s`, pctTxt(pct(n, classTot[j]))], [`Of ${RACE_PL[i]}`, pctTxt(pct(n, raceTot[i]))], ['Of everyone', pctTxt(pct(n, total))]]);
-      return `<td class="${n && v === best[j] ? 'top best' : ''}" data-tip="t${j}_${i}" style="background:color-mix(in srgb, var(--accent) ${Math.round(6 + t * 34)}%, transparent)">${cell(v)}</td>`;
+      return `<td class="${n && v === best[j] ? 'top best' : ''}" data-tip="t${j}_${i}" style="background:color-mix(in srgb, var(--accent) ${Math.round(10 + t * 30)}%, transparent)">${cell(v)}</td>`;
     }).join('')
     + `<td class="tot">${cell(allv(i))}</td></tr>`).join('');
   $('czTable').tHead.onclick = (e) => {
@@ -1069,7 +1068,7 @@ function list(g, raceTot, classTot, total) {
     return `<tr${d.n ? '' : ' class="dim"'}><td class="rk">${d.rk}</td>`
       + `<td class="nm"><span class="nmw">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span>&nbsp;<span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></span></td>`
       + `<td${d.n ? '' : ' class="zero"'}>${fmt(d.n)}</td>`
-      + `<td style="background:color-mix(in srgb, var(--accent) ${Math.round(4 + (maxAll ? d.all / maxAll : 0) * 36)}%, transparent)">${pctTxt(d.all)}</td>`
+      + `<td style="background:color-mix(in srgb, var(--accent) ${Math.round(10 + (maxAll ? d.all / maxAll : 0) * 30)}%, transparent)">${pctTxt(d.all)}</td>`
       + `<td>${pctTxt(d.cls)}</td><td>${pctTxt(d.race)}</td>`
       + (showMv ? (d.mv ? `<td class="mv ${d.mv > 0 ? 'up' : 'down'}">${d.mv > 0 ? '▲' : '▼'}${Math.abs(d.mv).toFixed(2)}</td>` : '<td class="zero">0.00</td>') : '') + '</tr>';
   }).join('') : `<tr><td class="zero" colspan="${cols.length}" style="text-align:left">No race and class matches “${S.lq.replace(/[<>&"]/g, '')}”.</td></tr>`;

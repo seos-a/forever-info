@@ -1523,7 +1523,7 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(10 + t * 30)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
@@ -3091,7 +3091,7 @@ function drawMatrix(p, rows, specs, overall) {
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
-      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(6 + t * 34)}%, transparent)`;
+      td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(10 + t * 30)}%, transparent)`;
       td.title = `${r.race}, ${c.field}`;
       return td;
     });
