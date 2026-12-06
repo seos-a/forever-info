@@ -201,10 +201,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
-  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 24px; min-height: 24px; max-height: 30px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
+  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 20px; min-height: 20px; max-height: 22px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
   .rc-row:hover .br { filter: brightness(1.12); }
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; box-sizing: border-box; }
-  .rc-row .lb img { width: 20px; height: 20px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
+  .rc-row .lb img { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-row .lb span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: color-mix(in srgb, var(--c) 85%, var(--color-fg)); }
   .rc-row .lb small { font-size: 9.5px; color: var(--color-fg-muted); }
   .rc-row .lb em { font-style: normal; }
@@ -247,7 +247,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      the Sims page (its DPS for their build, the buffs one has and the other hasn't) */
   .rc-row { cursor: pointer; }
   .rc-row.on { background: linear-gradient(90deg, #ffd10024, transparent 70%); box-shadow: inset 2px 0 0 #ffd100; }
-  .rc-bd { margin-top: 12px; padding-top: 10px; border-top: 1px solid #b8913f38; }
+  .rc-card[hidden] { display: none; }
+  .rc-bd { margin-top: 4px; }   /* in its own box under the sim's (Player Breakdown) */
+  .rc-bdcard.stale #rcBdBody { opacity: .5; }
   .rc-bdh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .rc-bdh img { width: 30px; height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; flex: none; }
   .rc-bdh .nm { font-size: 13px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; }
@@ -399,6 +401,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
           <div class="rr-seg rc-seg rc-opt" id="rcBestL"><button type="button" id="rcBest" aria-pressed="false">Optimize Buffs</button></div>
           <button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
       <div id="rcResBody"></div>
+    </section>
+    <section class="rc-card rc-bdcard" id="rcBdCard" aria-label="Player breakdown" hidden>
+      <div class="rc-cardhead"><div class="rc-title"><h2>Player Breakdown</h2></div>
+        <div class="rc-tools"><button type="button" class="rr-reset rc-btn rc-bdx">Close</button></div></div>
+      <div id="rcBdBody"></div>
     </section>
     <section class="rc-card" aria-label="What the raid brings">
       <div class="rc-cardhead"><h2>Raid Coverage</h2>
@@ -751,13 +758,19 @@ function rcAbMerge(a, b, fa, fb) {   // two runs' abilities, weighted by their f
   add(a, fa / (fa + fb)); add(b, fb / (fa + fb)); return rcAbRound([...m.values()]);
 }
 const rcNum = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+// the Player Breakdown box, under the sim's: shown while a player's bar is picked, faded with the result once the raid changes
+function rcRenderBd(on) {
+  const card = $("rcBdCard"); card.hidden = rcOpen == null;
+  card.classList.toggle("stale", !on);
+  $("rcBdBody").innerHTML = rcOpen == null ? "" : rcBdHtml(rcOpen);
+}
 function rcBdHtml(i) {
   const r = rcSimRes, si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
   const b = rcBuilds && rcBuilds[rcSimSpec(si)], nm = r.names[i], v = r.dps[i], N = rcNames || {};
   const rows = ((r.ab || {})[i] || []).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]), tot = rows.reduce((a, x) => a + x[2], 0) || 1, top = rows.length ? rows[0][2] : 1;
   const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><img src="${IMG(s.icon)}" alt=""><div><div class="nm">${esc(nm || s.name + " " + s.cls)}</div>`
     + `<div class="sub">${nm ? esc(s.name + " " + s.cls) + " · " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? " · tank" : ""}${b ? ` · ${esc(b.build)} · ${esc(b.player.race.replace(/^Race/, "").replace(/([a-z])([A-Z])/g, "$1 $2"))}` : ""}</div></div>`
-    + `<div class="dp">${rcFmt(v)} DPS<span>${(v / r.raid * 100).toFixed(1)}% of the raid</span></div><button type="button" class="rr-reset rc-btn rc-bdx" aria-label="Close the breakdown">×</button></div>`;
+    + `<div class="dp">${rcFmt(v)} DPS<span>${(v / r.raid * 100).toFixed(1)}% of the raid</span></div></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
     : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr><th>Ability</th><th class="wide"></th><th>DPS</th><th>%</th><th class="wide">Casts</th><th class="wide">Avg Hit</th><th>Crit</th></tr></thead><tbody>`
     + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], per = d / tot, dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
@@ -882,6 +895,7 @@ function rcDiff() {
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 function rcRenderRes(status, p) {
   const box = $("rcRes"), body = $("rcResBody"), sub = $("rcResSub");
+  if (status != null || !rcSimRes) $("rcBdCard").hidden = true;   // no breakdown while a sim runs or with no result
   if (status != null) { box.classList.remove("stale"); sub.textContent = "";
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
   if (!rcSimRes) { sub.textContent = "";
@@ -907,7 +921,8 @@ function rcRenderRes(status, p) {
     + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
     + `</div>`;
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
-  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>${rcOpen != null ? rcBdHtml(rcOpen) : ""}<div class="rc-footrow"><p class="rc-foot">${foot}</p>`
+  rcRenderBd(on);
+  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p>`
     + (on ? `<div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button></div>` : "") + `</div>`;
 }
 function rcSegs() {
@@ -1017,11 +1032,11 @@ async function rcToggle(i) {
   rcOpen = rcOpen === i ? null : i; hideTip();
   if (rcOpen != null && (!rcNames || !rcBuilds)) { try { await rcLoadInfo(); } catch (e) {} }
   rcRenderRes();
-  const bd = $("rcBd"); if (bd) { const rc = bd.getBoundingClientRect(); if (rc.top > innerHeight - 80 || rc.top < 0) bd.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  const bd = $("rcBdCard"); if (!bd.hidden) { const rc = bd.getBoundingClientRect(); if (rc.top > innerHeight - 80 || rc.top < 0) bd.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
 }
+$("rcBdCard").addEventListener("click", e => { if (e.target.closest(".rc-bdx")) { rcOpen = null; hideTip(); rcRenderRes(); } });
 $("rcResBody").addEventListener("keydown", e => { const row = e.target.closest(".rc-row"); if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rcToggle(+row.dataset.ri); } });
 $("rcResBody").addEventListener("click", async e => {
-  if (e.target.closest(".rc-bdx")) { rcOpen = null; rcRenderRes(); return; }
   const row = e.target.closest(".rc-row");
   if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
   if (!e.target.closest("#rcSimCopy") || !rcSimOn()) return;
