@@ -1,6 +1,6 @@
 """Refreshes the Raid page's Sim My Raid engine and builds from a race-sims harness work folder.
 
-    py sync_raidsim.py --work <harness work folder> [--tanks <tankdump folder>] [--no-wasm]
+    py sync_raidsim.py --work <harness work folder> [--tanks <tankdump folder>] [--no-wasm | --wasm-only]
 
 The work folder is the one the Sims page's last rerun used (README "Rerun" in race-sims-harness): <work>/sims is the
 WoWSims Forever checkout (protos generated, the harness's patches and Go files in place) and <work>/builds the DPS
@@ -23,7 +23,8 @@ TANK_PICK = {'Protection Warrior': 'Pre-BiS (Balanced)'}
 
 # Added to the engine for the build only (sim/wasm/, removed after): the raid sim with the request and result as JSON
 # and a progress callback, cb(done, total) as the iterations run, so the Raid page's button shows real progress (the
-# engine's own async call speaks binary protobuf, which the page has no decoder for)
+# engine's own async call speaks binary protobuf, which the page has no decoder for); the result trimmed to what the
+# page reads (trim: about 4 s and 34 MB less per call for 20 players, Dec 6, 2026)
 GO_PROGRESS = '''//go:build wasm
 
 package main
@@ -35,7 +36,36 @@ import (
 	proto "github.com/wowsims/forever/sim/core/proto"
 	"github.com/wowsims/forever/sim/core/simsignals"
 	protojson "google.golang.org/protobuf/encoding/protojson"
+	gproto "google.golang.org/protobuf/proto"
 )
+
+// trim drops what the page never reads before the result is written out: the engine keeps a row for every ability
+// (each spell rank) against every unit in the raid, nearly all of them zeros, plus auras, resources and damage-range
+// tables. Written in full a 20-player result was 34.5 MB of JSON and took about 4 s per call
+func trim(u *proto.UnitMetrics) {
+	u.Auras, u.Resources = nil, nil
+	acts := u.Actions[:0]
+	for _, a := range u.Actions {
+		rows := a.Targets[:0]
+		for _, t := range a.Targets {
+			t.Ranges, t.CustomMetrics = nil, nil
+			i := t.UnitIndex
+			t.UnitIndex = 0
+			if gproto.Size(t) > 0 {
+				t.UnitIndex = i
+				rows = append(rows, t)
+			}
+		}
+		a.Targets = rows
+		if len(rows) > 0 {
+			acts = append(acts, a)
+		}
+	}
+	u.Actions = acts
+	for _, p := range u.Pets {
+		trim(p)
+	}
+}
 
 func init() {
 	js.Global().Set("raidSimJsonProgress", js.FuncOf(func(this js.Value, args []js.Value) any {
@@ -53,6 +83,14 @@ func init() {
 				go core.RunSim(rsr, progress, simsignals.CreateSignals())
 				for m := range progress {
 					if m.FinalRaidResult != nil {
+						if rm := m.FinalRaidResult.RaidMetrics; rm != nil {
+							for _, p := range rm.Parties {
+								for _, u := range p.Players {
+									trim(u)
+								}
+							}
+						}
+						m.FinalRaidResult.EncounterMetrics = nil
 						out, _ := protojson.MarshalOptions{EmitUnpopulated: true}.Marshal(m.FinalRaidResult)
 						resolve.Invoke(string(out))
 						return
@@ -333,8 +371,11 @@ def main():
     ap.add_argument('--work', required=True)
     ap.add_argument('--tanks')
     ap.add_argument('--no-wasm', action='store_true')
+    ap.add_argument('--wasm-only', action='store_true')   # the engine alone, builds.json and names.json left as they are
     a = ap.parse_args()
     sims_dir, builds_dir = os.path.join(a.work, 'sims'), os.path.join(a.work, 'builds')
+    if a.wasm_only:
+        return build_wasm(sims_dir)
     tanks = a.tanks or sorted(glob.glob(os.path.join(HARNESS, 'results', '*', 'tankdump')), key=os.path.getmtime)[-1]
     commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -372,8 +413,11 @@ def main():
     print(f'simraid/builds.json: {len(out) - 1} specs, WoWSims {commit}')
     write_names(sims_dir)
 
-    if a.no_wasm:
-        return
+    if not a.no_wasm:
+        build_wasm(sims_dir)
+
+
+def build_wasm(sims_dir):
     env = dict(os.environ, GOOS='js', GOARCH='wasm')
     raw = os.path.abspath('simraid/lib.wasm')
     extra = os.path.join(sims_dir, 'sim', 'wasm', 'zz_foreverinfo.go')

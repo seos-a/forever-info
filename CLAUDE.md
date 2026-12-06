@@ -54,7 +54,8 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       the winner at 200, its 100 fights from its try counted and only 100 more simmed (seed 1500) when it was one of the tries.
       The 8 workers' seeds are 1,000,003 apart (the engine seeds fight i with seed + i: until Dec 6, 2026 workers 1 apart
       replayed almost the same fights, 200 fights being about 32 different ones and the ± about 8x too small). Measured on a
-      16-thread PC, a 20-player raid: 200 fights about 13.5 s (about 6 s of it per-call setup), 1000 about 44 s; more than 8
+      16-thread PC, a 20-player raid: 200 fights about 8 s, 1000 about 33 s, a sim with 2 Paladins 7 s, with 1 Paladin and
+      a Judgement to pick 23 s (before the engine's result was trimmed, Dec 6, 2026: 13.5 s, 44 s, 20 s, 58 s); more than 8
       workers saved about 13% at 100% CPU, so the cap stays 8. Before a sim the box says "Select a raid composition above and click \"Sim Raid\""; while one runs, the game's log-in dialogs drawn plain, early-2000s web style (a
       black box with a gold double rule and Cancel, no backdrop: Connecting, Retrieving raid information, Logging in to the
       raid, then the fights with a segmented gold progress bar, its % to the right; each early stage stays 1.5 s so it can be read; a failure is "Disconnected" with Okay); then a chart like the Sims page's DPS chart (a
@@ -80,14 +81,17 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `web/`). `tc/sync_raidsim.py --work <harness work folder>` rewrites `builds.json`, `wasm_exec.js` and the engine from
       the race-sims harness's last rerun (its WoWSims checkout and `builds/`, the tank builds from
       `results/<date>-<commit>/tankdump/`): run it after every sims rerun so the raid sim matches the Sims page
-      (`--no-wasm` refreshes only the builds). It also writes `names.json`: a Go test it adds to the checkout for one native
+      (`--no-wasm` refreshes only the builds, `--wasm-only` only the engine; the Nov 30 work folder,
+      `rr/` in a Claude scratchpad, rebuilt the published engine byte for byte on Dec 6, 2026). It also writes `names.json`: a Go test it adds to the checkout for one native
       run (`GO_NAMES`, `sim/zzraidnames/`, removed after) sims each build alone at 1 and 5 targets and names every action
       it uses from the engine's spell data and the UI's item / spell database (icons too; `ICON_FIX` / `NAME_FIX` for the few
       it lacks); `build.py` puts those icons in `image-list.txt` for `fetch_images.py`. A DPS preset whose race the class can't play (WoWSims' Feral Cat preset is a
       Human Druid, which left the engine without base stats and the Cat about 10% low until Dec 5, 2026) gets the build's best
       race on the Sims page (`fix_race`); the Sims page itself never used the preset's race (it sims every race). The engine is built with `-tags with_db` (the item database inside),
       `-trimpath`, and one Go file the script adds for the build only (`raidSimJsonProgress`: the raid sim with JSON in and
-      out and a progress callback, returning a Promise). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
+      out and a progress callback, returning a Promise; the result trimmed first to what the
+      page reads: every ability rank kept a row against every unit in the raid, 34.5 MB of JSON for 20 players that took
+      about 4 s per call to write). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
       build (the boss holds every player's debuffs and DoTs, one aura per rank, and 20 players passed 200: "Over 200
       registered auras when registering Fireball Rank 12-17!")
   - Beta sync scripts (run from `tc/`, need internet):
