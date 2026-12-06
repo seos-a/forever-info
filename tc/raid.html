@@ -124,6 +124,9 @@
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
+  .rc-chgl { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }   /* a buff change: its icons in line with the words */
+  .rc-chgl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
+  .rc-chgl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
   .rc-rtext .rc-out { color: #ff6b5e; } .rc-rtext .rc-in { color: #1eff00; } .rc-rtext b.rc-out, .rc-rtext b.rc-in { font-weight: 700; }   /* Since the Last Sim: out / gone red, in / new green */
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
@@ -892,18 +895,20 @@ function rcDiff() {
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times)
   const x = a.assign, y = b.assign, nm = fs => fs.length ? fs.map(f => esc(rcAbName(f))).join(" and ") : "none", same = (p, q) => [...p].sort().join() === [...q].sort().join();
   if (x && y) {
-    // what came in and what went: "Wisdom instead of Might", "now also Kings", "no longer Might"
+    // what came in and what went, as icons ringed green (new) and red (gone): "[Wisdom] instead of [Might]", "now also
+    // [Kings]", "no longer [Might]"; hover one for its name
+    const ic = (fs, c) => fs.map(f => rcAb(f, true).replace('class="rc-ab sm"', `class="rc-ab sm ${c}"`)).join("");
     const swap = (p, q, ord = fs => fs) => { const gone = ord(p.filter(f => !q.includes(f))), got = ord(q.filter(f => !p.includes(f)));
-      return got.length && gone.length ? `<span class="rc-in">${nm(got)}</span> instead of <span class="rc-out">${nm(gone)}</span>`
-        : got.length ? `now also <span class="rc-in">${nm(got)}</span>` : `no longer <span class="rc-out">${nm(gone)}</span>`; };
-    const cap = t => t.replace(/^(now|no)/, w => w[0].toUpperCase() + w.slice(1));   // the spells name themselves: "Now also Judgement of the Crusader"
-    if (!same(x.curses, y.curses)) out.push(cap(swap(x.curses, y.curses)));
-    if (!same(x.judges, y.judges)) out.push(cap(swap(x.judges, y.judges)));
+      return got.length && gone.length ? `${ic(got, "in")}<span>instead of</span>${ic(gone, "out")}`
+        : got.length ? `<span>now also</span>${ic(got, "in")}` : `<span>no longer</span>${ic(gone, "out")}`; };
+    const line = h => `<span class="rc-chgl">${h}</span>`;
+    if (!same(x.curses, y.curses)) out.push(line(`<span>Curse:</span>${swap(x.curses, y.curses)}`));
+    if (!same(x.judges, y.judges)) out.push(line(`<span>Judgement:</span>${swap(x.judges, y.judges)}`));
     const by = new Map();
     RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
       if (same(p, q)) return; const key = swap(p, q, fs => RC_BLESS.filter(f => fs.includes(f)));
       (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
-    by.forEach((ks, key) => out.push(`Blessings on ${ks.join(", ")}: ${key}`));
+    by.forEach((ks, key) => out.push(line(`<span>${ks.join(", ")}:</span>${key}`)));
   }
   return out;
 }

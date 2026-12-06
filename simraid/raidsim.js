@@ -39,7 +39,7 @@
     const pals = count(members, "paladin"), bless = {};
     members.forEach(m => { const order = PHYS.test(m.spec) ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"];
       bless[m.k] = bless[m.k] || order.slice(0, pals); });
-    return { curses: CURSES.map(c => c[0]).slice(0, count(members, "druid") ? 1 : count(members, "warlock")), judges: JUDGES.map(c => c[0]).slice(0, pals), bless };
+    return { curses: CURSES.map(c => c[0]).slice(0, Math.min(count(members, "warlock"), count(members, "druid") ? 1 : 2)), judges: JUDGES.map(c => c[0]).slice(0, pals), bless };
   }
   // the assignment in words, for the results line (Blessings only for the classes in classNames: those with a simmed player)
   function describe(a, classNames) {
