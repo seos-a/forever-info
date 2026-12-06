@@ -60,7 +60,11 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       fight length and number of players. The scenario and fight-length buttons have the page's own tooltips (what each fights). Click a bar (Enter on it, or tap on a phone) for that player's breakdown under the chart: their abilities as the Sims
       page's breakdown (DPS, %, casts, average hit, crit, counted as WoWSims' own results page counts them; pets' abilities
       too), and beside them the Sims page's DPS for the same build, race and fight length (`builds.json` `pageDps`) and the
-      buffs each has that the other hasn't (a spec's own buffs, such as an MM Hunter's Trueshot Aura, are left out). The
+      buffs each has that the other hasn't, compared by the engine's buff slots (Moonkin Aura and Leader of the Pack are one
+      in Forever, as are Sunder / Expose Armor and Faerie Fire / Curse of Recklessness: `RC_SLOT`), leaving out a spec's own
+      buffs (an MM Hunter's Trueshot Aura: `RC_OWN`) and buffs that can't change its damage (melee ones for a caster, mana
+      ones for a Warrior or Rogue). That column is drawn like the Curses / Judgements column above it (outlined gold headings,
+      character-sheet lines, icon rows with names under), not the Claude dashboard look. The
       workers return each player's ability metrics; `simraid/names.json` (`{action key: [name, icon]}`) names them. Copy Link under a result
       (on foreverinfo.io only; breakdowns included) stores the raid and that result through the Worker (`worker/src/sim.js`) under an 8-character short link
       (`/raid/<id>` -> `/raid?<code>&sim=<id>`): its link preview is a chart of the result (`/raid-sim.png?<id>`) and its page shows the

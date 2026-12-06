@@ -84,7 +84,7 @@
   .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-rh:first-child { margin-top: 0; }
   /* the side column in the game's look: gold headings outlined in black (no rules), the total as a character-sheet line */
-  .rc-side .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 8px 0 3px; font-size: 11px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .rc-side .rc-rh, .rc-side2 .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 8px 0 3px; font-size: 11px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
   .rc-tot { font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; white-space: nowrap; }
   .rc-tot span { color: #fff; }
   .rc-tot b { font-variant-numeric: tabular-nums; }
@@ -192,10 +192,10 @@
   .rc-bdt td.k, .rc-bdt .k { color: var(--color-fg-muted); }
   @media (max-width: 600px) { .rc-bdt .wide { display: none; } .rc-bdt td.bar { width: 22%; } }
   .rc-bdn { margin-top: 6px; font-size: 9.5px; color: var(--color-fg-muted); }
-  .rc-cmp { font-size: 10.5px; line-height: 1.55; }
-  .rc-cmp b { color: #fff; font-variant-numeric: tabular-nums; } .rc-cmp .up { color: #1eff00; } .rc-cmp .dn { color: #ff6b5e; }
-  .rc-bl { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10.5px; }
-  .rc-bl .rc-pk img { width: 14px; height: 14px; }
+  .rc-side2 .rc-rh:first-child { margin-top: 0; }
+  .rc-side2 .rc-tot + .rc-tot { margin-top: 2px; }
+  .rc-side2 .rc-tot i { font-style: normal; font-size: 11px; } .rc-side2 .rc-tot i.up { color: #1eff00; } .rc-side2 .rc-tot i.dn { color: #ff6b5e; }
+  .rc-side2 .rc-abrow { flex-wrap: wrap; margin-top: 2px; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; }
   .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
@@ -644,8 +644,28 @@ function rcBuffName(k) { const [key, imp] = k.split("=");
 // the Raid page's entry for a buff named otherwise there (a Judgement by its Seal, a raid buff by its raid-wide version)
 const RC_BUFFSP = { judgementOfLight: "Seal of Light", judgementOfWisdom: "Seal of Wisdom", judgementOfTheCrusader: "Seal of the Crusader", moonkinAura: "Moonkin Form",
   shadowProtection: "Prayer of Shadow Protection", powerWordFortitude: "Prayer of Fortitude", arcaneIntellect: "Arcane Brilliance", markOfTheWild: "Gift of the Wild" };
-function rcBuffHtml(k) { const n = rcBuffName(k), sp = RC_BUFFSP[k.split("=")[0]] || n.replace(/^Improved /, ""), i = RC_SP.findIndex(e => e.n === sp);
-  return i < 0 ? `<span>${esc(n)}</span>` : `<span class="rc-pk" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="">${esc(n)}</span>`; }
+const rcBuffSp = k => { const n = rcBuffName(k); return RC_SP.findIndex(e => e.n === (RC_BUFFSP[k.split("=")[0]] || n.replace(/^Improved /, ""))); };
+// a list of buffs as the column above lists Curses and Judgements: their icons in a row (hover for each one's tooltip),
+// their names under
+function rcBuffsHtml(ks) {
+  if (!ks.length) return `<div class="rc-abn">Nothing</div>`;
+  const icons = ks.map(k => { const i = rcBuffSp(k); return i < 0 ? "" : `<span class="rc-ab" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(rcBuffName(k))}"></span>`; }).join("");
+  return (icons ? `<div class="rc-abrow">${icons}</div>` : "") + `<div class="rc-abn">${ks.map(k => esc(rcBuffName(k))).join(" · ")}</div>`; }
+// buffs and debuffs that take the same slot (the engine keeps one: buffs.go's categories). Moonkin Aura is Leader of the
+// Pack in Forever; Sunder and Expose Armor, Faerie Fire and Curse of Recklessness, the attack power debuffs, the hit
+// chance debuffs each replace each other
+const RC_SLOT = { moonkinAura: "raidCrit", leaderOfThePack: "raidCrit", sunderArmor: "majorArmor", exposeArmor: "majorArmor", faerieFire: "minorArmor",
+  curseOfRecklessness: "minorArmor", vindication: "demoralizing", demoralizingShout: "demoralizing", demoralizingRoar: "demoralizing", insectSwarm: "hitReduction",
+  scorpidSting: "hitReduction" };
+const rcSlotOf = k => RC_SLOT[k] || k;
+// buffs that can't change a spec's damage aren't listed: the physical ones (attack power, armor, weapon procs) for a
+// caster, the mana ones for a Warrior or Rogue
+const RC_PHYS = /Hunter|Rogue|Warrior|Feral|Retribution|Enhancement|Protection/, RC_NOMANA = /Warrior|Rogue/;
+const RC_PHYS_ONLY = new Set(["battleShout", "strengthOfEarthTotem", "graceOfAirTotem", "windfuryTotem", "trueshotAura", "greaterBlessingOfMight",
+  "sunderArmor", "exposeArmor", "faerieFire", "curseOfRecklessness", "huntersMark", "giftOfArthas"]);
+const RC_MANA_ONLY = new Set(["arcaneIntellect", "prayerOfSpirit", "manaSpringTotem", "manaTideTotems", "innervates", "greaterBlessingOfWisdom", "judgementOfWisdom"]);
+const rcMatters = (k, spec) => { const key = k.split("=")[0];
+  return !(RC_PHYS_ONLY.has(key) && !RC_PHYS.test(spec)) && !(RC_MANA_ONLY.has(key) && RC_NOMANA.test(spec)); };
 // abilities per fight: rows [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit ticks, hit
 // attempts] (worker.js), kept rounded (they're shared too)
 const rcAbRound = ab => (ab || []).map(([k, pet, d, ...v]) => [k, pet, Math.round(d), ...v.map((x, j) => j === 3 ? Math.round(x) : +x.toFixed(2))]);
@@ -670,24 +690,26 @@ function rcBdHtml(i) {
           + `<td class="bar wide"><i style="width:${(d / top * 100).toFixed(1)}%"></i></td><td>${rcFmt(v * per)}</td><td class="k">${(per * 100).toFixed(1)}%</td>`
           + `<td class="wide">${c >= 0.05 ? rcNum(c, c < 10 ? 1 : 0) : "–"}</td><td class="wide">${avg ? rcFmt(avg) : "–"}</td><td class="k">${crit != null ? (crit * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("")
     + `</tbody></table><div class="rc-bdn">Per ${r.secs / 60} minute fight, averaged over ${rcFmt(r.fights)} fights${r.scen !== "patchwerk" ? ", summed over every target" : ""}. Avg Hit is the average direct hit (a damage-over-time effect's: its average tick); Crit is out of every attempt, misses and dodges included.</div>`;
+  // beside the table, in the look of the column above: the Sims page's DPS and this raid's as character-sheet lines, then
+  // the buffs one has and the other hasn't (by slot: a buff another fills, or the player fills itself, isn't listed)
   let side = "";
   const pd = b && b.pageDps && b.pageDps[String(r.secs)];
   if (pd) { const d = v - pd;
-    side += `<div class="rc-rh">On the Sims Page</div><div class="rc-cmp">The same build at ${r.secs / 60} min: <b>${rcFmt(pd)}</b> DPS, alone against one target with its own preset buffs.<br>`
-      + `In this raid: <b>${rcFmt(v)}</b> <span class="${d >= 0 ? "up" : "dn"}">(${d >= 0 ? "+" : "−"}${rcFmt(Math.abs(d))}, ${d >= 0 ? "+" : "−"}${Math.abs(d / pd * 100).toFixed(1)}%)</span>`
-      + (r.scen !== "patchwerk" ? `<br><span class="k">This sim has ${RaidScenTargets(r.scen)} targets, so the gap isn't only buffs.</span>` : "") + `</div>`; }
-  else if (b && b.tank) side += `<div class="rc-rh">On the Sims Page</div><div class="rc-cmp k">A tank: the Sims page measures tanks by threat and damage taken, not DPS.</div>`;
+    side += `<div class="rc-rh">Compared with the Sims Page</div><div class="rc-tot"><span>Sims Page:</span> <b>${rcFmt(pd)}</b></div>`
+      + `<div class="rc-tot"><span>This Raid:</span> <b>${rcFmt(v)}</b> <i class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : "−"}${Math.abs(d / pd * 100).toFixed(1)}%</i></div>`
+      + `<div class="rc-abn">The same build at ${r.secs / 60} min on the Sims page: alone, one target, its own buffs${r.scen !== "patchwerk" ? `. This sim has ${RaidScenTargets(r.scen)} targets, so the gap isn't only buffs` : ""}</div>`; }
+  else if (b && b.tank) side += `<div class="rc-rh">Compared with the Sims Page</div><div class="rc-abn">A tank: the Sims page measures tanks by threat and damage taken, not DPS</div>`;
   const got = (r.got || {})[i];
   if (b && got) {
-    // the buffs a spec brings itself are in neither list: the Sims page's presets leave them out (the player casts them)
-    const own = k => (RC_OWN[k.split("=")[0]] || /^$/).test(rcSimSpec(si));
-    const page = rcPageBuffs(b), extra = got.filter(k => !page.includes(k) && !own(k)), miss = page.filter(k => !got.includes(k) && !own(k));
-    side += `<div class="rc-rh">Missing Here (On the Sims Page)</div><div class="rc-bl">${miss.length ? miss.map(rcBuffHtml).join("") : `<span class="k">Nothing: this raid brings every buff the Sims page gives</span>`}</div>`
-      + `<div class="rc-rh">Extra Here (Not on the Sims Page)</div><div class="rc-bl">${extra.length ? extra.map(rcBuffHtml).join("") : `<span class="k">Nothing</span>`}</div>`;
+    const own = k => (RC_OWN[rcSlotOf(k)] || RC_OWN[k] || /^$/).test(rcSimSpec(si)), has = (list, k) => list.some(x => rcSlotOf(x) === rcSlotOf(k));
+    const spec = rcSimSpec(si), keep = k => !own(k) && rcMatters(k, spec);
+    const page = rcPageBuffs(b), extra = got.filter(k => !has(page, k) && keep(k)), miss = page.filter(k => !has(got, k) && keep(k));
+    side += `<div class="rc-rh">Missing Here</div>${rcBuffsHtml(miss)}<div class="rc-rh">Extra Here</div>${rcBuffsHtml(extra)}`;
   }
   return `<div class="rc-bd" id="rcBd">${head}<div class="rc-bdg"><div>${table}</div><div class="rc-side2">${side}</div></div></div>`;
 }
-const RC_OWN = { trueshotAura: /Marksmanship/, moonkinAura: /Balance/, insectSwarm: /Balance/, leaderOfThePack: /Feral/, faerieFire: /Feral Druid|Balance/,
+// the slots a spec fills itself (the Sims page's presets leave those buffs out: the player casts them)
+const RC_OWN = { trueshotAura: /Marksmanship/, raidCrit: /Balance|Feral/, hitReduction: /Balance/, minorArmor: /Feral Druid|Balance/,
   battleShout: /Warrior/, darkInspiration: /Shadow/ };
 const RaidScenTargets = sc => ({ patchwerk: 1, cleave: 2, council: 3, aoe: 5 })[sc] || 1;
 function rcShowRaidDps() {
