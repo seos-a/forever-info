@@ -449,3 +449,68 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {js}</body>
 </html>
 """
+
+
+# ---- the 2008 worldofwarcraft.com frame (owner, 2026-12-06; tried on the Raid page first): its exact images, saved from
+# the Wayback Machine's copy of 16 May 2008 in images/oldsite/ (topnav-bg.gif / topnav-topbg.gif / topnav-div.gif: the
+# blue global bar, /shared/global/menu/topnav/; page-bg-top.jpg: the leather trim, spikes and studded iron under it, shown
+# down to the iron's edge (below that the image carries the Burning Crusade's fel-green band, left out); ironframe-bg.jpg:
+# the studded iron strip at the bottom; search-*.gif: the search box's frame; statue-left.jpg: the Burning Crusade statue
+# left of the content). At the top, the blue bar with gold links, the iron under it with the search box on the spikes
+# (search this page, or pick another page to open it there in a new tab), the content starting right under the iron; at
+# the bottom, the iron strip over the version stamp, the red buttons and the old site's footer links (all three to the
+# 404 page), the statue standing on the strip left of the content on a window wide enough to keep it clear. Phones: the
+# blue bar and its links only.
+OLDFRAME_CSS = """
+.of-top{position:absolute;left:0;right:0;top:0;z-index:40;height:25px;background:#072540 url("images/oldsite/topnav-bg.gif") 50% 0;border-bottom:1px solid #000}
+.of-top::before{content:"";position:absolute;inset:0;background:url("images/oldsite/topnav-topbg.gif") no-repeat 50% 0;pointer-events:none}
+.of-in{position:relative;max-width:1200px;height:100%;margin:0 auto;padding:0 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end}
+.of-links{display:flex;align-items:center}
+.of-links a{font:bold 11px Tahoma,Verdana,sans-serif;color:#d0a803;text-decoration:none;padding:2px;margin:0 13px}
+.of-links a:hover{color:#fff}
+.of-links img{width:5px;height:9px}
+.of-iron{position:absolute;left:0;right:0;z-index:39;height:15px;background:#000 url("images/oldsite/ironframe-bg.jpg") repeat-x 0 0}
+.of-iron.t{top:26px;height:58px;background:#000 url("images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
+.of-search{position:absolute;top:29px;right:16px;z-index:41;display:flex;height:34px}   /* on the spikes, as the old site's (3px under the blue bar) */
+.of-sw{position:absolute;left:0;right:0;top:0;z-index:41;pointer-events:none}
+.of-sw .of-in{display:block;height:0;pointer-events:none}
+.of-search{pointer-events:auto}
+.of-search .l{width:16px;background:url("images/oldsite/search-left.gif")}
+.of-search .m{display:flex;align-items:center;gap:5px;padding:0 3px 0 2px;background:url("images/oldsite/search-bg.gif") repeat-x}
+.of-search .r{width:8px;background:url("images/oldsite/search-right.gif")}
+.of-search input,.of-search select{box-sizing:border-box;height:19px;margin-top:1px;background:#040d1a;border:1px solid #7f7f7f;color:#ffac04;font:11px Verdana,Tahoma,sans-serif;border-radius:0}
+.of-search input{width:170px;padding:0 4px}
+.of-search input:focus,.of-search select:focus{outline:1px solid #ffac04;outline-offset:-1px}
+.of-search select{width:96px;padding:0 2px;cursor:pointer}
+.of-search button{height:20px;margin-top:1px;padding:0 12px;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,0 0 3px #000;border-radius:3px;cursor:pointer;
+  background:linear-gradient(180deg,#c21a10 0%,#8e0c06 45%,#6a0703 55%,#4a0402 100%);border:1px solid #000;box-shadow:inset 0 1px 0 #ff6a4a66,inset 0 0 6px #000a}
+.of-search button:hover{color:#fff;background:linear-gradient(180deg,#e0281a 0%,#a8140a 45%,#7e0c05 55%,#580703 100%)}
+#dash-root{padding-top:84px}   /* the content right under the iron */
+.of-iron.b{bottom:88px}
+#dash-root{padding-bottom:122px}
+.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - 584px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
+  background:url("images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
+@media (min-width:1660px){.of-statue{display:block}}   /* only where it stands clear of the content */
+.of-foot{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;text-align:center;white-space:nowrap;font:11px/1.45 Arial,Helvetica,sans-serif;color:#8f8f8f}
+.of-foot a{color:#ffb100;font-weight:bold;text-decoration:underline}
+.of-foot a:hover{color:#fff}
+@media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
+@media (max-width:600px){#dash-root{padding-top:36px}.of-in{justify-content:center}.of-links a{margin:0 9px}}
+"""
+
+
+def oldframe(here, pages):
+    """The 2008 frame's markup: the top bar (gold links, the search box with its page picker: `pages` is a list of
+    (value, label, address), `here` the value of this page), the iron strips and the statue. The page wires the search
+    itself (form#ofSearch: its own search for `here`, another page in a new tab)."""
+    opts = ''.join(f'<option value="{v}" data-href="{h}"{" selected" if v == here else ""}>{l}</option>' for v, l, h in pages)
+    div = '<img src="images/oldsite/topnav-div.gif" alt="">'
+    return ('<div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site">'
+            f'<a href="/">ForeverInfo.io</a>{div}<a href="sims">Sims</a>{div}<a href="census">Census</a></nav></div></div>'
+            '<div class="of-iron t"></div>'
+            '<div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search"><span class="l"></span><span class="m">'
+            '<input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off">'
+            f'<select id="ofWhere" aria-label="Where to search">{opts}</select><button type="submit">Search</button></span><span class="r"></span></form></div></div>'
+            '<div class="of-iron b"></div><div class="of-statue"></div>'
+            '<div class="of-foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a>'
+            '<br>&copy;2026 Forever Info Entertainment. All rights reserved.</div>')

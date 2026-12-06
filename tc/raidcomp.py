@@ -107,7 +107,21 @@ def page(data, rcd, head_extra='', stamp=''):
 <div id="dash-root">
 {body}
 </div>
-<style>{experiment.SKIN}</style>
+<style>{experiment.SKIN}{experiment.OLDFRAME_CSS}</style>
+{experiment.oldframe('raid', [('raid', 'Raid', 'raid'), ('talents', 'Talents', '/'), ('spellbook', 'Spellbook', 'spellbook'), ('sims', 'Sims', 'sims'), ('census', 'Census', 'census')])}
+<script>(() => {{   // the top search: this page's spell search, or another page in a new tab, the words left for it in
+  // localStorage ("ofSearch": {{page, q, t}}; not in its address: the main site reads a #hash as an old link)
+  const f = document.getElementById("ofSearch"), q = document.getElementById("ofQ"), w = document.getElementById("ofWhere"), own = document.getElementById("rcQ");
+  const here = () => w.value === "raid";
+  q.placeholder = "Search spells";
+  w.addEventListener("change", () => {{ q.placeholder = here() ? "Search spells" : "Search " + w.selectedOptions[0].textContent; }});
+  q.addEventListener("input", () => {{ if (here() && own) {{ own.value = q.value; own.dispatchEvent(new Event("input")); }} }});
+  if (own) own.addEventListener("input", () => {{ if (here()) q.value = own.value; }});
+  f.addEventListener("submit", e => {{ e.preventDefault(); const v = q.value.trim();
+    if (here()) {{ if (own) {{ own.value = v; own.dispatchEvent(new Event("input")); own.closest("section").scrollIntoView({{ behavior: "smooth", block: "start" }}); }} return; }}
+    try {{ localStorage.setItem("ofSearch", JSON.stringify({{ page: w.value, q: v, t: Date.now() }})); }} catch (err) {{}}
+    window.open(w.selectedOptions[0].dataset.href, "_blank", "noopener"); }});
+}})();</script>
 <div class="xp-stamp">{stamp}</div>
 <a class="xp-quit xp-up2" href="census">Census</a>
 <a class="xp-quit xp-up" href="sims">Sims</a>
