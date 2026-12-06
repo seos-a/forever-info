@@ -57,13 +57,18 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       colours) and the players out and in since the last sim. The buffs Optimize Buffs found are kept for the same players (in any groups): a sim with the box unchecked uses them
       ("the optimized buffs") until the roster changes, then the usual picks. Sim Raid again with nothing changed (roster, scenario, length, Optimize Buffs) adds 200 more fights to the result
       (new seeds, the buffs it already found; averages and ± over all of them, "400 fights"). Changes (green / red) show only between comparable sims: the same scenario,
-      fight length and number of players. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
+      fight length and number of players. The scenario and fight-length buttons have the page's own tooltips (what each fights). Copy Link under a result
+      (on foreverinfo.io only) stores the raid and that result through the Worker (`worker/src/sim.js`) under an 8-character short link
+      (`/raid/<id>` -> `/raid?<code>&sim=<id>`): its link preview is a chart of the result (`/raid-sim.png?<id>`) and its page shows the
+      result (`window.__RCSIM`, "shared sim from <date>") without simming again, until the roster changes. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
       `worker.js` runs the engine, `wasm_exec.js` is Go's loader, `builds.json` the builds), copied by `build.py` to
       `web/simraid/`, and the engine `simraid/lib.wasm.gz` in the repo root (about 6.4 MB, published as it is, not through
       `web/`). `tc/sync_raidsim.py --work <harness work folder>` rewrites `builds.json`, `wasm_exec.js` and the engine from
       the race-sims harness's last rerun (its WoWSims checkout and `builds/`, the tank builds from
       `results/<date>-<commit>/tankdump/`): run it after every sims rerun so the raid sim matches the Sims page
-      (`--no-wasm` refreshes only the builds). The engine is built with `-tags with_db` (the item database inside),
+      (`--no-wasm` refreshes only the builds). A DPS preset whose race the class can't play (WoWSims' Feral Cat preset is a
+      Human Druid, which left the engine without base stats and the Cat about 10% low until Dec 5, 2026) gets the build's best
+      race on the Sims page (`fix_race`); the Sims page itself never used the preset's race (it sims every race). The engine is built with `-tags with_db` (the item database inside),
       `-trimpath`, and one Go file the script adds for the build only (`raidSimJsonProgress`: the raid sim with JSON in and
       out and a progress callback, returning a Promise). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
       build (the boss holds every player's debuffs and DoTs, one aura per rank, and 20 players passed 200: "Over 200
@@ -242,7 +247,8 @@ without it the workflow does nothing.
 ## Raid link previews (Cloudflare Worker)
 
 `worker/` is a Cloudflare Worker on `foreverinfo.io/raid*` only: it gives a shared raid link a picture of its roster
-(`/raid-preview.png?<code>`, drawn by `worker/src/roster.js`) in the page's link-preview tags, and makes the page's
+(`/raid-preview.png?<code>`, drawn by `worker/src/roster.js`) in the page's link-preview tags, stores shared Raid DPS Sim
+results (`POST /raid-sim-share`, KV key `sim:<id>`, chart `/raid-sim.png?<id>` drawn by `worker/src/sim.js`), and makes the page's
 Copy Link short links (`/raid/<id>`, rosters kept in Cloudflare KV; anywhere else Copy Link copies the long link). `worker/src/specs.js`
 copies the page's specs (link-code order, icons, class colours) from `tc/raid.html`: change both together.
 `.github/workflows/raid-preview.yml` tests it on every push to `worker/` and deploys from `main` once the

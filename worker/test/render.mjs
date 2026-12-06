@@ -3,6 +3,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { Resvg, initWasm } from "@resvg/resvg-wasm";
 import { parseRoster, describe, iconsOf, rosterSvg } from "../src/roster.js";
+import { parseShared, describeSim, simIcons, simSvg } from "../src/sim.js";
 
 await initWasm(await readFile(new URL("../node_modules/@resvg/resvg-wasm/index_bg.wasm", import.meta.url)));
 const font = await readFile(new URL("../src/RobotoCondensed-ExtraBold.ttf", import.meta.url));
@@ -31,4 +32,22 @@ for (const [name, q] of Object.entries(SAMPLES)) {
   const png = new Resvg(svg, { font: { fontBuffers: [font], loadSystemFonts: false, defaultFontFamily: "Roboto Condensed" } }).render().asPng();
   await writeFile(new URL(`../out/${name}.png`, import.meta.url), png);
   console.log(`${name}: ${describe(roster)} (${png.length} bytes)`);
+}
+
+// shared Raid DPS Sim results (sim.js): a 5-player and a 20-player one
+const fake = (code, names) => { const r = parseRoster(code), slots = r.slots.map(si => (si < 0 ? "-" : "0123456789abcdefghijklmnopqr"[si])).join(""), dps = {};
+  r.slots.forEach((si, i) => { if (si >= 0) dps[i] = 1200 - i * 37; });
+  return JSON.stringify({ code, res: { code: slots, n: Object.keys(dps).length, names, scen: "patchwerk", secs: 180, assign: {}, dps, tank: {}, raid: Object.values(dps).reduce((a, b) => a + b, 0), se: 3.5, fights: 200 } }); };
+const SIMS = { "sim-five": fake("5bj3r~Happy_Gilmore", ["Happy Gilmore"]), "sim-twenty": fake("1pg4jae09kbqd5c8f2hr~Bearington", ["Bearington"]) };
+for (const [name, body] of Object.entries(SIMS)) {
+  const s = parseShared(body);
+  if (!s) throw new Error(`${name}: parseShared refused it`);
+  const icons = {};
+  for (const ic of simIcons(s.res)) {
+    const r = await fetch(`https://foreverinfo.io/images/icons/${ic}.jpg`);
+    if (r.ok) icons[ic] = "data:image/jpeg;base64," + Buffer.from(await r.arrayBuffer()).toString("base64");
+  }
+  const png = new Resvg(simSvg(s.res, icons), { font: { fontBuffers: [font], loadSystemFonts: false, defaultFontFamily: "Roboto Condensed" } }).render().asPng();
+  await writeFile(new URL(`../out/${name}.png`, import.meta.url), png);
+  console.log(`${name}: ${describeSim(s.res)} (${png.length} bytes)`);
 }

@@ -68,6 +68,19 @@ func init() {
 '''
 
 
+def fix_race(spec, player, races):
+    """A preset's race can be one the class can't play (WoWSims' Feral Cat preset is Human): the engine then has no base
+    stats for it and the build sims about 10% low. The Sims page sims every race the class can play, so a race it
+    doesn't list is swapped for the build's best one there (races: {race name: DPS at 3 min})."""
+    if not races:
+        return
+    name = lambda r: 'Race' + r.replace(' ', '')
+    if player.get('race') not in {name(r) for r in races}:
+        best = max(races, key=races.get)
+        print(f'{spec}: {player.get("race")} is not one of its races on the Sims page, using {best}')
+        player['race'] = name(best)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--work', required=True)
@@ -79,10 +92,11 @@ def main():
     commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
 
     sims = json.load(open('experiment/data/sims.json', encoding='utf-8'))
-    avg = collections.defaultdict(list)
+    avg, races = collections.defaultdict(list), collections.defaultdict(dict)
     for r in sims:
         if r['fight'] == 180:
             avg[(r['spec'], r['build'])].append(r['dps'])
+            races[(r['spec'], r['build'])][r['race']] = r['dps']
     best = {}
     for e in json.load(open(os.path.join(builds_dir, 'manifest.json'), encoding='utf-8')):
         v = avg.get((e['spec'], e['build']))
@@ -98,6 +112,7 @@ def main():
     out = {'_commit': commit}
     for spec, (v, e, d) in sorted(best.items()):
         b = json.load(open(os.path.join(d, e['file']), encoding='utf-8'))
+        fix_race(spec, b['player'], races.get((spec, e['build'])))
         out[spec] = {'build': e['build'], 'tank': v is None, 'simDps': None if v is None else round(v, 1),
                      'player': b['player'], 'raidBuffs': b.get('raidBuffs') or {}, 'partyBuffs': b.get('partyBuffs') or {}, 'debuffs': b.get('debuffs') or {}}
         print(f"{spec:22} {e['build']:22} {'tank' if v is None else round(v)}")

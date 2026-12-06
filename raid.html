@@ -175,7 +175,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-ab.sm { width: 16px; height: 16px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
   .rc-ab:hover { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffd100, 0 0 0 3px #000; }
   .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
-  .rc-bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; }
+  .rc-bgrid { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 16px; }   /* each column as wide as its longest class name: Shaman and Warlock in full */
   .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
   .rc-brow .ci { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; }
   .rc-brow .cn { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -188,7 +188,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-res.stale #rcResBody { opacity: .5; }
   /* the results, as the Sims page's DPS chart: a row per player (icon in its rings, name in the class colour, a bar in it,
      the number after), gridlines and an axis under; beside it the raid's total, the buffs used and what changed */
-  .rc-resgrid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 10px 26px; align-items: stretch; }   /* the chart as tall as the column beside it */
+  .rc-resgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px 26px; align-items: stretch; }   /* the chart as tall as the column beside it */
   @media (max-width: 900px) {   /* one column: the total, then the chart, then the buffs used and what changed */
     .rc-resgrid { display: flex; flex-direction: column; gap: 0; }
     .rc-side { display: contents; }
@@ -217,6 +217,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
   .rc-foot { margin: 8px 0 0 !important; text-align: left; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time */
+  .rc-footrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }   /* the foot, and Copy Link for the result */
+  .rc-footrow .rc-tools { display: flex; align-items: center; gap: 8px; flex: none; }
   #rcResBody { margin-top: 8px; }   /* room under the title row, for cropping a screenshot of the results */
   .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
   /* while a sim runs: the game's log-in dialogs (Connecting, Retrieving raid information, Logging in to the raid, then the
@@ -361,7 +363,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <section class="rc-card rc-res" id="rcRes" aria-label="Raid sim">
       <div class="rc-cardhead"><div class="rc-title"><h2>Raid DPS Sim</h2><span class="rc-sub" id="rcResSub"></span></div>
         <div class="rc-tools">
-          <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk" title="One boss">Patchwerk</button><button type="button" data-v="cleave" title="The boss and one add">Cleave</button><button type="button" data-v="council" title="Three bosses">Council</button><button type="button" data-v="aoe" title="Five targets">AoE</button></div>
+          <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div>
           <div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div>
           <div class="rr-seg rc-seg rc-opt" id="rcBestL"><button type="button" id="rcBest" aria-pressed="false">Optimize Buffs</button></div>
           <button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
@@ -440,9 +442,10 @@ function rcDecode(code) {
 }
 function linkCode() {   // ?<code> (the page's own form); an old main-page link (#raid:<code>) still opens
   let q = ""; try { q = decodeURIComponent(location.hash.length > 1 ? location.hash.slice(1).replace(/^raid:?/, "") : location.search.slice(1)); } catch (e) {}
+  q = q.replace(/&sim=[0-9A-Za-z]{8}$/, "");   // a shared sim result's id (the Worker puts the result in the page)
   return q.includes("=") ? "" : q;   // "=": someone else's tracking tag (?fbclid=...), not ours
 }
-const rcUrl = () => { const c = rcEncode(); return location.pathname.replace(/\.html$/, "") + (c ? "?" + c : ""); };
+const rcUrl = () => { const c = rcEncode(); return location.pathname.replace(/\.html$/, "") + (c ? "?" + c : "") + (c && rcSimOn() && rcSimRes.id ? "&sim=" + rcSimRes.id : ""); };
 function setLink() { try { history.replaceState(null, "", rcUrl()); } catch (e) {} }
 
 // ---- the spec bar: a panel per class, its spec icons over its name ----
@@ -559,6 +562,8 @@ function rcSpellTip(i, grp) {
 function rcTipEl(el) {
   if (el.dataset.ri != null) return rcRowTip(+el.dataset.ri);
   if (el.id === "rcBestL") return rcBestTip();
+  if (el.closest("#rcScen")) return rcScenTip(el.dataset.v);
+  if (el.closest("#rcFight")) return rcFightTip(+el.dataset.v);
   if (el.dataset.i != null && el.dataset.si != null && rcSimOn() && rcSimRes.dps[+el.dataset.i] != null) {   // a simmed member: their DPS first
     const i = +el.dataset.i, b = rcBuilds && rcBuilds[rcSimSpec(+el.dataset.si)];
     return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}${rcDelta(i) ? ` <span class="${rcDelta(i) > 0 ? "ok" : "rm"}">(${rcDelta(i) > 0 ? "+" : ""}${rcFmt(rcDelta(i))} since the last sim)</span>` : ""}</div>${b ? `<div class="k">Build: ${esc(b.build)}</div>` : ""}`); }
@@ -590,7 +595,7 @@ function placeTipAt(x0, y0, below) {
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
-const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,.rc-ab,#rcBestL,.rc-row";
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,.rc-ab,#rcBestL,.rc-row,#rcScen button,#rcFight button";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
@@ -667,6 +672,24 @@ function rcShowRaidDps() {
   $("rcBest").disabled = !!why; $("rcBestL").classList.toggle("off", !!why); rcBestWhy = why;
 }
 let rcBestWhy = "";
+// the scenario and fight-length buttons' tooltips: what the sim fights (raidsim.js: SCENARIOS, TARGET, encounter)
+const RC_SCEN_TIP = {
+  patchwerk: ["One boss", "A single level 63 boss, the same target as the Sims page's DPS sims. The first tank in the raid tanks it.",
+    "A pure single-target fight: what most boss encounters reward."],
+  cleave: ["The boss and one add", "Two copies of the boss. Tank 1 tanks the boss and tank 2 the add; an add with no tank on it deals no damage.",
+    "Rotations that hit a second target (cleaves, chain spells, a second DoT) start to pay off."],
+  council: ["Three bosses", "Three copies of the boss, as in a council fight. Tanks 1 to 3 each tank one; a boss with no tank on it deals no damage.",
+    "Multi-target damage counts for more, single-target burst for less."],
+  aoe: ["Five targets", "Five copies of the boss, as in a trash pack. Tanks 1 to 5 each tank one; a target with no tank on it deals no damage.",
+    "Area damage shines here, up to the game's cap on how many targets an area spell hits."] };
+function rcScenTip(v) { const [h, d, l] = RC_SCEN_TIP[v] || []; if (!h) return null;
+  return `<div class="h">${esc(RC_SCEN[v])}</div><div class="k">${esc(h)}</div><div class="d">${esc(d)}</div><div class="l2">${esc(l)}</div>`
+    + `<div class="note">The last 20% of the fight counts as below 20% health (execute range).</div>`; }
+function rcFightTip(secs) {
+  const m = secs / 60;
+  return `<div class="h">${m} minute fight</div><div class="d">Each fight lasts ${m} minute${m > 1 ? "s" : ""}, from the pull.</div>`
+    + `<div class="l2">${m <= 1 ? "Short fights favour burst: cooldowns and openers are a bigger share of the damage." : m >= 5 ? "Long fights favour steady damage: mana and cooldowns that come back matter more." : "Between burst and endurance: about a typical boss fight."}</div>`
+    + `<div class="note">The Sims page's numbers are at 3 minutes.</div>`; }
 function rcBestTip() {
   return `<div class="h">Optimize Buffs</div><div class="d">Finds the Blessings, Judgements and Curse that give this raid the most damage.</div>`
     + `<div class="l2">A Paladin gives one Greater Blessing to each class and one Judgement to the boss, and a Warlock one Curse. With one or two Paladins or a single Warlock there's a choice to make: this sims every Curse and Judgement pick (100 fights each), then each Blessing pick, keeps each class's best, and sims the winner (200 fights). It takes a few times longer than a normal sim.</div>`
@@ -741,7 +764,7 @@ function rcRenderRes(status, p) {
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
   sub.textContent = "";   // the sim's details go under the results, so a screenshot of them needs no title row
-  const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""} · ${(r.took / 1000).toFixed(0)} s`;
+  const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""}${r.shared ? ` · shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ` · ${(r.took / 1000).toFixed(0)} s`}`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
   const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones
@@ -758,7 +781,8 @@ function rcRenderRes(status, p) {
     + picks
     + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
     + `</div>`;
-  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><p class="rc-foot">${foot}</p>`;
+  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p>`
+    + (on ? `<div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button></div>` : "") + `</div>`;
 }
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
@@ -770,7 +794,7 @@ $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"
 rcSegs();
 $("rcBest").addEventListener("click", e => { const b = e.currentTarget; if (b.disabled) return; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
 // the sim files' version (build.py: a hash of them), in their addresses
-const RC_SIMV = "503c03c6c5";
+const RC_SIMV = "6b080846b4";
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
@@ -814,7 +838,7 @@ $("rcSim").onclick = async () => {
       const dps = { ...old.dps }; r.players.forEach(p => { const i = +p.name; dps[i] = (old.dps[i] * old.fights + p.dps * 200) / total; });
       const samples = old.samples.concat(r.samples), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / total;
       const se = Math.sqrt(samples.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / Math.max(1, samples.length - 1) / total);
-      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice() };
+      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), id: null, shared: false };   // a new result: shared again under a new link
       btn.disabled = false; rcRender(); return;
     }
     await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
@@ -841,6 +865,35 @@ $("rcSim").onclick = async () => {
   if (rcCancelled) rcMsg("Sim cancelled");
 };
 $("rcReset").onclick = () => { rcSlots = Array(40).fill(-1); hideTip(); rcRender(); };
+
+// the sim box's Copy Link: the Worker (worker/src/sim.js) keeps the raid and this result under a short link
+// (foreverinfo.io/raid/Ab3dE6fG) whose link preview is a chart of the result, and whose page shows it without simming
+// again. Only on the website; the same result shared twice gets the same link
+function rcSimMsg(msg) { const el = $("rcSimMsg"); if (!el) return; el.textContent = msg; clearTimeout(rcSimMsg.t); rcSimMsg.t = setTimeout(() => { if ($("rcSimMsg")) $("rcSimMsg").textContent = ""; }, 2500); }
+function rcShareSim() {
+  const r = rcSimRes;
+  if (r.id) return Promise.resolve("https://foreverinfo.io/raid/" + r.id);
+  if (location.hostname !== "foreverinfo.io") return Promise.reject(new Error("Sharing a sim works on foreverinfo.io"));
+  const { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, raid, se, samples, fights, runs, took } = r;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
+  return fetch("/raid-sim-share", { method: "POST", signal: ac.signal, body: JSON.stringify({ code: rcEncode(),
+    res: { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, raid, se, samples, fights, runs, took } }) })
+    .then(x => x.ok ? x.json() : null).then(j => {
+      if (!j || !/^https:\/\/foreverinfo\.io\/raid\/\w{8}$/.test(j.url)) throw new Error("Couldn't make a link: try again");
+      if (rcSimRes === r) { r.id = j.id; setLink(); }
+      return j.url; }, () => { throw new Error("Couldn't make a link: try again"); }).finally(() => clearTimeout(t));
+}
+$("rcResBody").addEventListener("click", async e => {
+  if (!e.target.closest("#rcSimCopy") || !rcSimOn()) return;
+  const got = rcShareSim();
+  try {
+    // Safari only copies during the click itself: hand the clipboard a promise of the link rather than waiting for it
+    if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/plain": got.then(u => new Blob([u], { type: "text/plain" })) })]);
+    else await navigator.clipboard.writeText(await got);
+    rcSimMsg("Link copied");
+  } catch (err) { let u = ""; try { u = await got; } catch (e2) { rcSimMsg(e2.message); return; }
+    try { await navigator.clipboard.writeText(u); rcSimMsg("Link copied"); } catch (e3) { rcSimMsg(u); } }
+});
 
 // Copy Link: on the website, a short link (foreverinfo.io/raid/k3Xa9Q) from the Cloudflare Worker (worker/), which keeps
 // the roster; anywhere else, or if the Worker doesn't answer within 4 seconds, the long link with the roster in it
@@ -871,6 +924,8 @@ function rcSearch() {
 $("rcQ").addEventListener("input", rcSearch);
 
 rcDecode(linkCode());
+// a shared sim result (Copy Link in the sim box): the Worker puts it in the page, for the raid in the link
+if (window.__RCSIM && window.__RCSIM.res && window.__RCSIM.res.code === rcSlotCode()) rcSimRes = { ...window.__RCSIM.res, id: window.__RCSIM.id, at: window.__RCSIM.at, shared: true };
 rcRender();
 })();
 </script>

@@ -6,7 +6,7 @@ import { RC_CODE, SPECS, CLASS_ORDER } from "./specs.js";
 
 // The link's query, as the page reads it (tc/raid.html: rcDecode / rcClean): one character per slot, then
 // optionally "~" and each slot's player name, comma-separated, spaces as "_".
-const clean = v => v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 25);   // 25: a WoW first and last name, 12 letters each
+export const clean = v => v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 25);   // 25: a WoW first and last name, 12 letters each
 
 export function parseRoster(query) {
   let code = query || "";

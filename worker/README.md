@@ -20,11 +20,15 @@ the page's JavaScript. So a small Cloudflare Worker sits in front of `foreverinf
 - `/raid-preview.png?<code>`: draws that picture (`src/roster.js` builds an SVG, resvg turns it into a PNG) and keeps
   it in Cloudflare's cache for a week.
 - `POST /raid-share`: stores a roster for Copy Link; `/raid/<id>`: redirects to that roster.
+- `POST /raid-sim-share`: stores a Raid DPS Sim result with its roster (the sim box's Copy Link; `src/sim.js` checks it)
+  under an 8-character id (KV key `sim:<id>`); `/raid/<id>` redirects to `/raid?<code>&sim=<id>`, whose page gets the
+  result (`window.__RCSIM`) and preview tags pointing at `/raid-sim.png?<id>`, a chart of it.
 - Every other address on the site never touches the Worker. If the Worker has a problem, it serves the normal page.
 
 ## Files
 
-- `src/index.js`: the Worker. `src/roster.js`: reads a raid link and draws the roster. `src/specs.js`: the specs in
+- `src/index.js`: the Worker. `src/roster.js`: reads a raid link and draws the roster. `src/sim.js`: checks a shared sim
+  result and draws its chart. `src/specs.js`: the specs in
   link-code order, with icons and class colours, copied from `tc/raid.html` (change both together).
 - `test/render.mjs`: draws sample pictures to `out/` (`npm test`).
 - `wrangler.toml`: the Worker's name, its route (`foreverinfo.io/raid*`) and settings.
