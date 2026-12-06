@@ -102,6 +102,9 @@
   .rc-tot .pm { font: 700 11px/1 Arial, Helvetica, sans-serif; color: inherit; }
   .rc-chg { margin-top: 2px; font-size: 10.5px; font-weight: 700; } .rc-chg.up { color: #1eff00; } .rc-chg.dn { color: #ff6b5e; }
   .rc-chg span { color: var(--color-fg-muted); font-weight: 400; }
+  .rc-chg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .rc-chg > b { font-weight: 700; }
+  .rc-chg .rc-revert { font-size: 9.5px; line-height: 12px; padding: 1px 7px; }   /* back to the previous raid comp and its result */
   .rc-abrow { display: flex; gap: 4px; }
   .rc-ab { display: inline-block; width: 22px; height: 22px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; cursor: default; flex: none; }
   .rc-ab img { width: 100%; height: 100%; display: block; border-radius: 2px; }
@@ -124,9 +127,21 @@
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
-  .rc-chgl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 3px 0; }   /* a buff change: its icons in line with the words; the gaps and padding leave room for the icons' 3px rings */
-  .rc-chgl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
-  .rc-chgl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
+  /* Since the Last Sim: a line per change, the kinds (players, Curse, Judgement, Blessings) a little apart; players by
+     name, buffs as icons ringed red (gone) and green (new) */
+  .rc-side .rc-since .rc-rh { margin-top: 14px; }
+  .rc-dtab { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .rc-dv { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .rc-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; min-height: 20px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }   /* 20px lines + 4px gaps leave room for the icons' 3px rings */
+  .rc-dl .sg { font: 700 12px/1 Arial, Helvetica, sans-serif; width: 8px; text-align: center; flex: none; }   /* Verdana's + and − sit low this small */
+  .rc-dl.in .sg, .rc-dl .sg.in { color: #1eff00; } .rc-dl.out .sg, .rc-dl .sg.out { color: #ff6b5e; } .rc-dl .sg.ar { color: var(--color-fg-muted); width: auto; }
+  .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rc-dl.out .pn { opacity: .7; }
+  .rc-dx { font-weight: 400; font-style: italic; color: var(--color-fg-muted); }
+  .rc-dcls { margin-right: 3px; }
+  .rc-dl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
+  .rc-dl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
+  .rc-side .rc-empty { font-size: 10.5px; text-shadow: 0 1px 0 #000; margin-top: 6px; }
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
   .rc-res.stale #rcResBody { opacity: .5; }
@@ -850,7 +865,7 @@ function rcMissHtml(r) {
       const m = miss.get(sl) || miss.set(sl, { k: RC_MISS_PREF[sl] || k, who: [] }).get(sl); if (!m.who.includes(i)) m.who.push(i); }); });
   rcMissList = [...miss.entries()].map(([sl, m]) => ({ sl, ...m, sp: rcBuffSp(m.k) })).filter(m => m.sp >= 0).sort((x, y) => y.who.length - x.who.length);
   return `<div class="rc-rh">Missing Buffs</div>` + (rcMissList.length ? `<div class="rc-abrow rc-missrow">${rcMissList.map((m, j) => `<span class="rc-ab rc-miss" data-miss="${j}"><img src="${IMG(RC_SP[m.sp].i)}" alt="${esc(rcBuffName(m.k))}"></span>`).join("")}</div>`
-    : `<div class="rc-abn">Nothing: every DPS player has what their build counts on</div>`);
+    : `<div class="rc-empty rc-none">None</div>`);
 }
 // who brings a spell: a whole class when each of its specs does ("Warrior"), else the specs ("Balance Druid")
 function rcBringers(e) {
@@ -891,29 +906,27 @@ function rcDiff() {
   const tally = code => { const m = new Map(); [...code].forEach(ch => { const si = RC_CODE.indexOf(ch); if (si >= 0) m.set(si, (m.get(si) || 0) + 1); }); return m; };
   const ta = tally(a.code), tb = tally(b.code), add = [], rem = [];
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
-  // players out and in as their spec icons, ringed red and green like the buff changes (hover one for the spec)
-  const specIc = (sis, c) => sis.map(si => `<span class="rc-ab sm ${c}" data-si="${si}"><img src="${IMG(RC_SPECS[si].icon)}" alt="${esc(RC_SPECS[si].name + " " + RC_SPECS[si].cls)}"></span>`).join("");
-  // on one line, worded like the buff changes below: "Players: [in] instead of [out]", "now also [in]", "no longer [out]"
-  if (add.length || rem.length) out.push(`<span class="rc-chgl"><span>Players:</span>${add.length && rem.length ? `${specIc(add, "in")}<span>instead of</span>${specIc(rem, "out")}`
-    : add.length ? `<span>now also</span>${specIc(add, "in")}` : `<span>no longer</span>${specIc(rem, "out")}`}</span>`);
-  if (!add.length && !rem.length && a.code !== b.code) out.push("Players moved between groups");
-  // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times)
-  const x = a.assign, y = b.assign, nm = fs => fs.length ? fs.map(f => esc(rcAbName(f))).join(" and ") : "none", same = (p, q) => [...p].sort().join() === [...q].sort().join();
+  // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
+  // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
+  const pl = (sis, c) => [...new Set(sis)].map(si => { const s = RC_SPECS[si], n = sis.filter(v => v === si).length;
+    return `<span class="rc-dl ${c}"><b class="sg">${c === "in" ? "+" : "−"}</b><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt=""></span><span class="pn" style="color:${rcCol(s.k)}">${esc(s.name + " " + s.cls)}</span>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
+  if (add.length || rem.length) out.push(["Players", [...pl(add, "in"), ...pl(rem, "out")]]);
+  else if (a.code !== b.code) out.push(["Players", [`<span class="rc-dl"><span class="rc-dx">moved between groups</span></span>`]]);
+  // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times): what went and
+  // what came, as icons ringed red (gone) and green (new): "[Might] → [Wisdom]", "+ [Kings]", "− [Might]"; hover one for its name
+  const x = a.assign, y = b.assign, same = (p, q) => [...p].sort().join() === [...q].sort().join();
   if (x && y) {
-    // what came in and what went, as icons ringed green (new) and red (gone): "[Wisdom] instead of [Might]", "now also
-    // [Kings]", "no longer [Might]"; hover one for its name
     const ic = (fs, c) => fs.map(f => rcAb(f, true).replace('class="rc-ab sm"', `class="rc-ab sm ${c}"`)).join("");
     const swap = (p, q, ord = fs => fs) => { const gone = ord(p.filter(f => !q.includes(f))), got = ord(q.filter(f => !p.includes(f)));
-      return got.length && gone.length ? `${ic(got, "in")}<span>instead of</span>${ic(gone, "out")}`
-        : got.length ? `<span>now also</span>${ic(got, "in")}` : `<span>no longer</span>${ic(gone, "out")}`; };
-    const line = h => `<span class="rc-chgl">${h}</span>`;
-    if (!same(x.curses, y.curses)) out.push(line(`<span>Curse:</span>${swap(x.curses, y.curses)}`));
-    if (!same(x.judges, y.judges)) out.push(line(`<span>Judgement:</span>${swap(x.judges, y.judges)}`));
+      return got.length && gone.length ? `${ic(gone, "out")}<b class="sg ar">→</b>${ic(got, "in")}`
+        : got.length ? `<b class="sg in">+</b>${ic(got, "in")}` : `<b class="sg out">−</b>${ic(gone, "out")}`; };
+    if (!same(x.curses, y.curses)) out.push(["Curse", [`<span class="rc-dl">${swap(x.curses, y.curses)}</span>`]]);
+    if (!same(x.judges, y.judges)) out.push(["Judgement", [`<span class="rc-dl">${swap(x.judges, y.judges)}</span>`]]);
     const by = new Map();
     RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
       if (same(p, q)) return; const key = swap(p, q, fs => RC_BLESS.filter(f => fs.includes(f)));
       (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
-    by.forEach((ks, key) => out.push(line(`<span>${ks.join(", ")}:</span>${key}`)));
+    if (by.size) out.push(["Blessings", [...by].map(([key, ks]) => `<span class="rc-dl"><span class="rc-dcls">${ks.join(", ")}</span>${key}</span>`)]);
   }
   return out;
 }
@@ -943,11 +956,12 @@ function rcRenderRes(status, p) {
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
-    + (cmp && Math.abs(d) >= 0.5 ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>since the last sim</span></div>` : "")
+    + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
+      + (rcSimPrev.code !== r.code ? `<button type="button" class="rr-reset rc-btn rc-revert" id="rcRevert">Revert changes</button>` : "") + `</div>` : "")
     + (on ? "" : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
-    + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
+    + (cmp ? `<div class="rc-since"><div class="rc-rh">Since the Last Sim</div>${diff.length ? `<div class="rc-dtab">${diff.map(([h, ls]) => `<div class="rc-dv">${ls.join("")}</div>`).join("")}</div>` : `<div class="rc-empty">Nothing changed: the same fights give the same numbers</div>`}</div>` : "")
     + `</div>`;
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
   rcRenderBd(on);
@@ -1063,6 +1077,12 @@ async function rcToggle(i) {
 $("rcBdCard").addEventListener("click", e => { if (e.target.closest(".rc-bdx")) { rcOpen = null; hideTip(); rcRenderRes(); } });
 $("rcResBody").addEventListener("keydown", e => { const row = e.target.closest(".rc-row"); if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rcToggle(+row.dataset.ri); } });
 $("rcResBody").addEventListener("click", async e => {
+  // Revert: back to the previous sim's raid (its slots and names) and its result, the current one becoming the previous
+  // (so Revert again brings it back)
+  if (e.target.closest("#rcRevert")) { if (!rcSimPrev || $("rcSim").disabled) return; hideTip();
+    const p = rcSimPrev; rcSimPrev = rcSimRes; rcSimRes = p;
+    rcSlots = [...p.code].map(ch => RC_CODE.indexOf(ch)); rcName = (p.names || []).slice(); while (rcName.length < 40) rcName.push("");
+    rcAge = rcSlots.map((x, i) => i + 1); rcTick = 40; rcOpen = null; rcRender(); setLink(); return; }
   const row = e.target.closest(".rc-row");
   if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
 });
