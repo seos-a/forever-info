@@ -27,6 +27,10 @@ by its Monday, stored here by its Sunday, the day it ends; the live current week
 order. `pairs` holds each refresh's full race x class counts ({date: {level: {key: [class][race]}}}), only for the last
 PAIR_DAYS days (all the weekly change needs; a year of them would be several MB). Raider.IO's weekly history has no
 race x class counts, so a pair's weekly change needs a refresh of 6 to 8 days earlier.
+
+A day with no refresh between two that have one (a skipped day) gets an estimate in `days` and `pairs`: each count on the
+straight line between the two refreshes, rounded (a single skipped day: the middle point). `estimated` lists those dates
+(copied into census.json, so the page can say so, less any date Raider.IO's weekly history has, whose count the page uses); they are worked out again from the real refreshes on every run.
 """
 import json, os, sys
 from datetime import datetime, timedelta, timezone
@@ -82,6 +86,31 @@ def weekly(weeks, key, ids, today):
     return out
 
 
+def lerp(a, b, t):
+    """a number, or nested lists of numbers, t of the way from a to b, rounded"""
+    return [lerp(x, y, t) for x, y in zip(a, b)] if isinstance(a, list) else round(a + (b - a) * t)
+
+
+def fill_gaps(hist):
+    """estimates for the days between two refreshes that have none of their own, in days and pairs (see the top)"""
+    est = set(hist.get('estimated', []))
+    D = lambda s: datetime.strptime(s, '%Y-%m-%d').date()
+    for part in ('days', 'pairs'):
+        for date in est:
+            hist[part].pop(date, None)
+    est = set()
+    for part in ('days', 'pairs'):
+        real = sorted(hist[part])
+        for a, b in zip(real, real[1:]):
+            n = (D(b) - D(a)).days
+            A, B = hist[part][a], hist[part][b]
+            for i in range(1, n):
+                date = (D(a) + timedelta(days=i)).isoformat()
+                hist[part][date] = {lvl: {k: lerp(v, B[lvl][k], i / n) for k, v in A[lvl].items() if k in B.get(lvl, {})} for lvl in A}
+                est.add(date)
+    hist['estimated'] = sorted(est)
+
+
 def summary(grid):
     """[Alliance's classes, Horde's classes, races] from a [class][race] grid (races 0-4 Alliance, 5-9 Horde)"""
     return [sum(r[:5]) for r in grid] + [sum(r[5:]) for r in grid] + [sum(r[i] for r in grid) for i in range(len(grid[0]))]
@@ -114,6 +143,9 @@ def write_history(hist, path=HISTORY):
                 lines.append('   }' + (',' if li < len(lvls) - 1 else ''))
             lines.append('  }' + (',' if di < len(dates) - 1 else ''))
         lines.append(' }' + (',' if part != parts[-1] else ''))
+    if 'estimated' in hist:
+        lines[-1] += ','
+        lines.append(f' "estimated": {J(hist["estimated"])}')
     lines.append('}')
     open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
 
@@ -137,7 +169,10 @@ def write(d, path='census.json'):
         lines[-1] = lines[-1][:-1]
         lines += ['  },']
     lines[-1] = lines[-1][:-1]
-    lines += [' }', '}']
+    lines += [' },' if 'estimated' in d else ' }']
+    if 'estimated' in d:
+        lines.append(f' "estimated": {J(d["estimated"])}')
+    lines += ['}']
     open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
 
 
@@ -199,6 +234,7 @@ def main():
     pairs[today.isoformat()] = {'all': counts, '60': counts60}
     for date in [x for x in pairs if (today - datetime.strptime(x, '%Y-%m-%d').date()).days > PAIR_DAYS]:
         del pairs[date]
+    fill_gaps(hist)
     # the arrows' comparison: the refresh 7 days back, else 8, else 6, else Raider.IO's latest week ended 7+ days back
     prev, used = {'all': {}, '60': {}}, {}
     for lvl in prev:
@@ -206,6 +242,8 @@ def main():
             for back in (7, 8, 6):
                 date = (today - timedelta(days=back)).isoformat()
                 s = hist['days'].get(date, {}).get(lvl, {}).get(key)
+                if date in hist['estimated'] and key in hist['weeks'].get(date, {}).get(lvl, {}):   # Raider.IO's own count over an estimate
+                    s = hist['weeks'][date][lvl][key]
                 if s:
                     prev[lvl][key] = prev_entry(date, s, pairs.get(date, {}).get(lvl, {}).get(key))
                     break
@@ -215,16 +253,17 @@ def main():
                     prev[lvl][key] = prev_entry(ok[-1], hist['weeks'][ok[-1]][lvl][key])
             if key in prev[lvl]:
                 used[prev[lvl][key]['date']] = used.get(prev[lvl][key]['date'], 0) + 1
-    print('arrows compare against: ' + ', '.join(f'{k} ({(today - datetime.strptime(k, "%Y-%m-%d").date()).days} days back, {n} key/levels)' for k, n in sorted(used.items())))
+    print('arrows compare against: ' + ', '.join(f'{k} ({(today - datetime.strptime(k, "%Y-%m-%d").date()).days} days back, {n} key/levels{", estimated" if k in hist["estimated"] else ""})' for k, n in sorted(used.items())))
     if dry:
         print('--dry: census.json and census_history.json not written')
         return
     hist['_about'] = ("The Population Census page's counts over time, for its weekly arrows and its Over Time graph. days: one entry per refresh date (sync_census.py; all kept, census.py thins the page's copy); "
                       "weeks: Raider.IO's weekly history, dated by the Sunday each week ends. Each: {date: {level (all, 60): {key: [Alliance's classes, "
                       "Horde's classes, races]}}}, in census.json's class and race order. pairs: each refresh's race x class counts {date: {level: {key: [class][race]}}}, the last "
-                      + str(PAIR_DAYS) + " days only, for the Every Race and Class list's weekly change.")
+                      + str(PAIR_DAYS) + " days only, for the Every Race and Class list's weekly change. estimated: the days and pairs dates that are "
+                      "no refresh's own but a skipped day's estimate, each count on the straight line between the refreshes either side.")
     write_history(hist)
-    d.update(date=today.isoformat(), counts=counts, counts60=counts60, prev=prev, levels=levels)
+    d.update(date=today.isoformat(), counts=counts, counts60=counts60, prev=prev, levels=levels, estimated=[x for x in hist['estimated'] if x not in hist['weeks']])
     write(d)
     print('census.json and census_history.json written. Rebuild: py build.py, then copy /Y ..\\web\\*.html ..  (Git Bash: cp ../web/*.html ..)')
 

@@ -182,7 +182,10 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     Sunday each week ends; Raider.IO labels a week by its Monday but stores the total at its end), each
     `{date: {level: {key: [Alliance's classes, Horde's classes, races]}}}`, plus `pairs`, each refresh's full race x class counts
     for the last 14 days only (`PAIR_DAYS`; Raider.IO's weekly history has none), copied into `prev` as `pairs` for the All Race/Class Combinations
-    list's 7-day change column (shown only when a refresh 6 to 8 days back has them); it feeds the arrows and the "Over Time" graph. The graph's
+    list's 7-day change column (shown only when a refresh 6 to 8 days back has them); it feeds the arrows and the "Over Time" graph. A skipped day (no refresh between two that have one) gets an estimate in `days` and `pairs`, each count on the
+    straight line between the refreshes either side (one skipped day: their midpoint), listed in `estimated` (since Dec 6, 2026;
+    redone from the real refreshes every run); the page says "(estimated)" on the graph and in the arrows' tooltips, and
+    Raider.IO's own weekly count wins for a date it has. The graph's
     points aren't in the page: `build.py` writes `web/census-history.json` (`census.history()`: every point of the last 90 days, one a
     week before that), published next to `census.html` and loaded once the page shows (Factions /
     Classes / Races, Characters / Share; time ranges 7D / 1M / 3M / 1Y / All, each

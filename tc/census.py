@@ -26,7 +26,8 @@ def history():
     last DAILY_DAYS days and, before that, the latest point of each week (Monday to Sunday), as a year of days drawn
     across the graph's width looks the same as its weeks and would make the file about three times bigger."""
     hist = json.load(open('census_history.json', encoding='utf-8'))
-    pts = {**hist['weeks'], **hist['days']}
+    est = set(hist.get('estimated', []))   # a skipped day's estimate gives way to Raider.IO's own count for that date
+    pts = {**hist['weeks'], **{d: v for d, v in hist['days'].items() if not (d in est and d in hist['weeks'])}}
     if not pts:
         return {}
     D = lambda s: date.fromisoformat(s)
@@ -48,7 +49,7 @@ def build(head_extra=''):
               + '") top center/auto 540px repeat-x,var(--color-bg)}')
     bg += experiment.HALLOW_BG
     y, m, d = (int(x) for x in data['date'].split('-'))
-    blob = json.dumps({k: data[k] for k in ('date', 'source', 'races', 'classes', 'counts', 'counts60', 'prev', 'levels')}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    blob = json.dumps({k: data[k] for k in ('date', 'source', 'races', 'classes', 'counts', 'counts60', 'prev', 'levels', 'estimated') if k in data}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     return f"""<!doctype html>
 <html lang="en">
 <head>

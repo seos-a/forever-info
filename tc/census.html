@@ -590,7 +590,9 @@ const lastWeek = (lv) => {
 };
 const day = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };   // a date as a number, for spans in days
 const dateTxt = (s) => { const t = new Date(day(s)); return `${MONTHS[t.getUTCMonth()]} ${t.getUTCDate()}`; };
-const agoTxt = (s) => { const n = Math.round((day(C.date) - day(s)) / 864e5); return `${dateTxt(s)} (${n} day${n === 1 ? '' : 's'} ago)`; };
+// a skipped day's counts are an estimate (sync_census.py: the straight line between the refreshes either side)
+const isEst = (s) => (C.estimated || []).includes(s);
+const agoTxt = (s) => { const n = Math.round((day(C.date) - day(s)) / 864e5); return `${dateTxt(s)} (${n} day${n === 1 ? '' : 's'} ago${isEst(s) ? ', estimated' : ''})`; };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // {html, row}: the arrow after the bar's share, and a tooltip row with the earlier copy's share ('' and null when none)
 function move(now, nowTot, was, wasTot, date) {
@@ -919,7 +921,7 @@ function hover(clientX) {
   let k = G.inView[0]; for (const j of G.inView) if (Math.abs(G.xt(G.tk[j]) - bx) < Math.abs(G.xt(G.tk[k]) - bx)) k = j;
   guide.setAttribute('x1', G.xt(G.tk[k])); guide.setAttribute('x2', G.xt(G.tk[k])); guide.setAttribute('visibility', 'visible');
   const rows = G.lines.map((l) => [l, l.vals[k]]).sort((p, q) => q[1] - p[1]);
-  tips.g = `<div class="h">${dateTxt(G.pts[k].date)}</div>`
+  tips.g = `<div class="h">${dateTxt(G.pts[k].date)}${isEst(G.pts[k].date) ? ' (estimated)' : ''}</div>`
     + rows.map(([l, v]) => `<div class="row"><span style="color:${lineColor(l)}">${l.name}</span><b>${G.share ? pctTxt(v) : fmt(v)}</b></div>`).join('');
 }
 // Pointer handling on the graph's box (it outlives each redraw): one finger or the mouse drags the dates in view sideways
