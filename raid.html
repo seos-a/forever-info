@@ -121,7 +121,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      brown edge and a faint gold rim, and inside it on the right a red clear button with a gold cross, coloured as the picked switch beside it */
   .rc-srch { position: relative; width: 11rem; max-width: 100%; }
   .rc-srch input { -webkit-appearance: none; appearance: none; display: block; width: 100%; box-sizing: border-box; height: 18px; padding: 0 19px 0 6px;
-    font: 400 10.5px/1 Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; letter-spacing: -.01em; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
+    font: 400 9.5px/1 Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; letter-spacing: -.01em; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
     box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #c9a24c99; }
   .rc-srch input::placeholder { color: #6b5a44; opacity: 1; }   /* the same font as typed text (the Raid Coverage spell names' font), only greyer */
   .rc-srch input:focus { outline: none; box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #ffd100cc; }
@@ -129,6 +129,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-srch button { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; padding: 0; margin: 0; cursor: pointer;
     font-size: 0; color: transparent; border: 1px solid #000; border-radius: 2px; box-shadow: inset 0 0 0 1px #b8913f59, inset 0 1px 0 #ff7a5a33; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><g transform='translate(9 9.5) rotate(45) scale(1.05)'><path d='M-1.5 -5.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z' fill='%23000' opacity='.6'/></g><g transform='translate(9 9) rotate(45) scale(1.05)'><path d='M-1.5 -5.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z' fill='%23ffd100'/></g></svg>") center/100% 100% no-repeat, linear-gradient(180deg, #9a1610, #86110b 55%, #740d08); }   /* the red of the picked Categories / Spells button */
   .rc-srch button:hover { filter: brightness(1.2); }
+  .rc-srch input:placeholder-shown + button { display: none; }   /* the clear button only once something is typed */
 
   /* the board: eight groups of five, two rows of four (four rows of two on phones) */
   .rc-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }   /* compact, so a 1080p screen shows the board, the picker and most of Raid Coverage */
@@ -214,6 +215,16 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; min-height: 20px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }   /* 20px lines + 4px gaps leave room for the icons' 3px rings */
   .rc-dl .sg { font: 700 12px/1 Arial, Helvetica, sans-serif; width: 8px; text-align: center; flex: none; }   /* Verdana's + and − sit low this small */
   .rc-dl.in .sg, .rc-dl .sg.in { color: #1eff00; } .rc-dl.out .sg, .rc-dl .sg.out { color: #ff6b5e; } .rc-dl .sg.ar { color: var(--color-fg-muted); width: auto; }
+  .rc-dl.mv .sg { color: var(--color-fg-muted); } .rc-dl.mv .sg svg { width: 9px; height: 9px; display: block; margin: 0 auto; }   /* moved to another group: the swap arrows */
+  /* a move, worded like a Blessing change: the old group ringed red, an arrow, the new one ringed green; the groups as
+     small dark tags, not icons, so they read apart from the Blessing icons below */
+  .rc-grpmv { display: inline-flex; align-items: center; gap: 7px; margin-left: 3px; }
+  .rc-dmv { display: grid; grid-template-columns: repeat(3, max-content) 1fr; gap: 4px 7px; align-items: center; }   /* the moves as columns, so their group tags line up */
+  .rc-dmv > .rc-dl { display: contents; }
+  .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; } .rc-dmv .sg svg { width: 9px; height: 9px; display: block; margin: 0 auto; }
+  .rc-dmv .pn, .rc-dmv .rc-grpmv { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; }
+  .rc-gn { display: inline-block; min-width: 18px; height: 16px; padding: 0 2px; box-sizing: border-box; border-radius: 3px; background: #1c1c20; font: 700 9.5px/16px Verdana, Tahoma, sans-serif; color: #fff; text-align: center; }
+  .rc-gn.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; } .rc-gn.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
   .rc-dx { font-weight: 400; font-style: italic; color: var(--color-fg-muted); }
@@ -234,22 +245,22 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rc-side > .rc-tot { order: -3; margin-bottom: 8px; }
     .rc-side > .rc-chg { order: -2; margin: -4px 0 8px; }
     .rc-chart { order: -1; margin-bottom: 4px; } }
-  .rc-chart { position: relative; --lab: 122px; --tail: 92px; display: flex; flex-direction: column; }
+  .rc-chart { position: relative; --lab: 126px; --tail: 92px; display: flex; flex-direction: column; }
   .rc-rows { flex: 1; display: flex; flex-direction: column; }
   @media (max-width: 600px) { .rc-chart { --lab: 118px; --tail: 70px; } }
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
-  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 20px; min-height: 20px; max-height: 44px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
+  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 26px; min-height: 26px; max-height: 44px; padding: 3px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
   .rc-row:hover .br { filter: brightness(1.12); }
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; box-sizing: border-box; }
-  .rc-row .lb img { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
+  .rc-row .lb img { width: 20px; height: 20px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-row .lb span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; color: var(--c); }   /* the spec alone (its colour says the class), as Best Blessings writes a class */
   .rc-row .lb small { font-size: 9.5px; font-weight: 400; color: var(--color-fg-muted); }
   .rc-row .lb em { font-style: normal; }
   .rc-row .lb i { font-style: normal; } .rc-row .lb .ss { display: none; }
   @media (max-width: 600px) { .rc-row .lb .sf { display: none; } .rc-row .lb .ss { display: inline; } }   /* phones: the spec alone, shortened as on the Sims page ("BM", "Surv") */
-  .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); }
+  .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); padding: 2px 0; }   /* bars a little slimmer than the row: room for the larger icons */
   .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--b, var(--c)) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
   .rc-row .vl i { font-style: normal; font-size: 10px; margin-left: 5px; } .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
@@ -272,11 +283,14 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dlg .sb { min-height: 13px; margin-top: 3px; font: 10px/1.3 Verdana, Tahoma, sans-serif; color: #c8c0a8; }
   /* the progress bar as the game's own loading bar: a dark metal frame with pointed ends, a glossy blue fill */
   .rc-dlg .sb:empty { display: none; }
-  .rc-dlg .segrow { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+  /* the progress bar: 25 whole boxes (7px, 2px apart, 2px from the frame), centred in the dialog; the % hangs off its
+     right side so it doesn't push the bar left */
+  .rc-dlg .segrow { display: none; justify-content: center; margin-top: 8px; }
   .rc-scene.chars .rc-dlg .segrow { display: flex; }
-  .rc-dlg .seg { height: 12px; width: 220px; max-width: 70%; padding: 1px; border: 1px solid #8d6a35; background: #000; box-sizing: border-box; }
-  .rc-dlg .seg > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ffd100 0 7px, transparent 7px 9px); }
-  .rc-dlg .pc { min-width: 3ch; font: 10px/1 Verdana, Tahoma, sans-serif; color: #c8c0a8; text-align: left; font-variant-numeric: tabular-nums; }   /* the % beside the bar */
+  .rc-dlg .seg { position: relative; display: flex; gap: 2px; padding: 2px; border: 1px solid #8d6a35; background: #000; }
+  .rc-dlg .seg > i { flex: none; width: 7px; height: 8px; background: #ffd100; box-shadow: inset 0 -1px 0 #b8913f; visibility: hidden; }
+  .rc-dlg .seg > i.on { visibility: visible; }
+  .rc-dlg .pc { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 8px; font: 10px/1 Verdana, Tahoma, sans-serif; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* the % beside the bar */
   .rc-dlg .rc-cancel { margin: 9px auto 0; display: block; min-width: 90px; }
   .rc-empty2 b { color: var(--color-fg); }
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
@@ -513,7 +527,10 @@ const rcHit = (e, q) => (e.n + " " + e.d).toLowerCase().includes(q);
 const rcEncode = () => { const c = rcSlots.map(si => si < 0 ? "-" : RC_CODE[si]).join("").replace(/-+$/, ""), n = rcName.join(",").replace(/,+$/, "");
   return c + (n ? "~" + n.replace(/ /g, "_") : ""); };   // "b9~Bob,,Ann": the slots, then each slot's name (spaces as _)
 // names keep to letters, digits, spaces, ' and -: the link is decoded once, and ~ , : = # ? & % _ would break it
-const rcClean = v => v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 25);   // 25: a WoW first and last name of 12 letters each, and the space
+// a name is one or two words (a first and last name), each at most 12 characters as in WoW
+const rcClean = v => v.normalize("NFC").replace(/[^\p{L}\p{N} '-]/gu, "").replace(/\s+/g, " ").trim().split(" ").slice(0, 2).map(w => w.slice(0, 12)).join(" ");
+// the same while typing: a space may end the first word, a second space and a 13th letter don't go in
+const rcTyping = t => { const [a = "", ...rest] = t.replace(/\s+/g, " ").replace(/^ /, "").split(" "); return a.slice(0, 12) + (rest.length ? " " + rest[0].slice(0, 12) : ""); };
 function rcDecode(code) {
   rcSlots = Array(40).fill(-1); rcAge = rcSlots.map((x, i) => i + 1); rcTick = 40; rcName = Array(40).fill("");
   code = code || ""; const t = code.indexOf("~");
@@ -548,7 +565,7 @@ function rcRename(slot) {
   let done = false;
   const end = keep => { if (done) return; done = true; if (keep) { const v = rcClean(sn.textContent); rcName[i] = v === spec ? "" : v; } rcRender(); };
   sn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); end(true); } else if (e.key === "Escape") { e.preventDefault(); end(false); } });
-  sn.addEventListener("input", () => { if (sn.textContent.length <= 25) return; sn.textContent = sn.textContent.slice(0, 25); caretEnd(); });
+  sn.addEventListener("input", () => { const t = sn.textContent, v = rcTyping(t); if (v === t.replace(/ /g, " ")) return; sn.textContent = v; caretEnd(); });
   sn.addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
     document.execCommand("insertText", false, t.slice(0, Math.max(0, 25 - sn.textContent.length))); });
   sn.addEventListener("blur", () => end(true));
@@ -757,8 +774,24 @@ const rcFmt = n => Math.round(n).toLocaleString("en-US");
 // changes are shown only between comparable sims: the same scenario, fight length and number of players
 const rcComparable = () => !!(rcSimOn() && rcSimPrev && rcSimPrev.scen === rcSimRes.scen && rcSimPrev.secs === rcSimRes.secs && rcSimPrev.n === rcSimRes.n);
 // a member's change since the last sim: the same spec in the same slot
-const rcDelta = i => { if (!rcComparable() || rcSimPrev.dps[i] == null || rcSimRes.dps[i] == null || rcSimPrev.code[i] !== rcSimRes.code[i]) return 0;
-  const d = rcSimRes.dps[i] - rcSimPrev.dps[i]; return Math.abs(d) >= 0.5 ? d : 0; };
+// each player of this sim matched to their slot in the last one (-1: new): the same spec in the same slot, else a player
+// of that spec the last sim had and this one doesn't keep in place (the same name first, then the nearest slot), so a
+// player moved to another group keeps their change instead of showing as new
+const rcPrevMemo = new WeakMap();   // kept off the results, which are shared as JSON
+function rcPrevSlots(a = rcSimPrev, b = rcSimRes) {
+  if (!a || !b) return [];
+  const c = rcPrevMemo.get(b); if (c && c[0] === a) return c[1];
+  const m = [...b.code].map((ch, i) => RC_CODE.indexOf(ch) >= 0 && a.code[i] === ch ? i : -1), used = new Set(m.filter(j => j >= 0));
+  [...b.code].forEach((ch, i) => { if (m[i] >= 0 || RC_CODE.indexOf(ch) < 0) return;
+    const js = [...a.code].map((c, j) => c === ch && !used.has(j) && b.code[j] !== ch ? j : -1).filter(j => j >= 0);
+    if (!js.length) return;
+    const nm = (b.names || [])[i], j = js.find(j => nm && (a.names || [])[j] === nm) ?? js.sort((x, y) => Math.abs(x - i) - Math.abs(y - i))[0];
+    m[i] = j; used.add(j); });
+  rcPrevMemo.set(b, [a, m]); return m;
+}
+const rcDelta = i => { if (!rcComparable() || rcSimRes.dps[i] == null) return 0; const j = rcPrevSlots()[i];
+  if (j == null || j < 0 || rcSimPrev.dps[j] == null) return 0;
+  const d = rcSimRes.dps[i] - rcSimPrev.dps[j]; return Math.abs(d) >= 0.5 ? d : 0; };
 const rcSimFor = () => "";   // the results live in the Raid DPS box, not the slots
 // ---- a player's breakdown, opened by clicking their bar: abilities (from the sim's metrics, named by simraid/names.json)
 // and how they compare with the Sims page (its DPS for the same build, race and fight length; the buffs each has) ----
@@ -903,7 +936,7 @@ function rcPicksHtml(a, ks) {   // ks: the classes with a simmed player (the onl
 function rcRowTip(i) {
   const r = rcSimRes, s = RC_SPECS[RC_CODE.indexOf(r.code[i])]; if (!s) return null;
   const v = r.dps[i], rank = Object.values(r.dps).filter(x => x > v).length + 1, n = Object.keys(r.dps).length, nm = r.names[i], b = rcBuilds && rcBuilds[rcSimSpec(RC_CODE.indexOf(r.code[i]))];
-  const cmp = rcComparable(), was = cmp && rcSimPrev.code[i] === r.code[i] ? rcSimPrev.dps[i] : null, dl = was != null ? v - was : 0;
+  const cmp = rcComparable(), was = cmp && rcPrevSlots()[i] >= 0 ? rcSimPrev.dps[rcPrevSlots()[i]] : null, dl = was != null ? v - was : 0;
   return `<div class="h" style="color:${rcCol(s.k)}">${esc(nm || s.name + " " + s.cls)}</div>`
     + `<div class="k">${nm ? esc(s.name + " " + s.cls) + " · " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? ` · tanking ${Object.keys(r.tank).sort((a, c) => a - c).indexOf(String(i)) ? "an add" : "the boss"}` : ""}</div>`
     + `<div class="d">${rcFmt(v)} DPS</div>`
@@ -992,7 +1025,9 @@ function rcDiff() {
   const pl = (sis, c) => [...new Set(sis)].map(si => { const s = RC_SPECS[si], n = sis.filter(v => v === si).length;
     return `<span class="rc-dl ${c}"><b class="sg">${c === "in" ? "+" : "−"}</b><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt=""></span><span class="pn" style="color:${rcCol(s.k)}">${esc(s.name + " " + s.cls)}</span>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
   if (add.length || rem.length) out.push(["Players", [...pl(add, "in"), ...pl(rem, "out")]]);
-  else if (a.code !== b.code) out.push(["Players", [`<span class="rc-dl"><span class="rc-dx">moved between groups</span></span>`]]);
+  const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
+  if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
+    return `<span class="rc-dl mv"><b class="sg">${RC_SWAP}</b><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt=""></span><span class="pn" style="color:${rcCol(s.k)}">${esc(b.names[i] || s.name + " " + s.cls)}</span><span class="rc-grpmv" aria-label="Group ${Math.floor(j / 5) + 1} to group ${Math.floor(i / 5) + 1}"><span class="rc-gn out">G${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gn in">G${Math.floor(i / 5) + 1}</span></span></span>`; }).join("")}</div>`]]);
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times): what went and
   // what came, as icons ringed red (gone) and green (new): "[Might] → [Wisdom]", "+ [Kings]", "− [Might]"; hover one for its name
   const x = a.assign, y = b.assign, same = (p, q) => [...p].sort().join() === [...q].sort().join();
@@ -1032,9 +1067,9 @@ function rcRenderRes(status, p) {
     (pals => pals.length === 1 && /Retribution|Protection/.test(pals[0].name))([...r.code].map(ch => RC_SPECS[RC_CODE.indexOf(ch)]).filter(s => s && s.k === "paladin"))), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
-        const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
+        const pj = cmp ? rcPrevSlots()[i] : -1, dl = pj >= 0 && rcSimPrev.dps[pj] != null ? v - rcSimPrev.dps[pj] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
         return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
-          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
+          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
     + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
@@ -1068,11 +1103,11 @@ const RC_SWAP = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="tr
 function rcScene() {
   $("rcRes").classList.remove("stale");
   $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="rc-dlg"><span class="t" id="rcSceneT"></span><div class="sb" id="rcSceneS"></div>`
-    + `<div class="segrow"><div class="seg"><i id="rcSceneBar"></i></div><span class="pc" id="rcScenePc"></span></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
+    + `<div class="segrow"><div class="seg" id="rcSceneBar">${"<i></i>".repeat(25)}<span class="pc" id="rcScenePc"></span></div></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
   $("rcCancel").onclick = () => { rcCancelled = true; if (window.RaidSim) RaidSim.cancel(); };
 }
 const rcSay = (title, sub, chars, p) => { const sc = $("rcScene"); if (!sc) return; if (title != null) $("rcSceneT").textContent = title; if (sub != null) $("rcSceneS").textContent = sub;
-  if (chars) sc.classList.add("chars"); if (p != null) { $("rcSceneBar").style.width = Math.round(p * 100) + "%"; $("rcScenePc").textContent = Math.round(Math.min(p, 0.99) * 100) + "%"; } };
+  if (chars) sc.classList.add("chars"); if (p != null) { const on = p >= 1 ? 25 : Math.floor(Math.min(p, 0.99) * 25); $("rcSceneBar").querySelectorAll("i").forEach((b, k) => b.classList.toggle("on", k < on)); $("rcScenePc").textContent = Math.round(Math.min(p, 0.99) * 100) + "%"; } };
 const rcPause = ms => new Promise(ok => setTimeout(ok, ms));
 let rcCancelled = false;
 $("rcSim").onclick = async () => {
