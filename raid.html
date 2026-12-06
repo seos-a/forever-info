@@ -142,7 +142,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-slot.on:hover { background: #222226; }
   .rc-slot.over { box-shadow: inset 0 0 0 1px #ffd100, 0 0 8px #ffd10088; }
   .rc-slot.drag { opacity: .45; }
-  .rc-si { width: 17px; height: 17px; flex: none; margin-left: 2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; overflow: hidden; background: #222; }
+  .rc-si { width: 17px; height: 17px; flex: none; margin-left: 2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #b8bcc4, 0 0 0 2px #000; overflow: hidden; background: #222; }
   .rc-si img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; transform: scale(1.08); }
   .rc-sn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 3px 2px 1px; margin: -1px -3px -2px -1px; }
   .rc-slot.on .rc-sn { cursor: text; }
@@ -155,7 +155,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-res .rc-seg button { font-size: 10px; line-height: 14px; padding: 1px 7px; }
   .rc-simbtn { min-width: 92px; }
   .rc-pk { color: #ffd100; font-weight: 700; text-shadow: 0 1px 0 #000; cursor: default; white-space: nowrap; }
-  .rc-pk img { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #6f6a5e; }   /* a spell in the picks, in the site's yellow: hover for its tooltip */
+  .rc-pk img { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px #b8bcc4, 0 0 0 2px #000; }   /* a spell in the picks, in the site's yellow: hover for its tooltip */
   /* the Sim Results box, under the groups once a sim runs: the total, the buffs used, what changed, every player */
   .rc-res .rc-sub b { color: var(--color-fg); font-weight: 600; }
   .rc-total { font-size: 11px; color: var(--color-fg-muted); }
@@ -181,11 +181,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-chg span { color: var(--color-fg-muted); font-weight: 400; }
   .rc-chg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .rc-chg > b { font-weight: 700; }
-  .rc-chg .rc-revert { font-size: 9.5px; line-height: 12px; padding: 1px 7px; }   /* back to the previous raid comp and its result */
+  .rc-revert { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: -2px 0; padding: 0; border: 0; border-radius: 3px; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 0 #000); }   /* back to the previous raid comp and its result: WoWSims' swap arrows, white, gold on hover */
+  .rc-revert:hover, .rc-revert:focus-visible { color: #ffd100; background: #ffffff14; outline: none; }
   .rc-abrow { display: flex; gap: 4px; }
   .rc-ab { display: inline-block; width: 22px; height: 22px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; cursor: default; flex: none; }
-  .rc-ab img { width: 100%; height: 100%; display: block; border-radius: 2px; }
-  .rc-ab.sm { width: 16px; height: 16px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
+  .rc-ab { overflow: hidden; }
+  .rc-ab img { width: 100%; height: 100%; display: block; border-radius: 2px; transform: scale(1.1); }
+  .rc-ab.sm { width: 16px; height: 16px; }
   .rc-ab:hover { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffd100, 0 0 0 3px #000; }
   .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
   .rc-picktop { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 28px; }   /* Curse and Judgements, and Missing Buffs beside them */
@@ -215,7 +217,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
   .rc-dx { font-weight: 400; font-style: italic; color: var(--color-fg-muted); }
-  .rc-dcls { margin-right: 3px; }
+  .rc-dbl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; align-items: center; }   /* Blessing changes: the classes a column, their icons lined up after */
+  .rc-dcls { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; }
   .rc-dl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
   .rc-dl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
   .rc-side .rc-empty { font-size: 10.5px; text-shadow: 0 1px 0 #000; margin-top: 6px; }
@@ -247,7 +250,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .lb i { font-style: normal; } .rc-row .lb .ss { display: none; }
   @media (max-width: 600px) { .rc-row .lb .sf { display: none; } .rc-row .lb .ss { display: inline; } }   /* phones: the spec alone, shortened as on the Sims page ("BM", "Surv") */
   .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); }
-  .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); }
+  .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--b, var(--c)) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
   .rc-row .vl i { font-style: normal; font-size: 10px; margin-left: 5px; } .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
   .rc-row .vl i.nw { color: var(--color-fg-muted); }   /* swapped in since the last sim: "(new)", plain grey like "since the last sim" */
@@ -301,7 +304,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-bdt th:first-child { text-align: left; padding-left: 0; }
   .rc-bdt td { padding: 2px 0 2px 8px; text-align: right; white-space: nowrap; color: var(--color-fg); border-bottom: 1px solid #ffffff0a; }
   .rc-bdt td.ab { text-align: left; padding-left: 0; width: 34%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .rc-bdt td.ab img { width: 16px; height: 16px; vertical-align: -4px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
+  .rc-bdt td.ab img { width: 16px; height: 16px; vertical-align: -4px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-bdt td.ab small { color: var(--color-fg-muted); }
   .rc-bdt td.bar { width: 30%; padding-left: 10px; }
   .rc-bdt td.bar i { display: block; height: 10px; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); border-radius: 1px; }
@@ -315,8 +318,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above */
   .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
-  .rc-ic { position: relative; width: 15px; height: 15px; flex: none; border: 1px solid #000; border-radius: 2px; box-shadow: 0 0 0 1px var(--c, #8a6a2a); background: #222; cursor: default; }
-  .rc-ic img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .rc-ic { position: relative; width: 15px; height: 15px; flex: none; border: 1px solid #000; border-radius: 3px; box-shadow: 0 0 0 1px var(--c, #8a6a2a), 0 0 0 2px #000; background: #222; cursor: default; }
+  .rc-ic img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 2px; transform: scale(1.12); clip-path: inset(5.4% round 2px); }   /* the inset undone by the zoom: the icon fills its frame, its count badge (outside the frame) unclipped */
   .rc-ic b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 
   /* the coverage lists: a gold heading per group (Buffs, Debuffs, Other), then the rows */
@@ -342,14 +345,14 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-it.zero { color: #6e6b64; }   /* nobody brings it: dull grey text and a greyed icon, as the game greys an unusable spell */
   .rc-it.zero .n { color: #6e6b64; }
   .rc-it.zero img.si { filter: grayscale(1) brightness(.6); }
-  .rc-it img.si { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95, 0 0 0 3px #000; margin: 0 2px; }
+  .rc-it img.si { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; margin: 0 2px; }
   .rc-it.dim, .rc-spec.dim { opacity: .2; }
   .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }
   .rc-ic.may { opacity: .45; }
   /* a set a caster runs one of (a Paladin's aura, a Shaman's totem of each element): its icons in one frame, the count of
      casters (how many of them the group gets) after it */
-  .rc-chs { position: relative; display: inline-flex; gap: 2px; padding: 1px; border-radius: 3px; box-shadow: 0 0 0 1px var(--c, #8a6a2a); background: #0008; }
-  .rc-chs .rc-ic { box-shadow: none; }
+  .rc-chs { position: relative; display: inline-flex; gap: 1px; padding: 0; border: 1px solid #000; border-radius: 3px; box-shadow: 0 0 0 1px var(--c, #8a6a2a), 0 0 0 2px #000; background: #000; }
+  .rc-chs .rc-ic { box-shadow: none; border: 0; border-radius: 2px; }
   .rc-chs > b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
   .rc-mk { display: inline-block; flex: none; width: 12px; height: 12px; vertical-align: -2px; color: #b8913f; }
   .rc-it.sp .rc-mk { color: var(--c); filter: drop-shadow(0 1px 1px #000); }
@@ -654,6 +657,7 @@ function rcTipEl(el) {
   if (el.dataset.ri != null) return rcRowTip(+el.dataset.ri);
   if (el.dataset.miss != null) return rcMissTip(+el.dataset.miss);
   if (el.closest("#rcScen")) return rcScenTip(el.dataset.v);
+  if (el.id === "rcRevert") return `<div class="h">Revert changes</div><div class="d">Back to the previous raid comp and its sim result. Click again to swap back.</div>`;
   if (el.closest("#rcFight")) return rcFightTip(+el.dataset.v);
   if (el.dataset.i != null && el.dataset.si != null && rcSimOn() && rcSimRes.dps[+el.dataset.i] != null) {   // a simmed member: their DPS first
     const i = +el.dataset.i, b = rcBuilds && rcBuilds[rcSimSpec(+el.dataset.si)];
@@ -687,7 +691,7 @@ function placeTipAt(x0, y0, below, el) {
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
-const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,.rc-ab,.rc-row,#rcScen button,#rcFight button";
+const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,.rc-ab,.rc-row,#rcScen button,#rcFight button,#rcRevert";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec"), el); else placeTip(el); }
@@ -1003,7 +1007,7 @@ function rcDiff() {
     RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
       if (same(p, q)) return; const key = swap(p, q, fs => RC_BLESS.filter(f => fs.includes(f)));
       (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
-    if (by.size) out.push(["Blessings", [...by].map(([key, ks]) => `<span class="rc-dl"><span class="rc-dcls">${ks.join(", ")}</span>${key}</span>`)]);
+    if (by.size) out.push(["Blessings", [`<div class="rc-dbl">${[...by].map(([key, ks]) => `<span class="rc-dcls">${ks.join(", ")}</span><span class="rc-dl">${key}</span>`).join("")}</div>`]]);
   }
   return out;
 }
@@ -1029,12 +1033,12 @@ function rcRenderRes(status, p) {
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
-        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
+        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
     + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
-      + (rcSimPrev.code !== r.code ? `<button type="button" class="rr-reset rc-btn rc-revert" id="rcRevert">Revert changes</button>` : "") + `</div>` : "")
+      + (rcSimPrev.code !== r.code ? `<button type="button" class="rc-revert" id="rcRevert" aria-label="Revert changes">${RC_SWAP}</button>` : "") + `</div>` : "")
     + (on ? "" : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
@@ -1058,6 +1062,8 @@ rcSegs();
 const RC_SHORT = { "Beast Mastery": "BM", Marksmanship: "MM", Survival: "Surv", Assassination: "Assa", Subtlety: "Sub", Enhancement: "Enh", Elemental: "Ele",
   Retribution: "Ret", Demonology: "Demo", Destruction: "Destro", Affliction: "Affli", Protection: "Prot", Restoration: "Resto" };
 const RC_SIMV = "6a538eb373";
+// the Revert changes button's icon: two arrows round a circle, as WoWSims' Swap button
+const RC_SWAP = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 7.2A5.5 5.5 0 0 1 12.5 4.6"/><path d="M12.9 1.5 12.6 4.7 9.4 4.4"/><path d="M13.4 8.8A5.5 5.5 0 0 1 3.5 11.4"/><path d="M3.1 14.5 3.4 11.3 6.6 11.6"/></svg>`;
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcRes").classList.remove("stale");
