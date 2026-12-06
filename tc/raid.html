@@ -924,7 +924,7 @@ $("rcSim").onclick = async () => {
   const more = !!(rcSimRes && rcSimRes.code === code && rcSimRes.scen === scen && rcSimRes.secs === secs && rcSimRes.best === best);
   rcCancelled = false; btn.disabled = true; hideTip(); rcScene();
   try {
-    rcSay("Connecting", "Loading the sim (a 6 MB download the first time)");
+    rcSay("Connecting", "Loading the sim");
     const t1 = performance.now();
     if (!window.RaidSim) await rcLoad("simraid/raidsim.js?v=" + RC_SIMV);
     if (!rcBuilds) { const r = await fetch("simraid/builds.json?v=" + RC_SIMV); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
