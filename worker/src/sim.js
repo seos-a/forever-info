@@ -32,10 +32,18 @@ export function parseShared(body) {
   const names = Array.isArray(r.names) ? r.names.slice(0, 40).map((v, i) => (typeof v === "string" && roster.slots[i] >= 0 ? clean(v) : "")) : [];
   const a = r.assign || {}, bless = {};
   for (const [k, v] of Object.entries(a.bless || {})) if (KS.has(k)) bless[k] = picks(v);
+  // each player's abilities per fight ([key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit
+  // ticks, hit attempts]: tc/simraid/worker.js) and the buffs they got
+  const ab = {}, got = {};
+  for (const [k, rows] of Object.entries(r.ab || {})) if (dps[k] != null && Array.isArray(rows))
+    ab[k] = rows.slice(0, 80).filter(x => Array.isArray(x) && typeof x[0] === "string" && /^[sio][\w:#-]{1,40}$/.test(x[0]) && typeof x[1] === "string" && x.length === 10 && x.slice(2).every(v => num(v, 0, 1e9)))
+      .map(x => [x[0], clean(x[1]).slice(0, 20), ...x.slice(2).map(v => Math.round(v * 100) / 100)]);
+  for (const [k, keys] of Object.entries(r.got || {})) if (dps[k] != null && Array.isArray(keys))
+    got[k] = keys.slice(0, 60).filter(x => typeof x === "string" && /^[a-zA-Z]{1,40}(=Improved)?$/.test(x));
   const samples = Array.isArray(r.samples) ? r.samples.slice(0, 400).filter(s => Array.isArray(s) && num(s[0], 0, 1e7) && num(s[1], 1, 1e5)).map(([v, k]) => [r1(v), k]) : [];
   const res = { code: slots, n, names, scen: r.scen, secs: r.secs, best: !!r.best, kept: !!r.kept,
     ks: Array.isArray(r.ks) ? r.ks.filter(k => KS.has(k)) : [], assign: { curses: picks(a.curses), judges: picks(a.judges), bless },
-    dps, tank, raid: r1(r.raid), se: Math.round(r.se * 100) / 100, samples, fights: Math.round(r.fights), runs: num(r.runs, 1, 1000) ? Math.round(r.runs) : 1,
+    dps, tank, ab, got, raid: r1(r.raid), se: Math.round(r.se * 100) / 100, samples, fights: Math.round(r.fights), runs: num(r.runs, 1, 1000) ? Math.round(r.runs) : 1,
     took: num(r.took, 0, 1e8) ? Math.round(r.took) : 0 };
   return { code: encodeRoster(roster), res };
 }

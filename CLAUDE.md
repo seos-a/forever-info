@@ -57,8 +57,12 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       colours) and the players out and in since the last sim. The buffs Optimize Buffs found are kept for the same players (in any groups): a sim with the box unchecked uses them
       ("the optimized buffs") until the roster changes, then the usual picks. Sim Raid again with nothing changed (roster, scenario, length, Optimize Buffs) adds 200 more fights to the result
       (new seeds, the buffs it already found; averages and ± over all of them, "400 fights"). Changes (green / red) show only between comparable sims: the same scenario,
-      fight length and number of players. The scenario and fight-length buttons have the page's own tooltips (what each fights). Copy Link under a result
-      (on foreverinfo.io only) stores the raid and that result through the Worker (`worker/src/sim.js`) under an 8-character short link
+      fight length and number of players. The scenario and fight-length buttons have the page's own tooltips (what each fights). Click a bar (Enter on it, or tap on a phone) for that player's breakdown under the chart: their abilities as the Sims
+      page's breakdown (DPS, %, casts, average hit, crit, counted as WoWSims' own results page counts them; pets' abilities
+      too), and beside them the Sims page's DPS for the same build, race and fight length (`builds.json` `pageDps`) and the
+      buffs each has that the other hasn't (a spec's own buffs, such as an MM Hunter's Trueshot Aura, are left out). The
+      workers return each player's ability metrics; `simraid/names.json` (`{action key: [name, icon]}`) names them. Copy Link under a result
+      (on foreverinfo.io only; breakdowns included) stores the raid and that result through the Worker (`worker/src/sim.js`) under an 8-character short link
       (`/raid/<id>` -> `/raid?<code>&sim=<id>`): its link preview is a chart of the result (`/raid-sim.png?<id>`) and its page shows the
       result (`window.__RCSIM`, "shared sim from <date>") without simming again, until the roster changes. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,
       `worker.js` runs the engine, `wasm_exec.js` is Go's loader, `builds.json` the builds), copied by `build.py` to
@@ -66,7 +70,10 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `web/`). `tc/sync_raidsim.py --work <harness work folder>` rewrites `builds.json`, `wasm_exec.js` and the engine from
       the race-sims harness's last rerun (its WoWSims checkout and `builds/`, the tank builds from
       `results/<date>-<commit>/tankdump/`): run it after every sims rerun so the raid sim matches the Sims page
-      (`--no-wasm` refreshes only the builds). A DPS preset whose race the class can't play (WoWSims' Feral Cat preset is a
+      (`--no-wasm` refreshes only the builds). It also writes `names.json`: a Go test it adds to the checkout for one native
+      run (`GO_NAMES`, `sim/zzraidnames/`, removed after) sims each build alone at 1 and 5 targets and names every action
+      it uses from the engine's spell data and the UI's item / spell database (icons too; `ICON_FIX` / `NAME_FIX` for the few
+      it lacks); `build.py` puts those icons in `image-list.txt` for `fetch_images.py`. A DPS preset whose race the class can't play (WoWSims' Feral Cat preset is a
       Human Druid, which left the engine without base stats and the Cat about 10% low until Dec 5, 2026) gets the build's best
       race on the Sims page (`fix_race`); the Sims page itself never used the preset's race (it sims every race). The engine is built with `-tags with_db` (the item database inside),
       `-trimpath`, and one Go file the script adds for the build only (`raidSimJsonProgress`: the raid sim with JSON in and

@@ -217,7 +217,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
   .rc-foot { margin: 8px 0 0 !important; text-align: left; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time */
-  .rc-footrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }   /* the foot, and Copy Link for the result */
+  .rc-footrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }   /* the foot, and Copy Link for the result */
+  .rc-footrow .rc-foot { flex: 1 1 220px; }
   .rc-footrow .rc-tools { display: flex; align-items: center; gap: 8px; flex: none; }
   #rcResBody { margin-top: 8px; }   /* room under the title row, for cropping a screenshot of the results */
   .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
@@ -242,6 +243,36 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-pc { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }   /* a class name in the picks */
   .rc-btn:disabled { opacity: .7; cursor: progress; }
   .rc-x:hover { color: #ff8f84; }
+  /* a player's breakdown (click a bar): their abilities as the Sims page's breakdown, and beside it how they compare with
+     the Sims page (its DPS for their build, the buffs one has and the other hasn't) */
+  .rc-row { cursor: pointer; }
+  .rc-row.on { background: linear-gradient(90deg, #ffd10024, transparent 70%); box-shadow: inset 2px 0 0 #ffd100; }
+  .rc-bd { margin-top: 12px; padding-top: 10px; border-top: 1px solid #b8913f38; }
+  .rc-bdh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .rc-bdh img { width: 30px; height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; flex: none; }
+  .rc-bdh .nm { font-size: 13px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; }
+  .rc-bdh .sub { font-size: 10px; color: var(--color-fg-muted); margin-top: 1px; }
+  .rc-bdh .dp { margin-left: auto; text-align: right; font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; white-space: nowrap; }
+  .rc-bdh .dp span { display: block; font-size: 10px; font-weight: 400; color: var(--color-fg-muted); text-shadow: none; }
+  .rc-bdx { flex: none; padding: 0 9px; }
+  .rc-bdg { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px 26px; }
+  @media (max-width: 900px) { .rc-bdg { grid-template-columns: 1fr; } }
+  .rc-bdt { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .rc-bdt th { font-weight: 700; font-size: 9.5px; color: var(--gold-text); text-align: right; padding: 0 0 4px 8px; border-bottom: 1px solid #b8913f38; white-space: nowrap; }
+  .rc-bdt th:first-child { text-align: left; padding-left: 0; }
+  .rc-bdt td { padding: 2px 0 2px 8px; text-align: right; white-space: nowrap; color: var(--color-fg); border-bottom: 1px solid #ffffff0a; }
+  .rc-bdt td.ab { text-align: left; padding-left: 0; width: 34%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rc-bdt td.ab img { width: 16px; height: 16px; vertical-align: -4px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #8a8e95; }
+  .rc-bdt td.ab small { color: var(--color-fg-muted); }
+  .rc-bdt td.bar { width: 30%; padding-left: 10px; }
+  .rc-bdt td.bar i { display: block; height: 10px; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); border-radius: 1px; }
+  .rc-bdt td.k, .rc-bdt .k { color: var(--color-fg-muted); }
+  @media (max-width: 600px) { .rc-bdt .wide { display: none; } .rc-bdt td.bar { width: 22%; } }
+  .rc-bdn { margin-top: 6px; font-size: 9.5px; color: var(--color-fg-muted); }
+  .rc-cmp { font-size: 10.5px; line-height: 1.55; }
+  .rc-cmp b { color: #fff; font-variant-numeric: tabular-nums; } .rc-cmp .up { color: #1eff00; } .rc-cmp .dn { color: #ff6b5e; }
+  .rc-bl { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10.5px; }
+  .rc-bl .rc-pk img { width: 14px; height: 14px; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; }
   .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
@@ -664,6 +695,78 @@ const rcComparable = () => !!(rcSimOn() && rcSimPrev && rcSimPrev.scen === rcSim
 const rcDelta = i => { if (!rcComparable() || rcSimPrev.dps[i] == null || rcSimRes.dps[i] == null || rcSimPrev.code[i] !== rcSimRes.code[i]) return 0;
   const d = rcSimRes.dps[i] - rcSimPrev.dps[i]; return Math.abs(d) >= 0.5 ? d : 0; };
 const rcSimFor = () => "";   // the results live in the Raid DPS box, not the slots
+// ---- a player's breakdown, opened by clicking their bar: abilities (from the sim's metrics, named by simraid/names.json)
+// and how they compare with the Sims page (its DPS for the same build, race and fight length; the buffs each has) ----
+let rcOpen = null, rcNames = null;   // the slot whose breakdown is open; names.json ({action key: [name, icon]})
+async function rcLoadInfo() {   // names and builds, for a breakdown (a shared result opens before either is loaded)
+  if (!rcNames) { const r = await fetch("simraid/names.json?v=" + RC_SIMV); rcNames = r.ok ? await r.json() : {}; }
+  if (!rcBuilds) { const r = await fetch("simraid/builds.json?v=" + RC_SIMV); if (r.ok) rcBuilds = await r.json(); }
+}
+// the buffs and debuffs a simmed player gets from this raid (a request from RaidSim.buildRequest): {slot: ["key" or
+// "key=Improved"]}, raid-wide, their group's, their own Blessings and the debuffs on the boss
+const rcBuffKeys = o => Object.entries(o || {}).filter(([, v]) => v && v !== "TristateEffectMissing").map(([k, v]) => v === "TristateEffectImproved" ? k + "=Improved" : k);
+function rcGot(req) {
+  const out = {}, raid = rcBuffKeys(req.raid.buffs), deb = rcBuffKeys(req.raid.debuffs);
+  req.raid.parties.forEach(p => p.players.forEach(pl => { out[+pl.name] = [...new Set([...raid, ...rcBuffKeys(p.buffs), ...rcBuffKeys(pl.buffs), ...deb])].sort(); }));
+  return out;
+}
+// the same for the Sims page's preset (Dark Inspiration among a Mage preset's raid buffs isn't a raid buff: the Sims page
+// never gave it)
+const rcPageBuffs = b => [...new Set([...rcBuffKeys(b.raidBuffs).filter(k => k !== "darkInspiration"), ...rcBuffKeys(b.partyBuffs), ...rcBuffKeys(b.player.buffs), ...rcBuffKeys(b.debuffs)])];
+const RC_BUFFN = { curseOfElements: "Curse of the Elements", powerWordFortitude: "Power Word: Fortitude", innervates: "Innervate", manaTideTotems: "Mana Tide Totem",
+  huntersMark: "Hunter's Mark", giftOfArthas: "Gift of Arthas", judgementOfTheCrusader: "Judgement of the Crusader", sunderArmor: "Sunder Armor" };
+function rcBuffName(k) { const [key, imp] = k.split("=");
+  const n = RC_BUFFN[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase()).replace(/ (Of|The)\b/g, m => m.toLowerCase());
+  return (imp ? "Improved " : "") + n; }
+// the Raid page's entry for a buff named otherwise there (a Judgement by its Seal, a raid buff by its raid-wide version)
+const RC_BUFFSP = { judgementOfLight: "Seal of Light", judgementOfWisdom: "Seal of Wisdom", judgementOfTheCrusader: "Seal of the Crusader", moonkinAura: "Moonkin Form",
+  shadowProtection: "Prayer of Shadow Protection", powerWordFortitude: "Prayer of Fortitude", arcaneIntellect: "Arcane Brilliance", markOfTheWild: "Gift of the Wild" };
+function rcBuffHtml(k) { const n = rcBuffName(k), sp = RC_BUFFSP[k.split("=")[0]] || n.replace(/^Improved /, ""), i = RC_SP.findIndex(e => e.n === sp);
+  return i < 0 ? `<span>${esc(n)}</span>` : `<span class="rc-pk" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="">${esc(n)}</span>`; }
+// abilities per fight: rows [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit ticks, hit
+// attempts] (worker.js), kept rounded (they're shared too)
+const rcAbRound = ab => (ab || []).map(([k, pet, d, ...v]) => [k, pet, Math.round(d), ...v.map((x, j) => j === 3 ? Math.round(x) : +x.toFixed(2))]);
+function rcAbMerge(a, b, fa, fb) {   // two runs' abilities, weighted by their fights
+  const m = new Map(), add = (rows, w) => (rows || []).forEach(([k, pet, ...v]) => { const id = pet + "|" + k, o = m.get(id) || [k, pet, 0, 0, 0, 0, 0, 0, 0, 0]; v.forEach((x, j) => { o[j + 2] += x * w; }); m.set(id, o); });
+  add(a, fa / (fa + fb)); add(b, fb / (fa + fb)); return rcAbRound([...m.values()]);
+}
+const rcNum = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+function rcBdHtml(i) {
+  const r = rcSimRes, si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
+  const b = rcBuilds && rcBuilds[rcSimSpec(si)], nm = r.names[i], v = r.dps[i], N = rcNames || {};
+  const rows = ((r.ab || {})[i] || []).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]), tot = rows.reduce((a, x) => a + x[2], 0) || 1, top = rows.length ? rows[0][2] : 1;
+  const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><img src="${IMG(s.icon)}" alt=""><div><div class="nm">${esc(nm || s.name + " " + s.cls)}</div>`
+    + `<div class="sub">${nm ? esc(s.name + " " + s.cls) + " · " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? " · tank" : ""}${b ? ` · ${esc(b.build)} · ${esc(b.player.race.replace(/^Race/, "").replace(/([a-z])([A-Z])/g, "$1 $2"))}` : ""}</div></div>`
+    + `<div class="dp">${rcFmt(v)} DPS<span>${(v / r.raid * 100).toFixed(1)}% of the raid</span></div><button type="button" class="rr-reset rc-btn rc-bdx" aria-label="Close the breakdown">×</button></div>`;
+  const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
+    : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr><th>Ability</th><th class="wide"></th><th>DPS</th><th>%</th><th class="wide">Casts</th><th class="wide">Avg Hit</th><th>Crit</th></tr></thead><tbody>`
+    + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], per = d / tot, dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
+        // as WoWSims' results page: the average direct hit (a DoT's: its average tick), crits out of hit attempts (a DoT's: ticks)
+        const avg = dot ? t / tk : h >= 0.05 ? (d - t) / h : 0, crit = dot ? ctk / tk : tries >= 0.05 ? cr / tries : null;
+        return `<tr><td class="ab" title="${esc((pet ? pet + ": " : "") + n)}"><img src="${IMG(ic)}" alt="">${pet ? `<small>${esc(pet)}: </small>` : ""}${esc(n)}${dot ? ` <small>(over time)</small>` : ""}</td>`
+          + `<td class="bar wide"><i style="width:${(d / top * 100).toFixed(1)}%"></i></td><td>${rcFmt(v * per)}</td><td class="k">${(per * 100).toFixed(1)}%</td>`
+          + `<td class="wide">${c >= 0.05 ? rcNum(c, c < 10 ? 1 : 0) : "–"}</td><td class="wide">${avg ? rcFmt(avg) : "–"}</td><td class="k">${crit != null ? (crit * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("")
+    + `</tbody></table><div class="rc-bdn">Per ${r.secs / 60} minute fight, averaged over ${rcFmt(r.fights)} fights${r.scen !== "patchwerk" ? ", summed over every target" : ""}. Avg Hit is the average direct hit (a damage-over-time effect's: its average tick); Crit is out of every attempt, misses and dodges included.</div>`;
+  let side = "";
+  const pd = b && b.pageDps && b.pageDps[String(r.secs)];
+  if (pd) { const d = v - pd;
+    side += `<div class="rc-rh">On the Sims Page</div><div class="rc-cmp">The same build at ${r.secs / 60} min: <b>${rcFmt(pd)}</b> DPS, alone against one target with its own preset buffs.<br>`
+      + `In this raid: <b>${rcFmt(v)}</b> <span class="${d >= 0 ? "up" : "dn"}">(${d >= 0 ? "+" : "−"}${rcFmt(Math.abs(d))}, ${d >= 0 ? "+" : "−"}${Math.abs(d / pd * 100).toFixed(1)}%)</span>`
+      + (r.scen !== "patchwerk" ? `<br><span class="k">This sim has ${RaidScenTargets(r.scen)} targets, so the gap isn't only buffs.</span>` : "") + `</div>`; }
+  else if (b && b.tank) side += `<div class="rc-rh">On the Sims Page</div><div class="rc-cmp k">A tank: the Sims page measures tanks by threat and damage taken, not DPS.</div>`;
+  const got = (r.got || {})[i];
+  if (b && got) {
+    // the buffs a spec brings itself are in neither list: the Sims page's presets leave them out (the player casts them)
+    const own = k => (RC_OWN[k.split("=")[0]] || /^$/).test(rcSimSpec(si));
+    const page = rcPageBuffs(b), extra = got.filter(k => !page.includes(k) && !own(k)), miss = page.filter(k => !got.includes(k) && !own(k));
+    side += `<div class="rc-rh">Missing Here (On the Sims Page)</div><div class="rc-bl">${miss.length ? miss.map(rcBuffHtml).join("") : `<span class="k">Nothing: this raid brings every buff the Sims page gives</span>`}</div>`
+      + `<div class="rc-rh">Extra Here (Not on the Sims Page)</div><div class="rc-bl">${extra.length ? extra.map(rcBuffHtml).join("") : `<span class="k">Nothing</span>`}</div>`;
+  }
+  return `<div class="rc-bd" id="rcBd">${head}<div class="rc-bdg"><div>${table}</div><div class="rc-side2">${side}</div></div></div>`;
+}
+const RC_OWN = { trueshotAura: /Marksmanship/, moonkinAura: /Balance/, insectSwarm: /Balance/, leaderOfThePack: /Feral/, faerieFire: /Feral Druid|Balance/,
+  battleShout: /Warrior/, darkInspiration: /Shadow/ };
+const RaidScenTargets = sc => ({ patchwerk: 1, cleave: 2, council: 3, aoe: 5 })[sc] || 1;
 function rcShowRaidDps() {
   if (!$("rcSim").disabled) rcRenderRes();
   // the best-picks option: only with something to pick, and up to 20 players
@@ -771,7 +874,7 @@ function rcRenderRes(status, p) {
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
-        return `<div class="rc-row" data-ri="${i}" style="--c:${rcCol(s.k)}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
+        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `${esc(s.name)}<em> ${esc(s.cls)}</em>`}${nm ? ` <small>${esc(s.name)}</small>` : ""}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
@@ -781,7 +884,8 @@ function rcRenderRes(status, p) {
     + picks
     + (cmp ? `<div class="rc-rh">Since the Last Sim</div><div class="rc-rtext">${diff.length ? diff.map(x => `<div>${x}</div>`).join("") : `<span class="k">Nothing changed: the same fights give the same numbers</span>`}</div>` : "")
     + `</div>`;
-  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p>`
+  if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
+  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>${rcOpen != null ? rcBdHtml(rcOpen) : ""}<div class="rc-footrow"><p class="rc-foot">${foot}</p>`
     + (on ? `<div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button></div>` : "") + `</div>`;
 }
 function rcSegs() {
@@ -794,7 +898,7 @@ $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"
 rcSegs();
 $("rcBest").addEventListener("click", e => { const b = e.currentTarget; if (b.disabled) return; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
 // the sim files' version (build.py: a hash of them), in their addresses
-const RC_SIMV = "6b080846b4";
+const RC_SIMV = "dd0035d392";
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
@@ -823,6 +927,7 @@ $("rcSim").onclick = async () => {
     const t1 = performance.now();
     if (!window.RaidSim) await rcLoad("simraid/raidsim.js?v=" + RC_SIMV);
     if (!rcBuilds) { const r = await fetch("simraid/builds.json?v=" + RC_SIMV); if (!r.ok) throw new Error("couldn't load the builds"); rcBuilds = await r.json(); }
+    if (!rcNames) fetch("simraid/names.json?v=" + RC_SIMV).then(x => x.ok ? x.json() : {}).then(j => { rcNames = j; }, () => {});
     check();
     const kept = !best && rcBestSaved && rcBestSaved.key === rcRosterKey(code) ? rcBestSaved.assign : null;
     const first = RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: kept || undefined });
@@ -835,10 +940,11 @@ $("rcSim").onclick = async () => {
       const r = await RaidSim.runRaid(req, { base: "simraid/", v: RC_SIMV, iters: 200, seed: 1000 + old.runs * 1000,
         onProgress: p => rcSay(p >= 0.95 ? "Counting the damage" : null, null, false, Math.min(p, 1)) });
       check();
-      const dps = { ...old.dps }; r.players.forEach(p => { const i = +p.name; dps[i] = (old.dps[i] * old.fights + p.dps * 200) / total; });
+      const dps = { ...old.dps }, ab = { ...(old.ab || {}) }; r.players.forEach(p => { const i = +p.name; dps[i] = (old.dps[i] * old.fights + p.dps * 200) / total;
+        ab[i] = old.ab && old.ab[i] ? rcAbMerge(old.ab[i], p.ab, old.fights, 200) : rcAbRound(p.ab); });
       const samples = old.samples.concat(r.samples), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / total;
       const se = Math.sqrt(samples.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / Math.max(1, samples.length - 1) / total);
-      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), id: null, shared: false };   // a new result: shared again under a new link
+      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), ab, got: old.got || rcGot(req), id: null, shared: false };   // a new result: shared again under a new link
       btn.disabled = false; rcRender(); return;
     }
     await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
@@ -851,12 +957,13 @@ $("rcSim").onclick = async () => {
     if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => pct(p, p >= 0.95 && /best pick/.test(label) ? "Counting the damage" : label.replace(/^Simming the best pick$/, "Simming the best pick")) });
     else r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: p => pct(p) }), assign: first.assign };
     check();
-    const dps = {}, tank = {}; r.players.forEach(p => { dps[+p.name] = p.dps; });
+    const dps = {}, tank = {}, ab = {}; r.players.forEach(p => { dps[+p.name] = p.dps; ab[+p.name] = rcAbRound(p.ab); });
+    const got = rcGot(RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: r.assign }).req);
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
     const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
     if (best) rcBestSaved = { key: rcRosterKey(code), assign: r.assign };
-    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, kept: !!kept, ks, assign: r.assign, dps, tank, raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
+    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, kept: !!kept, ks, assign: r.assign, dps, tank, ab, got, raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
   } catch (e) { if (!rcCancelled && e.message !== "cancelled") failed = e.message; }
   btn.disabled = false;
   if (failed) {   // as the game's disconnect: the reason, and Okay back to the last results
@@ -874,16 +981,27 @@ function rcShareSim() {
   const r = rcSimRes;
   if (r.id) return Promise.resolve("https://foreverinfo.io/raid/" + r.id);
   if (location.hostname !== "foreverinfo.io") return Promise.reject(new Error("Sharing a sim works on foreverinfo.io"));
-  const { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, raid, se, samples, fights, runs, took } = r;
+  const { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took } = r;
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
   return fetch("/raid-sim-share", { method: "POST", signal: ac.signal, body: JSON.stringify({ code: rcEncode(),
-    res: { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, raid, se, samples, fights, runs, took } }) })
+    res: { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took } }) })
     .then(x => x.ok ? x.json() : null).then(j => {
       if (!j || !/^https:\/\/foreverinfo\.io\/raid\/\w{8}$/.test(j.url)) throw new Error("Couldn't make a link: try again");
       if (rcSimRes === r) { r.id = j.id; setLink(); }
       return j.url; }, () => { throw new Error("Couldn't make a link: try again"); }).finally(() => clearTimeout(t));
 }
+// click a bar (or Enter on it) for that player's breakdown; again, or ×, to close it
+async function rcToggle(i) {
+  rcOpen = rcOpen === i ? null : i; hideTip();
+  if (rcOpen != null && (!rcNames || !rcBuilds)) { try { await rcLoadInfo(); } catch (e) {} }
+  rcRenderRes();
+  const bd = $("rcBd"); if (bd) { const rc = bd.getBoundingClientRect(); if (rc.top > innerHeight - 80 || rc.top < 0) bd.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+}
+$("rcResBody").addEventListener("keydown", e => { const row = e.target.closest(".rc-row"); if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rcToggle(+row.dataset.ri); } });
 $("rcResBody").addEventListener("click", async e => {
+  if (e.target.closest(".rc-bdx")) { rcOpen = null; rcRenderRes(); return; }
+  const row = e.target.closest(".rc-row");
+  if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
   if (!e.target.closest("#rcSimCopy") || !rcSimOn()) return;
   const got = rcShareSim();
   try {

@@ -265,13 +265,13 @@ RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('
 import hashlib
 # Sim My Raid's files' version, in their addresses (?v=), so a browser or Cloudflare (which caches them 4 hours) never
 # mixes an old engine or script with a new page
-SIMV=hashlib.sha1(b''.join(open(f,'rb').read() for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','../simraid/lib.wasm.gz'))).hexdigest()[:10]
+SIMV=hashlib.sha1(b''.join(open(f,'rb').read() for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/names.json','../simraid/lib.wasm.gz'))).hexdigest()[:10]
 open('../web/raid.html','w',encoding='utf-8',newline='\n').write(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1).replace('/*SIMV*/',SIMV))
 # Sim My Raid's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
 # last two and the engine, ../simraid/lib.wasm.gz, which is published from the repo root as it is)
 import shutil
 os.makedirs('../web/simraid',exist_ok=True)
-for f in ('worker.js','raidsim.js','wasm_exec.js','builds.json'):
+for f in ('worker.js','raidsim.js','wasm_exec.js','builds.json','names.json'):
     shutil.copyfile('simraid/'+f,'../web/simraid/'+f)
 # its old address, /experiment, sends visitors on to /sims (keeping ?... and #healing)
 open('../web/experiment.html','w',encoding='utf-8',newline='\n').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
@@ -289,6 +289,7 @@ used|={e[2] for u in CHG['updates'] for ch in u['classes'].values() for e in ch}
 used|={e['i'] for e in RCD['spells']}   # Raid Composition icons
 used|=set(_re.findall(r'images/icons/([a-z0-9_]+)\.jpg',web))   # icons named directly in the page (Quick Info buttons...)
 used|=set(INLINE_ICONS+INLINE_STATIC)   # and the ones built into it
+used|={v[1] for v in _json.load(open('simraid/names.json', encoding='utf-8')).values()}   # the raid sim's ability breakdowns
 icons=list(A['icons'])+sorted(i for i in used if i and i not in set(A['icons']))
 lines=[f"https://wow.zamimg.com/images/wow/icons/large/{i}.jpg|images/icons/{i}.jpg" for i in icons]
 lines+=[f"https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/{s}.jpg|images/backgrounds/{s}.jpg" for s in A['specs']]

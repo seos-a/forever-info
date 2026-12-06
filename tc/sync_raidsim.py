@@ -16,7 +16,7 @@ Writes:
 - simraid/wasm_exec.js: Go's loader for it, from the same Go toolchain (they must match)
 Then rebuild (build.py copies simraid/*.js and builds.json to web/simraid/).
 """
-import argparse, collections, glob, gzip, json, os, shutil, subprocess, sys
+import argparse, base64, collections, glob, gzip, json, os, re, shutil, subprocess, sys, tempfile
 
 HARNESS = r'C:\Users\austi\Documents\GitHub\race-sims-harness'
 TANK_PICK = {'Protection Warrior': 'Pre-BiS (Balanced)'}
@@ -67,6 +67,253 @@ func init() {
 }
 '''
 
+# Added to the checkout for one native run (sim/zzraidnames/, removed after): sims each build alone with its own buffs
+# at 1 and 5 targets and names every action it (or its pet) uses, keyed as the page's workers key them (raidsim.js:
+# actKey): s<spell>, i<item>, o<OtherAction name>:<tag>, with #<tag> on a tagged spell or item. Written to
+# RAID_NAMES_OUT as {key: [name, icon]} (the icon from the UI's database, or "")
+GO_NAMES = """package zzraidnames
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/wowsims/forever/assets/database"
+	"github.com/wowsims/forever/sim"
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/core/spelldata"
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+func init() { sim.RegisterAll() }
+
+// names and icons from the UI's database (items, consumables and spells), the item database being in the build (with_db)
+var spellIcons, itemIcons = map[int32][2]string{}, map[int32][2]string{}
+
+func loadIcons() {
+	db := database.Load()
+	for _, s := range db.SpellIcons {
+		spellIcons[s.Id] = [2]string{s.Name, s.Icon}
+	}
+	for _, s := range db.ItemIcons {
+		itemIcons[s.Id] = [2]string{s.Name, s.Icon}
+	}
+	for _, it := range db.Items {
+		itemIcons[it.Id] = [2]string{it.Name, it.Icon}
+	}
+	for _, c := range db.Consumables {
+		itemIcons[c.Id] = [2]string{c.Name, c.Icon}
+	}
+}
+
+func spellName(id int32) string {
+	if s := spelldata.Find(id); s != nil && s.Name != "" {
+		return s.Name
+	}
+	if s, ok := spellIcons[id]; ok && s[0] != "" {
+		return s[0]
+	}
+	return fmt.Sprintf("Spell %d", id)
+}
+
+func key(id *proto.ActionID) (string, string, string) {
+	tag := ""
+	if id.Tag != 0 {
+		tag = fmt.Sprintf("#%d", id.Tag)
+	}
+	switch r := id.RawId.(type) {
+	case *proto.ActionID_SpellId:
+		return fmt.Sprintf("s%d", r.SpellId) + tag, spellName(r.SpellId), spellIcons[r.SpellId][1]
+	case *proto.ActionID_ItemId:
+		name, icon := fmt.Sprintf("Item %d", r.ItemId), itemIcons[r.ItemId][1]
+		if it, ok := itemIcons[r.ItemId]; ok && it[0] != "" {
+			name = it[0]
+		} else if it := core.GetItemByID(r.ItemId); it != nil {
+			name = it.Name
+		}
+		return fmt.Sprintf("i%d", r.ItemId) + tag, name, icon
+	case *proto.ActionID_OtherId:
+		k := fmt.Sprintf("o%s:%d", r.OtherId.String(), id.Tag)
+		switch r.OtherId {
+		case proto.OtherAction_OtherActionAttack:
+			switch id.Tag {
+			case 0, 1, 14:
+				return k, "Melee", ""
+			case 2, 15:
+				return k, "Melee (off hand)", ""
+			}
+			return k, spellName(id.Tag), spellIcons[id.Tag][1]
+		case proto.OtherAction_OtherActionShoot:
+			return k, "Auto Shot", ""
+		}
+		return k, strings.TrimPrefix(r.OtherId.String(), "OtherAction"), ""
+	}
+	return "?", "?", ""
+}
+
+func collect(u *proto.UnitMetrics, names map[string][2]string) {
+	for _, a := range u.Actions {
+		used := false   // every potion is registered on every player: only what it cast or what dealt damage
+		for _, t := range a.Targets {
+			used = used || t.Casts > 0 || t.Damage > 0 || t.Hits > 0 || t.Ticks > 0
+		}
+		if used {
+			k, n, ic := key(a.Id)
+			names[k] = [2]string{n, ic}
+		}
+	}
+	for _, p := range u.Pets {
+		collect(p, names)
+	}
+}
+
+type build struct {
+	Tank      bool            `json:"tank"`
+	Player    json.RawMessage `json:"player"`
+	RaidBuffs json.RawMessage `json:"raidBuffs"`
+	Party     json.RawMessage `json:"partyBuffs"`
+	Debuffs   json.RawMessage `json:"debuffs"`
+}
+
+func TestRaidNames(t *testing.T) {
+	in, out := os.Getenv("RAID_NAMES_BUILDS"), os.Getenv("RAID_NAMES_OUT")
+	if in == "" || out == "" {
+		t.Skip("RAID_NAMES_BUILDS or RAID_NAMES_OUT not set")
+	}
+	data, err := os.ReadFile(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var builds map[string]json.RawMessage
+	if err := json.Unmarshal(data, &builds); err != nil {
+		t.Fatal(err)
+	}
+	un := protojson.UnmarshalOptions{DiscardUnknown: true}
+	loadIcons()
+	names := map[string][2]string{}
+	for spec, raw := range builds {
+		if strings.HasPrefix(spec, "_") {
+			continue
+		}
+		var b build
+		if err := json.Unmarshal(raw, &b); err != nil {
+			t.Fatal(spec, err)
+		}
+		player, rb, pb, db := &proto.Player{}, &proto.RaidBuffs{}, &proto.PartyBuffs{}, &proto.Debuffs{}
+		if err := un.Unmarshal(b.Player, player); err != nil {
+			t.Fatal(spec, err)
+		}
+		if len(b.RaidBuffs) > 0 {
+			un.Unmarshal(b.RaidBuffs, rb)
+		}
+		if len(b.Party) > 0 {
+			un.Unmarshal(b.Party, pb)
+		}
+		if len(b.Debuffs) > 0 {
+			un.Unmarshal(b.Debuffs, db)
+		}
+		for _, n := range []int{1, 5} {
+			raid := core.SinglePlayerRaidProto(player, pb, rb, db)
+			if b.Tank {
+				raid.Tanks = []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}}
+			}
+			targets := make([]*proto.Target, n)
+			for i := range targets {
+				tg := core.FreshDefaultTargetConfig()
+				tg.Id, tg.Name, tg.SwingSpeed = 31146, "Raid Target", 2
+				if b.Tank && i == 0 {
+					tg.TankIndex = 0
+				} else {
+					tg.TankIndex = 99
+				}
+				targets[i] = tg
+			}
+			rsr := &proto.RaidSimRequest{Raid: raid, Encounter: &proto.Encounter{Duration: 180, ExecuteProportion_20: 0.2, ExecuteProportion_35: 0.35, Targets: targets},
+				SimOptions: &proto.SimOptions{Iterations: 10, RandomSeed: 7}}
+			res := core.RunRaidSim(rsr)
+			if res.Error != nil {
+				t.Fatal(spec, res.Error.Message)
+			}
+			collect(res.RaidMetrics.Parties[0].Players[0], names)
+		}
+		fmt.Println(spec, len(names))
+	}
+	data, _ = json.MarshalIndent(names, "", " ")
+	if err := os.WriteFile(out, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+"""
+
+
+CLASSES = ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior']
+
+
+# an action name -> icon, for one no source below has (Classic items the UI's database leaves without an icon)
+ICON_FIX = {'Hand of Justice': 'inv_jewelry_talisman_01', 'Demonic Rune': 'inv_misc_rune_04', 'Major Mana Potion': 'inv_potion_76',
+            'Mighty Rage Potion': 'inv_potion_41', 'Greater Stoneshield Potion': 'inv_potion_69', 'Thistle Tea': 'inv_drink_milk_05',
+            'Mana Ruby': 'inv_misc_gem_ruby_01', 'Mana Citrine': 'inv_misc_gem_opal_01'}
+NAME_FIX = {'s22482': 'Blade Flurry'}   # an action the engine's spell data doesn't name
+
+
+def icon_names():
+    """Ability name -> icon name: the Sims page's breakdown icons (experiment/ability_icons.js), then the spellbook and
+    the talent trees. Also returns the Sims page's embedded icon files (icon name -> data: URI)."""
+    js = open('experiment/ability_icons.js', encoding='utf-8').read()
+    files = json.loads(re.search(r'window\.ABILITY_ICON_FILES = (\{.*?\});', js, re.S).group(1))
+    apm = open('experiment/apm_icons.js', encoding='utf-8').read()
+    m = re.search(r'Object\.assign\(window\.ABILITY_ICON_FILES, (\{.*?\})\);', apm, re.S)
+    if m:
+        files.update(json.loads(m.group(1)))
+    out = {}
+    for c, spells in json.load(open('spells_raw.json', encoding='utf-8')).items():
+        for sp in spells:
+            out.setdefault(sp[0], sp[1])
+    for c in CLASSES:
+        for tree in json.load(open(f'{c}.json', encoding='utf-8')):
+            for t in tree['t']:
+                out.setdefault(t[3], t[4])
+    out.update(json.loads(re.search(r'window\.ABILITY_ICONS = Object\.fromEntries\(Object\.entries\((\{.*?\})\)', js, re.S).group(1)))
+    return out, files
+
+
+def write_names(sims_dir):
+    """simraid/names.json: {action key: [name, icon]} for every action the builds use (GO_NAMES, run natively in the
+    checkout), for the sim box's ability breakdowns. An icon missing from images/icons/ is written there from the Sims
+    page's embedded copy; build.py lists the rest in image-list.txt for fetch_images.py. One with no icon anywhere is
+    listed (the page shows a question mark)."""
+    pkg = os.path.join(sims_dir, 'sim', 'zzraidnames')
+    os.makedirs(pkg, exist_ok=True)
+    with open(os.path.join(pkg, 'zz_raidnames_test.go'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(GO_NAMES)
+    out = os.path.join(tempfile.mkdtemp(), 'names.json')
+    env = dict(os.environ, RAID_NAMES_BUILDS=os.path.abspath('simraid/builds.json'), RAID_NAMES_OUT=out)
+    try:
+        subprocess.run(['go', 'test', '-tags', 'with_db', '-count=1', '-run', 'TestRaidNames', './sim/zzraidnames/'], cwd=sims_dir, env=env, check=True)
+    finally:
+        shutil.rmtree(pkg)
+    names = json.load(open(out, encoding='utf-8'))
+    icons, files = icon_names()
+    res, missing = {}, []
+    for k, (n, db_icon) in sorted(names.items()):
+        n = NAME_FIX.get(k, n)
+        # the Sims page's icon for that name first (its breakdowns), then the game's for that id, then the spellbook's
+        ic = ICON_FIX.get(n) or (icons.get(n) if n in icons else None) or db_icon.lower() or icons.get(re.sub(r' \(.*\)$', '', n))
+        path = f'../images/icons/{ic}.jpg' if ic else None
+        if ic and not os.path.exists(path) and files.get(ic, '').startswith('data:image/jpeg;base64,'):
+            with open(path, 'wb') as f:
+                f.write(base64.b64decode(files[ic].split(',', 1)[1]))
+            print('icon written:', path)
+        if not ic:
+            missing.append(n)
+        res[k] = [n, ic or 'inv_misc_questionmark']
+    with open('simraid/names.json', 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(res, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    print(f'simraid/names.json: {len(res)} actions; no icon for: {sorted(set(missing))}')
+
 
 def fix_race(spec, player, races):
     """A preset's race can be one the class can't play (WoWSims' Feral Cat preset is Human): the engine then has no base
@@ -92,8 +339,9 @@ def main():
     commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
 
     sims = json.load(open('experiment/data/sims.json', encoding='utf-8'))
-    avg, races = collections.defaultdict(list), collections.defaultdict(dict)
+    avg, races, page = collections.defaultdict(list), collections.defaultdict(dict), collections.defaultdict(dict)
     for r in sims:
+        page[(r['spec'], r['build'], r['race'])][r['fight']] = r['dps']
         if r['fight'] == 180:
             avg[(r['spec'], r['build'])].append(r['dps'])
             races[(r['spec'], r['build'])][r['race']] = r['dps']
@@ -113,13 +361,16 @@ def main():
     for spec, (v, e, d) in sorted(best.items()):
         b = json.load(open(os.path.join(d, e['file']), encoding='utf-8'))
         fix_race(spec, b['player'], races.get((spec, e['build'])))
-        out[spec] = {'build': e['build'], 'tank': v is None, 'simDps': None if v is None else round(v, 1),
+        # the Sims page's DPS for this build and race at each fight length, for the breakdown's comparison
+        pd = page.get((spec, e['build'], next((r for r in races.get((spec, e['build']), {}) if 'Race' + r.replace(' ', '') == b['player'].get('race')), None)))
+        out[spec] = {'build': e['build'], 'tank': v is None, 'simDps': None if v is None else round(v, 1), 'pageDps': pd or None,
                      'player': b['player'], 'raidBuffs': b.get('raidBuffs') or {}, 'partyBuffs': b.get('partyBuffs') or {}, 'debuffs': b.get('debuffs') or {}}
         print(f"{spec:22} {e['build']:22} {'tank' if v is None else round(v)}")
     os.makedirs('simraid', exist_ok=True)
     with open('simraid/builds.json', 'w', encoding='utf-8', newline='\n') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(f'simraid/builds.json: {len(out) - 1} specs, WoWSims {commit}')
+    write_names(sims_dir)
 
     if a.no_wasm:
         return

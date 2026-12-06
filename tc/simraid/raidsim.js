@@ -103,11 +103,12 @@
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
   // few iterations of a big raid), worker w with seed `seed` + w (1000 by default, the same every run, so two runs differ only by
-  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps}], ms}
+  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps, ab}], ms}
+  // (ab: the player's abilities per fight, worker.js)
   async function runRaid(req, { iters = 200, base = "", v = "", seed = 1000, onLoad, onProgress } = {}) {
     const P = getPool(base, onLoad, v); await P.readyP;
     const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
-    const t0 = performance.now(), raid = [], sums = new Map(), prog = per.map(() => 0);
+    const t0 = performance.now(), raid = [], sums = new Map(), abs = new Map(), prog = per.map(() => 0);
     await new Promise((ok, bad) => {
       const id = P.next++, json = JSON.stringify(req);
       let left = per.length;
@@ -116,7 +117,9 @@
         if (d.error) { P.jobs.delete(id); bad(new Error(d.error)); return; }
         if (d.prog != null) { prog[d.w] = d.prog; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters); return; }
         prog[d.w] = per[d.w]; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters);
-        raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]));
+        raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => { sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]);
+          const m = abs.get(p.name) || new Map(); abs.set(p.name, m);
+          (p.ab || []).forEach(([k, pet, ...v]) => { const id = pet + "|" + k, o = m.get(id) || [k, pet, 0, 0, 0, 0, 0, 0, 0, 0]; v.forEach((x, j) => { o[j + 2] += x * per[d.w]; }); m.set(id, o); }); });
         if (--left === 0) { P.jobs.delete(id); P.fails.delete(id); ok(); }
       });
       per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: seed + w }));
@@ -124,7 +127,8 @@
     // the raid's standard error from the spread between the workers' averages, each over its own iterations
     const mean = raid.reduce((a, [v, k]) => a + v * k, 0) / iters;
     const varMean = raid.length > 1 ? raid.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / (raid.length - 1) / iters : 0;
-    return { raidDps: mean, raidSe: Math.sqrt(varMean), samples: raid, players: [...sums].map(([name, s]) => ({ name, dps: s / iters })), ms: performance.now() - t0 };
+    return { raidDps: mean, raidSe: Math.sqrt(varMean), samples: raid, ms: performance.now() - t0,
+      players: [...sums].map(([name, s]) => ({ name, dps: s / iters, ab: [...(abs.get(name) || new Map()).values()].map(([k, pet, ...v]) => [k, pet, ...v.map(x => x / iters)]) })) };
   }
 
   // finds the best Curses, Judgements and Blessings for this raid: every Curse x Judgement pick (raid-wide) at `scout`

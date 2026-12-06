@@ -117,7 +117,7 @@ async function shortId(code, n = 7) {
 
 async function shareSim(request, env) {
   if (!env.RAID_LINKS) return Response.json({ error: "sharing isn't set up" }, { status: 503 });
-  const s = parseShared((await request.text()).slice(0, 20000));
+  const s = parseShared((await request.text()).slice(0, 300000));   // up to 40 players' ability breakdowns
   if (!s) return Response.json({ error: "not a sim result" }, { status: 400 });
   const text = JSON.stringify(s), id = await shortId(text, 8);
   if (!(await env.RAID_LINKS.get("sim:" + id))) await env.RAID_LINKS.put("sim:" + id, JSON.stringify({ ...s, at: new Date().toISOString().slice(0, 10) }));
