@@ -124,6 +124,7 @@
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
+  .rc-rtext .rc-out { color: #ff6b5e; } .rc-rtext .rc-in { color: #1eff00; } .rc-rtext b.rc-out, .rc-rtext b.rc-in { font-weight: 700; }   /* Since the Last Sim: out / gone red, in / new green */
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
   .rc-res.stale #rcResBody { opacity: .5; }
@@ -142,7 +143,7 @@
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
-  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 20px; min-height: 20px; max-height: 22px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
+  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 20px; min-height: 20px; max-height: 44px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
   .rc-row:hover .br { filter: brightness(1.12); }
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; box-sizing: border-box; }
   .rc-row .lb img { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
@@ -344,7 +345,7 @@
     <section class="rc-card rc-res" id="rcRes" aria-label="Raid sim">
       <div class="rc-cardhead"><div class="rc-lead">
           <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div></div>
-        <div class="rc-tools"><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
+        <div class="rc-tools"><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" hidden title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
       <div id="rcResBody"></div>
     </section>
     <section class="rc-card rc-bdcard" id="rcBdCard" aria-label="Player breakdown" hidden>
@@ -886,18 +887,23 @@ function rcDiff() {
   const tally = code => { const m = new Map(); [...code].forEach(ch => { const si = RC_CODE.indexOf(ch); if (si >= 0) m.set(si, (m.get(si) || 0) + 1); }); return m; };
   const ta = tally(a.code), tb = tally(b.code), add = [], rem = [];
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
-  if (add.length || rem.length) out.push(`${rem.length ? `Out: ${rem.map(specName).join(", ")}` : ""}${add.length && rem.length ? "<br>" : ""}${add.length ? `In: ${add.map(specName).join(", ")}` : ""}`);
+  if (add.length || rem.length) out.push(`${rem.length ? `<b class="rc-out">Out:</b> ${rem.map(specName).join(", ")}` : ""}${add.length && rem.length ? "<br>" : ""}${add.length ? `<b class="rc-in">In:</b> ${add.map(specName).join(", ")}` : ""}`);
   if (!add.length && !rem.length && a.code !== b.code) out.push("Players moved between groups");
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times)
-  const x = a.assign, y = b.assign, nm = fs => fs.length ? fs.map(f => esc(rcAbName(f))).join(" + ") : "none", same = (p, q) => [...p].sort().join() === [...q].sort().join();
+  const x = a.assign, y = b.assign, nm = fs => fs.length ? fs.map(f => esc(rcAbName(f))).join(" and ") : "none", same = (p, q) => [...p].sort().join() === [...q].sort().join();
   if (x && y) {
-    if (!same(x.curses, y.curses)) out.push(`Curse: ${nm(x.curses)} → ${nm(y.curses)}`);
-    if (!same(x.judges, y.judges)) out.push(`Judgement: ${nm(x.judges)} → ${nm(y.judges)}`);
+    // what came in and what went: "Wisdom instead of Might", "now also Kings", "no longer Might"
+    const swap = (p, q, ord = fs => fs) => { const gone = ord(p.filter(f => !q.includes(f))), got = ord(q.filter(f => !p.includes(f)));
+      return got.length && gone.length ? `<span class="rc-in">${nm(got)}</span> instead of <span class="rc-out">${nm(gone)}</span>`
+        : got.length ? `now also <span class="rc-in">${nm(got)}</span>` : `no longer <span class="rc-out">${nm(gone)}</span>`; };
+    const cap = t => t.replace(/^(now|no)/, w => w[0].toUpperCase() + w.slice(1));   // the spells name themselves: "Now also Judgement of the Crusader"
+    if (!same(x.curses, y.curses)) out.push(cap(swap(x.curses, y.curses)));
+    if (!same(x.judges, y.judges)) out.push(cap(swap(x.judges, y.judges)));
     const by = new Map();
     RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
-      if (same(p, q)) return; const ord = fs => RC_BLESS.filter(f => fs.includes(f)), key = `${nm(ord(p))} → ${nm(ord(q))}`;
+      if (same(p, q)) return; const key = swap(p, q, fs => RC_BLESS.filter(f => fs.includes(f)));
       (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
-    by.forEach((ks, key) => out.push(`Blessings: ${key} on ${ks.join(", ")}`));
+    by.forEach((ks, key) => out.push(`Blessings on ${ks.join(", ")}: ${key}`));
   }
   return out;
 }
@@ -908,7 +914,7 @@ function rcDiff() {
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 function rcRenderRes(status, p) {
   const box = $("rcRes"), body = $("rcResBody");
-  if (status != null || !rcSimRes) $("rcBdCard").hidden = true;   // no breakdown while a sim runs or with no result
+  if (status != null || !rcSimRes) { $("rcBdCard").hidden = true; $("rcSimCopy").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
   if (status != null) { box.classList.remove("stale");
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
   if (!rcSimRes) {
@@ -934,8 +940,8 @@ function rcRenderRes(status, p) {
     + `</div>`;
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
   rcRenderBd(on);
-  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p>`
-    + (on ? `<div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button></div>` : "") + `</div>`;
+  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`;
+  $("rcSimCopy").hidden = !on;
 }
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));

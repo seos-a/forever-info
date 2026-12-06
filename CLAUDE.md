@@ -65,7 +65,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       buffs (an MM Hunter's Trueshot Aura: `RC_OWN`) and buffs that can't change its damage (melee ones for a caster, mana
       ones for a Warrior or Rogue). That column is drawn like the Curses / Judgements column above it (outlined gold headings,
       character-sheet lines, icon rows with names under), not the Claude dashboard look. The
-      workers return each player's ability metrics; `simraid/names.json` (`{action key: [name, icon]}`) names them. Copy Link under a result
+      workers return each player's ability metrics; `simraid/names.json` (`{action key: [name, icon]}`) names them. Copy Link beside Sim Raid once there is a result
       (on foreverinfo.io only; breakdowns included) stores the raid and that result through the Worker (`worker/src/sim.js`) under an 8-character short link
       (`/raid/<id>` -> `/raid?<code>&sim=<id>`): its link preview is a chart of the result (`/raid-sim.png?<id>`) and its page shows the
       result (`window.__RCSIM`, "shared sim from <date>") without simming again, until the roster changes. Files: `tc/simraid/` (`raidsim.js` builds the request from the roster and runs the pool and the best-pick search,

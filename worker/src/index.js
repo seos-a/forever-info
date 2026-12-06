@@ -15,7 +15,7 @@ import fontData from "./RobotoCondensed-ExtraBold.ttf";   // made by fetch-font.
 import { parseRoster, encodeRoster, playerCount, describe, iconsOf, rosterSvg, previewSize } from "./roster.js";
 import { parseShared, describeSim, simIcons, simSvg, simSize } from "./sim.js";
 
-const PREVIEW_VERSION = "8";   // bump when the picture's design changes, so chat apps fetch the new one
+const PREVIEW_VERSION = "9";   // bump when the picture's design changes, so chat apps fetch the new one
 
 let wasmReady;
 const ready = () => (wasmReady ||= initWasm(resvgWasm));

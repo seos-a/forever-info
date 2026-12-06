@@ -60,8 +60,12 @@ const W = 1260, M = 36;
 export const simSize = res => [W, Object.keys(res.dps).length <= 10 ? 630 : 900];
 
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const EM = 0.48;   // Roboto Condensed ExtraBold: about 0.45em a character, 0.48 to be safe
-const cut = (s, px, size) => { if (s.length * size * EM <= px) return s; const max = Math.floor(px / (size * EM)); return s.slice(0, Math.max(1, max - 1)) + "…"; };
+// Roboto Condensed ExtraBold's advance widths (thousandths of an em) for " " to "~", then "±" and "…" (measured in a
+// browser from the same font at weight 800); other characters count as 0.5em
+const ADV = [230,263,319,521,508,641,587,158,324,324,459,470,257,391,297,321,508,508,508,508,508,508,508,508,508,508,282,267,447,509,453,454,766,602,565,571,563,489,476,588,612,275,492,555,479,758,610,604,572,604,560,545,549,574,581,747,562,547,532,266,383,266,396,398,335,469,495,459,495,481,330,505,494,257,250,484,257,740,494,496,495,496,338,454,310,494,454,629,455,454,455,296,254,296,550,473,679];
+const adv = ch => { const c = ch.charCodeAt(0); return c >= 32 && c < 127 ? ADV[c - 32] : ch === "±" ? ADV[95] : ch === "…" ? ADV[96] : 500; };
+const wid = (s, size) => [...s].reduce((a, ch) => a + adv(ch), 0) / 1000 * size;   // a line's width in px
+const cut = (s, px, size) => { if (wid(s, size) <= px) return s; const cs = [...s]; while (cs.length > 1 && wid(cs.join("") + "…", size) > px) cs.pop(); return cs.join("") + "…"; };
 const STROKE = size => `stroke="#000" stroke-width="${2 * Math.max(2, Math.round(size / 14))}" stroke-linejoin="round" paint-order="stroke"`;
 const text = (x, y, size, color, s, anchor = "start") =>
   `<text x="${x}" y="${y}" font-size="${size}" font-family="Roboto Condensed" font-weight="800" fill="${color}" ${STROKE(size)} text-anchor="${anchor}">${esc(s)}</text>`;
@@ -79,12 +83,12 @@ const niceStep = max => { const raw = max / 5, p = 10 ** Math.floor(Math.log10(r
 // icons: { iconName: "data:image/jpeg;base64,..." }
 export function simSvg(res, icons = {}) {
   const [, H] = simSize(res), rows = rowsOf(res), top = rows.length ? rows[0][1] : 1;
-  const PX = W - M - 330, cr = PX - 24;                       // the right-hand panel, and the chart's right edge
+  const PX = W - M - 400, cr = PX - 24;                       // the right-hand panel, and the chart's right edge
   const y0 = M, y1 = H - M;                                   // the rows
   const rh = (y1 - y0) / Math.max(rows.length, 6), bh = Math.round(rh * 0.78), isz = bh, fs = Math.min(30, Math.round(bh * 0.6));
   const label = ([i, , sp]) => res.names[i] || sp.name;
-  const lw = Math.min(250, Math.max(...rows.map(r => label(r).length * fs * EM), 60));
-  const bx = M + isz + 14 + lw + 14, vw = fmt(top).length * fs * EM + 10, ax = cr - vw;   // bars from bx; the axis ends where the top value still fits
+  const lw = Math.min(250, Math.max(...rows.map(r => wid(label(r), fs)), 60));
+  const bx = M + isz + 14 + lw + 14, vw = wid(fmt(top), fs) + 12, ax = cr - vw;   // bars from bx; the axis ends where the top value still fits
   // no axis numbers here, so the top bar runs the whole axis (not to the next round number); gridlines up to it
   const step = niceStep(top), end = top, X = v => bx + (v / end) * (ax - bx);
   const ticks = Array.from({ length: Math.floor(top / step) + 1 }, (_, k) => k * step);
@@ -99,10 +103,11 @@ export function simSvg(res, icons = {}) {
   });
   // the panel: the fight on one line, then the raid's DPS as large as fits
   const pw = W - M - PX, one = `${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`;
-  const ifs = Math.min(28, Math.floor(pw / (one.length * EM))), lines = [one];
-  const pm = `(±${fmt(res.se * 1.96)})`, dps = fmt(res.raid), big = Math.min(64, Math.floor(pw / (("Raid DPS: " + dps).length * 0.44 + pm.length * 0.44 * 0.6)));   // measured: this line runs about 0.38em a character
+  // both lines as large as fit the panel's width (2% kept spare), on one line each
+  const ifs = Math.min(44, Math.floor(pw * 0.98 / wid(one, 1))), lines = [one];
+  const pm = `(±${fmt(res.se * 1.96)})`, dps = fmt(res.raid), big = Math.min(80, Math.floor(pw * 0.98 / (wid("Raid DPS: " + dps, 1) + wid(" " + pm, 0.6))));
   const blockH = lines.length * (ifs + 8) + 14 + big, by = (y0 + y1) / 2 - blockH / 2;
-  lines.forEach((l, k) => { body += text(PX, by + ifs + k * (ifs + 8), ifs, "#9a9a9a", l); });
+  lines.forEach((l, k) => { body += text(PX, by + ifs + k * (ifs + 8), ifs, "#d0d0d0", l); });
   body += spans(PX, by + lines.length * (ifs + 8) + 14 + big * 0.8, big, [["Raid DPS: ", "#ffffff"], [dps, "#ffd100"], [" " + pm, "#9a9a9a", Math.round(big * 0.6)]]);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="#121212"/>
