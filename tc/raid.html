@@ -332,7 +332,7 @@
 
 <div class="rc" id="rc">
   <section class="rc-card" aria-label="Raid groups">
-      <div class="rc-cardhead"><div class="rc-title"><h2>Raid Groups</h2><span class="rc-sub" id="rcCount"></span></div>
+      <div class="rc-cardhead"><div class="rc-title"><h2 id="rcCount"></h2></div>
         <div class="rc-tools"><span class="rc-msg" id="rcMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcCopy">Copy Link</button><button type="button" class="rr-reset rc-btn" id="rcReset">Reset All</button></div></div>
       <div class="rc-board" id="rcBoard"></div>
       <nav class="rc-bar" id="rcBar" aria-label="Specs: click or drag one into the raid"></nav>
@@ -350,9 +350,8 @@
       <div id="rcBdBody"></div>
     </section>
     <section class="rc-card" aria-label="What the raid brings">
-      <div class="rc-cardhead">
-        <div class="rc-tools"><div class="rr-seg rc-seg" id="rcTabs" role="group" aria-label="Show"><button type="button" data-t="cats" aria-pressed="true">Categories</button><button type="button" data-t="spells" aria-pressed="false">Spells</button></div>
-          <div class="rc-srch"><input id="rcQ" type="search" placeholder="Search spells" aria-label="Search spells" spellcheck="false"><button type="button" id="rcQx" aria-label="Clear search">×</button></div></div></div>
+      <div class="rc-cardhead"><div class="rr-seg rc-seg" id="rcTabs" role="group" aria-label="Show"><button type="button" data-t="cats" aria-pressed="true">Categories</button><button type="button" data-t="spells" aria-pressed="false">Spells</button></div>
+        <div class="rc-tools"><div class="rc-srch"><input id="rcQ" type="search" placeholder="Search spells" aria-label="Search spells" spellcheck="false"><button type="button" id="rcQx" aria-label="Clear search">×</button></div></div></div>
       <div id="rcSum"></div>
     </section>
   <div class="rc-secs" id="rcSecs"></div>
@@ -457,7 +456,7 @@ function rcRename(slot) {
 function rcDrop(si) { let k = -1; rcSlots.forEach((x, j) => { if (x === si && (k < 0 || rcAge[j] >= rcAge[k])) k = j; }); if (k >= 0) { rcSlots[k] = -1; rcRender(); } }
 
 function rcRender() {
-  const nP = rcFilled().length; $("rcCount").textContent = nP ? `(${nP} player${nP > 1 ? "s" : ""})` : "";
+  const nP = rcFilled().length; $("rcCount").textContent = `${nP} player${nP === 1 ? "" : "s"}`;   // the box's title: the raid's size, in the gold title font
   rcSlots.forEach((si, i) => { if (si < 0) rcName[i] = ""; });   // a member taken out takes its name along
   let h = "";
   for (let g = 0; g < 8; g++) {
