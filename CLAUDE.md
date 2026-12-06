@@ -43,7 +43,8 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       DPS player and tank is its spec's top Sims-page build (DPS: the highest average over races at 3 min in
       `experiment/data/sims.json`; tanks: the Tanks tab's builds, Protection Warrior's "Pre-BiS (Balanced)", with their
       healing model); every buff and debuff comes from who is in the raid (party buffs from the player's own group, Greater
-      Blessings per class, one per Paladin, one Judgement per Paladin, one Curse per Warlock); healers count for their buffs
+      Blessings per class, one per Paladin, one Judgement per Paladin, one Curse per Warlock; Gift of Arthas on every
+      target, as the Sims page assumes, since Dec 5, 2026: a tank's consumable that takes no other's place); healers count for their buffs
       only. Scenarios: Patchwerk (1 target), Cleave (2), Council (3), AoE (5), copies of the Sims page's level 63 boss, tank n
       tanking target n (a target with no tank deals no damage); fight 1 / 2 / 3 / 5 min. 200 fights split over up to 8 web
       workers, one engine call each, with live progress. "Optimize Buffs" (20 players or fewer; its tooltip explains it, with

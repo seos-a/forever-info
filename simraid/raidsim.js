@@ -59,6 +59,9 @@
     if (has("druid")) debuffs.faerieFire = true;
     if (has("hunter")) debuffs.huntersMark = true;
     if (has("druid", /Balance/)) debuffs.insectSwarm = true;
+    // Gift of Arthas on every target, as the Sims page assumes for its physical builds: a tank's consumable (the boss
+    // catches it by hitting them) that takes no other consumable's place, so every raid is assumed to have it up
+    debuffs.giftOfArthas = true;
     assign.curses.forEach(f => { debuffs[f] = true; });
     assign.judges.forEach(f => { debuffs[f] = f === "judgementOfTheCrusader" ? "TristateEffectRegular" : true; });
     const simmed = [], parties = [], tanks = [];
