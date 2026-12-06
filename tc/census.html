@@ -43,6 +43,14 @@
     #czTotal { background: var(--color-panel); border: 1px solid #000; box-shadow: 0 0 0 1px #7a5618, 0 0 0 2px #000; border-radius: 2px; padding: 0 8px; height: 18px; box-sizing: border-box; display: inline-flex; align-items: center; line-height: 1; } }   /* framed as the switch beside it, as tall */
   .cz-top > .cz-fac { background: var(--color-panel); border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 0 0 1px #b8913f66, 0 0 0 1px #3a2a10; padding: 6px; }   /* framed as the boxes below (experiment.SKIN), their left edges in line */
   @media (max-width: 600px) { .cz-fac button { width: 28px; height: 28px; } }
+  /* the 2008 frame (experiment.OLDFRAME_CSS): the top row is the page's title bar, touching the iron: the title on the
+     left, the filters on the right, each group parted by a thin gold line rather than a panel of its own (desktop) */
+  .cz-top > .of-title { margin-right: auto; }
+  @media (min-width: 761px) { .cz-top { flex-wrap: nowrap; gap: 14px; }
+    .cz-top > .cz-fac { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 0 4px 14px; border-left: 1px solid #b8913f38; }
+    .cz-top > .of-title + .cz-fac { border-left: 0; }
+    .cz-top > .cz-topr { margin-left: 0; padding-left: 14px; border-left: 1px solid #b8913f38; border-radius: 0; } }
+  @media (max-width: 760px) { .cz-top > .of-title { grid-column: 1 / -1; justify-self: center; margin: 2px 0 0; } }
   /* the region buttons (first in the row) are the crests' buttons around each region's square flag (images/flags, drawn by art/flags.py) */
 
   .cz-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: 6px; overflow: hidden; }
@@ -301,6 +309,7 @@
 
 <div class="cz">
   <div class="cz-top">
+    <h1 class="of-title">Population Census</h1>
     <div class="cz-fac" id="czRegion" role="group" aria-label="Region">
       <button type="button" data-v="us" aria-pressed="false" aria-label="NA" data-tip="f-us"><img src="images/flags/us.svg?v=2" alt=""></button>
       <button type="button" data-v="eu" aria-pressed="false" aria-label="EU" data-tip="f-eu"><img src="images/flags/eu.svg?v=2" alt=""></button>

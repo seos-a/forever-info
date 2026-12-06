@@ -22,15 +22,12 @@
   color-scheme:dark}
 /* in the 2008 worldofwarcraft.com frame, as the Raid page (experiment.OLDFRAME_CSS, filled in by build.py first in this
    style): the site's background along the top, the blue bar, the iron with the search box, the statue, the iron strip
-   and the old footer at the bottom; the panel runs from under a small logo down to the iron */
+   and the old footer at the bottom; the panel runs from the top iron down to the bottom one */
 :root{--of-w:792px}
 html{background:#000}
 body{margin:0;position:relative;min-height:100vh;background:url("/*BG*/") top center/auto 540px repeat-x,#000;font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif}
-main#dash-root{min-height:100vh;box-sizing:border-box;margin:0 auto;padding-left:16px;padding-right:16px;display:flex;flex-direction:column;gap:12px}
-@media (min-width:761px){main#dash-root{gap:0}}
-.logo-a{position:absolute;z-index:40;top:22px;left:calc(50% - var(--of-w)/2 + 6px);line-height:0}   /* over the iron, as the old site's logo, the panel right under the iron */
-.logo{width:250px;height:auto;filter:drop-shadow(0 2px 3px #000)}
-@media (max-width:760px){.logo-a{position:static;align-self:center;margin-top:4px}}   /* no iron on phones: above the panel */
+main#dash-root{min-height:100vh;box-sizing:border-box;margin:0 auto;padding-left:16px;padding-right:16px;display:flex;flex-direction:column}
+@media (max-width:760px){main#dash-root{padding-bottom:16px}}   /* phones: no iron, footer or buttons below */
 @media (min-width:1270px){.of-statue{display:block}}   /* the statue clear of the panel */
 .panel{flex:1;display:flex;flex-direction:column;padding:3px;background:#0d0d0f;border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 8px 22px #000d,0 0 0 1px #3a2a10}
 .bar{display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 14px;color:#ffd100;
@@ -60,7 +57,6 @@ li{margin:0 0 5px}
 </head>
 <body>
 <main id="dash-root">
-  <a class="logo-a" href="/" aria-label="Forever Info home"><img class="logo" src="/images/logo-nobeta.png" alt="Forever Info" width="980" height="215"></a>
   <section class="panel">
     <h1 class="bar" style="margin:0">/*TITLE*/</h1>
     <div class="parch">

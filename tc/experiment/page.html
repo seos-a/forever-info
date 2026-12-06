@@ -636,6 +636,10 @@
      one to show only its races, pick it again for all races). They scroll away with the page. The tabs' own faction buttons (.lx-facsrc) stay hidden: the crests press them, so each tab keeps its own filter. */
   .rr-top { display: flex; align-items: center; gap: var(--ui-gap-sm); width: fit-content; margin-bottom: var(--ui-gap-md); padding: var(--ui-pad-xs) 2px; }
   .rr-top .rr-tabs { gap: var(--ui-gap-sm); border: 0; margin: 0; }
+  /* the 2008 frame (experiment.OLDFRAME_CSS): the top row is the page's title bar, touching the iron: the title (the
+     picked tab's) on the left, the tabs and faction crests on the right; phones: the title above them, centred */
+  .rr-top > .of-title { margin-right: auto; }
+  @media (max-width: 600px) { .rr-top { flex-wrap: wrap; justify-content: center; } .rr-top > .of-title { flex-basis: 100%; text-align: center; margin: 2px 0 4px; } }
   /* both groups in full colour; the picked one gets the main site's theme-button gold ring and glow */
   .rr-top .rr-tabs button, .rr-fac button { width: 32px; height: 32px; padding: 0; margin: 0; cursor: pointer; transition: box-shadow .15s, filter .15s; }
   .rr-top .rr-tabs button { border: 0; border-radius: 50%; background: none; box-shadow: 0 3px 8px #000c; }
@@ -696,6 +700,7 @@
 </style>
 
 <div class="rr-top">
+<h1 class="of-title" id="rrTitle">DPS Simulations</h1>
 <nav class="rr-tabs" role="tablist" aria-label="Role">
   <button type="button" role="tab" id="tab-dps" data-tab="dps" aria-controls="panel-dps" aria-selected="true" title="DPS" aria-label="DPS"><img src="images/icons/role_dps.png?v=2" alt=""></button>
   <button type="button" role="tab" id="tab-healing" data-tab="healing" aria-controls="panel-healing" aria-selected="false" tabindex="-1" title="Healers" aria-label="Healers"><img src="images/icons/role_heal.png?v=2" alt=""></button>
@@ -706,6 +711,13 @@
   <button type="button" data-v="Horde" aria-pressed="false" title="Horde" aria-label="Horde races only"><img src="images/icons/faction_horde.jpg" alt=""></button>
 </div>
 </div>
+<script>
+// the title bar follows the picked tab
+const rrTitle = document.getElementById("rrTitle"), rrNames = { dps: "DPS", healing: "Healing", tanks: "Tank" };
+const rrTitleSet = () => { const b = document.querySelector(".rr-top .rr-tabs [aria-selected='true']"); if (b) rrTitle.textContent = rrNames[b.dataset.tab] + " Simulations"; };
+new MutationObserver(rrTitleSet).observe(document.querySelector(".rr-top .rr-tabs"), { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+rrTitleSet();
+</script>
 
 <div id="panel-dps" role="tabpanel" aria-labelledby="tab-dps" data-tab-panel="dps">
 <div class="rr">

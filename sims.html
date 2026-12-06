@@ -787,6 +787,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      one to show only its races, pick it again for all races). They scroll away with the page. The tabs' own faction buttons (.lx-facsrc) stay hidden: the crests press them, so each tab keeps its own filter. */
   .rr-top { display: flex; align-items: center; gap: var(--ui-gap-sm); width: fit-content; margin-bottom: var(--ui-gap-md); padding: var(--ui-pad-xs) 2px; }
   .rr-top .rr-tabs { gap: var(--ui-gap-sm); border: 0; margin: 0; }
+  /* the 2008 frame (experiment.OLDFRAME_CSS): the top row is the page's title bar, touching the iron: the title (the
+     picked tab's) on the left, the tabs and faction crests on the right; phones: the title above them, centred */
+  .rr-top > .of-title { margin-right: auto; }
+  @media (max-width: 600px) { .rr-top { flex-wrap: wrap; justify-content: center; } .rr-top > .of-title { flex-basis: 100%; text-align: center; margin: 2px 0 4px; } }
   /* both groups in full colour; the picked one gets the main site's theme-button gold ring and glow */
   .rr-top .rr-tabs button, .rr-fac button { width: 32px; height: 32px; padding: 0; margin: 0; cursor: pointer; transition: box-shadow .15s, filter .15s; }
   .rr-top .rr-tabs button { border: 0; border-radius: 50%; background: none; box-shadow: 0 3px 8px #000c; }
@@ -847,6 +851,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 </style>
 
 <div class="rr-top">
+<h1 class="of-title" id="rrTitle">DPS Simulations</h1>
 <nav class="rr-tabs" role="tablist" aria-label="Role">
   <button type="button" role="tab" id="tab-dps" data-tab="dps" aria-controls="panel-dps" aria-selected="true" title="DPS" aria-label="DPS"><img src="images/icons/role_dps.png?v=2" alt=""></button>
   <button type="button" role="tab" id="tab-healing" data-tab="healing" aria-controls="panel-healing" aria-selected="false" tabindex="-1" title="Healers" aria-label="Healers"><img src="images/icons/role_heal.png?v=2" alt=""></button>
@@ -857,6 +862,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   <button type="button" data-v="Horde" aria-pressed="false" title="Horde" aria-label="Horde races only"><img src="images/icons/faction_horde.jpg" alt=""></button>
 </div>
 </div>
+
 
 <div id="panel-dps" role="tabpanel" aria-labelledby="tab-dps" data-tab-panel="dps">
 <div class="rr">
@@ -1329,8 +1335,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .of-iron.b{bottom:88px}
 #dash-root{padding-bottom:103px}   /* the last box ends on the iron (88 + its 15px) */
 #dash-root>:last-child,#dash-root>:last-child>:last-child{margin-bottom:0}
-/* the Sims and Census pages' top row (tabs / filters) as a slim box of its own, so the content starts on the iron as the Raid page's */
+/* the Sims and Census pages' top row as their title bar: the page's name (.of-title) and its tabs / filters, a box of its own, so the content starts on the iron as the Raid page's */
 .rr-top,.cz-top{box-sizing:border-box;width:auto;padding:4px 8px;background:var(--color-panel);border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
+.of-title{margin:0;font:700 13px/1.2 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-shadow:0 1px 0 #000,0 0 4px #000;white-space:nowrap;padding-left:4px}   /* the page's name, in the top box */
 .of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
   background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
 @media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
@@ -1497,6 +1504,17 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 <a class="xp-quit xp-up2" href="raid">Raid</a>
 <a class="xp-quit xp-up" href="census">Census</a>
 <a class="xp-quit" href="/">Home</a>
+<script>
+(() => {
+
+// the title bar follows the picked tab
+const rrTitle = document.getElementById("rrTitle"), rrNames = { dps: "DPS", healing: "Healing", tanks: "Tank" };
+const rrTitleSet = () => { const b = document.querySelector(".rr-top .rr-tabs [aria-selected='true']"); if (b) rrTitle.textContent = rrNames[b.dataset.tab] + " Simulations"; };
+new MutationObserver(rrTitleSet).observe(document.querySelector(".rr-top .rr-tabs"), { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
+rrTitleSet();
+
+})();
+</script>
 <script>
 (() => {
 // Over each ability icon and name in a chart, an invisible link to the ability's Forever Wowhead page, so hovering either shows

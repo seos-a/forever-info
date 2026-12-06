@@ -493,8 +493,9 @@ OLDFRAME_CSS = """
 .of-iron.b{bottom:88px}
 #dash-root{padding-bottom:103px}   /* the last box ends on the iron (88 + its 15px) */
 #dash-root>:last-child,#dash-root>:last-child>:last-child{margin-bottom:0}
-/* the Sims and Census pages' top row (tabs / filters) as a slim box of its own, so the content starts on the iron as the Raid page's */
+/* the Sims and Census pages' top row as their title bar: the page's name (.of-title) and its tabs / filters, a box of its own, so the content starts on the iron as the Raid page's */
 .rr-top,.cz-top{box-sizing:border-box;width:auto;padding:4px 8px;background:var(--color-panel);border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
+.of-title{margin:0;font:700 13px/1.2 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-shadow:0 1px 0 #000,0 0 4px #000;white-space:nowrap;padding-left:4px}   /* the page's name, in the top box */
 .of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
   background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
 @media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
@@ -526,14 +527,14 @@ OLDFRAME_CSS = """
 OF_PAGES = [('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook')]
 
 
-def oldframe(here, pages, own='', cur=''):
+def oldframe(here, pages, own='', cur=None):
     """The 2008 frame's markup: the top bar (gold links, the search box with its page picker: `pages` is a list of
     (value, label, address), `here` the value of this page; `own`: the id of the page's own search box, which the top
-    one drives while `here` is picked; `cur`: this page's address, left out of the gold links), the iron strips, the statue
+    one drives while `here` is picked; `cur`: this page's address ('raid'; '' for the home page), left out of the gold links; None for a page that isn't one of them), the iron strips, the statue
     and the footer. OLDFRAME_JS runs the search."""
     opts = ''.join(f'<option value="{v}" data-href="{h}"{" selected" if v == here else ""}>{l}</option>' for v, l, h in pages)
     div = '<img src="/images/oldsite/topnav-div.gif" alt="">'
-    links = div.join(f'<a href="{h}">{t}</a>' for h, t in (('/', 'ForeverInfo.io'), ('/raid', 'Raid'), ('/sims', 'Sims'), ('/census', 'Census')) if h != '/' + cur)
+    links = div.join(f'<a href="{h}">{t}</a>' for h, t in (('/', 'ForeverInfo.io'), ('/raid', 'Raid'), ('/sims', 'Sims'), ('/census', 'Census')) if cur is None or h != '/' + cur)
     return ('<div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site">'
             f'{links}</nav></div></div>'
             '<div class="of-iron t"></div>'
