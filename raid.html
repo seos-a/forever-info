@@ -182,9 +182,14 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
   .rc-bgrid { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 16px; }   /* each column as wide as its longest class name: Shaman and Warlock in full */
   .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
-  .rc-brow .ci { width: 16px; height: 16px; flex: none; border: 1px solid #000; border-radius: 2px; }
+  .rc-brow .ci { width: 20px; height: 20px; flex: none; border: 1px solid #000; border-radius: 2px; box-sizing: border-box; }
   .rc-brow .cn { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; text-shadow: 0 1px 0 #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rc-brow .bi { display: flex; gap: 4px; flex: none; }
+  .rc-brow .bi { display: flex; gap: 6px; flex: none; padding: 0 2px; }
+  /* the Blessing icons as large as the class icon (their 2px ring outside it), easy to tell apart; a row each class when
+     3 Paladins give every class three, which two columns can't fit beside the chart */
+  .rc-brow .bi .rc-ab.sm { width: 20px; height: 20px; }
+  .rc-bgrid { gap: 6px 16px; }
+  .rc-bgrid.one { grid-template-columns: max-content; }
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
@@ -898,12 +903,15 @@ function rcAb(f, small) { const [n, label] = RC_PICK[f] || [f], i = RC_SP.findIn
   return i < 0 ? "" : `<span class="rc-ab${small ? " sm" : ""}" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(label || n)}"></span>`; }
 const rcAbName = f => { const [n, label] = RC_PICK[f] || [f]; return label || n; };
 function rcPicksSecs(a, ks, best) {
-  const head = (name, many) => `<div class="rc-rh">${best ? "Best " : ""}${name}${many ? "s" : ""}</div>`;
+  // "Best" only on what Optimize Buffs had a choice in: 2 Warlocks always bring both Curses, 2 Paladins Crusader and
+  // Wisdom (Light never adds damage) and 3 Paladins every Judgement and Blessing
+  const head = (name, many, chose = true) => `<div class="rc-rh">${best && chose ? "Best " : ""}${name}${many ? "s" : ""}</div>`;
+  const nb = Math.max(0, ...Object.values(a.bless).map(fs => fs.length));
   const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div><div class="rc-abn">${fs.map(f => esc(rcAbName(f))).join(" · ")}</div>`;
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
-  return (a.curses.length ? head("Curse", a.curses.length > 1) + row(a.curses) : "")
-    + (a.judges.length ? head("Judgement", a.judges.length > 1) + row(a.judges) : "")
-    + (cls.length ? head("Blessing", true) + `<div class="rc-bgrid">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
+  return (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2) + row(a.curses) : "")
+    + (a.judges.length ? head("Judgement", a.judges.length > 1, a.judges.length < 2) + row(a.judges) : "")
+    + (cls.length ? head("Blessing", true, nb < 3) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
 // what changed between the last sim and this one (comparable ones: the same fight and raid size)
 function rcDiff() {
@@ -1117,6 +1125,7 @@ rcRender();
 .rr-card,.hr-card,.cz-card,.rc-card{background:var(--color-panel);border:1px solid #000;border-radius:3px;
   box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .rr-cardhead h2,.hr-cardhead h2,.cz-card h2,.cz-root{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000}
+.rr .lx-matrix th:first-child button,.hr .lx-matrix th:first-child button{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000}   /* the race tables' Race heading in gold, as the box titles */
 .rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
 /* the unpicked ones as the game's greyed-out buttons (the quest log's Share): flat charcoal, a faint light rim along the
    top, dim grey text; lighter under the pointer */
