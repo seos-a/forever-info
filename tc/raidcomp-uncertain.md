@@ -6,7 +6,7 @@ the class Discords. When one is answered, fix its `note` and set `status` to `"c
 
 ## Settled
 
-- Reduced Armor: Sunder Armor and Expose Armor don't stack; Faerie Fire, Curse of Recklessness and Dust Cloud don't stack
+- Major Armor Reduction: Sunder Armor and Expose Armor don't stack. Minor Armor Reduction: Faerie Fire, Curse of Recklessness and Dust Cloud don't stack
   with each other (one -505), but do stack with Sunder/Expose: 2250 + 505 = 2755 (Fight Club / Hunter Discords). Confirmed.
 - Windfury Totem and Flametongue Totem stack (both buffs now, patch notes). Confirmed.
 - Healing reductions: only the strongest applies. Confirmed.

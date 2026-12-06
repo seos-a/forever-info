@@ -577,7 +577,7 @@ function placeTip(el) {   // phones: centred above the entry (below if there's n
   if (y < 8 || y + h > innerHeight - 8) y = y < 8 ? r.bottom + 12 : r.top - h - 12;
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
-function placeTipAt(x0, y0, below) {
+function placeTipAt(x0, y0, below, el) {
   const w = tip.offsetWidth, h = tip.offsetHeight;
   if (below) {   // a spec button: under the pointer (clear of the gauntlet's hand), so the groups above stay in view; with no
     // room below, beside the pointer and as low as the window allows, so it covers as little of the groups as it can
@@ -586,20 +586,21 @@ function placeTipAt(x0, y0, below) {
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; tip.style.top = y + "px"; return; }
   // above and to the left of the pointer, which sits at its bottom-right corner, as on the Census page (the gauntlet
   // cursor's hand, drawn down and right of its point, then never covers it); to the right with no room on the left, below
-  // with none above
-  const x = x0 - w + 1, y = y0 - h + 1;
-  tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, x0 + 14)) + "px"; tip.style.top = (y >= 8 ? y : y0 + 20) + "px";
+  // with none above. A row (an entry under 60px tall) stays in view: the tooltip sits just above its top edge, or just below it
+  const r = el && el.getBoundingClientRect(), row = r && r.height <= 60;
+  const x = x0 - w + 1, y = (row ? Math.min(y0 + 1, r.top - 2) : y0 + 1) - h;
+  tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, x0 + 14)) + "px"; tip.style.top = (y >= 8 ? y : row ? Math.max(y0 + 20, r.bottom + 2) : y0 + 20) + "px";
 }
 function hideTip() { tip.hidden = true; rcTipOn = null; }
 addEventListener("scroll", hideTip, { passive: true });
 const RC_TIPS = ".rc-spec,.rc-slot.on,.rc-it,.rc-ic,.rc-pk,.rc-ab,#rcBestL,.rc-row,#rcScen button,#rcFight button";
 let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a second tap closes it), and when a long press last opened one
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
-  if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec")); else placeTip(el); }
+  if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec"), el); else placeTip(el); }
 const root = $("rc");
 root.addEventListener("mouseover", e => { if (!canHover || rcDrag && e.buttons) return; const el = e.target.closest(RC_TIPS);
   if (el && !e.target.closest(".rc-x,.rc-sn.edit")) rcShowTip(el, e); else hideTip(); });
-root.addEventListener("mousemove", e => { const el = canHover && !tip.hidden && e.target.closest(RC_TIPS); if (el) placeTipAt(e.clientX, e.clientY, el.matches(".rc-spec")); });
+root.addEventListener("mousemove", e => { const el = canHover && !tip.hidden && e.target.closest(RC_TIPS); if (el) placeTipAt(e.clientX, e.clientY, el.matches(".rc-spec"), el); });
 root.addEventListener("mouseout", e => { const el = e.target.closest(RC_TIPS); if (el && canHover && !el.contains(e.relatedTarget)) hideTip(); });
 
 // click a spec: the next free slot; on a phone, tap a member, a group buff or a list entry for its tooltip

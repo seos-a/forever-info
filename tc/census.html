@@ -474,10 +474,12 @@ document.addEventListener('mousemove', (e) => {
   tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = el.dataset.tip;
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
-  // right of its point, then never covers it); to the right with no room on the left, below with none above
-  const x = e.clientX - w + 1, y = e.clientY - h + 1;   // 1px under the point: the rounded corner reaches the fingertip
+  // right of its point, then never covers it); to the right with no room on the left, below with none above. A row (a bar
+  // or cell under 60px tall) stays in view: the tooltip sits just above its top edge (below its bottom with no room above)
+  const r = el.getBoundingClientRect(), row = r.height <= 60;
+  const x = e.clientX - w + 1, y = (row ? Math.min(e.clientY + 1, r.top - 2) : e.clientY + 1) - h;   // 1px under the point: the rounded corner reaches the fingertip
   tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
-  tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
+  tip.style.top = (y >= 8 ? y : row ? Math.max(e.clientY + 20, r.bottom + 2) : e.clientY + 20) + 'px';
 });
 document.addEventListener('mouseleave', () => { tip.hidden = true; });
 // the filter icons along the top: an instant tooltip with the icon's name in white, in place of the browser's slow title text

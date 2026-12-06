@@ -551,10 +551,12 @@ document.addEventListener('mousemove', (e) => {
   tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = el.dataset.tip;
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
-  // right of its point, then never covers it); to the right with no room on the left, below with none above
-  const x = e.clientX - w + 1, y = e.clientY - h + 1;   // 1px under the point: the rounded corner reaches the fingertip
+  // right of its point, then never covers it); to the right with no room on the left, below with none above. A row (a bar
+  // or cell under 60px tall) stays in view: the tooltip sits just above its top edge (below its bottom with no room above)
+  const r = el.getBoundingClientRect(), row = r.height <= 60;
+  const x = e.clientX - w + 1, y = (row ? Math.min(e.clientY + 1, r.top - 2) : e.clientY + 1) - h;   // 1px under the point: the rounded corner reaches the fingertip
   tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
-  tip.style.top = (y >= 8 ? y : e.clientY + 20) + 'px';
+  tip.style.top = (y >= 8 ? y : row ? Math.max(e.clientY + 20, r.bottom + 2) : e.clientY + 20) + 'px';
 });
 document.addEventListener('mouseleave', () => { tip.hidden = true; });
 // the filter icons along the top: an instant tooltip with the icon's name in white, in place of the browser's slow title text
@@ -1185,6 +1187,7 @@ draw();
 .rr-card,.hr-card,.cz-card,.rc-card{background:var(--color-panel);border:1px solid #000;border-radius:3px;
   box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .rr-cardhead h2,.hr-cardhead h2,.cz-card h2,.cz-root{color:var(--gold-text);font-weight:700;text-shadow:0 1px 0 #000}
+.rr .lx-matrix th:first-child button,.hr .lx-matrix th:first-child button{color:var(--gold-text)}   /* the race tables' Race heading in gold, the same size and weight as the spec headings */
 .rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
 /* the unpicked ones as the game's greyed-out buttons (the quest log's Share): flat charcoal, a faint light rim along the
    top, dim grey text; lighter under the pointer */
