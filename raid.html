@@ -770,7 +770,7 @@ $("rcScen").addEventListener("click", e => { const b = e.target.closest("button"
 rcSegs();
 $("rcBest").addEventListener("click", e => { const b = e.currentTarget; if (b.disabled) return; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
 // the sim files' version (build.py: a hash of them), in their addresses
-const RC_SIMV = "1e31fed0a8";
+const RC_SIMV = "503c03c6c5";
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcResSub").textContent = ""; $("rcRes").classList.remove("stale");
