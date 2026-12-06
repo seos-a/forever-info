@@ -33,7 +33,9 @@
     // a Druid's Faerie Fire is the boss's minor armor reduction, which Recklessness shares in Forever: then one Warlock
     // casts Elements and any others no Curse (their GCDs go to damage), with nothing to try
     const curses = locks && count(members, "druid") ? [["curseOfElements"]] : combos(CURSES.map(c => c[0]), locks);
-    return { curses, judges: combos(judges.map(c => c[0]), pals), bless: combos(BLESS.map(c => c[0]), pals) };
+    // Blessings are tried only with one Paladin (Might or Kings for a physical class, Kings or Wisdom for a caster): two
+    // give each class its usual two (Might and Kings, a caster Kings and Wisdom: the full search always agreed), three all three
+    return { curses, judges: combos(judges.map(c => c[0]), pals), bless: pals === 1 ? combos(BLESS.map(c => c[0]), 1) : [] };
   }
   function defaultAssign(members) {
     const pals = count(members, "paladin"), bless = {};
@@ -187,35 +189,50 @@
   async function optimize(members, B, opts, { iters = 200, scout = 100, onProgress } = {}) {
     const ch = choices(members), base = defaultAssign(members), wide = [];
     ch.curses.forEach(c => ch.judges.forEach(j => wide.push({ ...base, curses: c, judges: j })));
-    const blessRuns = ch.bless.length > 1 ? ch.bless.length : 0, total = (wide.length > 1 ? wide.length : 0) * scout + blessRuns * scout + iters;
+    const blessRuns = ch.bless.length > 1 ? 2 : 0, total = (wide.length > 1 ? wide.length : 0) * scout + blessRuns * scout + iters;
     let spent = 0;
-    const run = async (assign, n, label) => { const r = await runRaid(buildRequest(members, B, { ...opts, assign }).req, { ...opts.run, iters: n,
-      onProgress: p => onProgress && onProgress((spent + p * n) / total, label) }); spent += n; return r; };
+    const tried = new Map(), key = a => JSON.stringify([a.curses, a.judges, Object.entries(a.bless).sort()]);   // every pick simmed so far, by its assignment
+    const run = async (assign, n, label, seed) => { const r = await runRaid(buildRequest(members, B, { ...opts, assign }).req, { ...opts.run, iters: n, seed,
+      onProgress: p => onProgress && onProgress((spent + p * n) / total, label) }); spent += n; tried.set(key(assign), r); return r; };
     let best = base;
     if (wide.length > 1) { let top = -1;
       // named for what has a choice: Curses (a Warlock, not 2), Judgements (a Paladin, not 2 or 3) or both
       const what = [ch.curses.length > 1 ? "Curses" : "", ch.judges.length > 1 ? "Judgements" : ""].filter(Boolean).join(" and ");
       for (let i = 0; i < wide.length; i++) { const r = await run(wide[i], scout, `Trying ${what} (${i + 1} of ${wide.length})`); if (r.raidDps > top) { top = r.raidDps; best = wide[i]; } } }
     if (blessRuns) {
-      const ks = Object.keys(base.bless), score = {}, simmed = new Set(buildRequest(members, B, { ...opts, assign: best }).simmed.map(m => m.name));   // per class: its players' DPS under each Blessing pick
-      for (let i = 0; i < ch.bless.length; i++) {
-        const a = { ...best, bless: Object.fromEntries(ks.map(k => [k, ch.bless[i]])) };
-        const req = buildRequest(members, B, { ...opts, assign: a }), r = await run(a, scout, `Trying Blessings (${i + 1} of ${ch.bless.length})`);
+      // one Paladin: each class's own two choices in two runs (a class's Blessing changes only that class): its players'
+      // DPS with Might (a physical class) or Wisdom (casters only: Might adds nothing to their damage, Wisdom nothing to a
+      // Warrior's or Rogue's) against Kings
+      const ks = Object.keys(base.bless), simmed = buildRequest(members, B, { ...opts, assign: best }).simmed;
+      const phys = k => simmed.some(m => m.k === k && PHYS.test(m.spec));
+      const picks = [Object.fromEntries(ks.map(k => [k, [phys(k) ? "greaterBlessingOfMight" : "greaterBlessingOfWisdom"]])),
+        Object.fromEntries(ks.map(k => [k, ["greaterBlessingOfKings"]]))];
+      const score = {};   // per class: its players' DPS under each run
+      for (let i = 0; i < 2; i++) {
+        const r = await run({ ...best, bless: picks[i] }, scout, `Trying Blessings (${i + 1} of 2)`);
         const dps = new Map(r.players.map(p => [p.name, p.dps]));
-        req.simmed.forEach(m => { (score[m.k] = score[m.k] || Array(ch.bless.length).fill(0))[i] += dps.get(m.name) || 0; });
+        simmed.forEach(m => { (score[m.k] = score[m.k] || [0, 0])[i] += dps.get(m.name) || 0; });
       }
-      // a pick with a Blessing that can't add to the class's damage never wins, even by a lucky 100 fights: Might for
-      // casters (a Shadow Priest, a Mage), Wisdom for Warriors and Rogues (no mana)
-      const useless = k => { const sp = members.filter(m => m.k === k && simmed.has(m.name)).map(m => m.spec), u = new Set();
-        if (sp.length && sp.every(x => !PHYS.test(x))) u.add("greaterBlessingOfMight");
-        if (sp.length && sp.every(x => /Warrior|Rogue/.test(x))) u.add("greaterBlessingOfWisdom");
-        return u; };
-      const pick = k => { const u = useless(k), ok = ch.bless.map(fs => !fs.some(f => u.has(f))), any = ok.some(Boolean);
-        let at = -1; score[k].forEach((v, i) => { if ((ok[i] || !any) && (at < 0 || v > score[k][at])) at = i; }); return ch.bless[at]; };
-      best = { ...best, bless: Object.fromEntries(ks.map(k => [k, score[k] ? pick(k) : best.bless[k]])) };
+      best = { ...best, bless: Object.fromEntries(ks.map(k => [k, score[k] ? picks[score[k][1] > score[k][0] ? 1 : 0][k] : best.bless[k]])) };
     }
+    // the winner's fights from its try count toward the result: only the rest are simmed, from another seed (1500: no
+    // fight in common with the try's 1000 or the 2000, 3000... of Sim Raid's 200 more)
+    const had = tried.get(key(best));
+    if (had && iters > scout) return { ...merge(had, await run(best, iters - scout, "Simming the best pick", 1500)), assign: best };
     const r = await run(best, iters, "Simming the best pick");
     return { ...r, assign: best };
+  }
+  // two runRaid results of the same raid as one, over all their fights
+  function merge(a, b) {
+    const samples = a.samples.concat(b.samples), n = samples.reduce((s, [, k]) => s + k, 0), na = n - b.samples.reduce((s, [, k]) => s + k, 0), nb = n - na;
+    const mean = samples.reduce((s, [v, k]) => s + v * k, 0) / n;
+    const se = samples.length > 1 ? Math.sqrt(samples.reduce((s, [v, k]) => s + k * (v - mean) ** 2, 0) / (samples.length - 1) / n) : 0;
+    const bp = new Map(b.players.map(p => [p.name, p]));
+    const players = a.players.map(p => { const q = bp.get(p.name) || { dps: p.dps, ab: [] }, ab = new Map();
+      p.ab.forEach(([k, pet, ...v]) => ab.set(pet + "|" + k, [k, pet, ...v.map(x => x * na / n)]));
+      q.ab.forEach(([k, pet, ...v]) => { const o = ab.get(pet + "|" + k) || [k, pet, ...v.map(() => 0)]; v.forEach((x, j) => { o[j + 2] += x * nb / n; }); ab.set(pet + "|" + k, o); });
+      return { name: p.name, dps: (p.dps * na + q.dps * nb) / n, ab: [...ab.values()] }; });
+    return { raidDps: mean, raidSe: se, samples, ms: a.ms + b.ms, players };
   }
   // stops whatever is running: the workers are ended (the next sim starts a fresh pool) and every run waiting on them
   // fails with "cancelled"
