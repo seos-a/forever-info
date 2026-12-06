@@ -925,7 +925,7 @@ function rcRenderRes(status, p) {
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
   box.classList.toggle("stale", !on);
   sub.textContent = "";   // the sim's details go under the results, so a screenshot of them needs no title row
-  const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min · ${r.n} player${r.n > 1 ? "s" : ""} · ${rcFmt(r.fights)} fights${r.best ? " after trying each buff pick" : r.kept ? " · the optimized buffs" : ""}${r.shared ? ` · shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ` · ${(r.took / 1000).toFixed(0)} s`}`;
+  const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min, ${r.n} player${r.n > 1 ? "s" : ""}, ${rcFmt(r.fights)} iterations${r.best ? " after trying each buff pick" : r.kept ? ", the optimized buffs" : ""}${r.shared ? `, shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ""}`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
   const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones
