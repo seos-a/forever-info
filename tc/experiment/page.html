@@ -2341,13 +2341,13 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   cmpDrawnH = svg.node().getBoundingClientRect().height;
   $('.lx-cmpgrip').style.display = '';
-  const probe = svg.append('text').attr('class', 'lab');
+  const probe = svg.append('text').attr('class', 'lab rk');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
   const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
   const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
-  probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab');   // no race name after the portrait
+  probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
@@ -2359,7 +2359,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
-  g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
+  g.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color);
   const ex = (d) => x(hi(d)) + ig;
@@ -3891,13 +3891,13 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   cmpDrawnH = svg.node().getBoundingClientRect().height;
   $('.lx-cmpgrip').style.display = '';
-  const probe = svg.append('text').attr('class', 'lab');
+  const probe = svg.append('text').attr('class', 'lab rk');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
   const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
   const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
-  probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab');   // no race name after the portrait
+  probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
   const lo = (d) => Math.min(d.top, d.worst), hi = (d) => Math.max(d.top, d.worst);
@@ -3909,7 +3909,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[TANK_ICON[d.icon] || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
-  g.append('text').attr('class', 'lab').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
+  g.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(hi(d)) - x(0))).style('fill', (d) => d.color).attr('fill-opacity', 0.35);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(lo(d)) - x(0))).style('fill', (d) => d.color);
   const ex = (d) => x(hi(d)) + ig;

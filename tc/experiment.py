@@ -268,6 +268,7 @@ SKIN = """
    Race Standings legend and the Racial Bonus chart */
 .lx-matrix td.lx-raceface,.lx-legend button{color:#fff}
 .lx-gains svg text.lab{fill:#fff}
+.rr svg text.lab.rk,.hr svg text.lab.rk{font-weight:700}   /* the ranking charts' spec names bold in their class colour, as the Raid page writes a class */
 /* phones, alike on Sims (DPS, Healing, Tanks) and Census: a box's switches span the box, two to a row, each half its
    width (a lone one too); a switch with many or long choices (measures, damage levels, encounters) takes the whole
    width. Their buttons share that width, taller and in a larger type so they're easy to tap. */

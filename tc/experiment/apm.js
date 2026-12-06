@@ -158,7 +158,7 @@ function draw(b, box, items) {
   // A phone: short spec names, no build and race after the bar (the hover has them), so the bars keep room.
   const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.spec) : d.spec);
   const side = (d) => (b.role && !narrow ? `${d.build} · ${RACE_NAME[d.race] || d.race}` : '');
-  probe.attr('class', 'val'); for (const d of items) d.lw = textW(label(d)); probe.attr('class', 'lab');
+  probe.attr('class', 'val'); for (const d of items) d.lw = textW(label(d)); probe.attr('class', 'lab rk');
   const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
   const mr = 8 + Math.max(...items.map((d) => d.lw + 8 + textW(side(d)))) + 4;
   probe.remove();
@@ -168,7 +168,7 @@ function draw(b, box, items) {
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
-  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
+  g.append('text').attr('class', 'lab rk').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec));
   g.append('text').attr('class', 'val').attr('x', (d) => x(d.apm) + 8).attr('y', bh / 2 + 4).text(label);
   g.append('text').attr('x', (d) => x(d.apm) + 8 + d.lw + 8).attr('y', bh / 2 + 4).text(side);

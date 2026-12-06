@@ -246,7 +246,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const items = groups.flatMap((g) => g.items);
   const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) : '');   // in a team: the team's deaths, said in the note
   const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''))]));
-  const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : d.name)));
+  probe.attr('class', 'lab rk'); const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : d.name)));
   probe.style('font-weight', 600).style('font-size', '10px');   // the encounter names a step under the spec names
   const gl = narrow ? 0 : Math.max(...groups.map((g) => textW(g.label))) + 14;
   probe.remove();
@@ -281,7 +281,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const row = svg.append('g').selectAll('g').data(flat).join('g').attr('transform', (d) => `translate(0,${d.y})`);
   row.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.name] || null).attr('x', gl).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(row, gl, (bh - iz) / 2, iz, window.LX_SILVER);
-  row.append('text').attr('class', 'lab').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
+  row.append('text').attr('class', 'lab rk').attr('x', gl + iz + 6).attr('y', bh / 2 + 4).style('fill', (d) => healerColor(d.name)).text((d) => (narrow ? SHORT[d.name] : d.name));
   row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name));
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
   val.append('tspan').text(lab);
