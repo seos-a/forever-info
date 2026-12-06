@@ -69,6 +69,10 @@
     debuffs.giftOfArthas = true;
     assign.curses.forEach(f => { debuffs[f] = true; });
     assign.judges.forEach(f => { debuffs[f] = f === "judgementOfTheCrusader" ? "TristateEffectRegular" : true; });
+    // each Warlock casts its own Curse (the engine's curseOptions, Elements unless told otherwise; the raid debuff alone
+    // doesn't stop it, so a Warlock left on Elements under a Recklessness pick gave the boss both): Warlock n the n-th pick
+    const CURSE_OPT = { curseOfElements: "Elements", curseOfRecklessness: "Recklessness" };
+    let lockN = 0;
     const simmed = [], parties = [], tanks = [];
     for (let g = 0; g < 8; g++) {
       const mine = members.filter(m => m.group === g), inG = (k, re) => mine.some(m => m.k === k && (!re || re.test(m.spec)));
@@ -80,6 +84,8 @@
       const players = [];
       mine.forEach(m => { const b = B[m.spec]; if (!b) return;   // a healer: in the raid for its buffs, not simmed
         const p = structuredClone(b.player); p.name = m.name || m.spec;
+        if (m.k === "warlock" && p.warlock) { const c = assign.curses[lockN++];
+          p.warlock.options = p.warlock.options || {}; p.warlock.options.classOptions = { ...(p.warlock.options.classOptions || {}), curseOptions: CURSE_OPT[c] || "NoCurse" }; }
         p.buffs = {}; (assign.bless[m.k] || []).forEach(f => { p.buffs[f] = f === "greaterBlessingOfKings" ? true : 1; });
         if (b.tank) tanks.push({ type: "Player", index: g * 5 + players.length });
         players.push(p); simmed.push({ group: g, spec: m.spec, k: m.k, name: p.name, tank: !!b.tank }); });
