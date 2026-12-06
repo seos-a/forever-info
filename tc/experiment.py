@@ -497,9 +497,18 @@ OLDFRAME_CSS = """
 .rr-top,.cz-top{box-sizing:border-box;width:auto;padding:4px 8px;background:var(--color-panel);border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .of-title{margin:0;font:700 13px/1.2 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-shadow:0 1px 0 #000,0 0 4px #000;white-space:nowrap;padding-left:4px}   /* the page's name, in the top box */
 /* Sims, wider than a phone (owner's mockup, 2026-12-06): no title box; the role tabs and faction crests stand over the iron
-   at the first box's top-left corner, as the old site's logo, and the first box starts on the iron */
-@media (min-width:761px){.rr-top{position:absolute;z-index:40;top:66px;left:calc(50% - var(--of-w)/2 + 2px);width:auto;margin:0;padding:0;background:none;border:0;box-shadow:none}
-  .rr-top>.of-title{display:none}}
+   at the first box's top-left corner, as the old site's logo, and the first box starts on the iron; on the iron itself, clear of
+   the box's title, in the search box's frame (its three images, mirrored, 48px tall so the 30px icons and the picked one's glow sit well inside, its foot level with the search box's (63px), its top over the blue bar's lower part), its left end on the box's left border as the search
+   box's right end is on the right one (owner, 2026-12-06) */
+@media (min-width:761px){.rr-top{position:absolute;z-index:41;top:15px;height:48px;left:max(27px,calc(50% - var(--of-w)/2 + 27px));width:auto;margin:0;padding:6px 10px 0;box-sizing:border-box;
+    align-items:center;gap:8px;background:url("/images/oldsite/search-bg.gif") 0 0/auto 48px repeat-x;border:0;border-radius:0;box-shadow:none}
+  .rr-top::before,.rr-top::after{content:"";position:absolute;top:0;height:48px;transform:scaleX(-1);background-size:100% 100%!important}   /* the search box's caps, mirrored: square end outside, the slant facing the page as the search box's does */
+  .rr-top::before{left:-11px;width:11px;background:url("/images/oldsite/search-right.gif")}
+  .rr-top::after{right:-23px;width:23px;background:url("/images/oldsite/search-left.gif")}
+  .rr-top>.of-title{display:none}
+  .rr-top .rr-tabs,.rr-top .rr-fac{gap:8px}.rr-top .rr-fac{margin-left:16px}
+  .rr-top .rr-tabs button,.rr-top .rr-fac button{width:30px;height:30px}}
+.rr-top .rr-fac button{overflow:hidden}.rr-top .rr-fac button img{transform:scale(1.2)}   /* the crests zoomed past the black edge drawn into their images */
 .of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
   background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
 @media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
@@ -528,7 +537,7 @@ OLDFRAME_CSS = """
 
 
 # the top search's page picker on pages with no search of their own (Sims, Census, the 404 and footer pages)
-OF_PAGES = [('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook')]
+OF_PAGES = [('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook'), ('racials', 'Racials', '/racials')]
 
 
 def oldframe(here, pages, own='', cur=None):
@@ -569,7 +578,7 @@ OLDFRAME_JS = """<script>(() => {
   const ph = () => { q.placeholder = here() ? "Search spells" : "Search " + w.selectedOptions[0].textContent.toLowerCase(); };
   const toOwn = v => { if (own && own.value !== v) { own.value = v; own.dispatchEvent(new Event("input")); } };
   const close = () => { res.hidden = true; on = -1; };
-  async function load() { if (!idx) { try { const r = await fetch("/search-index.json"); idx = r.ok ? await r.json() : { talents: [], spells: [] }; } catch (e) { idx = { talents: [], spells: [] }; } } return idx; }
+  async function load() { if (!idx) { try { const r = await fetch("/search-index.json"); idx = r.ok ? await r.json() : {}; } catch (e) { idx = {}; } } return idx; }
   // every word typed must be somewhere in the name, class, tree or text; the name's matches first (exact, then starting
   // with it, then holding it), then the class / tree's, then the text's, which show the words in their sentence
   const norm = t => t.trim().toLowerCase().split(" ").filter(Boolean).join(" "), words = v => v.split(" ");
@@ -594,14 +603,14 @@ OLDFRAME_JS = """<script>(() => {
   async function show() {
     const v = norm(q.value);
     if (here() || !v) { hits = []; close(); return; }
-    const list = (await load())[w.value === "talents" ? "talents" : "spells"] || [];
+    const kind = w.value === "talents" || w.value === "racials" ? w.value : "spells", race = kind === "racials";
+    const list = (await load())[kind] || [];
     if (norm(q.value) !== v) return;   // typed on while it loaded
     const ws = words(v);
     const all = list.map(x => [rank(x, v, ws), x]).filter(r => r[0] >= 0)
       .sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]) || a[1][1].localeCompare(b[1][1]));
     hits = all.slice(0, MAX).map(r => r[1]); on = -1;
-    const kind = w.value === "talents" ? "talents" : "spells";
-    res.innerHTML = hits.length ? all.slice(0, MAX).map(([r, x], i) => `<button type="button" class="hit" role="option" data-i="${i}" style="--c:${COL[x[1]]}"><img src="/images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${CLS(x[1])}${x[3] ? " (" + esc(x[3]) + ")" : ""}</span>${r >= 5 && x[4] ? `<span class="x">${snip(x[4], ws)}</span>` : ""}</span></button>`).join("")
+    res.innerHTML = hits.length ? all.slice(0, MAX).map(([r, x], i) => `<button type="button" class="hit" role="option" data-i="${i}" style="--c:${race ? x[5] : COL[x[1]]}"><img src="/images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${race ? esc(x[3]) : CLS(x[1]) + (x[3] ? " (" + esc(x[3]) + ")" : "")}</span>${r >= 5 && x[4] ? `<span class="x">${snip(x[4], ws)}</span>` : ""}</span></button>`).join("")
         + (all.length > MAX ? `<div class="more">${all.length - MAX} more: type more to narrow it down</div>` : "")
       : `<div class="none">No ${kind} found.</div>`;
     res.hidden = false;
@@ -609,7 +618,7 @@ OLDFRAME_JS = """<script>(() => {
   function go(x) {
     const page = w.value, v = x ? x[0] : q.value.trim();
     try { localStorage.setItem("ofSearch", JSON.stringify({ page, q: v, pick: !!x, t: Date.now() })); } catch (e) {}
-    const href = !x ? w.selectedOptions[0].dataset.href : page === "talents" ? "/" + x[1] : "/spellbook?" + x[1];
+    const href = !x ? w.selectedOptions[0].dataset.href : page === "talents" ? "/" + x[1] : page === "racials" ? "/racials?" + x[1] : "/spellbook?" + x[1];
     window.open(href, "_blank", "noopener"); close();
   }
   const mark = () => res.querySelectorAll("button.hit").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });

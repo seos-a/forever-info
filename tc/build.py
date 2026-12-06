@@ -275,6 +275,13 @@ for k,_,_ in CLASSES:
     for sp in SBK[k]['spells']:
         if sp[0] in _seen: continue
         _seen.add(sp[0]); _SIX['spells'].append([sp[0],k,sp[1],data[k]['trees'][sp[2]]['n'] if sp[2]<len(data[k]['trees']) else '',_plain(sp[5])])
+# the racial traits and Priest racial spells: [name, race key, icon, race (as the Racials page names it), text, colour]
+_SIX['racials']=[]
+for _r in json.load(open('racials.json',encoding='utf-8')):
+    _rn=('(A) ' if _r['key']=='skyborne-a' else '(H) ' if _r['key']=='skyborne-h' else '')+_r['name']
+    _rc='#5b9bf0' if _r['faction']=='Alliance' else '#e05a4f'
+    for _t in _r['traits']: _SIX['racials'].append([_t[0],_r['key'],_t[1],_rn,_plain(_t[3]),_rc])
+    for _t in _r.get('priest',[]): _SIX['racials'].append([_t[0],_r['key'],_t[1],_rn+' Priest',_plain(_t[3]),_rc])
 open('../web/search-index.json','w',encoding='utf-8',newline='\n').write(json.dumps(_SIX,ensure_ascii=False,separators=(',',':')))
 # ---- the Raid Composition page (foreverinfo.io/raid): its own page, framed like Sims and Census (raidcomp.page, tc/raid.html).
 # The Cloudflare Worker (worker/) points its link-preview picture at the roster in the link. ----
