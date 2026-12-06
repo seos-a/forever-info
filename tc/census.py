@@ -65,7 +65,9 @@ def build(head_extra=''):
 <div id="dash-root">
 {page}
 </div>
-<style>{experiment.SKIN}{CENSUS_SKIN}</style>
+<style>{experiment.SKIN}{CENSUS_SKIN}{experiment.OLDFRAME_CSS}</style>
+{experiment.oldframe('', experiment.OF_PAGES, cur='census')}
+{experiment.OLDFRAME_JS}
 {experiment.SCROLL_JS}
 {experiment.HOVER_JS}
 <div class="xp-stamp">Raider.IO Census<br>{MONTHS[m - 1]} {d} {y}</div>

@@ -200,7 +200,7 @@ _vars='\n'.join(l for l in _T.split('\n')[:60] if _re.match(r'\s*--(tex-weather|
 # both in the 2008 frame (experiment.oldframe) with the site's background along the top; its search offers Talents and Spellbook
 def _framed(t):
     import experiment as _xp
-    return (t.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('/*OFRAME*/',_xp.oldframe('',[('talents','Talents','/'),('spellbook','Spellbook','/spellbook')]))
+    return (t.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('/*OFRAME*/',_xp.oldframe('',_xp.OF_PAGES))
             .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BG))
 P404=_framed(open('page404.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid').replace('.png">',f'.png?v={ICONV}">')
 open('../404.html','w',encoding='utf-8',newline='\n').write(P404)

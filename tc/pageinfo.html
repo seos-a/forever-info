@@ -27,10 +27,11 @@
 html{background:#000}
 body{margin:0;position:relative;min-height:100vh;background:url("/*BG*/") top center/auto 540px repeat-x,#000;font-family:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif}
 main#dash-root{min-height:100vh;box-sizing:border-box;margin:0 auto;padding-left:16px;padding-right:16px;display:flex;flex-direction:column;gap:12px}
-.logo-a{align-self:flex-start;margin-top:12px;line-height:0}
-.logo{width:240px;height:auto}
+@media (min-width:761px){main#dash-root{gap:0}}
+.logo-a{position:absolute;z-index:40;top:22px;left:calc(50% - var(--of-w)/2 + 6px);line-height:0}   /* over the iron, as the old site's logo, the panel right under the iron */
+.logo{width:250px;height:auto;filter:drop-shadow(0 2px 3px #000)}
+@media (max-width:760px){.logo-a{position:static;align-self:center;margin-top:4px}}   /* no iron on phones: above the panel */
 @media (min-width:1270px){.of-statue{display:block}}   /* the statue clear of the panel */
-@media (max-width:600px){.logo-a{align-self:center}}
 .panel{flex:1;display:flex;flex-direction:column;padding:3px;background:#0d0d0f;border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 8px 22px #000d,0 0 0 1px #3a2a10}
 .bar{display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 14px;color:#ffd100;
   font-family:"Courier New",sans-serif,verdana,arial;font-size:12pt;font-weight:bold;font-variant:small-caps;letter-spacing:2px;   /* the old page's title bar text (span.date) */

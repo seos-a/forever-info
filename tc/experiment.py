@@ -439,7 +439,9 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 <div id="dash-root">
 {markup}
 </div>
-<style>{SKIN}</style>
+<style>{SKIN}{OLDFRAME_CSS}</style>
+{oldframe('', OF_PAGES, cur='sims')}
+{OLDFRAME_JS}
 {SCROLL_JS}
 {HOVER_JS}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD} (Beta)<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD} (Beta)<br>{SIMS_DATE}</div>
@@ -479,7 +481,7 @@ OLDFRAME_CSS = """
 .of-search .l{width:16px;background:url("/images/oldsite/search-left.gif")}
 .of-search .m{display:flex;align-items:center;gap:5px;padding:0 3px 0 2px;background:url("/images/oldsite/search-bg.gif") repeat-x}
 .of-search .r{width:8px;background:url("/images/oldsite/search-right.gif")}
-.of-search input,.of-search select{box-sizing:border-box;height:19px;margin-top:1px;background:#040d1a;border:1px solid #7f7f7f;color:#ffac04;font:11px Verdana,Tahoma,sans-serif;border-radius:0}
+.of-search input,.of-search select{box-sizing:border-box;height:19px;margin-top:1px;background:#040d1a;border:1px solid #7f7f7f;color:#ffac04;font:10px Verdana,Tahoma,"DejaVu Sans",sans-serif;border-radius:0}   /* 10px, near the old site's 10px Arial */
 .of-search input{width:170px;padding:0 4px}
 .of-search input:focus,.of-search select:focus{outline:1px solid #ffac04;outline-offset:-1px}
 .of-search select{width:96px;padding:0 2px;cursor:pointer}
@@ -491,6 +493,8 @@ OLDFRAME_CSS = """
 .of-iron.b{bottom:88px}
 #dash-root{padding-bottom:103px}   /* the last box ends on the iron (88 + its 15px) */
 #dash-root>:last-child,#dash-root>:last-child>:last-child{margin-bottom:0}
+/* the Sims and Census pages' top row (tabs / filters) as a slim box of its own, so the content starts on the iron as the Raid page's */
+.rr-top,.cz-top{box-sizing:border-box;width:auto;padding:4px 8px;background:var(--color-panel);border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10}
 .of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
   background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
 @media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
@@ -499,34 +503,39 @@ OLDFRAME_CSS = """
 .of-foot a:hover{color:#fff}
 /* the results dropdown under the search box (Talents / Spellbook picked): one of the site's boxes (SKIN's cards: near
    black, a thin gold trim), icons framed as the site's (black, silver ring, black), names in gold, class in its colour */
-.of-res{position:absolute;left:16px;top:31px;width:340px;max-height:372px;overflow-y:auto;padding:3px;box-sizing:border-box;z-index:42;
+.of-res{position:absolute;left:16px;top:31px;width:300px;max-height:330px;overflow-y:auto;padding:3px;box-sizing:border-box;z-index:42;
   background:#0d0d0f;border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 6px 16px #000d,0 0 0 1px #3a2a10;
   scrollbar-width:thin;scrollbar-color:#6b5426 #0d0d0f}
 .of-res[hidden]{display:none}
-.of-res .hit{display:flex;align-items:flex-start;gap:8px;width:100%;margin:0;padding:4px 6px;background:none;border:1px solid transparent;border-radius:2px;text-align:left;cursor:pointer;
-  font:11px/1.35 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#fff}
+.of-res .hit{display:flex;align-items:flex-start;gap:6px;width:100%;margin:0;padding:2px 5px;background:none;border:1px solid transparent;border-radius:2px;text-align:left;cursor:pointer;
+  font:10px/1.3 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#fff}
 .of-res .hit:hover,.of-res .hit.on{background:#ffffff0f;border-color:#8a6a2a}
-.of-res img{width:22px;height:22px;flex:none;margin:2px;box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
+.of-res img{width:18px;height:18px;flex:none;margin:2px;box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8bcc4,0 0 0 2px #000}
 .of-res .n{display:block;font-weight:700;color:#ffd100;text-shadow:0 1px 0 #000}
-.of-res .s{display:block;font-size:10px;color:var(--c,#a39a84)}
-.of-res .s i{font-style:normal;color:#a39a84}
-.of-res .x{display:block;margin-top:1px;font-size:10px;line-height:1.3;color:#a39a84}
+.of-res .s{display:block;font-size:9px;color:var(--c,#a39a84)}
+.of-res .x{display:block;margin-top:1px;font-size:9px;line-height:1.3;color:#a39a84}
 .of-res .x b{color:#fff;font-weight:400}
-.of-res .none{padding:6px 8px;font:italic 11px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
-.of-res .more{padding:4px 8px 3px;font:10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
+.of-res .none{padding:5px 7px;font:italic 10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
+.of-res .more{padding:3px 7px 2px;font:9px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
-@media (max-width:600px){#dash-root{padding-top:36px}.of-in{justify-content:center}.of-links a{margin:0 9px}}
+@media (max-width:600px){#dash-root{padding-top:36px;padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 """
 
 
-def oldframe(here, pages, own=''):
+# the top search's page picker on pages with no search of their own (Sims, Census, the 404 and footer pages)
+OF_PAGES = [('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook')]
+
+
+def oldframe(here, pages, own='', cur=''):
     """The 2008 frame's markup: the top bar (gold links, the search box with its page picker: `pages` is a list of
     (value, label, address), `here` the value of this page; `own`: the id of the page's own search box, which the top
-    one drives while `here` is picked), the iron strips, the statue and the footer. OLDFRAME_JS runs the search."""
+    one drives while `here` is picked; `cur`: this page's address, left out of the gold links), the iron strips, the statue
+    and the footer. OLDFRAME_JS runs the search."""
     opts = ''.join(f'<option value="{v}" data-href="{h}"{" selected" if v == here else ""}>{l}</option>' for v, l, h in pages)
     div = '<img src="/images/oldsite/topnav-div.gif" alt="">'
+    links = div.join(f'<a href="{h}">{t}</a>' for h, t in (('/', 'ForeverInfo.io'), ('/raid', 'Raid'), ('/sims', 'Sims'), ('/census', 'Census')) if h != '/' + cur)
     return ('<div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site">'
-            f'<a href="/">ForeverInfo.io</a>{div}<a href="/sims">Sims</a>{div}<a href="/census">Census</a></nav></div></div>'
+            f'{links}</nav></div></div>'
             '<div class="of-iron t"></div>'
             f'<div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search" data-here="{here}" data-own="{own}"><span class="l"></span><span class="m">'
             '<input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off">'
@@ -587,7 +596,7 @@ OLDFRAME_JS = """<script>(() => {
       .sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0]) || a[1][1].localeCompare(b[1][1]));
     hits = all.slice(0, MAX).map(r => r[1]); on = -1;
     const kind = w.value === "talents" ? "talents" : "spells";
-    res.innerHTML = hits.length ? all.slice(0, MAX).map(([r, x], i) => `<button type="button" class="hit" role="option" data-i="${i}" style="--c:${COL[x[1]]}"><img src="/images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${CLS(x[1])}${x[3] ? " <i>·</i> " + esc(x[3]) : ""}</span>${r >= 5 && x[4] ? `<span class="x">${snip(x[4], ws)}</span>` : ""}</span></button>`).join("")
+    res.innerHTML = hits.length ? all.slice(0, MAX).map(([r, x], i) => `<button type="button" class="hit" role="option" data-i="${i}" style="--c:${COL[x[1]]}"><img src="/images/icons/${esc(x[2])}.jpg" alt="" onerror="this.style.visibility='hidden'"><span><span class="n">${esc(x[0])}</span><span class="s">${CLS(x[1])}${x[3] ? " (" + esc(x[3]) + ")" : ""}</span>${r >= 5 && x[4] ? `<span class="x">${snip(x[4], ws)}</span>` : ""}</span></button>`).join("")
         + (all.length > MAX ? `<div class="more">${all.length - MAX} more: type more to narrow it down</div>` : "")
       : `<div class="none">No ${kind} found.</div>`;
     res.hidden = false;
