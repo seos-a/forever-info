@@ -125,6 +125,12 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (min-width: 761px) { .cz-top { flex-wrap: nowrap; gap: 14px; }
     .cz-top > .cz-fac { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 0; }
     .cz-top > .cz-topr { order: -1; margin-left: 0; margin-right: auto; padding-left: 4px; border-radius: 0; } }
+  /* the filters, Classes, Races and Faction balance in one box (owner's mockup, 2026-12-06): the filters its head, the
+     three charts under it parted by thin gold lines; the box starts on the iron */
+  .cz-snap > .cz-top { margin: 0 0 6px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .cz-part { margin-top: 18px; padding-top: 16px; border-top: 1px solid #b8913f38; }
+  .cz-part > .cz-cardhead:first-child { margin-top: 0; }
+  .cz-top + .cz-part { margin-top: 12px; padding-top: 0; border-top: 0; }   /* no line under the filters, as the mockup */
   /* the region buttons (first in the row) are the crests' buttons around each region's square flag (images/flags, drawn by art/flags.py) */
 
   .cz-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: 6px; overflow: hidden; }
@@ -382,6 +388,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 </style>
 
 <div class="cz">
+  <section class="cz-card cz-snap" aria-label="Population">
   <div class="cz-top">
     <div class="cz-fac" id="czRegion" role="group" aria-label="Region">
       <button type="button" data-v="us" aria-pressed="false" aria-label="NA" data-tip="f-us"><img src="images/flags/us.svg?v=2" alt=""></button>
@@ -402,19 +409,20 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <div class="cz-topr"><span id="czTotal"></span><div class="cz-seg cz-lvl" role="group" aria-label="Levels"></div></div>
   </div>
 
-  <section class="cz-card" aria-label="Classes">
+  <div class="cz-part" role="group" aria-label="Classes">
     <div class="cz-cardhead"><div id="czClassHead"></div></div>
     <div class="cz-rank" id="czClass"></div>
-  </section>
+  </div>
 
-  <section class="cz-card" aria-label="Races">
+  <div class="cz-part" role="group" aria-label="Races">
     <div class="cz-cardhead"><div id="czRaceHead"></div></div>
     <div class="cz-rank" id="czRace"></div>
-  </section>
+  </div>
 
-  <section class="cz-card" aria-label="Faction balance">
+  <div class="cz-part" role="group" aria-label="Faction balance">
     <div class="cz-cardhead"><div id="czBalHead"></div></div>
     <div class="cz-bal" id="czBal"></div>
+  </div>
   </section>
 
   <section class="cz-card" aria-label="Over time">
@@ -812,14 +820,11 @@ function draw() {
     }), raceTot[i]];
   }
 
-  // the two whole lists share one scale when their axes match (see scale()); a class's races or a race's classes (shares
-  // within that class or race) keeps its own
-  const share = S.cls < 0 && S.race < 0 ? scale(cBox, rBox) : null;
   rank(...cBox); rank(...rBox);   // each on its own scale first (its own longest bar and labels)
-  // sharing a scale: both on the axis the roomier-needing box picked, so their gridlines line up, unless that would cut the
-  // other box's longest bar short by more than a tenth (Races' long Human and Undead labels put the scale at 21%, where
-  // the Classes box's top class, at 15%, would stop under three quarters of the way across)
-  if (share) { const m = Math.max(+$('czClass').dataset.ax, +$('czRace').dataset.ax); [cBox, rBox].forEach((b) => { if (+b[0].dataset.ax !== m && m <= +b[0].dataset.ax * 1.1) rank(...b, null, m); }); }
+  // then both on the scale the roomier-needing one picked, so their gridlines line up and a share is as long in either
+  // (owner, 2026-12-06: always, now they're one box; until then only when that cut the other's longest bar by a tenth at most)
+  const drawn = [cBox, rBox].filter((b) => b[0].querySelector('.cz-row')), m = Math.max(0, ...drawn.map((b) => +b[0].dataset.ax || 0));
+  drawn.forEach((b) => { if (+b[0].dataset.ax !== m) rank(...b, null, m); });
   fitNames();
 
   // the faction balance at the box's levels (the region and ruleset apply): both factions, or once a faction is picked
