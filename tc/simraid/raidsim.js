@@ -18,14 +18,19 @@
   const CURSES = [["curseOfElements", "Curse of the Elements"], ["curseOfRecklessness", "Curse of Recklessness"]];
   const JUDGES = [["judgementOfTheCrusader", "Crusader"], ["judgementOfWisdom", "Wisdom"], ["judgementOfLight", "Light"]];
   const BLESS = [["greaterBlessingOfMight", "Might"], ["greaterBlessingOfKings", "Kings"], ["greaterBlessingOfWisdom", "Wisdom"]];
-  const combos = (list, n) => n <= 0 ? [[]] : n >= list.length ? [list.slice()] : list.flatMap((x, i) => combos(list.slice(i + 1), n - 1).map(c => [x, ...c]));
+  // every way to pick n of list (n at most list.length; one pick of all when n is more): 2 of 3 is 3 picks
+  const combos = (list, n) => { const go = (l, k) => k <= 0 ? [[]] : k > l.length ? [] : l.flatMap((x, i) => go(l.slice(i + 1), k - 1).map(c => [x, ...c]));
+    return go(list, Math.min(n, list.length)); };
   const count = (members, k, re) => members.filter(m => m.k === k && (!re || re.test(m.spec))).length;
 
   // the choices Paladins and Warlocks leave open: which Curses (one per Warlock), which Judgements (one per Paladin) and,
   // for each class, which Greater Blessings (one per Paladin). defaultAssign() is the usual pick
   function choices(members) {
     const locks = count(members, "warlock"), pals = count(members, "paladin");
-    return { curses: combos(CURSES.map(c => c[0]), locks), judges: combos(JUDGES.map(c => c[0]), pals), bless: combos(BLESS.map(c => c[0]), pals) };
+    // Judgement of Light only heals and Wisdom only adds mana, so for damage Wisdom is never worse: Light is tried only
+    // when 3 Paladins judge all three anyway (simming it would cost fights and could only win by chance)
+    const judges = pals >= JUDGES.length ? JUDGES : JUDGES.filter(j => j[0] !== "judgementOfLight");
+    return { curses: combos(CURSES.map(c => c[0]), locks), judges: combos(judges.map(c => c[0]), pals), bless: combos(BLESS.map(c => c[0]), pals) };
   }
   function defaultAssign(members) {
     const pals = count(members, "paladin"), bless = {};
@@ -88,21 +93,31 @@
   function getPool(base, onLoad, v = "") {
     if (pool) return pool;
     const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
-    pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), fails: new Map(), next: 1 };
-    pool.readyP = new Promise((ok, bad) => {
-      pool.failReady = bad;
+    const me = pool = { workers: [], ready: 0, readyP: null, jobs: new Map(), fails: new Map(), next: 1 };
+    me.readyP = new Promise((ok, bad) => {
+      me.failReady = bad;
       for (let w = 0; w < n; w++) {
         const wk = new Worker(base + "worker.js?v=" + v);
-        wk.onerror = e => { bad(new Error(e.message || "the sim couldn't start")); };
+        // a worker that dies (an error the engine didn't catch, or the engine itself stopping: worker.js `dead`) takes the
+        // pool with it, failing whatever was running, so a run never waits forever and the next sim starts fresh workers
+        wk.onerror = e => { e.preventDefault && e.preventDefault(); drop(me, new Error(e.message || "the sim stopped")); };
         wk.onmessage = e => { const d = e.data;
-          if (d.ready) { pool.ready++; onLoad && onLoad(pool.ready / n); if (pool.ready === n) ok(); return; }
+          if (d.ready) { me.ready++; onLoad && onLoad(me.ready / n); if (me.ready === n) ok(); return; }
           if (d.loadError) { bad(new Error(d.loadError)); return; }
-          const job = pool.jobs.get(d.job); if (job) job(d); };
-        pool.workers.push(wk);
+          if (d.dead) { drop(me, new Error(d.dead)); return; }
+          const job = me.jobs.get(d.job); if (job) job(d); };
+        me.workers.push(wk);
       }
     });
-    const me = pool; pool.readyP.catch(() => { me.workers.forEach(w => w.terminate()); if (pool === me) pool = null; });
+    me.readyP.catch(err => drop(me, err));
     return pool;
+  }
+  // ends a pool: its workers stopped, every run waiting on it failed with `err`, the next sim starting a new one
+  function drop(P, err) {
+    if (P.dropped) return; P.dropped = true;
+    if (pool === P) pool = null;
+    P.workers.forEach(w => w.terminate());
+    P.failReady(err); P.fails.forEach(bad => bad(err)); P.fails.clear(); P.jobs.clear();
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
   // few iterations of a big raid), worker w with seed `seed` + w (1000 by default, the same every run, so two runs differ only by
@@ -117,7 +132,9 @@
       let left = per.length;
       P.fails.set(id, bad);
       P.jobs.set(id, d => {
-        if (d.error) { P.jobs.delete(id); bad(new Error(d.error)); return; }
+        // a failed chunk fails the run, and the pool goes with it: its other workers would go on simming a run nobody
+        // waits for, and the next sim would queue behind them
+        if (d.error) { drop(P, new Error(d.error)); return; }
         if (d.prog != null) { prog[d.w] = d.prog; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters); return; }
         prog[d.w] = per[d.w]; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters);
         raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => { sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]);
@@ -162,13 +179,7 @@
   }
   // stops whatever is running: the workers are ended (the next sim starts a fresh pool) and every run waiting on them
   // fails with "cancelled"
-  function cancel() {
-    if (!pool) return;
-    const P = pool; pool = null;
-    P.workers.forEach(w => w.terminate());
-    P.failReady(new Error("cancelled"));
-    P.fails.forEach(bad => bad(new Error("cancelled")));
-  }
+  function cancel() { if (pool) drop(pool, new Error("cancelled")); }
   // starts the workers (each loading the engine) and resolves once all are ready; onLoad(0..1) as they come up
   const ready = (base = "", v = "", onLoad) => getPool(base, onLoad, v).readyP;
   window.RaidSim = { buildRequest, runRaid, optimize, choices, defaultAssign, describe, cancel, ready, SCENARIOS };

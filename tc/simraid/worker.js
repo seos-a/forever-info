@@ -14,7 +14,9 @@ const ready = (async () => {
   const bytes = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
   const up = new Promise(ok => { self.wasmready = ok; });   // the engine's main() calls wasmready() once its functions are set
-  go.run(instance);
+  // the engine's main() never returns: if it stops (a crash in the engine, out of memory) every call after would fail
+  // or never answer, so the page is told and starts fresh workers (raidsim.js: drop)
+  go.run(instance).then(() => postMessage({ dead: "the sim engine stopped" }));
   await up;
 })();
 ready.then(() => postMessage({ ready: true }), err => postMessage({ loadError: err.message }));
