@@ -201,10 +201,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
-  .rc-chgl { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }   /* a buff change: its icons in line with the words */
+  .rc-chgl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 3px 0; }   /* a buff change: its icons in line with the words; the gaps and padding leave room for the icons' 3px rings */
   .rc-chgl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
   .rc-chgl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
-  .rc-rtext .rc-out { color: #ff6b5e; } .rc-rtext .rc-in { color: #1eff00; } .rc-rtext b.rc-out, .rc-rtext b.rc-in { font-weight: 700; }   /* Since the Last Sim: out / gone red, in / new green */
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
   .rc-res.stale #rcResBody { opacity: .5; }
@@ -236,7 +235,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
   .rc-row .vl i { font-style: normal; font-size: 10px; margin-left: 5px; } .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
-  .rc-row .vl i.nw { color: #69ccf0; font-weight: 700; text-transform: uppercase; font-size: 9px; letter-spacing: .04em; }   /* swapped in since the last sim */
+  .rc-row .vl i.nw { color: var(--color-fg-muted); }   /* swapped in since the last sim: "(new)", plain grey like "since the last sim" */
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
   .rc-foot { margin: 8px 0 0 !important; text-align: left; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time */
@@ -592,7 +591,7 @@ function rcRenderSecs() {
     return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
       + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid</p>`) + `</section>`; }).join("");
 }
-$("rcNotes").innerHTML = `<p><b>Raid DPS Sim</b>Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser: nothing is sent anywhere. Each DPS player and tank plays their spec's top Sims-page build, 200 fights against the Sims page's level 63 boss: Patchwerk (one boss), Cleave (the boss and an add), Council (three bosses) or AoE (five targets), for the fight length picked. The first tank tanks the boss and the next ones the adds; tanks take the boss's hits and the Tanks tab's healing. Everyone gets only the buffs and debuffs this raid brings, party buffs from their own group, so a missing Curse of the Elements or Windfury shows in the numbers. Sim again after a change to see each player's and the raid's gain or loss. Every sim first tries each choice the Paladins and Warlocks have (Blessings, Judgements, Curses) and keeps the best.</p>`
+$("rcNotes").innerHTML = `<p><b>Raid DPS Sim</b>Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser: nothing is sent anywhere. Each DPS player and tank plays their spec's top Sims-page build, 200 fights against the Sims page's level 63 boss: Patchwerk (one boss), Cleave (the boss and an add), Council (three bosses) or AoE (five targets), for the fight length picked. The first tank tanks the boss and the next ones the adds; tanks take the boss's hits and the Tanks tab's healing. Everyone gets only the buffs and debuffs this raid brings, party buffs from their own group, so a missing Curse of the Elements or Windfury shows in the numbers. Sim again after a change to see each player's and the raid's gain or loss. Every sim first tries each choice the Paladins and Warlocks have (Blessings, Judgements, Curses) and keeps the best. A Retribution or Protection Paladin's Judgement is its own: Crusader, or Wisdom, whose mana goes to everyone hitting the boss (worth more in a big raid and a long fight).</p>`
   + `<p><b>Limits</b>Healers aren't simmed: they count for their buffs only. Each player keeps their build's preset race, so a raid can mix Alliance and Horde. Each spec always plays its top build; there's no picking another build. Fights are on one spot with no movement or boss mechanics.</p>`
   + `<p><b>Markers</b>${RC_MK.t} a talent &nbsp; ${RC_MK.p} a pet's ability &nbsp; ${RC_MK.r} a Priest racial &nbsp; ${RC_COULD} nobody brings it yet, but someone here could with a talent from another tree (hover it to see who).</p>`;
 
@@ -752,8 +751,9 @@ async function rcLoadInfo() {   // names and builds, for a breakdown (a shared r
 // the buffs and debuffs a simmed player gets from this raid (a request from RaidSim.buildRequest): {slot: ["key" or
 // "key=Improved"]}, raid-wide, their group's, their own Blessings and the debuffs on the boss
 const rcBuffKeys = o => Object.entries(o || {}).filter(([, v]) => v && v !== "TristateEffectMissing").map(([k, v]) => v === "TristateEffectImproved" ? k + "=Improved" : k);
-function rcGot(req) {
-  const out = {}, raid = rcBuffKeys(req.raid.buffs), deb = rcBuffKeys(req.raid.debuffs);
+// (judges: every Judgement on the boss, a Ret's or Prot's own included, which the request carries in its rotation)
+function rcGot(req, judges = []) {
+  const out = {}, raid = rcBuffKeys(req.raid.buffs), deb = [...new Set([...rcBuffKeys(req.raid.debuffs), ...judges])];
   req.raid.parties.forEach(p => p.players.forEach(pl => { out[+pl.name] = [...new Set([...raid, ...rcBuffKeys(p.buffs), ...rcBuffKeys(pl.buffs), ...deb])].sort(); }));
   return out;
 }
@@ -948,15 +948,16 @@ function rcMissTip(j) {
     + alts.map(([k, i]) => `<div class="l2">Or ${esc(RC_SP[i].n)}, brought by ${rcBringers(RC_SP[i])}</div>`).join("")
     + `<div class="note">Missing for ${m.who.map(sp).join(", ")}${here ? `<br>In the raid, but not in their group` : ""}</div>`;
 }
-function rcPicksSecs(a, ks, best, miss, curseSet) {
-  // "Best" only on what the sim had a choice in: 2 Warlocks always bring both Curses, 2 Paladins Crusader and
-  // Wisdom (Light never adds damage) and 3 Paladins every Judgement; Blessings are chosen only with one Paladin
+function rcPicksSecs(a, ks, best, miss, curseSet, judgeChoice) {
+  // "Best" only on what the sim had a choice in: 2 Warlocks always bring both Curses; Judgements are tried only with one
+  // Paladin, a Ret or Prot (two give Crusader and Wisdom, three all three; Holy alone has nothing to gain from Crusader);
+  // Blessings are chosen only with one Paladin
   const head = (name, many, chose = true) => `<div class="rc-rh">${best && chose ? "Best " : ""}${name}${many ? "s" : ""}</div>`;
   const nb = Math.max(0, ...Object.values(a.bless).map(fs => fs.length));
   const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div>`;   // icons only: hover one for its name and tooltip
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
   const left = (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2 && !curseSet) + row(a.curses) : "")
-    + (a.judges.length ? head("Judgement", a.judges.length > 1, a.judges.length < 2) + row(a.judges) : "");
+    + (a.judges.length ? head("Judgement", a.judges.length > 1, judgeChoice) + row(a.judges) : "");
   return `<div class="rc-picktop">${left ? `<div>${left}</div>` : ""}<div>${miss || ""}</div></div>`
     + (cls.length ? head("Blessing", true, nb < 2) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
@@ -969,8 +970,9 @@ function rcDiff() {
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
   // players out and in as their spec icons, ringed red and green like the buff changes (hover one for the spec)
   const specIc = (sis, c) => sis.map(si => `<span class="rc-ab sm ${c}" data-si="${si}"><img src="${IMG(RC_SPECS[si].icon)}" alt="${esc(RC_SPECS[si].name + " " + RC_SPECS[si].cls)}"></span>`).join("");
-  if (rem.length) out.push(`<span class="rc-chgl"><b class="rc-out">Out:</b>${specIc(rem, "out")}</span>`);
-  if (add.length) out.push(`<span class="rc-chgl"><b class="rc-in">In:</b>${specIc(add, "in")}</span>`);
+  // on one line, worded like the buff changes below: "Players: [in] instead of [out]", "now also [in]", "no longer [out]"
+  if (add.length || rem.length) out.push(`<span class="rc-chgl"><span>Players:</span>${add.length && rem.length ? `${specIc(add, "in")}<span>instead of</span>${specIc(rem, "out")}`
+    : add.length ? `<span>now also</span>${specIc(add, "in")}` : `<span>no longer</span>${specIc(rem, "out")}`}</span>`);
   if (!add.length && !rem.length && a.code !== b.code) out.push("Players moved between groups");
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times)
   const x = a.assign, y = b.assign, nm = fs => fs.length ? fs.map(f => esc(rcAbName(f))).join(" and ") : "none", same = (p, q) => [...p].sort().join() === [...q].sort().join();
@@ -1009,12 +1011,13 @@ function rcRenderRes(status, p) {
   const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min, ${r.n} player${r.n > 1 ? "s" : ""}, ${rcFmt(r.fights)} iterations${r.best ? " after trying each buff pick" : r.kept ? ", the optimized buffs" : ""}${r.shared ? `, shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ""}`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
-  const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r), [...r.code].some(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "druid")), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
+  const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r), [...r.code].some(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "druid"),
+    (pals => pals.length === 1 && /Retribution|Protection/.test(pals[0].name))([...r.code].map(ch => RC_SPECS[RC_CODE.indexOf(ch)]).filter(s => s && s.k === "paladin"))), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
         return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
-          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">new</i>` : ""}</span></div></div>`; }).join("")
+          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && rcSimPrev.code[i] !== r.code[i] ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
     + (cmp && Math.abs(d) >= 0.5 ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>since the last sim</span></div>` : "")
@@ -1040,7 +1043,7 @@ rcSegs();
 // the Sims page's phone names for specs (experiment/xzoom.js shortSpec), for the sim's rows on a phone
 const RC_SHORT = { "Beast Mastery": "BM", Marksmanship: "MM", Survival: "Surv", Assassination: "Assa", Subtlety: "Sub", Enhancement: "Enh", Elemental: "Ele",
   Retribution: "Ret", Demonology: "Demo", Destruction: "Destro", Affliction: "Affli", Protection: "Prot", Restoration: "Resto" };
-const RC_SIMV = "ac2b9277d7";
+const RC_SIMV = "7fbcfe4c53";
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
   $("rcRes").classList.remove("stale");
@@ -1082,7 +1085,7 @@ $("rcSim").onclick = async () => {
         ab[i] = old.ab && old.ab[i] ? rcAbMerge(old.ab[i], p.ab, old.fights, 200) : rcAbRound(p.ab); });
       const samples = old.samples.concat(r.samples), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / total;
       const se = Math.sqrt(samples.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / Math.max(1, samples.length - 1) / total);
-      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), ab, got: old.got || rcGot(req), id: null, shared: false };   // a new result: shared again under a new link
+      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), ab, got: old.got || rcGot(req, old.assign.judges), id: null, shared: false };   // a new result: shared again under a new link
       btn.disabled = false; rcRender(); return;
     }
     await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
@@ -1096,7 +1099,7 @@ $("rcSim").onclick = async () => {
     else r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: p => pct(p) }), assign: first.assign };
     check();
     const dps = {}, tank = {}, ab = {}; r.players.forEach(p => { dps[+p.name] = p.dps; ab[+p.name] = rcAbRound(p.ab); });
-    const got = rcGot(RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: r.assign }).req);
+    const got = rcGot(RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: r.assign }).req, r.assign.judges);
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
     const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
@@ -1139,7 +1142,9 @@ $("rcResBody").addEventListener("keydown", e => { const row = e.target.closest("
 $("rcResBody").addEventListener("click", async e => {
   const row = e.target.closest(".rc-row");
   if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
-  if (!e.target.closest("#rcSimCopy") || !rcSimOn()) return;
+});
+$("rcSimCopy").addEventListener("click", async () => {   // in the box's title row, not in #rcResBody
+  if (!rcSimRes || !rcSimOn()) return;
   const got = rcShareSim();
   try {
     // Safari only copies during the click itself: hand the clipboard a promise of the link rather than waiting for it

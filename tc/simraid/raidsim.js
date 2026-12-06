@@ -27,21 +27,34 @@
   // for each class, which Greater Blessings (one per Paladin). defaultAssign() is the usual pick
   function choices(members) {
     const locks = count(members, "warlock"), pals = count(members, "paladin");
-    // Judgement of Light only heals and Wisdom only adds mana, so for damage Wisdom is never worse: Light is tried only
-    // when 3 Paladins judge all three anyway (simming it would cost fights and could only win by chance)
-    const judges = pals >= JUDGES.length ? JUDGES : JUDGES.filter(j => j[0] !== "judgementOfLight");
     // a Druid's Faerie Fire is the boss's minor armor reduction, which Recklessness shares in Forever: then one Warlock
     // casts Elements and any others no Curse (their GCDs go to damage), with nothing to try
     const curses = locks && count(members, "druid") ? [["curseOfElements"]] : combos(CURSES.map(c => c[0]), locks);
     // Blessings are tried only with one Paladin (Might or Kings for a physical class, Kings or Wisdom for a caster): two
     // give each class its usual two (Might and Kings, a caster Kings and Wisdom: the full search always agreed), three all three
-    return { curses, judges: combos(judges.map(c => c[0]), pals), bless: pals === 1 ? combos(BLESS.map(c => c[0]), 1) : [] };
+    // Judgements: with a Ret or Prot Paladin (one that judges in its own rotation), each pick of Crusader and Wisdom (Light
+    // only heals: tried only when 3 Paladins judge all three anyway). With no Ret or Prot nothing deals Holy damage, so
+    // Crusader adds nothing: judgeOrder's one pick, nothing to try
+    const judges = ownPals(members) ? combos(JUDGES.map(c => c[0]).filter(f => pals >= JUDGES.length || f !== "judgementOfLight"), pals) : [judgeOrder(members).slice(0, pals)];
+    return { curses, judges, bless: pals === 1 ? combos(BLESS.map(c => c[0]), 1) : [] };
   }
+  // the usual Judgements, one per Paladin, in this order: Crusader first with a Ret or Prot Paladin; with none nothing
+  // deals Holy damage, so Wisdom, then Light (which only heals), Crusader last
+  const ownPals = members => count(members, "paladin", /Retribution|Protection/);
+  const judgeOrder = members => ownPals(members)
+    ? ["judgementOfTheCrusader", "judgementOfWisdom", "judgementOfLight"] : ["judgementOfWisdom", "judgementOfLight", "judgementOfTheCrusader"];
+  // A Ret or Prot Paladin's build judges Crusader itself (Seal of the Crusader before the pull, its other judgements
+  // refreshing it), so its Judgement is its own rotation's: Wisdom swaps that seal for Seal of Wisdom. Until Dec 6, 2026
+  // the raid's pick was a debuff on top, a second Judgement from one Paladin (a lone Ret "chose" Wisdom and kept its
+  // Crusader). Which is better depends on the raid: Wisdom's mana goes to everyone who hits the boss. Measured, a lone
+  // Ret (1,000 fights): its own Crusader 4% ahead at 1 min, 1.5% at 3, even at 5; a 20-player raid with one Ret (400
+  // fights): even at 1 min, Wisdom 2.7% of the raid's DPS ahead at 3 and 5.5% at 5
+  const SEAL = { judgementOfTheCrusader: '{"spellId":20308,"rank":6}', judgementOfWisdom: '{"spellId":20357,"rank":3}' };
   function defaultAssign(members) {
     const pals = count(members, "paladin"), bless = {};
     members.forEach(m => { const order = PHYS.test(m.spec) ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"];
       bless[m.k] = bless[m.k] || order.slice(0, pals); });
-    return { curses: CURSES.map(c => c[0]).slice(0, Math.min(count(members, "warlock"), count(members, "druid") ? 1 : 2)), judges: JUDGES.map(c => c[0]).slice(0, pals), bless };
+    return { curses: CURSES.map(c => c[0]).slice(0, Math.min(count(members, "warlock"), count(members, "druid") ? 1 : 2)), judges: judgeOrder(members).slice(0, pals), bless };
   }
   // the assignment in words, for the results line (Blessings only for the classes in classNames: those with a simmed player)
   function describe(a, classNames) {
@@ -73,7 +86,11 @@
     // catches it by hitting them) that takes no other consumable's place, so every raid is assumed to have it up
     debuffs.giftOfArthas = true;
     assign.curses.forEach(f => { debuffs[f] = true; });
-    assign.judges.forEach(f => { debuffs[f] = f === "judgementOfTheCrusader" ? "TristateEffectRegular" : true; });
+    // the Judgements: Ret and Prot Paladins (in raid order) take Crusader, then Wisdom, in their own rotation; the other
+    // Paladins' (Holy: not simmed) are raid debuffs. A Ret or Prot left with Light or none keeps its own Crusader
+    const own = members.filter(m => m.k === "paladin" && B[m.spec]), left = [...assign.judges], ownJ = new Map();
+    ["judgementOfTheCrusader", "judgementOfWisdom"].forEach(f => { if (left.includes(f) && ownJ.size < own.length) { ownJ.set(own[ownJ.size], f); left.splice(left.indexOf(f), 1); } });
+    left.forEach(f => { debuffs[f] = f === "judgementOfTheCrusader" ? "TristateEffectRegular" : true; });
     // each Warlock casts its own Curse (the engine's curseOptions, Elements unless told otherwise; the raid debuff alone
     // doesn't stop it, so a Warlock left on Elements under a Recklessness pick gave the boss both): Warlock n the n-th pick
     const CURSE_OPT = { curseOfElements: "Elements", curseOfRecklessness: "Recklessness" };
@@ -89,6 +106,10 @@
       const players = [];
       mine.forEach(m => { const b = B[m.spec]; if (!b) return;   // a healer: in the raid for its buffs, not simmed
         const p = structuredClone(b.player); p.name = m.name || m.spec;
+        const jf = ownJ.get(m);
+        if (jf && jf !== "judgementOfTheCrusader") { const rot = JSON.stringify(p.rotation), was = SEAL.judgementOfTheCrusader;
+          if (!rot.includes(was)) throw new Error(`${m.spec}: its build casts no Seal of the Crusader to swap`);
+          p.rotation = JSON.parse(rot.split(was).join(SEAL[jf])); }
         if (m.k === "warlock" && p.warlock) { const c = assign.curses[lockN++];
           p.warlock.options = p.warlock.options || {}; p.warlock.options.classOptions = { ...(p.warlock.options.classOptions || {}), curseOptions: CURSE_OPT[c] || "NoCurse" }; }
         p.buffs = {}; (assign.bless[m.k] || []).forEach(f => { p.buffs[f] = f === "greaterBlessingOfKings" ? true : 1; });
@@ -196,7 +217,7 @@
       onProgress: p => onProgress && onProgress((spent + p * n) / total, label) }); spent += n; tried.set(key(assign), r); return r; };
     let best = base;
     if (wide.length > 1) { let top = -1;
-      // named for what has a choice: Curses (a Warlock, not 2), Judgements (a Paladin, not 2 or 3) or both
+      // named for what has a choice: Curses (a Warlock, not 2), Judgements (one Ret or Prot Paladin) or both
       const what = [ch.curses.length > 1 ? "Curses" : "", ch.judges.length > 1 ? "Judgements" : ""].filter(Boolean).join(" and ");
       for (let i = 0; i < wide.length; i++) { const r = await run(wide[i], scout, `Trying ${what} (${i + 1} of ${wide.length})`); if (r.raidDps > top) { top = r.raidDps; best = wide[i]; } } }
     if (blessRuns) {
