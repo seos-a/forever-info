@@ -32,7 +32,7 @@
   .rc-card { background: var(--color-panel); padding: 12px 14px; display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
   .rc-cardhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-top: -6px; }
   .rc-cardhead h2 { color: var(--gold-text); font-weight: 700; text-shadow: 0 1px 0 #000; font-size: 10px; }   /* the Sims and Census pages' title size (experiment.SKIN) */
-  .rc-lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }   /* the sim box's scenario buttons, left */
+  .rc-lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }   /* the sim box's scenario and fight-length buttons, left */
   .rc-tools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); }
   /* the player count: a small framed box, as the Census page's character count */
   .rc-btn { font-size: 10px; line-height: 14px; padding: 1px 9px; cursor: pointer; }   /* experiment.SKIN's red .rr-reset */
@@ -344,8 +344,8 @@
     </section>
     <section class="rc-card rc-res" id="rcRes" aria-label="Raid sim">
       <div class="rc-cardhead"><div class="rc-lead">
-          <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div></div>
-        <div class="rc-tools"><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" hidden title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
+          <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div></div>
+        <div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" hidden title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
       <div id="rcResBody"></div>
     </section>
     <section class="rc-card rc-bdcard" id="rcBdCard" aria-label="Player breakdown" hidden>
@@ -868,14 +868,14 @@ function rcMissTip(j) {
     + alts.map(([k, i]) => `<div class="l2">Or ${esc(RC_SP[i].n)}, brought by ${rcBringers(RC_SP[i])}</div>`).join("")
     + `<div class="note">Missing for ${m.who.map(sp).join(", ")}${here ? `<br>In the raid, but not in their group` : ""}</div>`;
 }
-function rcPicksSecs(a, ks, best, miss) {
+function rcPicksSecs(a, ks, best, miss, curseSet) {
   // "Best" only on what the sim had a choice in: 2 Warlocks always bring both Curses, 2 Paladins Crusader and
   // Wisdom (Light never adds damage) and 3 Paladins every Judgement and Blessing
   const head = (name, many, chose = true) => `<div class="rc-rh">${best && chose ? "Best " : ""}${name}${many ? "s" : ""}</div>`;
   const nb = Math.max(0, ...Object.values(a.bless).map(fs => fs.length));
   const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div>`;   // icons only: hover one for its name and tooltip
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
-  const left = (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2) + row(a.curses) : "")
+  const left = (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2 && !curseSet) + row(a.curses) : "")
     + (a.judges.length ? head("Judgement", a.judges.length > 1, a.judges.length < 2) + row(a.judges) : "");
   return `<div class="rc-picktop">${left ? `<div>${left}</div>` : ""}<div>${miss || ""}</div></div>`
     + (cls.length ? head("Blessing", true, nb < 3) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
@@ -924,7 +924,7 @@ function rcRenderRes(status, p) {
   const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min, ${r.n} player${r.n > 1 ? "s" : ""}, ${rcFmt(r.fights)} iterations${r.best ? " after trying each buff pick" : r.kept ? ", the optimized buffs" : ""}${r.shared ? `, shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ""}`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
-  const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r)), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones
+  const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r), [...r.code].some(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "druid")), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
   const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const dl = cmp && rcSimPrev.code[i] === r.code[i] && rcSimPrev.dps[i] != null ? v - rcSimPrev.dps[i] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
