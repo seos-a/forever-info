@@ -842,7 +842,8 @@ function rcPicksSecs(a, ks, best) {
     + (a.judges.length ? head("Judgement", a.judges.length > 1, a.judges.length < 2) + row(a.judges) : "")
     + (cls.length ? head("Blessing", true, nb < 3) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
-// what changed between the last sim and this one (comparable ones: the same fight and raid size)
+// what changed between the last sim and this one (comparable ones: the same fight and raid size): players in and out,
+// players moved, and the Curses, Judgements and Blessings used (Optimize Buffs, or a roster change, can change them)
 function rcDiff() {
   const a = rcSimPrev, b = rcSimRes, out = [], specName = si => { const s = RC_SPECS[si]; return `<span style="color:${rcCol(s.k)}">${esc(s.name)} ${esc(s.cls)}</span>`; };
   const tally = code => { const m = new Map(); [...code].forEach(ch => { const si = RC_CODE.indexOf(ch); if (si >= 0) m.set(si, (m.get(si) || 0) + 1); }); return m; };
@@ -850,6 +851,17 @@ function rcDiff() {
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
   if (add.length || rem.length) out.push(`${rem.length ? `Out: ${rem.map(specName).join(", ")}` : ""}${add.length && rem.length ? "<br>" : ""}${add.length ? `In: ${add.map(specName).join(", ")}` : ""}`);
   if (!add.length && !rem.length && a.code !== b.code) out.push("Players moved between groups");
+  // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times)
+  const x = a.assign, y = b.assign, nm = fs => fs.length ? fs.map(f => esc(rcAbName(f))).join(" + ") : "none", same = (p, q) => [...p].sort().join() === [...q].sort().join();
+  if (x && y) {
+    if (!same(x.curses, y.curses)) out.push(`Curse: ${nm(x.curses)} → ${nm(y.curses)}`);
+    if (!same(x.judges, y.judges)) out.push(`Judgement: ${nm(x.judges)} → ${nm(y.judges)}`);
+    const by = new Map();
+    RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
+      if (same(p, q)) return; const ord = fs => RC_BLESS.filter(f => fs.includes(f)), key = `${nm(ord(p))} → ${nm(ord(q))}`;
+      (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
+    by.forEach((ks, key) => out.push(`Blessings: ${key} on ${ks.join(", ")}`));
+  }
   return out;
 }
 // the Raid DPS box: the sim's controls in its title row; before a sim, what it does; while one runs, its progress; then
