@@ -460,7 +460,7 @@ function rcRename(slot) {
 function rcDrop(si) { let k = -1; rcSlots.forEach((x, j) => { if (x === si && (k < 0 || rcAge[j] >= rcAge[k])) k = j; }); if (k >= 0) { rcSlots[k] = -1; rcRender(); } }
 
 function rcRender() {
-  const nP = rcFilled().length; $("rcCount").textContent = nP ? `${nP} player${nP > 1 ? "s" : ""}` : "";
+  const nP = rcFilled().length; $("rcCount").textContent = nP ? `(${nP} player${nP > 1 ? "s" : ""})` : "";
   rcSlots.forEach((si, i) => { if (si < 0) rcName[i] = ""; });   // a member taken out takes its name along
   let h = "";
   for (let g = 0; g < 8; g++) {
