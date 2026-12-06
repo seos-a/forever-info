@@ -44,7 +44,7 @@
      brown edge and a faint gold rim, and inside it on the right a red clear button with a gold cross, coloured as the picked switch beside it */
   .rc-srch { position: relative; width: 11rem; max-width: 100%; }
   .rc-srch input { -webkit-appearance: none; appearance: none; display: block; width: 100%; box-sizing: border-box; height: 18px; padding: 0 19px 0 6px;
-    font: 400 9.5px/1 Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; letter-spacing: -.01em; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
+    font: 400 10px/1 Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; letter-spacing: -.01em; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
     box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #c9a24c99; }
   .rc-srch input::placeholder { color: #6b5a44; opacity: 1; }   /* the same font as typed text (the Raid Coverage spell names' font), only greyer */
   .rc-srch input:focus { outline: none; box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #ffd100cc; }
@@ -52,13 +52,14 @@
   .rc-srch button { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; padding: 0; margin: 0; cursor: pointer;
     font-size: 0; color: transparent; border: 1px solid #000; border-radius: 2px; box-shadow: inset 0 0 0 1px #b8913f59, inset 0 1px 0 #ff7a5a33; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><g transform='translate(9 9.5) rotate(45) scale(1.05)'><path d='M-1.5 -5.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z' fill='%23000' opacity='.6'/></g><g transform='translate(9 9) rotate(45) scale(1.05)'><path d='M-1.5 -5.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z' fill='%23ffd100'/></g></svg>") center/100% 100% no-repeat, linear-gradient(180deg, #9a1610, #86110b 55%, #740d08); }   /* the red of the picked Categories / Spells button */
   .rc-srch button:hover { filter: brightness(1.2); }
-  .rc-srch input:placeholder-shown + button { display: none; }   /* the clear button only once something is typed */
+  .rc-srch input:placeholder-shown + button { display: none; }
+  @media (min-width: 761px) { .rc-tools:has(.rc-srch) { display: none; } }   /* the top bar's search box takes its place (experiment.oldframe); phones keep it */   /* the clear button only once something is typed */
 
   /* the board: eight groups of five, two rows of four (four rows of two on phones) */
   .rc-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }   /* compact, so a 1080p screen shows the board, the picker and most of Raid Coverage */
   @media (max-width: 700px) { .rc-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; } }
   .rc-gh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 0 0 2px; text-align: center; }
-  .rc-slots { display: grid; gap: 2px; padding: 2px; border-radius: 2px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; }
+  .rc-slots { display: grid; gap: 2px; padding: 2px; border-radius: 2px; background: #000; }   /* a group: its five slots on black, no ring of its own (the slots' edges and the title mark it) */
   .rc-slot { position: relative; display: flex; align-items: center; gap: 5px; height: 23px; padding: 0 4px 0 2px; border-radius: 2px; min-width: 0; box-sizing: border-box;
     background: #0f0f11; box-shadow: inset 0 0 0 1px #ffffff0d; }
   .rc-slot.on { cursor: grab; color: var(--c); font-weight: 700; font-size: 10.5px; letter-spacing: -.01em; text-shadow: 0 1px 0 #000, 0 0 3px #000;
@@ -269,7 +270,7 @@
   #rcSum .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* full width: five columns, wide enough for "Increased Magic Damage Taken" */
   #rcSum .rc-cols { column-width: 200px; }
   .rc-sec .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* "Blessing of Protection" in full */
-  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 22px; padding: 0 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
+  .rc-it { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 24px; padding: 0 3px; border-radius: 2px; font-size: 10.5px; letter-spacing: -.01em; cursor: default; }
   .rc-it:hover { background: #ffffff0f; }
   .rc-it .n { min-width: 1.8ch; text-align: right; font-weight: 700; color: #ffd100; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 #000; }
   .rc-it .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -284,7 +285,7 @@
   .rc-it.zero img.si { filter: grayscale(1) brightness(.6); }
   .rc-it img.si { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; margin: 0 2px; }
   .rc-it.dim, .rc-spec.dim { opacity: .2; }
-  .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }
+  .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }   /* rows 24px tall: the 22px framed icon clears this 1px outline */
   .rc-ic.may { opacity: .45; }
   /* a set a caster runs one of (a Paladin's aura, a Shaman's totem of each element): its icons in one frame, the count of
      casters (how many of them the group gets) after it */
@@ -345,7 +346,7 @@
   @media (max-width: 600px) {
     .rc-cardhead { row-gap: 6px; }
     .rc-tools { margin-left: 0; width: 100%; }
-    .rc-srch { flex: 1; width: auto; }
+    .rc-srch { flex: 1; width: auto; min-width: 0; }
     /* phones: the whole raid and the spec picker in one screen. The Raid Groups title and its buttons on one line, a
        compact board (shorter slots, smaller icons) and each group's party buffs beside its name instead of under it */
     #rc > .rc-card:first-child { padding: 10px 10px 12px; }
@@ -357,7 +358,7 @@
     .rc-grp { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }   /* many party buffs widen their column and nudge the name left, never over it */
     .rc-gh { grid-column: 2; grid-row: 1; margin-bottom: 3px; line-height: 13px; }
     .rc-slots { grid-column: 1 / -1; grid-row: 2; gap: 1px; padding: 1px; }
-    .rc-pb, .rc-pb:empty { grid-column: 3; grid-row: 1; justify-self: end; flex-wrap: nowrap; gap: 3px; margin: 0 1px 4px 4px; min-height: 0; }
+    .rc-pb, .rc-pb:empty { display: none; }   /* no party buffs on a phone (their tooltips need a hover; the Buffs lists below count them) */
     .rc-ic { width: 11px; height: 11px; }
     .rc-ic b, .rc-chs > b { font-size: 8.5px; right: -3px; bottom: -4px; }
     .rc-chs .rc-ic:not(:first-child) { display: none; }   /* a set as its first icon (its tooltip names the rest) */
@@ -366,7 +367,20 @@
     .rc-si { width: 13px; height: 13px; }
     .rc-x { top: 2px; width: 15px; height: 15px; font-size: 13px; }
     .rc-bar { margin-top: 4px; gap: 8px 6px; }
-    .rc-spec { flex: none; width: 24px; height: 24px; aspect-ratio: auto; } }   /* every class's icons one size (Druid's four fit) */
+    .rc-spec { flex: none; width: 24px; height: 24px; aspect-ratio: auto; }   /* every class's icons one size (Druid's four fit) */
+    /* the switches and red buttons as the Sims and Census pages' on a phone (experiment.SKIN): taller, in 11px type */
+    .rc .rc-seg button { font-size: 11px; line-height: 16px; padding: 6px 6px; white-space: nowrap; }   /* .rc: ahead of experiment.SKIN, which comes after this page's styles */
+    .rc-btn { font-size: 11px; line-height: 16px; padding: 6px 10px; }
+    /* the sim box: the scenarios, then the fight lengths filling the rest of the row; Sim Raid centred under them, larger */
+    .rc-res > .rc-cardhead > .rc-lead { width: 100%; flex-wrap: nowrap; gap: 6px; }
+    #rcFight { flex: 1; } #rcFight button { flex: 1 1 0; padding: 6px 2px; }
+    .rc-res > .rc-cardhead > .rc-tools { justify-content: center; gap: 8px; }
+    .rc-simbtn { min-width: 150px; font-size: 12px; padding: 7px 14px; }
+    .rc-res .rc-tot { text-align: center; } .rc-res .rc-side > .rc-chg { justify-content: center; }   /* the raid's total centred over the chart */
+    /* Categories / Spells and the search field on one row, the field a set width at its right */
+    .rc-cardhead:has(#rcTabs) { flex-wrap: nowrap; }
+    .rc-tools:has(.rc-srch) { width: auto; flex: 0 1 160px; margin-left: auto; }
+    .rc-srch input { height: 30px; } }   /* as tall as the switch beside it */
 </style>
 
 <div class="rc" id="rc">
@@ -488,11 +502,17 @@ function rcRename(slot) {
   let done = false;
   const end = keep => { if (done) return; done = true; if (keep) { const v = rcClean(sn.textContent); rcName[i] = v === spec ? "" : v; } rcRender(); };
   sn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); end(true); } else if (e.key === "Escape") { e.preventDefault(); end(false); } });
-  sn.addEventListener("input", () => { const t = sn.textContent, v = rcTyping(t); if (v === t.replace(/ /g, " ")) return; sn.textContent = v; caretEnd(); });
+  sn.addEventListener("input", () => { const t = sn.textContent, v = rcTyping(t); if (v === t.replace(/ /g, " ")) { rcFit(sn); return; } sn.textContent = v; caretEnd(); rcFit(sn); });
   sn.addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " ");
     document.execCommand("insertText", false, t.slice(0, Math.max(0, 25 - sn.textContent.length))); });
   sn.addEventListener("blur", () => end(true));
 }
+// a name too long for its slot ("MWMWMWMWMWMW MWMWMWMWMWMW") shrinks to fit, half a pixel at a time down to 7px; past that
+// it's cut with an ellipsis as before. Refitted on every render, while typing and when the window is resized
+function rcFit(sn) { sn.style.fontSize = ""; if (!sn.clientWidth || sn.scrollWidth <= sn.clientWidth) return;
+  for (let f = parseFloat(getComputedStyle(sn).fontSize) - .5; f >= 7 && sn.scrollWidth > sn.clientWidth; f -= .5) sn.style.fontSize = f + "px"; }
+const rcFitAll = () => document.querySelectorAll("#rcBoard .rc-sn").forEach(rcFit);
+let rcFitW = 0; new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== rcFitW) { rcFitW = w; rcFitAll(); } }).observe($("rcBoard"));
 // right-click a spec: out goes the one of that spec added last (the highest slot when a link loaded them)
 function rcDrop(si) { let k = -1; rcSlots.forEach((x, j) => { if (x === si && (k < 0 || rcAge[j] >= rcAge[k])) k = j; }); if (k >= 0) { rcSlots[k] = -1; rcRender(); } }
 
@@ -521,7 +541,7 @@ function rcRender() {
       + [...ch].sort((x, y) => x[0] - y[0]).map(([k, c]) => { const ids = RAIDCOMP.choose[k].s.filter(i => c.s.has(i));
           return `<span class="rc-chs" style="--c:${rcCol(RC_SP[ids[0]].c)}">${ids.map(i => ic(i, 0)).join("")}${c.n > 1 ? `<b>${c.n}</b>` : ""}</span>`; }).join("") + `</div></div>`;
   }
-  $("rcBoard").innerHTML = h;
+  $("rcBoard").innerHTML = h; rcFitAll();
   rcRenderSum(); rcRenderSecs(); setLink(); rcSearch(); rcShowRaidDps();
 }
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
