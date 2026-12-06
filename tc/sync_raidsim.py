@@ -113,10 +113,22 @@ def main():
     extra = os.path.join(sims_dir, 'sim', 'wasm', 'zz_foreverinfo.go')
     with open(extra, 'w', encoding='utf-8', newline='\n') as f:
         f.write(GO_PROGRESS)
+    # WoWSims panics once a unit has 200 auras (a guard against registering one every iteration). In a raid the boss
+    # holds every player's debuffs and DoTs, one aura per spell rank, so 20 players pass 200 while the sim is set up:
+    # raised for the build only, then restored
+    aura_go = os.path.join(sims_dir, 'sim', 'core', 'aura.go')
+    with open(aura_go, encoding='utf-8', newline='') as f:
+        aura_src = f.read()
+    if aura_src.count('len(at.auras) > 200') != 1:
+        sys.exit('sim/core/aura.go: the 200-aura check moved; update sync_raidsim.py')
+    with open(aura_go, 'w', encoding='utf-8', newline='') as f:
+        f.write(aura_src.replace('len(at.auras) > 200', 'len(at.auras) > 5000'))
     try:
         subprocess.run(['go', 'build', '-trimpath', '-tags', 'with_db', '-ldflags', '-w -s', '-o', raw, './sim/wasm/'], cwd=sims_dir, env=env, check=True)
     finally:
         os.remove(extra)
+        with open(aura_go, 'w', encoding='utf-8', newline='') as f:
+            f.write(aura_src)
     goroot = subprocess.run(['go', 'env', 'GOROOT'], cwd=sims_dir, capture_output=True, text=True, check=True).stdout.strip()
     src = next(p for p in (os.path.join(goroot, 'lib', 'wasm', 'wasm_exec.js'), os.path.join(goroot, 'misc', 'wasm', 'wasm_exec.js')) if os.path.exists(p))
     shutil.copyfile(src, 'simraid/wasm_exec.js')

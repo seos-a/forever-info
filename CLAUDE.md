@@ -65,7 +65,9 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `results/<date>-<commit>/tankdump/`): run it after every sims rerun so the raid sim matches the Sims page
       (`--no-wasm` refreshes only the builds). The engine is built with `-tags with_db` (the item database inside),
       `-trimpath`, and one Go file the script adds for the build only (`raidSimJsonProgress`: the raid sim with JSON in and
-      out and a progress callback, returning a Promise)
+      out and a progress callback, returning a Promise). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
+      build (the boss holds every player's debuffs and DoTs, one aura per rank, and 20 players passed 200: "Over 200
+      registered auras when registering Fireball Rank 12-17!")
   - Beta sync scripts (run from `tc/`, need internet):
     - `sync_talents.py`: updates the `<class>.json` files from Wowhead's WoW Forever talent feed
       (position, ranks, icon, prerequisite and each rank's full text, stored as a 9th field
