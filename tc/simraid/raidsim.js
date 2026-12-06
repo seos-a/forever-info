@@ -146,9 +146,13 @@
     P.failReady(err); P.fails.forEach(bad => bad(err)); P.fails.clear(); P.jobs.clear();
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
-  // few iterations of a big raid), worker w with seed `seed` + w (1000 by default, the same every run, so two runs differ only by
+  // few iterations of a big raid), worker w with seed `seed` + w * WORKER_SEEDS (`seed` 1000 by default, the same every run, so two runs differ only by
   // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps, ab}], ms}
   // (ab: the player's abilities per fight, worker.js)
+  // the engine seeds iteration i with the call's seed + i, so workers seeded 1 apart replayed almost the same fights (200
+  // fights were about 32 different ones, and the ± from the workers' spread came out about 8x too small, until Dec 6,
+  // 2026): each worker's seeds start this far from the next one's, more than any run's iterations
+  const WORKER_SEEDS = 1000003;
   async function runRaid(req, { iters = 200, base = "", v = "", seed = 1000, onLoad, onProgress } = {}) {
     const P = getPool(base, onLoad, v); await P.readyP;
     const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
@@ -168,7 +172,7 @@
           (p.ab || []).forEach(([k, pet, ...v]) => { const id = pet + "|" + k, o = m.get(id) || [k, pet, 0, 0, 0, 0, 0, 0, 0, 0]; v.forEach((x, j) => { o[j + 2] += x * per[d.w]; }); m.set(id, o); }); });
         if (--left === 0) { P.jobs.delete(id); P.fails.delete(id); ok(); }
       });
-      per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: seed + w }));
+      per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: seed + w * WORKER_SEEDS }));
     });
     // the raid's standard error from the spread between the workers' averages, each over its own iterations
     const mean = raid.reduce((a, [v, k]) => a + v * k, 0) / iters;
