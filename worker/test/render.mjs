@@ -38,7 +38,7 @@ for (const [name, q] of Object.entries(SAMPLES)) {
 const fake = (code, names) => { const r = parseRoster(code), slots = r.slots.map(si => (si < 0 ? "-" : "0123456789abcdefghijklmnopqr"[si])).join(""), dps = {};
   r.slots.forEach((si, i) => { if (si >= 0) dps[i] = 1200 - i * 37; });
   return JSON.stringify({ code, res: { code: slots, n: Object.keys(dps).length, names, scen: "patchwerk", secs: 180, assign: {}, dps, tank: {}, raid: Object.values(dps).reduce((a, b) => a + b, 0), se: 3.5, fights: 200 } }); };
-const SIMS = { "sim-five": fake("5bj3r~Happy_Gilmore", ["Happy Gilmore"]), "sim-twenty": fake("1pg4jae09kbqd5c8f2hr~Bearington", ["Bearington"]) };
+const SIMS = { "sim-five": fake("5bj3r~Happy_Gilmore", ["Happy Gilmore"]), "sim-ten": fake("036-9ce1d4~Massew,Stoop,,Strott,,Brad,Nakey,Boquisha_Oneil,Bravest_Boy", ["Massew","Stoop","","Strott","","Brad","Nakey","Boquisha Oneil","Bravest Boy"]), "sim-twenty": fake("1pg4jae09kbqd5c8f2hr~Bearington", ["Bearington"]) };
 for (const [name, body] of Object.entries(SIMS)) {
   const s = parseShared(body);
   if (!s) throw new Error(`${name}: parseShared refused it`);

@@ -79,14 +79,15 @@ const niceStep = max => { const raw = max / 5, p = 10 ** Math.floor(Math.log10(r
 // icons: { iconName: "data:image/jpeg;base64,..." }
 export function simSvg(res, icons = {}) {
   const [, H] = simSize(res), rows = rowsOf(res), top = rows.length ? rows[0][1] : 1;
-  const PX = W - M - 360, cr = PX - 44;                       // the right-hand panel, and the chart's right edge
+  const PX = W - M - 330, cr = PX - 24;                       // the right-hand panel, and the chart's right edge
   const y0 = M, y1 = H - M;                                   // the rows
   const rh = (y1 - y0) / Math.max(rows.length, 6), bh = Math.round(rh * 0.78), isz = bh, fs = Math.min(30, Math.round(bh * 0.6));
   const label = ([i, , sp]) => res.names[i] || sp.name;
   const lw = Math.min(250, Math.max(...rows.map(r => label(r).length * fs * EM), 60));
-  const bx = M + isz + 14 + lw + 14, vw = 7 * fs * EM + 12, ax = cr - vw;   // bars from bx; the axis ends at ax, the values may pass it
-  const step = niceStep(top), end = Math.ceil(top / step) * step, X = v => bx + (v / end) * (ax - bx);
-  const ticks = Array.from({ length: Math.round(end / step) + 1 }, (_, k) => k * step);
+  const bx = M + isz + 14 + lw + 14, vw = fmt(top).length * fs * EM + 10, ax = cr - vw;   // bars from bx; the axis ends where the top value still fits
+  // no axis numbers here, so the top bar runs the whole axis (not to the next round number); gridlines up to it
+  const step = niceStep(top), end = top, X = v => bx + (v / end) * (ax - bx);
+  const ticks = Array.from({ length: Math.floor(top / step) + 1 }, (_, k) => k * step);
   const rowsH = rows.length * rh;
   let body = ticks.map(t => `<rect x="${(X(t) - 1).toFixed(1)}" y="${y0}" width="2" height="${rowsH.toFixed(1)}" fill="#262626"/>`).join("");   // gridlines, no numbers
   rows.forEach((r, k) => {
