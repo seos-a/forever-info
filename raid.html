@@ -806,7 +806,9 @@ function rcShowRaidDps() {
   if (!$("rcSim").disabled) rcRenderRes();
   // the best-picks option: only with something to pick, and up to 20 players
   const n = rcFilled().length, pals = rcSlots.filter(si => si >= 0 && RC_SPECS[si].k === "paladin").length, locks = rcSlots.filter(si => si >= 0 && RC_SPECS[si].k === "warlock").length;
-  const why = n > 20 ? "Up to 20 players: a bigger raid has every Blessing and Curse anyway" : !(pals && pals < 3) && locks !== 1 ? "Nothing to pick: add a Paladin (1 or 2) or a single Warlock" : "";
+  // why it's off: too big, or every pick already made (3 Paladins give every Blessing and Judgement, 2 Warlocks both Curses)
+  const full = [pals >= 3 ? `${pals} Paladins give every Blessing and Judgement` : "", locks >= 2 ? `${locks} Warlocks give both Curses` : ""].filter(Boolean);
+  const why = n > 20 ? "Only for 20 players or fewer" : !(pals && pals < 3) && locks !== 1 ? (full.length ? `Nothing to pick: ${full.join(", and ")}` : "Nothing to pick: add 1 or 2 Paladins or one Warlock") : "";
   $("rcBest").disabled = !!why; $("rcBestL").classList.toggle("off", !!why); rcBestWhy = why;
 }
 let rcBestWhy = "";
@@ -829,9 +831,9 @@ function rcFightTip(secs) {
     + `<div class="l2">${m <= 1 ? "Short fights favour burst: cooldowns and openers are a bigger share of the damage." : m >= 5 ? "Long fights favour steady damage: mana and cooldowns that come back matter more." : "Between burst and endurance: about a typical boss fight."}</div>`
     + `<div class="note">The Sims page's numbers are at 3 minutes.</div>`; }
 function rcBestTip() {
-  return `<div class="h">Optimize Buffs</div><div class="d">Finds the Blessings, Judgements and Curse that give this raid the most damage.</div>`
-    + `<div class="l2">A Paladin gives one Greater Blessing to each class and one Judgement to the boss, and a Warlock one Curse. With one or two Paladins or a single Warlock there's a choice to make: this sims every Curse and Judgement pick (100 fights each), then each Blessing pick, keeps each class's best, and sims the winner (200 fights). It takes a few times longer than a normal sim.</div>`
-    + `<div class="note">${rcBestWhy ? esc(rcBestWhy) : "Up to 20 players: a bigger raid brings every Blessing and Curse anyway."}</div>`;
+  return `<div class="h">Optimize Buffs</div><div class="d">Tries each Blessing, Judgement and Curse choice and keeps the best.</div>`
+    + `<div class="l2">For 1 or 2 Paladins or one Warlock. Takes a few times longer.</div>`
+    + (rcBestWhy ? `<div class="note">${esc(rcBestWhy)}</div>` : "");
 }
 // the picks the sim used, in words: each spell hoverable for its tooltip, class names in their colours
 const RC_PICK = { curseOfElements: ["Curse of the Elements"], curseOfRecklessness: ["Curse of Recklessness"], judgementOfTheCrusader: ["Seal of the Crusader", "Judgement of the Crusader"],
