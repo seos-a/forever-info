@@ -85,6 +85,11 @@
   .rc-rh:first-child { margin-top: 0; }
   /* the side column in the game's look: gold headings outlined in black (no rules), the total as a character-sheet line */
   .rc-side .rc-rh, .rc-side2 .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 8px 0 3px; font-size: 11px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  /* the spell icons' outer ring (3px outside each icon) in line with the heading's first letter, clear of the heading
+     above and the names below, and apart from the next icon's; the names in white, as the game writes a spell's name
+     under a gold heading */
+  .rc-side .rc-abrow, .rc-side2 .rc-abrow { padding-left: 3px; gap: 8px; margin: 6px 0 0; }
+  .rc-side .rc-abn, .rc-side2 .rc-abn { margin-top: 6px; color: #fff; font-size: 10.5px; text-shadow: 0 1px 0 #000; }
   .rc-tot { font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; white-space: nowrap; }
   .rc-tot span { color: #fff; }
   .rc-tot b { font-variant-numeric: tabular-nums; }
@@ -197,7 +202,7 @@
   .rc-side2 .rc-rh:first-child { margin-top: 0; }
   .rc-side2 .rc-tot + .rc-tot { margin-top: 2px; }
   .rc-side2 .rc-tot i { font-style: normal; font-size: 11px; } .rc-side2 .rc-tot i.up { color: #1eff00; } .rc-side2 .rc-tot i.dn { color: #ff6b5e; }
-  .rc-side2 .rc-abrow { flex-wrap: wrap; margin-top: 2px; }
+  .rc-side2 .rc-abrow { flex-wrap: wrap; row-gap: 8px; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above */
   .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
