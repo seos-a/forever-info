@@ -43,9 +43,9 @@
      brown edge and a faint gold rim, and inside it on the right a red clear button with a gold cross, coloured as the picked switch beside it */
   .rc-srch { position: relative; width: 11rem; max-width: 100%; }
   .rc-srch input { -webkit-appearance: none; appearance: none; display: block; width: 100%; box-sizing: border-box; height: 18px; padding: 0 19px 0 6px;
-    font: 700 11px/1 Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; letter-spacing: .2px; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
+    font: 400 10.5px/1 Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; letter-spacing: -.01em; color: #000; background: #fff7e0; border: 1px solid #3a2410; border-radius: 2px;
     box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #c9a24c99; }
-  .rc-srch input::placeholder { color: #6b5a44; opacity: 1; }   /* the same font as typed text, only greyer */
+  .rc-srch input::placeholder { color: #6b5a44; opacity: 1; }   /* the same font as typed text (the Raid Coverage spell names' font), only greyer */
   .rc-srch input:focus { outline: none; box-shadow: inset 0 1px 3px #8a5a2499, 0 0 0 1px #ffd100cc; }
   .rc-srch input::-webkit-search-cancel-button { -webkit-appearance: none; }
   .rc-srch button { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; padding: 0; margin: 0; cursor: pointer;
@@ -160,7 +160,7 @@
   .rc-footrow .rc-foot { flex: 1 1 220px; }
   .rc-footrow .rc-tools { display: flex; align-items: center; gap: 8px; flex: none; }
   #rcResBody { margin-top: 8px; }   /* room under the title row, for cropping a screenshot of the results */
-  .rc-empty2 { font-size: 11px; line-height: 1.6; color: var(--color-fg-muted); text-align: center; padding: 14px 0; }
+  .rc-empty2 { font-size: 11px; line-height: 1.6; color: #fff; text-shadow: 0 1px 0 #000; text-align: center; padding: 14px 0; }
   /* while a sim runs: the game's log-in dialogs (Connecting, Retrieving raid information, Logging in to the raid, then the
      fights), drawn the plain way the early-2000s web did: a black box with a thin gold double rule, small Verdana, a
      segmented progress bar and the site's red button. No backdrop */
@@ -222,7 +222,7 @@
   .rc-ic b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 
   /* the coverage lists: a gold heading per group (Buffs, Debuffs, Other), then the rows */
-  .rc-grp-t { font-size: 11px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; margin: 8px 0 3px; }   /* gold, outlined in black, no rule (the game's section titles) */
+  .rc-grp-t { font-size: 10px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; margin: 8px 0 3px; }   /* gold, outlined in black, no rule (the game's section titles) */
   .rc-grp-t:first-child { margin-top: 0; }
   .rc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1px 10px; }
   .rc-cols { display: block; column-width: 165px; column-gap: 10px; }
@@ -260,7 +260,7 @@
 
   /* the lists under the board (utility, cooldowns, crowd control): each folds to its title, as the Census page's boxes */
   .rc-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
-  .rc-title .rc-sub { font-size: 10px; color: var(--color-fg-muted); white-space: nowrap; }
+  .rc-title .rc-sub { font-size: 10px; color: #fff; text-shadow: 0 1px 0 #000; white-space: nowrap; }   /* white, as the game writes a count beside a gold title */
   .rc-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
   .rc-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
   .rc-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
@@ -500,7 +500,7 @@ function rcRenderSum() {
         return `<div class="rc-it${n[0] || n[1] ? "" : " zero"}" data-cat="${ci}">${rcN(n)}<img class="si" src="${IMG(RC_SP[c.s[0]].i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(c.n)}</span>${rcCould(n)}</div>`; }).join("")}</div>`;
     else { const seen = new Set(), list = [];
       cats.forEach(([c]) => c.s.forEach(i => { if (!seen.has(i)) { seen.add(i); const n = rcCountSpell(i); if (n[0] || n[1]) list.push([i, n]); } }));
-      h += list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid yet</p>`; }
+      h += list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid</p>`; }
   }
   $("rcSum").innerHTML = h;
 }
@@ -510,7 +510,7 @@ function rcRenderSecs() {
   $("rcSecs").innerHTML = RAIDCOMP.secs.map(s => { const list = s.s.map(i => [i, rcCountSpell(i)]).filter(x => x[1][0] || x[1][1]);
     const shut = rcFold.has(s.n), n = list.filter(x => x[1][0]).length;
     return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
-      + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid yet</p>`) + `</section>`; }).join("");
+      + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid</p>`) + `</section>`; }).join("");
 }
 $("rcNotes").innerHTML = `<p><b>Raid DPS Sim</b>Sims this raid in WoWSims Forever, the Sims page's engine, right in your browser: nothing is sent anywhere. Each DPS player and tank plays their spec's top Sims-page build, 200 fights against the Sims page's level 63 boss: Patchwerk (one boss), Cleave (the boss and an add), Council (three bosses) or AoE (five targets), for the fight length picked. The first tank tanks the boss and the next ones the adds; tanks take the boss's hits and the Tanks tab's healing. Everyone gets only the buffs and debuffs this raid brings, party buffs from their own group, so a missing Curse of the Elements or Windfury shows in the numbers. Sim again after a change to see each player's and the raid's gain or loss. With 20 players or fewer, Optimize Buffs sims each choice the Paladins and a lone Warlock have and keeps the best (a few times longer).</p>`
   + `<p><b>Limits</b>Healers aren't simmed: they count for their buffs only. Each player keeps their build's preset race, so a raid can mix Alliance and Horde. Each spec always plays its top build; there's no picking another build. Fights are on one spot with no movement or boss mechanics.</p>`

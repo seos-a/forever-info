@@ -186,7 +186,9 @@
       onProgress: p => onProgress && onProgress((spent + p * n) / total, label) }); spent += n; return r; };
     let best = base;
     if (wide.length > 1) { let top = -1;
-      for (let i = 0; i < wide.length; i++) { const r = await run(wide[i], scout, `Trying Curses and Judgements (${i + 1} of ${wide.length})`); if (r.raidDps > top) { top = r.raidDps; best = wide[i]; } } }
+      // named for what has a choice: Curses (a Warlock, not 2), Judgements (a Paladin, not 2 or 3) or both
+      const what = [ch.curses.length > 1 ? "Curses" : "", ch.judges.length > 1 ? "Judgements" : ""].filter(Boolean).join(" and ");
+      for (let i = 0; i < wide.length; i++) { const r = await run(wide[i], scout, `Trying ${what} (${i + 1} of ${wide.length})`); if (r.raidDps > top) { top = r.raidDps; best = wide[i]; } } }
     if (blessRuns) {
       const ks = Object.keys(base.bless), score = {};   // per class: its players' DPS under each Blessing pick
       for (let i = 0; i < ch.bless.length; i++) {
