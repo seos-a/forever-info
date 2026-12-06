@@ -31,7 +31,7 @@
     "Seduction": {"class": "warlock", "icon": "spell_shadow_mindsteal", "pet": "Succubus / Incubus", "d": "Seduces the target, preventing all actions for up to 15 sec. Any damage caused will remove the effect. Only works against Humanoids."}
   },
   "party": ["Blood Pact", "Dark Inspiration", "Devotion Aura", "Retribution Aura", "Concentration Aura", "Mana Spring Totem", "Mana Tide Totem",
-            "Healing Stream Totem", "Stoneskin Totem", "Tremor Totem", "Aspect of the Pack", "Vampiric Embrace", "Paranoia"],
+            "Healing Stream Totem", "Stoneskin Totem", "Tremor Totem", "Vampiric Embrace", "Paranoia"],
   "choose": [
     {"n": "Paladin Aura", "s": ["Devotion Aura", "Retribution Aura", "Concentration Aura"],
      "note": "Each Paladin runs one aura at a time: one of these or a resistance aura (which reaches the raid)."},
