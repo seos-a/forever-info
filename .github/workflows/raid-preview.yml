@@ -65,11 +65,7 @@ jobs:
           curl -s --compressed "http://127.0.0.1:8787/raid?5bj3r~Happy_Gilmore&sim=$sid" > out/simpage.html
           curl -s -o out/worker-sim.png "http://127.0.0.1:8787/raid-sim.png?$sid&v=1"
           sbad=$(curl -s -w ' %{http_code}' -X POST --data '{"code":"5bj3r","res":{}}' "http://127.0.0.1:8787/raid-sim-share")
-          note "Shared sims" "$(printf 'share: %s
-open %s -> %s
-page: %s
-picture: %s
-bad result -> %s' "$m" "$sid" "$sloc" "$(grep -o 'raid-sim.png[^"]*' out/simpage.html | head -1)" "$(file out/worker-sim.png)" "$sbad")"
+          note "Shared sims" "$(printf 'share: %s\nopen %s -> %s\npage: %s\npicture: %s\nbad result -> %s' "$m" "$sid" "$sloc" "$(grep -o 'raid-sim.png[^"]*' out/simpage.html | head -1)" "$(file out/worker-sim.png)" "$sbad")"
           [ -n "$sid" ] && echo "$sloc" | grep -q "raid?5bj3r~Happy_Gilmore&sim=$sid$" || ok=0
           grep -q "window.__RCSIM=" out/simpage.html && grep -q "raid-sim.png?$sid" out/simpage.html || ok=0
           file out/worker-sim.png | grep -q 'PNG image data, 1200 x 630' || ok=0
