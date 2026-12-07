@@ -126,12 +126,25 @@ VER=json.load(open('version.json', encoding='utf-8')) if os.path.exists('version
 blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 for src, dst in (('template.html', '../Forever-Talents.html'), ('template2.html', '../Forever-Talents-Classic-Style.html')):
     html = open(src, encoding='utf-8').read().replace('/*DATA*/', blob).replace('/*BG*/', BG).replace('/*RACIALS*/', open('racials.json', encoding='utf-8').read()).replace('/*SPELLBOOK*/', json.dumps(SBK, ensure_ascii=False, separators=(',',':'))).replace('/*CHANGES*/', json.dumps(CHG, ensure_ascii=False, separators=(',',':'))).replace('/*VERSION*/', json.dumps(VER))
+    if src == 'template2.html':
+        _classic = html   # the website's copy keeps the 2008 frame's style block (/*OF{*/ ... /*}OF*/), filled in below
+        html = re.sub(r'/\*OF\{\*/.*?/\*\}OF\*/\n', '', html, flags=re.S)
     open(dst, 'w', encoding='utf-8', newline='\n').write(html)
 print('written', len(html))
 
 # ---- web package: images served from local folder ----
 import re as _re, os as _os, json as _json
-web=open('../Forever-Talents-Classic-Style.html', encoding='utf-8').read()
+web=_classic
+# the 2008 worldofwarcraft.com frame (experiment.oldframe, as Raid / Sims / Census): its style where template2.html's
+# frame block asks for it, its markup first in the body, and its search script before the page's own (which sets its
+# picker per section: ofSetHere), its own box the sidebar's #search
+import experiment as _xp
+assert web.count('/*OFCSS*/')==1
+_of=_xp.oldframe('',_xp.OF_PAGES,own='search')
+_tip='<div class="tip" id="tip" hidden role="tooltip"></div>\n'
+assert web.count(_tip)==1 and web.count('<body>\n')==1
+web=(web.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('<body>\n','<body>\n'+_of+'\n',1)
+     .replace(_tip,_tip+_xp.OLDFRAME_JS+'\n',1))
 web=web.replace('https://wow.zamimg.com/images/wow/icons/large/','images/icons/')
 web=web.replace('https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/','images/backgrounds/')
 web=_re.sub(r'https://wow\.zamimg\.com/modelviewer/classic/webthumbs/npc/\d+/','images/models/',web)

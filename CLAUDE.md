@@ -13,6 +13,26 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
   next to `index.html` (`images/icons/`, `images/backgrounds/`, `images/models/`)
 - `tc/`: the source folder
   - `template2.html`: page layout, styling and behavior (this is what the live site uses)
+    - The website wears the 2008 worldofwarcraft.com frame (since Dec 6, 2026; see Raid below for the frame itself): its
+      style block at the end of the template's style (`/*OF{*/ ... /*}OF*/`, with `/*OFCSS*/` where `build.py` puts
+      `experiment.OLDFRAME_CSS`), left out of the offline `Forever-Talents*.html`. `build.py` puts `oldframe('', OF_PAGES,
+      own='search')` first in the body and `OLDFRAME_JS` just before the page's script. The owner's choices: no logo (the
+      banner, its tagline and the critters round it hidden; the ogre stays, moved off the trees; the gold ForeverInfo.io
+      link goes home and is left out on the home page), no statue, no Build Code box (the address is the build: a Copy
+      Link button by Reset All, as on Raid; `.of-only` shows it on the website only, and the script that lined Build Code
+      up with Talent Order is skipped there), the status bar as the site's dark box, the top Search button as the page's
+      small red buttons, the theme buttons (30px) bottom left between the bottom iron and the version stamp (phones: the
+      blue bar's left end). From 1181px the talent area is centred on the page (under the footer) with the sidebar off its
+      left side and an empty column as wide on the right, and `--of-w` is 855px so the top search ends on its right edge;
+      narrower, the sidebar and talent area are centred together in 1000px. Content starts on the top iron; the bottom
+      iron, old footer, version stamp (`.home-stamp` on every page) and red buttons sit at the page's bottom; the
+      template's disclaimer line is hidden (Legal Documents has it). The top search's picker follows the section shown
+      (`ofSetHere`, from a MutationObserver on `#app`'s `hidden` / `data-mode`; Legacy and Class Changes add an option of
+      their own while shown): that option drives the sidebar's search box, hidden on desktop, whose results
+      (`#searchInfo`) are moved under the top box (`.of-drop`; back in the sidebar under 821px); another option lists
+      `search-index.json` matches and opens the pick in this tab (`window.ofGo`: pushState, `route()`, then `ofApply`, the
+      hand-off a pick from Raid / Sims / Census gets through localStorage). Phones (up to 820px): the blue bar only, over
+      the tab bar; the sidebar search stays
   - `template.html`: an older layout; still built, but not published
   - `build.py`: the build script
   - `ranks.py`, `spellbook.py`, `raidcomp.py`: helpers imported by `build.py`

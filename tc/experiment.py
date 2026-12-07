@@ -574,13 +574,13 @@ def oldframe(here, pages, own='', cur=None):
 OLDFRAME_JS = """<script>(() => {
   const f = document.getElementById("ofSearch"); if (!f) return;
   const q = document.getElementById("ofQ"), w = document.getElementById("ofWhere"), res = document.getElementById("ofRes");
-  const own = f.dataset.own && document.getElementById(f.dataset.own), HERE = f.dataset.here;
+  const own = f.dataset.own && document.getElementById(f.dataset.own);   // data-here can change: the main site sets it per section (ofSetHere)
   const COL = { druid: "#FF7C0A", hunter: "#AAD372", mage: "#3FC7EB", paladin: "#F48CBA", priest: "#FFFFFF", rogue: "#FFF468", shaman: "#3190ee", warlock: "#a1a2ff", warrior: "#d7b285" };
   const CLS = k => k[0].toUpperCase() + k.slice(1);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let idx = null, hits = [], on = -1;
-  const here = () => w.value === HERE;
-  const ph = () => { q.placeholder = here() ? "Search spells" : "Search " + w.selectedOptions[0].textContent.toLowerCase(); };
+  const here = () => w.value === f.dataset.here;
+  const ph = () => { q.placeholder = here() && f.dataset.here === "raid" ? "Search spells" : "Search " + w.selectedOptions[0].textContent.toLowerCase(); };
   const toOwn = v => { if (own && own.value !== v) { own.value = v; own.dispatchEvent(new Event("input")); } };
   const close = () => { res.hidden = true; on = -1; };
   async function load() { if (!idx) { try { const r = await fetch("/search-index.json"); idx = r.ok ? await r.json() : {}; } catch (e) { idx = {}; } } return idx; }
@@ -624,10 +624,19 @@ OLDFRAME_JS = """<script>(() => {
     const page = w.value, v = x ? x[0] : q.value.trim();
     try { localStorage.setItem("ofSearch", JSON.stringify({ page, q: v, pick: !!x, t: Date.now() })); } catch (e) {}
     const href = !x ? w.selectedOptions[0].dataset.href : page === "talents" ? "/" + x[1] : page === "racials" ? "/racials?" + x[1] : "/spellbook?" + x[1];
+    if (window.ofGo) { close(); window.ofGo({ page, q: v, pick: !!x }, href); return; }   // the main site: there, in this tab
     window.open(href, "_blank", "noopener"); close();
   }
   const mark = () => res.querySelectorAll("button.hit").forEach((b, i) => { b.classList.toggle("on", i === on); if (i === on) b.scrollIntoView({ block: "nearest" }); });
   ph();
+  // the main site's sections (template2.html): v the picker's value for the section shown ("" on the home page), label
+  // for a section the picker doesn't list (Legacy, Class Changes), added at its top while that section is shown
+  window.ofSetHere = (v, label) => {
+    for (const o of [...w.options]) if (o.dataset.extra && o.value !== v) o.remove();
+    if (v && label && ![...w.options].some(o => o.value === v)) { const o = new Option(label, v); o.dataset.extra = "1"; w.prepend(o); }
+    f.dataset.here = v || ""; if (v) w.value = v; else if (!w.value) w.selectedIndex = 0;
+    if (here() && own) q.value = own.value; ph(); close();
+  };
   w.addEventListener("change", () => { ph(); toOwn(here() ? q.value : ""); show(); });
   q.addEventListener("input", () => { if (here()) toOwn(q.value); show(); });
   q.addEventListener("focus", show);
@@ -640,6 +649,6 @@ OLDFRAME_JS = """<script>(() => {
   res.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) go(hits[+b.dataset.i]); });
   document.addEventListener("click", e => { if (!f.contains(e.target)) close(); });
   f.addEventListener("submit", e => { e.preventDefault(); const v = q.value.trim();
-    if (here()) { toOwn(v); if (own) own.closest("section").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (here()) { toOwn(v); const sec = own && own.closest("section"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (on >= 0 && hits[on]) go(hits[on]); else if (hits.length) go(hits[0]); else if (v) go(null); });
 })();</script>"""
