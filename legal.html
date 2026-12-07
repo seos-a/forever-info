@@ -21,6 +21,13 @@
 .of-links img{width:5px;height:9px}
 .of-iron{position:absolute;left:0;right:0;z-index:39;height:15px;background:#000 url("/images/oldsite/ironframe-bg.jpg") repeat-x 0 0}
 .of-iron.t{top:26px;height:58px;background:#000 url("/images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
+/* the gryphons at the iron's two ends (owner, 2026-12-07): the old forums' account-creation frame's gryph-left.gif /
+   gryph-right.gif (68x80, Wayback Machine 3 Jul 2006), their tops on the blue bar's lower edge, their feet a little below
+   the iron; only on a window wide enough to keep them clear of the top search */
+.of-iron.t::before,.of-iron.t::after{content:"";position:absolute;top:0;width:68px;height:80px;pointer-events:none;display:none}
+.of-iron.t::before{left:0;background:url("/images/oldsite/gryph-left.gif")}
+.of-iron.t::after{right:0;background:url("/images/oldsite/gryph-right.gif")}
+@media (min-width:1160px){.of-iron.t::before,.of-iron.t::after{display:block}}
 .of-search{position:absolute;top:29px;right:16px;z-index:41;display:flex;height:34px}   /* on the spikes, as the old site's (3px under the blue bar) */
 .of-sw{position:absolute;left:0;right:0;top:0;z-index:41;pointer-events:none}
 .of-sw .of-in{display:block;height:0;pointer-events:none}

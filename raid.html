@@ -221,12 +221,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dl.in .sg, .rc-dl .sg.in { color: #1eff00; } .rc-dl.out .sg, .rc-dl .sg.out { color: #ff6b5e; } .rc-dl .sg.ar { color: var(--color-fg-muted); width: auto; }
   /* a move: the spec's icon (hover for the spec), the old group in red, an arrow, the new one in green, as the players
      in and out read */
-  .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; }   /* the moves as columns, so their groups line up */
+  .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
   .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
   .rc-gt { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; white-space: nowrap; }
   .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
-  .rc-dmv .rc-ab { margin-left: 15px; }   /* the icon under the players' icons, past their + / − */
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
   .rc-dx { font-weight: 400; font-style: italic; color: var(--color-fg-muted); }
@@ -237,13 +236,17 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-side .rc-empty { font-size: 10.5px; text-shadow: 0 1px 0 #000; margin-top: 6px; }
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
-  .rc-res.stale #rcResBody { opacity: .5; }
+  /* a result the roster has changed since: still shown as it was, a little faded, under a note saying so (bright) */
+  .rc-res.stale .rc-chart, .rc-res.stale .rc-side > :not(.rc-stalenote), .rc-res.stale .rc-footrow { opacity: .65; }
+  .rc-stalenote { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 10.5px; font-weight: 700; color: #ffd100; text-shadow: 0 1px 0 #000; }
+  .rc-stalenote::before { content: "!"; flex: none; width: 13px; height: 13px; border-radius: 50%; background: #ffd100; color: #000; font: 700 10px/13px Verdana, Tahoma, sans-serif; text-align: center; text-shadow: none; }
   /* the results, as the Sims page's DPS chart: a row per player (icon in its rings, name in the class colour, a bar in it,
      the number after), gridlines and an axis under; beside it the raid's total, the buffs used and what changed */
   .rc-resgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px 26px; align-items: stretch; }   /* the chart as tall as the column beside it */
   @media (max-width: 900px) {   /* one column: the total, then the chart, then the buffs used and what changed */
     .rc-resgrid { display: flex; flex-direction: column; gap: 0; }
     .rc-side { display: contents; }
+    .rc-side > .rc-stalenote { order: -4; }
     .rc-side > .rc-tot { order: -3; margin-bottom: 8px; }
     .rc-side > .rc-chg { order: -2; margin: -4px 0 8px; }
     .rc-chart { order: -1; margin-bottom: 4px; } }
@@ -305,7 +308,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row.on { background: linear-gradient(90deg, #ffd10024, transparent 70%); box-shadow: inset 2px 0 0 #ffd100; }
   .rc-card[hidden] { display: none; }
   .rc-bd { margin-top: 4px; }   /* in its own box under the sim's (Player Breakdown) */
-  .rc-bdcard.stale #rcBdBody { opacity: .5; }
+  .rc-bdcard.stale #rcBdBody { opacity: .65; }
   .rc-bdh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .rc-bdh img { width: 30px; height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; flex: none; }
   .rc-bdh .nm { font-size: 13px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; }
@@ -827,8 +830,9 @@ function rcSimAlign() {
 }
 const rcSimSpec = si => { const s = RC_SPECS[si]; return si === RC_SPECS.length - 1 ? "Feral Druid" : s.name === "Feral (Bear)" ? "Feral Bear" : s.name + " " + s.cls; };
 const rcFmt = n => Math.round(n).toLocaleString("en-US");
-// changes are shown only between comparable sims: the same scenario, fight length and number of players
-const rcComparable = () => !!(rcSimOn() && rcSimPrev && rcSimPrev.scen === rcSimRes.scen && rcSimPrev.secs === rcSimRes.secs && rcSimPrev.n === rcSimRes.n);
+// changes are shown only between comparable sims: the same scenario, fight length and number of players (and still
+// shown, faded, once the roster has changed since)
+const rcComparable = () => !!(rcSimRes && rcSimPrev && rcSimPrev.scen === rcSimRes.scen && rcSimPrev.secs === rcSimRes.secs && rcSimPrev.n === rcSimRes.n);
 // a member's change since the last sim: the same spec in the same slot
 // each player of this sim matched to their slot in the last one (-1: new): the same spec in the same slot, else a player
 // of that spec the last sim had and this one doesn't keep in place (the same name first, then the nearest slot), so a
@@ -1137,10 +1141,9 @@ function rcRenderRes(status, p) {
         return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
-  const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
+  const side = `<div class="rc-side">${on ? "" : `<div class="rc-stalenote">Changes made since this sim</div>`}<div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
     + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
       + (rcSimPrev.code !== r.code ? `<button type="button" class="rc-revert" id="rcRevert" aria-label="Revert changes">${RC_SWAP}</button>` : "") + `</div>` : "")
-    + (on ? "" : `<div class="rc-rtext k">The raid has changed since this sim: Sim Raid again for its numbers.</div>`)
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
     + (cmp ? `<div class="rc-since"><div class="rc-rh">Since the Last Sim</div>${diff.length ? `<div class="rc-dtab">${diff.map(([h, ls]) => `<div class="rc-dv">${ls.join("")}</div>`).join("")}</div>` : `<div class="rc-empty">Nothing changed: the same fights give the same numbers</div>`}</div>` : "")
@@ -1487,6 +1490,13 @@ rcRender();
 .of-links img{width:5px;height:9px}
 .of-iron{position:absolute;left:0;right:0;z-index:39;height:15px;background:#000 url("/images/oldsite/ironframe-bg.jpg") repeat-x 0 0}
 .of-iron.t{top:26px;height:58px;background:#000 url("/images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
+/* the gryphons at the iron's two ends (owner, 2026-12-07): the old forums' account-creation frame's gryph-left.gif /
+   gryph-right.gif (68x80, Wayback Machine 3 Jul 2006), their tops on the blue bar's lower edge, their feet a little below
+   the iron; only on a window wide enough to keep them clear of the top search */
+.of-iron.t::before,.of-iron.t::after{content:"";position:absolute;top:0;width:68px;height:80px;pointer-events:none;display:none}
+.of-iron.t::before{left:0;background:url("/images/oldsite/gryph-left.gif")}
+.of-iron.t::after{right:0;background:url("/images/oldsite/gryph-right.gif")}
+@media (min-width:1160px){.of-iron.t::before,.of-iron.t::after{display:block}}
 .of-search{position:absolute;top:29px;right:16px;z-index:41;display:flex;height:34px}   /* on the spikes, as the old site's (3px under the blue bar) */
 .of-sw{position:absolute;left:0;right:0;top:0;z-index:41;pointer-events:none}
 .of-sw .of-in{display:block;height:0;pointer-events:none}
