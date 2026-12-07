@@ -43,7 +43,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   color:#ffd100;text-decoration:none;border-radius:2px;background:var(--btn-red);border:1px solid #000;
   /* as the page's switches' picked button (owner, 2026-12-06; a grey iron frame and soft shadowed text until then): the
      switches' gold-brown frame, a faint gold rim inside, gold lettering outlined in black */
-  box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33,0 0 0 1px #7a5618,0 0 0 2px #000,0 2px 5px #000;
+  /* since Dec 7, 2026 just the gold frame of .rr-reset (Sim Raid, Copy Link): the inner gold rim, top highlight and drop
+     shadow made a double, raised edge (owner) */
+  box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .xp-quit:hover{color:var(--gold-hi);background:var(--btn-red-hi)}
 .xp-quit:active{background:var(--btn-red);padding:2px 0 0}
@@ -1401,8 +1403,8 @@ draw();
 .of-search input:focus,.of-search select:focus{outline:1px solid #ffac04;outline-offset:-1px}
 .of-search select{width:96px;padding:0 2px;cursor:pointer}
 .of-search .go{height:20px;margin-top:1px;padding:0 12px;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;border-radius:2px;cursor:pointer;
-  background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;box-shadow:inset 0 0 2px #000a;   /* flat, as the page's red buttons */
-  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+  background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;   /* the gold frame of the pages' red buttons (.rr-reset: Sim Raid, Copy Link; owner, 2026-12-07) */
+  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .of-search .go:hover{color:#ffe14d;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 #dash-root{max-width:var(--of-w);padding-top:84px}   /* the content right under the iron */
 .of-iron.b{bottom:88px}
