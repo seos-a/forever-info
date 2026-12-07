@@ -369,15 +369,16 @@ function drawRaceTable(scope, f) {
     if (ic.src) { td0.classList.add('lx-raceface'); td0.prepend(ic); }
     td0.dataset.fa = any.faction; td0.dataset.race = race; td0.tabIndex = 0; td0.setAttribute('role', 'button');
     td0.classList.toggle('picked', race === colRace);
-    td0.title = race === colRace ? 'Put the specs back in class order' : `Order the specs by ${race}’s results, best first`;
+    Object.assign(td0.dataset, { name: race, tipfa: any.faction, about: race === colRace ? 'Click to put the specs back in class order' : `Click to order the specs by ${race}’s results, best first` });   // the site's tooltip, not the browser's
     tr.append(td0);
     for (const c of cols) {
       const r = scope.find((x) => x.race === race && x.cls === c);
-      if (!r) { const td = el('td', 'na', ''); td.title = `A ${HEALER_NAME[c]} can't be ${race}`; tr.append(td); continue; }
+      if (!r) { const td = el('td', 'na', ''); Object.assign(td.dataset, { name: race, tipfa: any.faction, about: `A ${HEALER_NAME[c]} can't be ${race}` }); tr.append(td); continue; }
       const td = el('td', r.gain === best[c] ? 'top best' : '', sign(r.gain, 2) + '%');
       td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${r.gain < 0 ? 22 : Math.round(10 + (Math.max(0, r.gain) / hi) * 30)}%, transparent)`;
       const o = r.byEnc || {};
-      td.title = `${race} ${HEALER_NAME[c]}: ${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight. ` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ');
+      Object.assign(td.dataset, { name: `${race} ${HEALER_NAME[c]}`, tipfa: any.faction, about: `${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight.
+` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ') });
       tr.append(td);
     }
     return tr;

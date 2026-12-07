@@ -606,12 +606,21 @@
   .lx-matrix td.lx-raceface img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; }
   /* the race x spec grid: the races as portraits only (the name on hover), centred, so the numbers (no unit; it heads
      this column) can be larger */
-  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 12px; padding-right: 8px; }
+  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 12px; padding-right: 3px; }   /* the portrait close to its row's first number */
+  .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: center; padding-left: 12px; padding-right: 3px; }   /* the unit over the portraits' centre */
   .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }   /* (the Sims skin sets them 24px: experiment.py) */
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
   /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
      until 2026-12-06 made the cells look cramped), and its best value marked by its gold edge and a gold tint, not bold */
-  .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; color: #ffe9a0; }
+  .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; }
+  /* the Healing and Tanks tables have few columns: larger text (it still steps down to fit, matrix_fit.js) and, with room
+     enough, every spec's column the same width (the first column as wide as its own content) */
+  #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 13px; }
+  @media (min-width: 701px) {
+    #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
+    #t-matrix .lx-matrix th:first-child { width: 39px; }   /* the portrait and its padding */
+    #h-matrix .lx-matrix th:first-child { width: 150px; }
+  }
   .rr-spec .s, .hr-spec .s { font-size: 12.5px; font-weight: 600; }
   .rr-spec .r, .hr-spec .r { font-size: 12px; }
   /* the filter rows: buttons only (no labels), and the Healing tab's TESTING note beside them so the page doesn't move */
@@ -3095,7 +3104,9 @@ function drawMatrix(p, rows, specs, overall) {
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
   // the races as their portraits only (the name on hover); the grid's numbers without their unit, which heads the Race column
   const unit = m.unit || (typeof UNIT === 'function' ? UNIT(p) : '');
-  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
+  // three columns with room to spare: each spec's full name (owner, 2026-12-06)
+  const TANK_FULL = { 'Feral Druid': 'Feral (Bear) Druid' };
+  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: TANK_FULL[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);

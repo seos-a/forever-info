@@ -165,8 +165,10 @@ SKIN = """
 /* the race tables' portraits a size up (1.75em, was 1.5) and centred between the row's lines: top-aligned, with equal
    negative margins that bring them back to the line's height (1.45em), so the row keeps its height at any font size */
 .lx-matrix td.lx-raceface img{width:1.75em;height:1.75em;vertical-align:top;margin:-.2em .5em -.1em 1px}
-/* the race x spec grid shows the portraits alone: 24px whatever the table's text size, the row kept its height (owner, 2026-12-06) */
-.lx-matrix td.lx-raceonly.lx-raceface img{width:24px;height:24px;margin:-4px 0}
+/* the race tables' portraits 24px whatever the table's text size, the row kept its height (owner, 2026-12-06); the race x
+   spec grids show them alone */
+.lx-matrix td.lx-raceface img{width:24px;height:24px;margin:-4px .5em -4px 1px}
+.lx-matrix td.lx-raceonly.lx-raceface img{margin:-4px 0}
 /* Census class / race bars: the icon a size up (21px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
    falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Bars 21px in 25px rows (27px apart, owner
    2026-12-04: on a 925px-tall window the Factions box then ends at the screen's bottom), the frames clear of each other */

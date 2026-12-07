@@ -757,12 +757,21 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .lx-matrix td.lx-raceface img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; }
   /* the race x spec grid: the races as portraits only (the name on hover), centred, so the numbers (no unit; it heads
      this column) can be larger */
-  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 12px; padding-right: 8px; }
+  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 12px; padding-right: 3px; }   /* the portrait close to its row's first number */
+  .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: center; padding-left: 12px; padding-right: 3px; }   /* the unit over the portraits' centre */
   .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }   /* (the Sims skin sets them 24px: experiment.py) */
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
   /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
      until 2026-12-06 made the cells look cramped), and its best value marked by its gold edge and a gold tint, not bold */
-  .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; color: #ffe9a0; }
+  .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; }
+  /* the Healing and Tanks tables have few columns: larger text (it still steps down to fit, matrix_fit.js) and, with room
+     enough, every spec's column the same width (the first column as wide as its own content) */
+  #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 13px; }
+  @media (min-width: 701px) {
+    #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
+    #t-matrix .lx-matrix th:first-child { width: 39px; }   /* the portrait and its padding */
+    #h-matrix .lx-matrix th:first-child { width: 150px; }
+  }
   .rr-spec .s, .hr-spec .s { font-size: 12.5px; font-weight: 600; }
   .rr-spec .r, .hr-spec .r { font-size: 12px; }
   /* the filter rows: buttons only (no labels), and the Healing tab's TESTING note beside them so the page doesn't move */
@@ -1199,8 +1208,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* the race tables' portraits a size up (1.75em, was 1.5) and centred between the row's lines: top-aligned, with equal
    negative margins that bring them back to the line's height (1.45em), so the row keeps its height at any font size */
 .lx-matrix td.lx-raceface img{width:1.75em;height:1.75em;vertical-align:top;margin:-.2em .5em -.1em 1px}
-/* the race x spec grid shows the portraits alone: 24px whatever the table's text size, the row kept its height (owner, 2026-12-06) */
-.lx-matrix td.lx-raceonly.lx-raceface img{width:24px;height:24px;margin:-4px 0}
+/* the race tables' portraits 24px whatever the table's text size, the row kept its height (owner, 2026-12-06); the race x
+   spec grids show them alone */
+.lx-matrix td.lx-raceface img{width:24px;height:24px;margin:-4px .5em -4px 1px}
+.lx-matrix td.lx-raceonly.lx-raceface img{margin:-4px 0}
 /* Census class / race bars: the icon a size up (21px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
    falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Bars 21px in 25px rows (27px apart, owner
    2026-12-04: on a 925px-tall window the Factions box then ends at the screen's bottom), the frames clear of each other */
@@ -3773,15 +3784,16 @@ function drawRaceTable(scope, f) {
     if (ic.src) { td0.classList.add('lx-raceface'); td0.prepend(ic); }
     td0.dataset.fa = any.faction; td0.dataset.race = race; td0.tabIndex = 0; td0.setAttribute('role', 'button');
     td0.classList.toggle('picked', race === colRace);
-    td0.title = race === colRace ? 'Put the specs back in class order' : `Order the specs by ${race}’s results, best first`;
+    Object.assign(td0.dataset, { name: race, tipfa: any.faction, about: race === colRace ? 'Click to put the specs back in class order' : `Click to order the specs by ${race}’s results, best first` });   // the site's tooltip, not the browser's
     tr.append(td0);
     for (const c of cols) {
       const r = scope.find((x) => x.race === race && x.cls === c);
-      if (!r) { const td = el('td', 'na', ''); td.title = `A ${HEALER_NAME[c]} can't be ${race}`; tr.append(td); continue; }
+      if (!r) { const td = el('td', 'na', ''); Object.assign(td.dataset, { name: race, tipfa: any.faction, about: `A ${HEALER_NAME[c]} can't be ${race}` }); tr.append(td); continue; }
       const td = el('td', r.gain === best[c] ? 'top best' : '', sign(r.gain, 2) + '%');
       td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${r.gain < 0 ? 22 : Math.round(10 + (Math.max(0, r.gain) / hi) * 30)}%, transparent)`;
       const o = r.byEnc || {};
-      td.title = `${race} ${HEALER_NAME[c]}: ${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight. ` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ');
+      Object.assign(td.dataset, { name: `${race} ${HEALER_NAME[c]}`, tipfa: any.faction, about: `${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight.
+` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ') });
       tr.append(td);
     }
     return tr;
@@ -5050,7 +5062,9 @@ function drawMatrix(p, rows, specs, overall) {
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
   // the races as their portraits only (the name on hover); the grid's numbers without their unit, which heads the Race column
   const unit = m.unit || (typeof UNIT === 'function' ? UNIT(p) : '');
-  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
+  // three columns with room to spare: each spec's full name (owner, 2026-12-06)
+  const TANK_FULL = { 'Feral Druid': 'Feral (Bear) Druid' };
+  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: TANK_FULL[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
