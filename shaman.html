@@ -129,7 +129,6 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3.4vw,2.2re
 .stat{font-variant-numeric:tabular-nums;color:#fff;font-size:1em;font-weight:700;text-shadow:1px 1px 0 #000,0 0 3px #000,0 0 6px #000}
 .stat b{color:#ffd100;font-size:1.06em;text-shadow:0 1px 0 #000,0 0 4px #000}
 .grow{flex:1 1 auto}
-.status .cap-s{display:none}
 .status label{display:flex;gap:6px;align-items:center;font-size:1em;font-weight:700;color:#fff;text-shadow:1px 1px 0 #000,0 0 3px #000,0 0 6px #000}
 .status select,.chg-sel{color:#ffd100;font-size:1.03em;font-weight:700;text-shadow:0 1px 0 #000,0 0 4px #000}
 .status select option,.chg-sel option{color:#ffd100;background:#0c0d0f}
@@ -1058,7 +1057,7 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
   .site-banner{margin-top:0!important;padding-top:42px}   /* room between the theme buttons and the logo */
   .site-banner .tagline{top:calc(42px + (100% - 42px) * .81)}
   .faction-pick button{width:22px!important;height:22px!important;border-width:1px!important;border-radius:3px!important}
-  /* stat bar, compact: four stats in one row (small label over the number), then Talented, Level cap and Reset on one line */
+  /* stat bar, compact: four stats in one row (small label over the number), then Talented and Reset on one line */
   .status{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;padding:11px 14px;font-size:12.5px!important}
   .status .grow{display:none}
   .status .stat{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;white-space:normal;font-size:11px;line-height:1.2;min-width:0}
@@ -1072,7 +1071,6 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
   .leg-status{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center}
   .leg-status .ctrls{grid-column:auto;justify-content:center}
   .leg-status .stat{justify-content:center}
-  .status .cap-l{display:none}.status .cap-s{display:inline}
   /* tidier on phones and tablets: the search box needs no title bar (its placeholder says what it is); the four stats get
      thin dividers and quieter labels, and Talented / Cap / Reset All sit evenly in their own row under a divider */
   .sgrp:has(>.srch)>.hdr{display:none!important}
@@ -1178,7 +1176,7 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
 .home-stamp{display:none!important}
 @media (max-width:820px){.landing>.build-stamp{display:none}.landing:not([hidden])~.home-stamp{display:block!important;order:102;margin:0 0 10px}
   .landing{min-height:0;flex:1 0 auto}}   /* the landing fills what's left of the screen, so Sims and the version both end at its bottom edge */
-.of-only{display:none}.of-logo{display:none}
+.of-only{display:none}
 /*OF{*/
 /* ---- the 2008 worldofwarcraft.com frame, on the website only (build.py fills in experiment.OLDFRAME_CSS here and puts the
    frame's markup in the page; the offline pages leave this block out): the blue bar with gold links and the theme buttons,
@@ -1275,24 +1273,12 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
    empty scrollbar gutter (scrollbar-gutter:stable) as a black column down the right, past the bars and the background */
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
 .site-banner,.critter.top-mur,.critter.top-mur2,.critter.top-gob{display:none!important}
-/* the logo over the top iron's left part, above the sidebar, which starts under it (owner, 2026-12-07, after the 2008
-   site's WoW logo over its menu column): centred on the sidebar as a crest (art/frame_logo.py: the words stacked on dark iron with a gold rim), the left gryphon left out where it would be under it; desktop pages
-   with the sidebar only (not the home page, not phones) */
-@media (min-width:821px){
-  body:has(#app:not([hidden])) .of-logo{display:block;position:absolute;z-index:41;top:30px;width:170px;line-height:0;
-    left:max(8px,calc(max(16px,50% - 484px) + 79px - 85px))}
-  .of-logo img{width:100%;height:auto;filter:drop-shadow(0 4px 8px #000)}
-  .of-logo:hover img{filter:drop-shadow(0 4px 8px #000) brightness(1.12)}
-  #app .side{margin-top:calc(58px / .684)}   /* the sidebar starts under the logo; the talent area stays on the iron */
-}
-@media (max-width:1313px){body:has(#app:not([hidden])) .of-iron.t::before{display:none}}   /* no left gryphon where the logo would cover it */
-@media (min-width:1181px){body:has(#app:not([hidden])) .of-logo{left:calc(50% - 500px - 85px)}}
 .of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
 body.of-stat .of-statue{display:block!important}
 body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it never slides down over the statue */
 .critter.bot-ogre{display:none!important}   /* the statue in its place (owner, 2026-12-07) */
 /* the Talent Info box (the status bar, moved here by the script on desktop): the stats as the Classes box's leather
-   buttons, a row each with the number on the right, then Talented / Level cap, then Copy Link and Reset All side by side */
+   buttons, a row each with the number on the right, then Talented, then Copy Link and Reset All side by side */
 .info-grp[hidden],#app:is([data-mode="changes"],[data-mode="racials"],[data-mode="spellbook"]) .info-grp{display:none}
 #app .side .status.wood{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:10px 9px;font-size:15px;border:1px solid #5c3d16;outline:0;border-radius:2px;
   background:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(180deg,#ebd294,#d8b26c);box-shadow:inset 0 0 0 1px #f9eccb55,inset 0 0 16px #5a3410a0,0 0 0 1px #000}
@@ -1340,7 +1326,7 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
    3px edge with its gold line, the parchment inside, holding the boxes below as the Classes box holds its buttons */
 #app .status.wood{background:var(--parch-bg);background-clip:padding-box;border:4px solid #0d0d0f;border-radius:3px;outline:1px solid #b8913f66;outline-offset:-3px;
   box-shadow:inset 0 0 0 1px #5c3d16,inset 0 0 0 2px #f9eccb66,inset 0 0 26px #6b3e12aa,0 0 0 1px #000,0 0 0 2px #3a2a10,0 6px 16px #000d}
-/* the stats and the Talented / Level cap boxes as the Classes box's leather buttons on the parchment: white words, gold numbers */
+/* the stats and the Talented box as the Classes box's leather buttons on the parchment: white words, gold numbers */
 #app .status .stat,#app .status label{padding:5px 6px;border:0;border-radius:3px;color:#fff;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 2px #000a;
   background:var(--tex-leather) 0 0/360px 360px,linear-gradient(180deg,#9a6f41,#7b5630 55%,#684626);box-shadow:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #000,inset 0 0 6px #0003,0 1px 0 #fff3c855}
 #app .status .stat b{color:#ffd100;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
@@ -1448,7 +1434,7 @@ document.head.appendChild(t);})();
   <div class="build-stamp"></div>
 </section>
 <div class="build-stamp home-stamp"></div>
-<a class="of-logo" href="/" aria-label="Forever Info home"><img src="images/logo-frame.png" data-hw="images/logo-frame-hallow.png" alt="Forever Info"></a>
+
 <div class="frame" id="app" hidden>
 <nav class="mtabs" id="mtabs" aria-label="Pages"></nav>
     <img class="critter top-mur2" loading="lazy" src="images/models/983.png" data-hw="images/models/murloc_scimitar.png" alt="" onerror="this.remove()"><img class="critter top-mur" loading="lazy" src="images/models/441.png" data-hw="images/models/murloc_spear.png" alt="" onerror="this.remove()"><img class="critter top-gob" loading="lazy" src="images/models/7164.png" data-hw="images/models/greenskin_pirate.png" alt="" onerror="this.remove()">
@@ -1538,9 +1524,6 @@ document.head.appendChild(t);})();
       <div class="grow"></div>
       <div class="ctrls"><label class="cls-only" for="talented" title="Legacy perk: each rank starts your talent points one level earlier, still capped at 51"><img class="perk" src="images/icons/ability_marksmanship.jpg" alt="" onerror="this.remove()">Talented
         <select id="talented"><option value="0">0/5</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select><span class="tal-step"><button type="button" data-d="-1" aria-label="One rank less">&minus;</button><b id="talShow">0/5</b><button type="button" data-d="1" aria-label="One rank more">+</button></span>
-      </label>
-      <label class="cls-only" for="cap"><span class="cap-l">Level cap</span><span class="cap-s">Cap</span>
-        <select id="cap"><option value="30">30 (beta)</option><option value="60" selected>60</option></select>
       </label>
       <span class="of-only cl-msg" id="copyMsg" aria-live="polite"></span><button class="of-only" id="copyLink" type="button">Copy Link</button><button id="resetAll" type="button">Reset All</button></div>
     </section>
@@ -1673,7 +1656,7 @@ for(const [key,cls] of Object.entries(DATA)){
 let cur=null, tipFor=null, lastClass=null, copiedCode=null;   // copiedCode: the build code Copy just copied (the button says "Copied")
 // Talented (Legacy perk): each rank starts talent points one level earlier; the total is still capped at 51
 const talented=()=>+$("talented").value;
-const cap=(m=cur)=>m.legacy?m.max:Math.min(51,+$("cap").value-9+talented());
+const cap=(m=cur)=>m.legacy?m.max:Math.min(51,51+talented());
 const levelFor=n=>Math.max(10-talented(),n+9-talented());
 const treeSpent=(ti,m=cur)=>m.trees[ti].talents.reduce((s,t)=>s+t.pts,0);
 const totalSpent=(m=cur)=>m.all.reduce((s,t)=>s+t.pts,0);
@@ -2056,13 +2039,11 @@ function loadCode(code){
   const parts=[m[2],m[3],m[4]], target=new Map();
   M.all.forEach(t=>t.pts=0); M.order=[];
   M.trees.forEach((tr,ti)=>tr.talents.forEach((t,i)=>target.set(t,Math.min(t.max,+(parts[ti][i]||0)))));
-  if(!M.legacy && [...target.values()].reduce((a,b)=>a+b,0)>cap(M)) $("cap").value="60";
   let progress=true;
   while(progress){ progress=false; for(const t of M.all){ if(t.pts<target.get(t) && canAdd(t)){ t.pts++; M.order.push(t); progress=true; } } }
   render(); return true;
 }
 const trim=()=>{ while(totalSpent()>cap()){ const t=cur.order.pop(); t.pts--; } render(); };
-$("cap").addEventListener("change",trim);
 $("talented").addEventListener("change",()=>{ try{ localStorage.setItem("fta-talented",$("talented").value); }catch(e){} trim(); });
 try{ const v=localStorage.getItem("fta-talented"); if(v) $("talented").value=v; }catch(e){}
 $("resetAll").onclick=()=>{ cur.all.forEach(t=>t.pts=0); cur.order=[]; render(); };
