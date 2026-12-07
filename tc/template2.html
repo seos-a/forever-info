@@ -1194,17 +1194,17 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
 .site-banner,.critter.top-mur,.critter.top-mur2,.critter.top-gob{display:none!important}
 /* the logo over the top iron's left part, above the sidebar, which starts under it (owner, 2026-12-07, after the 2008
-   site's WoW logo over its menu column): centred on the sidebar, kept clear of the gryphon at the iron's end; desktop pages
+   site's WoW logo over its menu column): centred on the sidebar as a crest (art/frame_logo.py: the words stacked on dark iron with a gold rim), the left gryphon left out where it would be under it; desktop pages
    with the sidebar only (not the home page, not phones) */
 @media (min-width:821px){
-  body:has(#app:not([hidden])) .of-logo{display:block;position:absolute;z-index:41;top:40px;width:290px;line-height:0;
-    left:max(8px,calc(max(16px,50% - 484px) + 79px - 145px))}
-  .of-logo img{width:100%;height:auto;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 3px 5px #000)}
-  .of-logo:hover img{filter:drop-shadow(0 2px 0 #000) drop-shadow(0 3px 5px #000) brightness(1.12)}
-  #app .side{margin-top:calc(36px / .684)}   /* the sidebar starts under the logo; the talent area stays on the iron */
+  body:has(#app:not([hidden])) .of-logo{display:block;position:absolute;z-index:41;top:30px;width:170px;line-height:0;
+    left:max(8px,calc(max(16px,50% - 484px) + 79px - 85px))}
+  .of-logo img{width:100%;height:auto;filter:drop-shadow(0 4px 8px #000)}
+  .of-logo:hover img{filter:drop-shadow(0 4px 8px #000) brightness(1.12)}
+  #app .side{margin-top:calc(58px / .684)}   /* the sidebar starts under the logo; the talent area stays on the iron */
 }
-@media (min-width:1160px){body:has(#app:not([hidden])) .of-logo{left:max(76px,calc(max(16px,50% - 484px) + 79px - 145px))}}   /* clear of the gryphon */
-@media (min-width:1181px){body:has(#app:not([hidden])) .of-logo{left:max(76px,calc(50% - 500px - 145px))}}
+@media (max-width:1313px){body:has(#app:not([hidden])) .of-iron.t::before{display:none}}   /* no left gryphon where the logo would cover it */
+@media (min-width:1181px){body:has(#app:not([hidden])) .of-logo{left:calc(50% - 500px - 85px)}}
 .of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
 body.of-stat .of-statue{display:block!important}
 body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it never slides down over the statue */
@@ -1318,7 +1318,7 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
   <div class="build-stamp"></div>
 </section>
 <div class="build-stamp home-stamp"></div>
-<a class="of-logo" href="/" aria-label="Forever Info home"><img src="images/logo-nobeta.png" data-hw="images/logo-hallow-nobeta.png" alt="Forever Info"></a>
+<a class="of-logo" href="/" aria-label="Forever Info home"><img src="images/logo-frame.png" data-hw="images/logo-frame-hallow.png" alt="Forever Info"></a>
 <div class="frame" id="app" hidden>
 <nav class="mtabs" id="mtabs" aria-label="Pages"></nav>
     <img class="critter top-mur2" loading="lazy" src="https://wow.zamimg.com/modelviewer/classic/webthumbs/npc/215/983.png" data-hw="images/models/murloc_scimitar.png" alt="" onerror="this.remove()"><img class="critter top-mur" loading="lazy" src="https://wow.zamimg.com/modelviewer/classic/webthumbs/npc/185/441.png" data-hw="images/models/murloc_spear.png" alt="" onerror="this.remove()"><img class="critter top-gob" loading="lazy" src="https://wow.zamimg.com/modelviewer/classic/webthumbs/npc/252/7164.png" data-hw="images/models/greenskin_pirate.png" alt="" onerror="this.remove()">
