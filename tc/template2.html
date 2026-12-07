@@ -1660,6 +1660,17 @@ function renderTalents(m){
     if(t.line) t.line.classList.toggle("met",t.pre.pts>=t.preNeed);
   });
 }
+// desktop: room kept under the Talent Order for it at its tallest (every row of a column used), so the page is that tall
+// from the start and nothing below it moves as points are spent (owner, 2026-12-07)
+function reserveOrder(m=cur){ const ob=$("orderHead").closest(".orderbox"), op=ob.querySelector(".order-parch"), fr=$("app");
+  ob.style.marginBottom="";
+  if(isPhone()||fr.hidden||!ob.offsetParent) return;
+  const z=parseFloat(getComputedStyle(fr).zoom)||1, cs=getComputedStyle(op), px=k=>parseFloat(cs[k])||0;
+  const full=(Math.ceil(cap(m)/3)||1)*28+px("paddingTop")+px("paddingBottom")+px("borderTopWidth")+px("borderBottomWidth");
+  const shut=ob.classList.contains("collapsed");   /* folded (as it is until the first point): the list and the gap above it */
+  const room=full-(shut?-(parseFloat(getComputedStyle(ob).rowGap)||0):op.getBoundingClientRect().height/z);
+  if(room>0.5) ob.style.marginBottom=room+"px"; }
+addEventListener("resize",()=>reserveOrder());
 // Talent order under the trees, laid out like Wowhead's: number, small icon, yellow name, rank
 function renderOrder(m=cur,ol=$("order"),empty=$("orderEmpty")){
   ol.innerHTML=""; ol.style.setProperty("--rows",Math.min(Math.max(m.order.length,3),Math.ceil(cap(m)/3)||1)); empty.hidden=m.order.length>0;
@@ -1687,6 +1698,7 @@ function renderOrder(m=cur,ol=$("order"),empty=$("orderEmpty")){
     li._t=t; li._r=n.get(t); li._at=m.legacy?`Point ${i+1}`:`Learned at level ${levelFor(i+1)}`;
     ol.appendChild(li);
   });
+  if(ol===$("order")) reserveOrder(m);
 }
 // Talent Order lines: WoW-style tooltip for the talent at the rank taken on that line
 function orderTip(li,ev){ const t=li._t, r=li._r;
@@ -2242,7 +2254,7 @@ try{ const o=JSON.parse(localStorage.getItem("ofSearch")||"null"); localStorage.
 matchMedia("(max-width:820px)").addEventListener("change",()=>{ if(!$("app").hidden && cur) selectClass(cur.legacy||!$("legPanel").hidden?"legacy":cur.key); });
 
 try{ const ob=$("orderHead").closest(".orderbox");
-  const fold=c=>{ ob.classList.toggle("collapsed",c); $("orderHead").setAttribute("aria-expanded",String(!c)); };
+  const fold=c=>{ ob.classList.toggle("collapsed",c); $("orderHead").setAttribute("aria-expanded",String(!c)); reserveOrder(); };
   const setOrd=c=>fold(c);   // not remembered between visits
   try{ localStorage.removeItem("ordCollapsed"); }catch(e){}   // clear the old saved preference
   // Every visit starts the same way: folded on phones; on desktop folded until the first talent is picked (then it
