@@ -841,7 +841,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr-tip .fa-Horde, .hr-tip .fa-Horde { color: #ff6d5f; }
   /* the Racial Bonus "Below zero" note: each race's explanation on its own line */
   .lx-gnext { display: block; margin-top: 2px; }
-  .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }   /* the notes kept close: they sit under the chart, one after another */
+  .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }
+  /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
+  .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }   /* the notes kept close: they sit under the chart, one after another */
   /* the race x spec tables (DPS, healing, tanks) have no title: its arrow, then the measure buttons on the left (as the Census page's
      table), the target and fight-length switches on the right */
   #matrix .rr-cardhead > .rr-title, #t-matrix .rr-cardhead > .rr-title, #h-matrix .hr-cardhead > .hr-title { flex: none; }
@@ -1038,6 +1040,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix. 40 runs per result, on the same seeds.</li>
         <li>DoubleZug's healer sheets for each spec's gear (his full 0.5 BoE set) and raid talents; all raid buffs, elixirs, food, mana oil and a mana potion.</li>
         <li>2 tanks and 3 melee (10-man) or 6 melee (20-man); the rest ranged.</li>
+        <li>Healing per second excludes overhealing.</li>
       </ul></div>
       <div><b>Encounters</b><ul>
         <li><b>Tank damage only:</b> both tanks hit every 2 seconds.</li>
@@ -1047,6 +1050,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
       </ul></div>
       <div><b>Healer Teams</b><ul>
         <li>Every mix of 2, 3 or 4 healers, doubles included. A spec's bar is its average across every team it was in; 1 healer is that healer alone. No racials.</li>
+        <li>Deaths after a spec's bar (2 or more healers): raid members lost per fight in the teams it was in.</li>
         <li>Tank damage only: everyone heals the tanks. Rot and hits: everyone heals the raid.</li>
         <li>Tank, rot and raid hits: one healer takes the tanks (Paladin, else Shaman, Discipline, Holy, Druid); the rest heal the raid and help a tank below half health.</li>
       </ul></div>
@@ -3520,7 +3524,7 @@ const ENC = [
 ];
 const LEVEL = { 1: 'Light', 2: 'Normal', 3: 'Heavy', 4: 'Extreme' };
 const SHOW = {
-  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: 'Overhealing excluded.' },
+  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: '' },   // overhealing left out: About the Data says so (owner, 2026-12-06)
   share: { title: 'Share of Healing', name: 'Share of healing', fmt: (v) => fx(v, 1) + '%', about: 'Each healer’s share of its team’s healing. Dashed line: an even split.', team: true },
   overPct: { title: 'Overhealing', name: 'Overhealing', fmt: (v) => fx(v, 1) + '%', about: 'Healing wasted on full health.', low: true },
   idle: { title: 'Time Idle', name: 'Time idle', fmt: (v) => fx(v, 0) + '%', about: 'Share of the fight spent not casting.', low: true },
@@ -3626,7 +3630,9 @@ function drawRaidBox(sec, f, solo, team) {
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v })), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v })));
   // how teams are averaged and that racials are left out: About the Data (Healer Teams)
-  note.textContent = groups.length ? `${m.about}${n > 1 && key !== 'deaths' ? ' Deaths: raid members lost per fight in those teams.' : ''}` : 'No runs for this choice yet.';
+  // (the deaths shown with a team's results: About the Data, Healer Teams)
+  note.textContent = groups.length ? m.about : 'No runs for this choice yet.';
+  note.hidden = !note.textContent;
   // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
   for (const b of sec.querySelectorAll('.lx-dmg button')) {
     const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };

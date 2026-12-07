@@ -105,7 +105,7 @@ const ENC = [
 ];
 const LEVEL = { 1: 'Light', 2: 'Normal', 3: 'Heavy', 4: 'Extreme' };
 const SHOW = {
-  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: 'Overhealing excluded.' },
+  hps: { title: 'Healing Per Second', name: 'Healing per second', fmt: (v) => num(Math.round(v)), about: '' },   // overhealing left out: About the Data says so (owner, 2026-12-06)
   share: { title: 'Share of Healing', name: 'Share of healing', fmt: (v) => fx(v, 1) + '%', about: 'Each healer’s share of its team’s healing. Dashed line: an even split.', team: true },
   overPct: { title: 'Overhealing', name: 'Overhealing', fmt: (v) => fx(v, 1) + '%', about: 'Healing wasted on full health.', low: true },
   idle: { title: 'Time Idle', name: 'Time idle', fmt: (v) => fx(v, 0) + '%', about: 'Share of the fight spent not casting.', low: true },
@@ -211,7 +211,9 @@ function drawRaidBox(sec, f, solo, team) {
   h2.replaceChildren(titlePicker(`${size}-Man Raid`, null, [['20', '20-Man Raid'], ['10', '10-Man Raid']], String(size), (v) => setP({ size: v })), ' – ',
     titlePicker(m.title, null, shows, key, (v) => setP({ [size + 'Show']: v })));
   // how teams are averaged and that racials are left out: About the Data (Healer Teams)
-  note.textContent = groups.length ? `${m.about}${n > 1 && key !== 'deaths' ? ' Deaths: raid members lost per fight in those teams.' : ''}` : 'No runs for this choice yet.';
+  // (the deaths shown with a team's results: About the Data, Healer Teams)
+  note.textContent = groups.length ? m.about : 'No runs for this choice yet.';
+  note.hidden = !note.textContent;
   // each damage level's numbers in its button's tooltip (data-about, the page's tooltip)
   for (const b of sec.querySelectorAll('.lx-dmg button')) {
     const at = src.filter((r) => r.level === +b.dataset.v && r.fight === fight), d = (enc) => { const r = at.find((x) => x.enc === enc); return r ? num(r.dps) : '–'; };

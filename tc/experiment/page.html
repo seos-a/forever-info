@@ -690,7 +690,9 @@
   .rr-tip .fa-Horde, .hr-tip .fa-Horde { color: #ff6d5f; }
   /* the Racial Bonus "Below zero" note: each race's explanation on its own line */
   .lx-gnext { display: block; margin-top: 2px; }
-  .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }   /* the notes kept close: they sit under the chart, one after another */
+  .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }
+  /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
+  .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }   /* the notes kept close: they sit under the chart, one after another */
   /* the race x spec tables (DPS, healing, tanks) have no title: its arrow, then the measure buttons on the left (as the Census page's
      table), the target and fight-length switches on the right */
   #matrix .rr-cardhead > .rr-title, #t-matrix .rr-cardhead > .rr-title, #h-matrix .hr-cardhead > .hr-title { flex: none; }
@@ -893,6 +895,7 @@ rrTitleSet();
         <li>ForeverHealing-TC's raid sim, updated by us to build 71091 (Nov 26) and the Dec 1 hotfix. 40 runs per result, on the same seeds.</li>
         <li>DoubleZug's healer sheets for each spec's gear (his full 0.5 BoE set) and raid talents; all raid buffs, elixirs, food, mana oil and a mana potion.</li>
         <li>2 tanks and 3 melee (10-man) or 6 melee (20-man); the rest ranged.</li>
+        <li>Healing per second excludes overhealing.</li>
       </ul></div>
       <div><b>Encounters</b><ul>
         <li><b>Tank damage only:</b> both tanks hit every 2 seconds.</li>
@@ -902,6 +905,7 @@ rrTitleSet();
       </ul></div>
       <div><b>Healer Teams</b><ul>
         <li>Every mix of 2, 3 or 4 healers, doubles included. A spec's bar is its average across every team it was in; 1 healer is that healer alone. No racials.</li>
+        <li>Deaths after a spec's bar (2 or more healers): raid members lost per fight in the teams it was in.</li>
         <li>Tank damage only: everyone heals the tanks. Rot and hits: everyone heals the raid.</li>
         <li>Tank, rot and raid hits: one healer takes the tanks (Paladin, else Shaman, Discipline, Holy, Druid); the rest heal the raid and help a tank below half health.</li>
       </ul></div>
