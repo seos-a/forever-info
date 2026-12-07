@@ -16,7 +16,9 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     - The website wears the 2008 worldofwarcraft.com frame (since Dec 6, 2026; see Raid below for the frame itself): its
       style block at the end of the template's style (`/*OF{*/ ... /*}OF*/`, with `/*OFCSS*/` where `build.py` puts
       `experiment.OLDFRAME_CSS`), left out of the offline `Forever-Talents*.html`. `build.py` puts `oldframe('', OF_PAGES,
-      own='search')` first in the body and `OLDFRAME_JS` just before the page's script. The owner's choices: no logo (the
+      own='search')` first in the body and `OLDFRAME_JS` just before the page's script. The home page keeps its look from
+      before (logo, tagline and class icons on the forest; no blue bar, iron or search: `body:has(#landing:not([hidden]))`),
+      with only the old footer, theme buttons, version stamp and red buttons at the bottom. Elsewhere, the owner's choices: no logo (the
       banner, its tagline and the critters round it hidden; the ogre stays, moved off the trees; the gold ForeverInfo.io
       link goes home and is left out on the home page), no statue, no Build Code box (the address is the build: a Copy
       Link button by Reset All, as on Raid; `.of-only` shows it on the website only, and the script that lined Build Code
