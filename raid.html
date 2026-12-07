@@ -1471,8 +1471,13 @@ rcRender();
   .rr-top .rr-tabs,.rr-top .rr-fac{gap:8px}.rr-top .rr-fac{margin-left:16px}
   .rr-top .rr-tabs button,.rr-top .rr-fac button{width:30px;height:30px}}
 .rr-top .rr-fac button{overflow:hidden}.rr-top .rr-fac button img{transform:scale(1.2)}   /* the crests zoomed past the black edge drawn into their images */
-.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
-  background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
+.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 276px);width:420px;height:420px;z-index:-1;pointer-events:none;
+  background:url("/images/oldsite/statue-full.jpg") 0 0/100% 100%}
+/* the whole statue (the owner's image, 2026-12-06; drawn at 2x): the old site's statue-left.jpg was cut off on its right,
+   hidden under the content, which showed in the gaps between our boxes. Same size and place as the old one (hood, robe's
+   left side and foot where they were), its right side running on behind the boxes (z-index -1, the body isolated so its
+   black background stays under it) */
+body{isolation:isolate}
 @media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
 .of-foot{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;text-align:center;white-space:nowrap;font:11px/1.45 Arial,Helvetica,sans-serif;color:#8f8f8f}
 .of-foot a{color:#ffb100;font-weight:bold;text-decoration:underline}

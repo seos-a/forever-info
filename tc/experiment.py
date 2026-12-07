@@ -459,7 +459,7 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 # the Wayback Machine's copy of 16 May 2008 in images/oldsite/ (topnav-bg.gif / topnav-topbg.gif / topnav-div.gif: the
 # blue global bar, /shared/global/menu/topnav/; page-bg-top.jpg: the leather trim, spikes and studded iron under it, shown
 # down to the iron's edge (below that the image carries the Burning Crusade's fel-green band, left out); ironframe-bg.jpg:
-# the studded iron strip at the bottom; search-*.gif: the search box's frame; statue-left.jpg: the Burning Crusade statue
+# the studded iron strip at the bottom; search-*.gif: the search box's frame; statue-full.jpg: the Burning Crusade statue, whole (the old site's statue-left.jpg, cut off on its right, is kept)
 # left of the content). At the top, the blue bar with gold links, the iron under it with the search box on the spikes
 # (search this page, or pick another page to open it there in a new tab), the content starting right under the iron; at
 # the bottom, the iron strip over the version stamp, the red buttons and the old site's footer links (all three to the
@@ -511,8 +511,13 @@ OLDFRAME_CSS = """
   .rr-top .rr-tabs,.rr-top .rr-fac{gap:8px}.rr-top .rr-fac{margin-left:16px}
   .rr-top .rr-tabs button,.rr-top .rr-fac button{width:30px;height:30px}}
 .rr-top .rr-fac button{overflow:hidden}.rr-top .rr-fac button img{transform:scale(1.2)}   /* the crests zoomed past the black edge drawn into their images */
-.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 243px);width:243px;height:445px;z-index:1;pointer-events:none;
-  background:url("/images/oldsite/statue-left.jpg");-webkit-mask-image:linear-gradient(#0000,#000 18%);mask-image:linear-gradient(#0000,#000 18%)}   /* the statue's black fades into the page's */
+.of-statue{display:none;position:absolute;bottom:103px;left:calc(50% - var(--of-w)/2 + 16px - 276px);width:420px;height:420px;z-index:-1;pointer-events:none;
+  background:url("/images/oldsite/statue-full.jpg") 0 0/100% 100%}
+/* the whole statue (the owner's image, 2026-12-06; drawn at 2x): the old site's statue-left.jpg was cut off on its right,
+   hidden under the content, which showed in the gaps between our boxes. Same size and place as the old one (hood, robe's
+   left side and foot where they were), its right side running on behind the boxes (z-index -1, the body isolated so its
+   black background stays under it) */
+body{isolation:isolate}
 @media (min-width:1480px){.of-statue{display:block}}   /* only where it stands clear of the content (--of-w 1000) */
 .of-foot{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;text-align:center;white-space:nowrap;font:11px/1.45 Arial,Helvetica,sans-serif;color:#8f8f8f}
 .of-foot a{color:#ffb100;font-weight:bold;text-decoration:underline}
