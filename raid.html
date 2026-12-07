@@ -43,7 +43,9 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   color:#ffd100;text-decoration:none;border-radius:2px;background:var(--btn-red);border:1px solid #000;
   /* as the page's switches' picked button (owner, 2026-12-06; a grey iron frame and soft shadowed text until then): the
      switches' gold-brown frame, a faint gold rim inside, gold lettering outlined in black */
-  box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33,0 0 0 1px #7a5618,0 0 0 2px #000,0 2px 5px #000;
+  /* since Dec 7, 2026 just the gold frame of .rr-reset (Sim Raid, Copy Link): the inner gold rim, top highlight and drop
+     shadow made a double, raised edge (owner) */
+  box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .xp-quit:hover{color:var(--gold-hi);background:var(--btn-red-hi)}
 .xp-quit:active{background:var(--btn-red);padding:2px 0 0}
@@ -186,7 +188,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-chg span { color: var(--color-fg-muted); font-weight: 400; }
   .rc-chg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
   .rc-chg > b { font-weight: 700; }
-  .rc-revert { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: -2px 0; padding: 0; border: 0; border-radius: 3px; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 0 #000); }   /* back to the previous raid comp and its result: WoWSims' swap arrows, white, gold on hover */
+  .rc-revert { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin: -2px 0 -2px -7px; padding: 0; border: 0; border-radius: 3px; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 0 #000); }   /* close after its text */   /* back to the previous raid comp and its result: WoWSims' swap arrows, white, gold on hover */
   .rc-revert:hover, .rc-revert:focus-visible { color: #ffd100; background: #ffffff14; outline: none; }
   .rc-abrow { display: flex; gap: 4px; }
   .rc-ab { display: inline-block; width: 22px; height: 22px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; cursor: default; flex: none; }
@@ -237,8 +239,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
   /* a result the roster has changed since: still shown as it was, a little faded, under a note saying so (bright) */
-  .rc-res.stale .rc-chart, .rc-res.stale .rc-side > :not(.rc-stalenote), .rc-res.stale .rc-footrow { opacity: .65; }
-  .rc-stalenote { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 10.5px; font-weight: 700; color: #ffd100; text-shadow: 0 1px 0 #000; }
+  .rc-res.stale .rc-chart, .rc-res.stale .rc-side, .rc-res.stale .rc-footrow { opacity: .65; }
+  /* the note in the box's title row, left of Copy Link (greyed as an unpicked switch button), so nothing below moves */
+  .rc-stalenote { display: flex; align-items: center; gap: 6px; font-size: 10.5px; white-space: nowrap; font-weight: 700; color: #ffd100; text-shadow: 0 1px 0 #000; }
+  .rc-stalenote[hidden] { display: none; }
   .rc-stalenote::before { content: "!"; flex: none; width: 13px; height: 13px; border-radius: 50%; background: #ffd100; color: #000; font: 700 10px/13px Verdana, Tahoma, sans-serif; text-align: center; text-shadow: none; }
   /* the results, as the Sims page's DPS chart: a row per player (icon in its rings, name in the class colour, a bar in it,
      the number after), gridlines and an axis under; beside it the raid's total, the buffs used and what changed */
@@ -246,7 +250,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 900px) {   /* one column: the total, then the chart, then the buffs used and what changed */
     .rc-resgrid { display: flex; flex-direction: column; gap: 0; }
     .rc-side { display: contents; }
-    .rc-side > .rc-stalenote { order: -4; }
     .rc-side > .rc-tot { order: -3; margin-bottom: 8px; }
     .rc-side > .rc-chg { order: -2; margin: -4px 0 8px; }
     .rc-chart { order: -1; margin-bottom: 4px; } }
@@ -256,7 +259,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
-  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 26px; min-height: 26px; max-height: 44px; padding: 3px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
+  .rc-row { position: relative; display: flex; align-items: stretch; flex: 1 1 26px; min-height: 26px; max-height: 44px; padding: 2px 0; box-sizing: border-box; cursor: default; }   /* rows (and bars) grow to fill a taller box */
   .rc-row:hover .br { filter: brightness(1.12); }
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; box-sizing: border-box; }
   .rc-row .lb img { width: 20px; height: 20px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
@@ -265,10 +268,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .lb em { font-style: normal; }
   .rc-row .lb i { font-style: normal; } .rc-row .lb .ss { display: none; }
   @media (max-width: 600px) { .rc-row .lb .sf { display: none; } .rc-row .lb .ss { display: inline; } }   /* phones: the spec alone, shortened as on the Sims page ("BM", "Surv") */
-  .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); padding: 2px 0; }   /* bars a little slimmer than the row: room for the larger icons */
+  .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); padding: 1px 0; }   /* bars nearly the row's height: 6px between them */
   .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--b, var(--c)) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
-  .rc-row .vl i { font-style: normal; font-size: 10px; margin-left: 5px; } .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
+  .rc-row .vl i { font-style: normal; font-size: 10px; font-weight: 700; margin-left: 6px; }
+  .rc-row .vl i b { display: inline-block; width: 7px; margin-right: 1px; font: 700 11px/1 Arial, Helvetica, sans-serif; text-align: center; }   /* Verdana's + and − sit low and thin this small */ .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
   .rc-row .vl i.nw { color: var(--color-fg-muted); }   /* swapped in since the last sim: "(new)", plain grey like "since the last sim" */
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
@@ -301,6 +305,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
   .rc-pc { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }   /* a class name in the picks */
   .rc-btn:disabled { opacity: .7; cursor: progress; }
+  .rc .rc-btn.rc-off, .rc .rc-btn.rc-off:hover { opacity: 1; cursor: default; background: linear-gradient(180deg, #38373a 0%, #2f2f31 45%, #28282a 100%); color: #8e8e8e;
+    text-shadow: 0 1px 0 #000; box-shadow: inset 0 1px 0 #5c5a58, inset 0 -1px 0 #1a1a1a, 0 0 0 1px #000; }
   .rc-x:hover { background: var(--btn-red-hi); color: var(--gold-hi); }
   /* a player's breakdown (click a bar): their abilities as the Sims page's breakdown, and beside it how they compare with
      the Sims page (its DPS for their build, the buffs one has and the other hasn't) */
@@ -474,7 +480,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     <section class="rc-card rc-res" id="rcRes" aria-label="Raid sim">
       <div class="rc-cardhead"><div class="rc-lead">
           <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div></div>
-        <div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" hidden title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
+        <div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><span class="rc-stalenote" id="rcStale" hidden>Changes made since this sim</span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" hidden title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
       <div id="rcResBody"></div>
     </section>
     <section class="rc-card rc-bdcard" id="rcBdCard" aria-label="Player breakdown" hidden>
@@ -1117,7 +1123,7 @@ const rcTextW = t => { const c = rcTextW.c || (rcTextW.c = document.createElemen
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 function rcRenderRes(status, p) {
   const box = $("rcRes"), body = $("rcResBody");
-  if (status != null || !rcSimRes) { $("rcBdCard").hidden = true; $("rcSimCopy").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
+  if (status != null || !rcSimRes) { $("rcBdCard").hidden = true; $("rcSimCopy").hidden = true; $("rcStale").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
   if (status != null) { box.classList.remove("stale");
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
   rcSimAlign();
@@ -1139,9 +1145,9 @@ function rcRenderRes(status, p) {
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const pj = cmp ? rcPrevSlots()[i] : -1, dl = pj >= 0 && rcSimPrev.dps[pj] != null ? v - rcSimPrev.dps[pj] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
         return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
-          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
+          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}"><b>${dl > 0 ? "+" : "−"}</b>${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
-  const side = `<div class="rc-side">${on ? "" : `<div class="rc-stalenote">Changes made since this sim</div>`}<div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
+  const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
     + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
       + (rcSimPrev.code !== r.code ? `<button type="button" class="rc-revert" id="rcRevert" aria-label="Revert changes">${RC_SWAP}</button>` : "") + `</div>` : "")
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
@@ -1151,7 +1157,7 @@ function rcRenderRes(status, p) {
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
   rcRenderBd(on);
   body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`;
-  $("rcSimCopy").hidden = !on;
+  const cp = $("rcSimCopy"); cp.hidden = false; cp.disabled = !on; cp.classList.toggle("rc-off", !on); $("rcStale").hidden = on;   // Copy Link greyed for a result the roster has changed since
 }
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
@@ -1510,8 +1516,8 @@ rcRender();
 .of-search input:focus,.of-search select:focus{outline:1px solid #ffac04;outline-offset:-1px}
 .of-search select{width:96px;padding:0 2px;cursor:pointer}
 .of-search .go{height:20px;margin-top:1px;padding:0 12px;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;border-radius:2px;cursor:pointer;
-  background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;box-shadow:inset 0 0 2px #000a;   /* flat, as the page's red buttons */
-  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
+  background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;   /* the gold frame of the pages' red buttons (.rr-reset: Sim Raid, Copy Link; owner, 2026-12-07) */
+  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .of-search .go:hover{color:#ffe14d;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 #dash-root{max-width:var(--of-w);padding-top:84px}   /* the content right under the iron */
 .of-iron.b{bottom:88px}
