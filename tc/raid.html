@@ -267,6 +267,7 @@
   .rc-cols { display: block; column-width: 165px; column-gap: 10px; }
   .rc-cols > .rc-it { break-inside: avoid; }
   .rc-sec .rc-list, .rc-sec .rc-cols { column-width: 220px; }
+  @media (min-width: 801px) { .rc-sec:not(.rc-wide) .rc-cols { column-width: auto; column-count: 2; } }   /* two boxes side by side: two columns each (owner, 2026-12-06; at 220px they fell to one) */
   #rcSum .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* full width: five columns, wide enough for "Increased Magic Damage Taken" */
   #rcSum .rc-cols { column-width: 200px; }
   .rc-sec .rc-list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }   /* "Blessing of Protection" in full */
@@ -542,8 +543,21 @@ function rcRender() {
           return `<span class="rc-chs" style="--c:${rcCol(RC_SP[ids[0]].c)}">${ids.map(i => ic(i, 0)).join("")}${c.n > 1 ? `<b>${c.n}</b>` : ""}</span>`; }).join("") + `</div></div>`;
   }
   $("rcBoard").innerHTML = h; rcFitAll();
-  rcRenderSum(); rcRenderSecs(); setLink(); rcSearch(); rcShowRaidDps();
+  rcRenderSum(); rcRenderSecs(); setLink(); rcSearch(); rcShowRaidDps(); rcHistNote();
 }
+// Ctrl+Z undoes a roster change (a player added, removed, moved or renamed), Ctrl+Y / Ctrl+Shift+Z redoes it. Every
+// render that changes the roster is a step; typing in a name or the search box keeps the browser's own undo
+const rcUndo = [], rcRedo = []; let rcHistCur = null;
+const rcSnap = () => JSON.stringify([rcSlots, rcName, rcAge]);
+function rcHistNote() { const k = rcSnap(); if (k === rcHistCur) return;
+  if (rcHistCur != null) { rcUndo.push(rcHistCur); if (rcUndo.length > 200) rcUndo.shift(); rcRedo.length = 0; } rcHistCur = k; }
+function rcHistGo(from, to) { if (!from.length) return; to.push(rcHistCur); const [s, n, a] = JSON.parse(rcHistCur = from.pop());
+  rcSlots = s; rcName = n; rcAge = a; rcTick = Math.max(rcTick, ...a); hideTip(); rcRender(); }
+document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  const k = e.key.toLowerCase();
+  if (k === "z" && !e.shiftKey) { e.preventDefault(); rcHistGo(rcUndo, rcRedo); }
+  else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); rcHistGo(rcRedo, rcUndo); } });
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
 const rcItem = (i, cnt) => { const e = RC_SP[i];
   return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcMark(e)}${rcCould(cnt)}</div>`; };
@@ -943,6 +957,9 @@ function rcMissTip(j) {
     + alts.map(([k, i]) => `<div class="l2">Or ${esc(RC_SP[i].n)}, brought by ${rcBringers(RC_SP[i])}</div>`).join("")
     + `<div class="note">Missing for ${m.who.map(sp).join(", ")}${here ? `<br>In the raid, but not in their group` : ""}</div>`;
 }
+// several Judgements listed in a fixed order, Wisdom first: the order isn't a ranking, and Crusader first read as the
+// better one (owner, 2026-12-06)
+const RC_JUDGE_ORDER = fs => ["judgementOfWisdom", "judgementOfTheCrusader", "judgementOfLight"].filter(f => fs.includes(f)).concat(fs.filter(f => !/^judgementOf(Wisdom|TheCrusader|Light)$/.test(f)));
 function rcPicksSecs(a, ks, best, miss, curseSet, judgeChoice) {
   // "Best" only on what the sim had a choice in: 2 Warlocks always bring both Curses; Judgements are tried only with one
   // Paladin, a Ret or Prot (two give Crusader and Wisdom, three all three; Holy alone has nothing to gain from Crusader);
@@ -952,7 +969,7 @@ function rcPicksSecs(a, ks, best, miss, curseSet, judgeChoice) {
   const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div>`;   // icons only: hover one for its name and tooltip
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
   const left = (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2 && !curseSet) + row(a.curses) : "")
-    + (a.judges.length ? head("Judgement", a.judges.length > 1, judgeChoice) + row(a.judges) : "");
+    + (a.judges.length ? head("Judgement", a.judges.length > 1, judgeChoice) + row(RC_JUDGE_ORDER(a.judges)) : "");
   return `<div class="rc-picktop">${left ? `<div>${left}</div>` : ""}<div>${miss || ""}</div></div>`
     + (cls.length ? head("Blessing", true, nb < 2) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
