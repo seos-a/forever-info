@@ -1156,9 +1156,12 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
    as wide as those buttons for its height (about 6 : 1) */
 /* padding-bottom lifts the word 1px above the middle, where WoW's buttons put it (pressed, it drops 2px) */
 .xp-link{position:fixed;right:10px;bottom:8px;z-index:30;width:125px;height:19px;padding:0 0 2px;box-sizing:border-box;
-  display:flex;align-items:center;justify-content:center;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-decoration:none;text-shadow:1px 1px 0 #000,0 0 3px #000;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;color:#ffd100;text-decoration:none;border-radius:2px;
   background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;   /* flat, as the Sims / Census / Raid pages' red buttons (experiment.py's --btn-red) */
-  box-shadow:inset 0 0 2px #000a,0 0 0 1px #8d8d8d,0 0 0 2px #3a3a3a,0 0 0 3px #000,0 2px 5px #000}
+  /* as those pages' .xp-quit and their switches' picked button (owner, 2026-12-06; a grey iron frame and soft shadowed text
+     until then): a gold-brown frame, a faint gold rim inside, gold lettering outlined in black */
+  box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33,0 0 0 1px #7a5618,0 0 0 2px #000,0 2px 5px #000;
+  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .xp-link:hover{color:#ffe14d;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 .xp-link:active{background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);padding:2px 0 0}
 @media (max-width:820px){.xp-link{position:static;margin:6px auto 10px;order:101}}
