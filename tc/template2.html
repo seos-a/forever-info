@@ -764,13 +764,14 @@ img[src*="race_bloodelf_male_tbc"]{transform:scaleX(-1)}
 .site-h1{margin:0;font:inherit;display:inline}   /* the logo image is the page's main heading ("Forever Info", for search engines and screen readers); it adds no layout */
 .site-banner{--bw:min(749px,calc(100vw - 440px));position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;zoom:.85;display:block;line-height:0;text-decoration:none}
 .site-banner img{width:var(--bw);height:auto;image-rendering:pixelated;filter:drop-shadow(0 3px 4px #000c)}
-/* the logo, "Forever <murloc head> Info.io" (art/murloc_logo.py): a still image (art/banner_title_io.png, 1369 px; the
+/* the logo, "Forever <murloc head> Info.io" (art/murloc_logo.py): a still image (art/banner_title_io.png, 1271 px; the
    letters the size they were in the old 1073 px banner) with a gap the turning head fills: images/murloc-head.png, 24
    frames side by side, stepped through by sliding the strip (steps(24): translateX(-100%) is the whole strip, so each
    step is one frame). Like Blizzard's 2006 worldofwarcraft.com logo and its turning globe. Phones: never wider than the screen */
 .site-banner .logo-wrap{position:relative;display:inline-block}
-.site-banner .logo-m{width:min(calc(var(--bw) * 1369 / 1073),calc(100vw - 24px))}
-.logo-mur{position:absolute;left:46.676%;top:6.987%;width:17.385%;height:69.869%;overflow:hidden;pointer-events:none}
+.site-banner .logo-m{position:relative;z-index:1}   /* the head turns behind the words: its side view's snout and crest tuck behind the "r" and the "I" */
+.site-banner .logo-m{width:min(calc(var(--bw) * 1271 / 1073),calc(100vw - 24px))}
+.logo-mur{position:absolute;z-index:0;left:46.420%;top:6.987%;width:18.725%;height:69.869%;overflow:hidden;pointer-events:none}
 .site-banner .logo-mur img{display:block;width:2400%;height:100%;filter:none;animation:logoMur 1.92s steps(24) infinite}
 @keyframes logoMur{to{transform:translateX(-100%)}}   /* turns for everyone, "reduce motion" too, as the 2006 logo's GIF did */
 .site-banner .tagline{left:50%}
@@ -1292,7 +1293,7 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
      the icons instead of at the top. Both rules undo their own zoom */
   body:has(#landing:not([hidden])){--hd:max(30px,(100vh - 600px) / 2)}
   .landing{box-sizing:border-box;min-height:calc(100vh / .684);padding:calc((337px + var(--hd,0px)) / .684) 16px calc(103px / .684)}
-  body:has(#landing:not([hidden])) .site-banner{--bw:min(760px,calc(100vw - 440px));top:calc((190px + var(--hd)) / .684)}   /* its tagline about 35px above the icons */
+  body:has(#landing:not([hidden])) .site-banner{--bw:min(760px,calc(100vw - 440px));top:calc((200px + var(--hd)) / .684)}   /* its tagline about 30px above the icons */
   .landing .pick{zoom:.92;column-gap:14px}   /* the group a little smaller and tighter (owner, Dec 7, 2026) */
   .lp-ql{zoom:.92;margin-top:10px;column-gap:22px}
   .landing>.build-stamp,#buildStamp{display:none!important}

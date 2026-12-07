@@ -21,7 +21,9 @@ FR = sys.argv[1]
 CROP = (46, 20, 466, 302)   # head and crest, centred on the turning axis (x 256 of 512); wide enough for the side view
 ART_H = 80                  # head height in art pixels; the logo's art is drawn at 1x and doubled
 COLORS = 28                 # one palette for every frame, so nothing flickers
-SPLIT, GAP = 635, 4         # "Forever" ends before x 635 of banner_title_nobeta.png; space either side of the head
+SPLIT, GAP = 635, -45       # "Forever" ends before x 635 of banner_title_nobeta.png; the words overlap the head's box by
+                            # 45 px either side: the front view stays clear of them, the side view's snout and crest go
+                            # behind the "r" and the "I" (the page draws the head behind the still logo)
 TOP = 14                    # headroom above the letters for the crest
 BASE = 162                  # the head's bottom edge, level with the letters' shadow
 
