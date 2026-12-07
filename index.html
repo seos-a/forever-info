@@ -1265,7 +1265,28 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
    empty scrollbar gutter (scrollbar-gutter:stable) as a black column down the right, past the bars and the background */
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
 .site-banner,.critter.top-mur,.critter.top-mur2,.critter.top-gob{display:none!important}
-.of-statue{display:none!important}   /* no statue here: nothing stands beside it on short pages (owner, 2026-12-06) */
+.of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
+body.of-stat .of-statue{display:block!important}
+body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it never slides down over the statue */
+.critter.bot-ogre{display:none!important}   /* the statue in its place (owner, 2026-12-07) */
+/* the Talent Info box (the status bar, moved here by the script on desktop): the stats as the Classes box's leather
+   buttons, a row each with the number on the right, then Talented / Level cap, then Copy Link and Reset All side by side */
+.info-grp[hidden],#app:is([data-mode="changes"],[data-mode="racials"],[data-mode="spellbook"]) .info-grp{display:none}
+#app .side .status.wood{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:8px 9px;font-size:14px;border:1px solid #5c3d16;outline:0;border-radius:2px;
+  background:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(180deg,#ebd294,#d8b26c);box-shadow:inset 0 0 0 1px #f9eccb55,inset 0 0 16px #5a3410a0,0 0 0 1px #000}
+#app .side .status .grow{display:none}
+#app .side .status .stat,#app .side .status label{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:30px;box-sizing:border-box;padding:3px 8px;white-space:nowrap}
+#app .side .status .stat b{min-width:0;text-align:right}
+#app .side .status #split{min-width:0}
+#app .side .status .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+#app .side .status .ctrls label{grid-column:1/-1}
+#app .side .status .ctrls label .perk{width:20px;height:20px;margin-right:auto;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #8a6a2a}
+#app .side .status .ctrls label:has(.perk){justify-content:flex-start}
+#app .side .status .ctrls label:has(.perk) select{margin-left:auto}
+#app .side .status .ctrls button{width:100%;margin-top:4px;padding:0 4px}
+#app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px}
+#app .side .status .cl-msg:empty{display:none}
+#app[data-mode="legacy"] .side .status .cls-only{display:none}
 .code-grp{display:none!important}   /* the build is the address: Copy Link in the status bar instead */
 .of-only{display:inline-block}
 .cl-msg{color:#ffd100;font-size:12px;white-space:nowrap}
@@ -1293,12 +1314,7 @@ body.hallow #app .status .stat b{color:#9be84a}
   #app .main>.status .ctrls button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 7px;
     font-size:11.5px;line-height:1;text-box:trim-both cap alphabetic;flex:none}
 }
-/* the top search's button as the page's small red buttons (.status button), sized for the iron */
-.of-search .go{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:19px;margin:1px 3px 0 4px;padding:0 10px;border-radius:2px;
-  font:700 10px/1 var(--font);text-box:trim-both cap alphabetic;color:var(--steel-text);
-  background:var(--tex-weather) 0 0/205px 41px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-c));border:1px solid #000;
-  box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #000d,0 0 0 1px #c9a24c,0 0 0 2px #7a5618,0 0 0 3px #000;text-shadow:0 1px 0 #000,0 -1px 0 #2a0200,0 0 6px #000}
-.of-search .go:hover{background:var(--tex-weather) 0 0/205px 41px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-hc));color:#ffd100}
+/* the top search's button: the plain red one of Raid / Sims / Census (OLDFRAME_CSS), whatever the theme (owner, 2026-12-07) */
 /* the status bar's Copy Link and Reset All the Search button's twins (owner, 2026-12-06): its 19px height, 10px lettering and
    rings, divided by the page's .684 zoom so they come out the same size on screen; the words centred on their capitals */
 @media (min-width:821px){
@@ -1322,7 +1338,6 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
   .faction-pick{position:absolute;top:auto;right:auto;left:10px;bottom:46px}   /* the theme buttons: bottom left, under the iron, over the version stamp (owner) */
   .side{align-content:start}.side>.sgrp{margin-top:0}   /* the boxes at their own height, spaced as the talent area's (its 12px gap), not spread down the column */
   .faction-pick button{width:30px;height:30px}
-  .critter.bot-ogre{right:-169px}   /* off the narrower trees: as far into them as before */
 }
 /* Wide windows: the talent area in the page's centre (under the footer) with the sidebar off its left side, an empty
    column as wide on the right, as before the frame; the frame's width (--of-w) is the talent area's, so the top search
@@ -1402,6 +1417,7 @@ document.head.appendChild(t);})();
     <button type="button" class="cls legacy-link" id="spellLink"><span class="ci"><img src="data:image/jpeg;base64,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" data-hw="images/icons/inv_misc_book_06.jpg" alt="" onerror="this.remove()"></span><span>Spellbook</span><span class="dot"></span><span class="ql-caret" aria-hidden="true"></span></button>
     <button type="button" class="cls legacy-link" id="racialLink"><span class="ci"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAZABkAAD/7AARRHVja3kAAQAEAAAAMwAA/+4ADkFkb2JlAGTAAAAAAf/bAIQACAUFBQYFCAYGCAsHBgcLDQoICAoNDwwMDQwMDxEMDQ0NDQwRDxESExIRDxcXGRkXFyIhISEiJiYmJiYmJiYmJgEICQkQDhAdFBQdIBoVGiAmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm/8AAEQgAOAA4AwERAAIRAQMRAf/EAIoAAAIDAQEBAAAAAAAAAAAAAAQFAwYHAQIIAQADAQEBAAAAAAAAAAAAAAACAwQBBQAQAAIBAwMCAwYDBwUAAAAAAAECAxEEBQAhEkEGMSITUWFxgSMUkWIHobHBMkIzQ9FSkqIVEQACAgICAgEDBQAAAAAAAAAAARECMQMhEkFRMmETI/BxkaEE/9oADAMBAAIRAxEAPwDD7G1usrfl5C00krl5pHPJmZjyZmLbkk7knTNdOzF3t1RqPaOEe1ktrexZIcxlVYrduaCzs4wWluCagB2UNvX+Xb+rUH+vd2z8V/b9FujV0rPlhXrY/M/dXEDtadtYVHMk23ryRoATJ0Pq3EhArTy/LXIunSFm9v1/COl2IsE/fPc9wzYaRMdjtktbQNwRUUFvOeJ5lgN9Vta9WeX5E5UsZZzt/ulLdVz+N+xuI1+lfQlZbW4YCoS4SEEI2xAag30a6zwxaa8CCS/zuKZrvH2rX7268ZLqSOttCzg8Vijb6buvQkHfpo4TMwJLnI3Pc8MzXO3cFsBdY+/jJV2ENC8Y48aEU5AbUPhqmlUsYJtnJJ21iYbGxN3c1X1AS+1D6KishFR4tsg9510dn40vqRU/I39BzBeyf+deX3qm3+/rHcMh/wACAM0K/lVCFPtZqdNcC3ySjB3afFsAzBnt+3p7KJjGGmhe7QeBHEsF+Uh/ZrNSTun+8G7J6wah+nma7XsMdDAkzreMAJxIPKHIq3Cm/EnrqfdSzcibSzSbbJY66tvUhdZoAShdKuAw2IagO/x1icErq5KB35flkS3iZmSUl0V1EMRA8XjQ1Ln301dpQLRiiqtv3TIsIKrKfVWgIFTVH41H8rAnViRrwE57ItLOcWnkhogmp/ijjqyxk+Bc15P+bbprd237kOIjCB0a+ia95IHznqmG3iBW3RhIQfA8DWNT0oG8x9p1J9vL8lj24Xg9RLe57J2+MhNTe3BlUdeMYNOhPgtffryiin0jzs7MtrfpBkLa1usoZp7nIQSKthHa7FEYqDdcXYs5UV+lt4UrpdP9Cs4whNlBP2HafqHaXUsMbRm/v7aZWhlYo540McjboomADcOXQ+bXtjo8Btcclf7p7y7uvMvlhJeCyNs5DRCMeuADxS3h5CtENdwfa3XVGulYF2cFVxuRuZcmLqeR5JRDJ5nNTsvlH46ZZcA1AxJJK3pKSTIau3U+2p1oQxlhWJFhX+4U9ST2hf6R+GgXs1jTsXJrj+6Icgw5RWbLUe1VHBh/30neppHsZRSz6Gt8vgLiwF+JY7i3K1EYoXYkU4cK1DV6a5ipBrq5FWF7/wC3YriNM1JDisiWlNtjfRki9JTWtJeIWSqDc0A9nTTra7PHIN68RJkfdN9ibrurJXERS5tby5kmhuOLKRXajV8V9n467D1utVOSRWmYKNKI1yNwLeiqocIBv4ihp8NeuoCrgnxNsZLyGIj+6QTT/bSv7tLs4Q5IMWX1zkLtvKGdVFPACpP7l0LUQjfYV2xZRzxyyM7eoJAAqjY8qsK/FttK2uB2pF3s+6sFgLNIB6mRvgBK0McZIRm9zeUlAdia79PA6FUBs5ZJl/1C7hvMYsWNwDRWroy/e3KerMQ1QxCyVWg3I6V/b7ovYMFcyE2KzSARo1lmE4Kyy+VJKDgabeUVFQx/jqmqgTZFJtm+0y/1RX0pSr9epU6PZWE0DVzDDrOcLfPIuwWJgn/Cg0trgdPJzH1fFXaDxryJ+Ck/w1t+LIFLg7i725snWoYo7o4A35BD0/MATrHWQqtouGDjtmc2V19Oyyr7XUTAVejsgdulOO3v1NsTyvA2rC7fMt29kby3yd3e3ls8DSY6eOdvPIwUxc92B4gnkPDl7tHVdlwLtaBHlPvrjJwz3Uz3F3EjSzzM1eK0qq08FAHT36v16XPGCS23jkqM8kc+RkkTZZDVfiBodtpbYVFCgltX5TLx3WTYH5aW1A6QnD3CQ3Jjn2hZuEtegaqlvkCdZdSjENMJbxNK2NvAAI24F96oynkGUjwqNK2PyhtPTPF9a3tvHIlrILizlk9TykAqy1/16aKtk88A2TWOQKTK5PjGjKxEQqgfzBCNuS10SqkLbZFeZq5axmhdqz3speViakIAFC/On4arrtdaNebE71p2T9C2HYxsDTjU11OxqP/Z" data-hw="images/icons/race_scourge_male.jpg" alt="" onerror="this.remove()"></span><span>Racial Abilities</span><span class="dot"></span><span class="ql-caret" aria-hidden="true"></span></button>
     <button type="button" class="cls legacy-link" id="legacyLink"><span class="ci"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA4ADgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAYHBQQIAwn/xAA3EAABAwIEBAQDBgYDAAAAAAABAgMEBREABhIhBxMxQRQiUYFhcZEIFRYyQlJDYoKh0eGSwfD/xAAYAQADAQEAAAAAAAAAAAAAAAAEBQYHAf/EAC8RAAECBAQEBQQDAQAAAAAAAAECEQADBCEFMUFRBhJhcRMigcHwkaGx4RQVIzL/2gAMAwEAAhEDEQA/AETh7l9jwTVTr2meqqvKeL6ypSxZSdZWo7m4WVXv+73eo+UcupooZfhxnJMZpQN2yNSkIIuDfoTpP0xw8OnaHPy/T2VVksOxgFKafZeQBcbFISghatugV0I+WGt+bFixnJS2JDNPQhS1y5iDHVJbbAcDbTZurRYDUsgeUH0NsWxCsqJlUoEkF+o1YN6bO+e8XcumlGSk8t9frHl/LHC6RmbjFUskwZRiQ4EqQZEt5N+RFaWRzCLi9/KB8VDoLnHqOi8E8n0qlsNQWWmWki6ZjjCXZb2x8xUvypvcbBP0vhD+zVUoT5z3mlbiefWp6Vp16QQ0X1lQt/MXEg+2KzmjNwiykeFaU8ttOnoQhBtcXPr/AOtg3iDFsRmVH8ZBI5AkbOrlBUT6ltrG14V0eHA+YD/p27aQu1zhtlmOlAixS865cJU4+UhZAJ02RYA2+HrhNc4f5UrBVHiJS1JjlQcjzWg6lIvvpUNKve/YYoDtZaZqdMfnJZ8ZdS3bpJcSlYOwA6W6bgf2xg5wdhwa0iqzW3H4qPO4yy4UKdSRcA9Nxe/yBGF1HV1YISZinOXfb40NkUKFeQjSxiL8UuFn4YZZrlDVJp8hlaXGuQ6pxvUNwptf50qvuLnsLG5wYpXEnnQMruyESjIblgc5kJBDOsXQQTvp2t88GLvBMVqJtM8w8zFnhPVYajxPKPaJLlniTSKTR244qGYWlC12orqgkbb/AMRI6/6744Hq/mXiDJcylkXL0xapxK5KUK58qUkEG7rhA0oB+Q6XJwv8KMg1PiBmL7thOCNFZCXJstSCpLDZNtgN1LJ2SgbqJ7AEj9CuGfD+h8Pcns0Wns+GiFOqQCRzpTndbqx1JFhpGw6bjYCY1X4dgswqQnnm5sTZOxLD6C51tnAiZ9VUywlamQbWFz7+0QngZwjzZlemPs12fEjK5hUqGwnxLyUKRdSFhB0+awt5u22K0nLvKSyORLeZaTZpUxSQEeXc6UlKlDf9S9sMFcrcqM2xEoUBhCXHgzrJ0oSSm/RI9O4+GOIyq404tp+kokgDZcWQkA9NiFkEHe/+cZNX4rXV801E1gVbMOmX7eKWmTMlykpLADJzdvh3jCbyrCcK24qIcxCgFuFpTqJaLG5UOYtYcttYE2BPxthRzxk6o1WFLRTarJemNAuKhS2g1IGoA7AABRI1bJNtu+Nqu0+pTnjKjQJcF5F9C1FAAv8A1Y+Emt1Gfl1FakIR+JMpOpU8VLAVKirOlSSR1sOv16m2GVEuc4mSljmGhvfR7mxycEM+UHJTMQpJBf5Z+hNnsziIbm+RNpNFjQ5jvimVxy0hShZK0WF2iR+02Ug/MemDDVx3p1OckyeUpAiSGBOgAyQgJ1pSbaTYdSu1uxCR8DGlYFPlT6UTDYm+349QesB1K/8ARzrFK+zLlCnZP4ZMyW1R0T5oS87IUCdThCvNY/tAKQBYWueqjh/q2UpNXYMiLXpCnwLXQ6N/+Nhjg4VQUO8M6YF2WG2wjSUje29/741Jy3IcJtVPWEPNPXkhxNw4jsAe3+8Zni1Qf7Kb4wdT5vv6Ht6Qtw9ShLT4JY5ZBvnuYntXXmeHQF06DUHAUv8AO5rqEqUrTpBAIHqehBuDbtjGiZzqFdmNwJNOiQ5wSUreMxyOkkEgbhJG5B2PX6YoaJEmoMyHlx/DztBdirdRpSSFJ1IBvuTpBSD6DHO/lal/c6FQ5pp81LpDEo2PMWtRIQodxuQL++BkVcoJ5ZyA5NiNDqS2Y6RRifLQfOkBT5jc9sx+7QqVCHmillt6sQWhFdUltuS1O8QslVgNGre+/YDofhjHp8BcGkZ6kvKX4Rumrjl1YVpU4pwJbHXqSTb/ABh/jKqC3mojyWZci3LYUG9CUkgpX2BuOygQLHGXV5TKQ4l8MP0imveLnvIGkypKN0NC5sUBeg3VfUrptvgijrFJN0jTLW9m6mw6k5Wjq5q1slQD6ts4/LN3OVohP2j6itmqxqa5ykvw6ZHakKHmCFhIJA9jf3GDE54v1SbUXpdVmkB+pSjqA9BubfLyjBjZOH6ASaBCFZjPvr9yYkcZrVS6gIGgEeuOB/FDKbeQ4MSbJLDsdoNlJUNVwVA3Hbfsd9twMb9a4gZWcXrjzEHWClSVKsLfMXwYMKazhaireZa3B3GvftCuRVzJSvLCs/n+gtx2HG5DJfCQgNqesnV1V5rbDfrb/u30mcQcqcxKpFSQUFflSrZtFiSkhAv5hf8ANb06YMGJIcLUhWBzH7RQIxGapozKlxJoUlpxPjGqfAWmzinnLOv99NreUbHYbn3xPc68Q6ZU2hToL4iUphWre4L1v1rBA6b2SL+pNzgwYa4dw3SSylYfO3Tr1PfLSDVVsyWlRAyjztnCtv1+rhDAUqK0stQ20g3Kb7G3UqV197YMGDGmypSZKAhAsIhp85c+YZiy5Mf/2Q==" data-hw="images/icons/inv_misc_food_30.jpg" alt="" onerror="this.remove()"></span><span>Legacy Talents</span><span class="dot"></span><span class="ql-caret" aria-hidden="true"></span></button></div></div>
+    <div class="sgrp info-grp" id="infoGrp" hidden><div class="hdr" id="infoHead">Talent Info</div></div>
     <div class="sgrp"><div class="hdr">Search</div>
     <div class="srch tatter">
       <div class="srch-row"><input id="search" type="text" aria-label="Search talents" placeholder="Search talents" spellcheck="false"><button type="button" id="searchClear" aria-label="Clear search">×</button></div>
@@ -2368,6 +2384,25 @@ function route(){
   const place=()=>(mq.matches?drop:home).appendChild(box); place(); mq.addEventListener("change",place);
   ["focus","click"].forEach(ev=>$("ofQ").addEventListener(ev,()=>{ if($("ofWhere").value===f.dataset.here) box.classList.remove("closed"); }));
   window.ofGo=(o,href)=>{ try{ history.pushState(null,"",href); }catch(e){} route(); ofApply(o); };
+  /* the status bar as the sidebar's Talent Info box under Quick Info on desktop (owner, 2026-12-07: the wide bar over the
+     trees wrapped badly on narrower windows); phones keep it over the trees */
+  const st=document.querySelector(".main>.status"), ig=$("infoGrp"), tr=$("trees");
+  const placeSt=()=>{ if(mq.matches){ ig.appendChild(st); ig.hidden=false; } else { tr.before(st); ig.hidden=true; } };
+  placeSt(); mq.addEventListener("change",placeSt);
+  const head=()=>{ $("infoHead").textContent=$("app").dataset.mode==="legacy"?"Legacy Info":"Talent Info"; };
+  new MutationObserver(head).observe($("app"),{attributes:true,attributeFilter:["data-mode"]}); head();
+  /* the statue (as on Raid / Sims / Census) under the sidebar, standing on the bottom iron, where the window has room
+     left of the sidebar and the page is tall enough below its boxes; it replaces the ogre */
+  const stat=document.querySelector(".of-statue"), side=document.querySelector(".side");
+  if(stat&&side){ let q=0;
+    const fit=()=>{ q=0; document.body.classList.remove("of-stat"); if(!mq.matches||$("app").hidden) return;
+      side.style.position="relative"; const sr=side.getBoundingClientRect(), br=document.body.getBoundingClientRect(); side.style.position="";   /* where it stands unscrolled (sticky otherwise) */
+      const left=sr.left-br.left-110, top=br.height-103-420;   /* the figure starts ~50px into its 420px picture, ~15px down */
+      stat.style.left=left+"px";
+      if(left+50>=4 && sr.bottom-br.top+24<=top+15) document.body.classList.add("of-stat"); };
+    const later=()=>{ if(!q) q=setTimeout(fit,30); };
+    addEventListener("resize",later); document.addEventListener("click",later); if(window.ResizeObserver) new ResizeObserver(later).observe(document.body);
+    new MutationObserver(later).observe($("app"),{attributes:true,attributeFilter:["hidden","data-mode"]}); later(); }
 })();
 route();
 window.addEventListener("popstate",route);
@@ -2466,7 +2501,7 @@ document.querySelectorAll(".cls").forEach((b,i)=>{ const x=(i*137)%360, y=(i*83+
 
 /* keep the stat bar on one level line: shrink its text a little if the window is narrow */
 (function(){ const st=document.querySelector(".main>.status"); if(!st) return;
-  const fit=()=>{ st.style.fontSize=""; st.classList.remove("wrap"); if(innerWidth<=820 || !st.offsetWidth) return;
+  const fit=()=>{ st.style.fontSize=""; st.classList.remove("wrap"); if(innerWidth<=820 || !st.offsetWidth || st.closest(".side")) return;
     let fs=15, g=0; while(st.scrollWidth>st.clientWidth+1 && fs>12.5 && g++<30){ fs-=0.5; st.style.fontSize=fs+"px"; }
     if(st.scrollWidth>st.clientWidth+1){ st.style.fontSize=""; st.classList.add("wrap"); } };
   addEventListener("resize",fit); if(window.ResizeObserver) new ResizeObserver(fit).observe(st);

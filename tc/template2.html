@@ -1191,7 +1191,28 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
    empty scrollbar gutter (scrollbar-gutter:stable) as a black column down the right, past the bars and the background */
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
 .site-banner,.critter.top-mur,.critter.top-mur2,.critter.top-gob{display:none!important}
-.of-statue{display:none!important}   /* no statue here: nothing stands beside it on short pages (owner, 2026-12-06) */
+.of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
+body.of-stat .of-statue{display:block!important}
+body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it never slides down over the statue */
+.critter.bot-ogre{display:none!important}   /* the statue in its place (owner, 2026-12-07) */
+/* the Talent Info box (the status bar, moved here by the script on desktop): the stats as the Classes box's leather
+   buttons, a row each with the number on the right, then Talented / Level cap, then Copy Link and Reset All side by side */
+.info-grp[hidden],#app:is([data-mode="changes"],[data-mode="racials"],[data-mode="spellbook"]) .info-grp{display:none}
+#app .side .status.wood{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:8px 9px;font-size:14px;border:1px solid #5c3d16;outline:0;border-radius:2px;
+  background:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(180deg,#ebd294,#d8b26c);box-shadow:inset 0 0 0 1px #f9eccb55,inset 0 0 16px #5a3410a0,0 0 0 1px #000}
+#app .side .status .grow{display:none}
+#app .side .status .stat,#app .side .status label{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:30px;box-sizing:border-box;padding:3px 8px;white-space:nowrap}
+#app .side .status .stat b{min-width:0;text-align:right}
+#app .side .status #split{min-width:0}
+#app .side .status .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+#app .side .status .ctrls label{grid-column:1/-1}
+#app .side .status .ctrls label .perk{width:20px;height:20px;margin-right:auto;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #8a6a2a}
+#app .side .status .ctrls label:has(.perk){justify-content:flex-start}
+#app .side .status .ctrls label:has(.perk) select{margin-left:auto}
+#app .side .status .ctrls button{width:100%;margin-top:4px;padding:0 4px}
+#app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px}
+#app .side .status .cl-msg:empty{display:none}
+#app[data-mode="legacy"] .side .status .cls-only{display:none}
 .code-grp{display:none!important}   /* the build is the address: Copy Link in the status bar instead */
 .of-only{display:inline-block}
 .cl-msg{color:#ffd100;font-size:12px;white-space:nowrap}
@@ -1219,12 +1240,7 @@ body.hallow #app .status .stat b{color:#9be84a}
   #app .main>.status .ctrls button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 7px;
     font-size:11.5px;line-height:1;text-box:trim-both cap alphabetic;flex:none}
 }
-/* the top search's button as the page's small red buttons (.status button), sized for the iron */
-.of-search .go{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:19px;margin:1px 3px 0 4px;padding:0 10px;border-radius:2px;
-  font:700 10px/1 var(--font);text-box:trim-both cap alphabetic;color:var(--steel-text);
-  background:var(--tex-weather) 0 0/205px 41px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-c));border:1px solid #000;
-  box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #000d,0 0 0 1px #c9a24c,0 0 0 2px #7a5618,0 0 0 3px #000;text-shadow:0 1px 0 #000,0 -1px 0 #2a0200,0 0 6px #000}
-.of-search .go:hover{background:var(--tex-weather) 0 0/205px 41px,radial-gradient(ellipse 110% 160% at 50% 45%,var(--bar-hc));color:#ffd100}
+/* the top search's button: the plain red one of Raid / Sims / Census (OLDFRAME_CSS), whatever the theme (owner, 2026-12-07) */
 /* the status bar's Copy Link and Reset All the Search button's twins (owner, 2026-12-06): its 19px height, 10px lettering and
    rings, divided by the page's .684 zoom so they come out the same size on screen; the words centred on their capitals */
 @media (min-width:821px){
@@ -1248,7 +1264,6 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
   .faction-pick{position:absolute;top:auto;right:auto;left:10px;bottom:46px}   /* the theme buttons: bottom left, under the iron, over the version stamp (owner) */
   .side{align-content:start}.side>.sgrp{margin-top:0}   /* the boxes at their own height, spaced as the talent area's (its 12px gap), not spread down the column */
   .faction-pick button{width:30px;height:30px}
-  .critter.bot-ogre{right:-169px}   /* off the narrower trees: as far into them as before */
 }
 /* Wide windows: the talent area in the page's centre (under the footer) with the sidebar off its left side, an empty
    column as wide on the right, as before the frame; the frame's width (--of-w) is the talent area's, so the top search
@@ -1292,6 +1307,7 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
     <button type="button" class="cls legacy-link" id="spellLink"><span class="ci"><img src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" data-hw="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_06.jpg" alt="" onerror="this.remove()"></span><span>Spellbook</span><span class="dot"></span><span class="ql-caret" aria-hidden="true"></span></button>
     <button type="button" class="cls legacy-link" id="racialLink"><span class="ci"><img src="https://wow.zamimg.com/images/wow/icons/large/race_human_male.jpg" data-hw="https://wow.zamimg.com/images/wow/icons/large/race_scourge_male.jpg" alt="" onerror="this.remove()"></span><span>Racial Abilities</span><span class="dot"></span><span class="ql-caret" aria-hidden="true"></span></button>
     <button type="button" class="cls legacy-link" id="legacyLink"><span class="ci"><img src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_coin_01.jpg" data-hw="https://wow.zamimg.com/images/wow/icons/large/inv_misc_food_30.jpg" alt="" onerror="this.remove()"></span><span>Legacy Talents</span><span class="dot"></span><span class="ql-caret" aria-hidden="true"></span></button></div></div>
+    <div class="sgrp info-grp" id="infoGrp" hidden><div class="hdr" id="infoHead">Talent Info</div></div>
     <div class="sgrp"><div class="hdr">Search</div>
     <div class="srch tatter">
       <div class="srch-row"><input id="search" type="text" aria-label="Search talents" placeholder="Search talents" spellcheck="false"><button type="button" id="searchClear" aria-label="Clear search">×</button></div>
@@ -2176,6 +2192,25 @@ function route(){
   const place=()=>(mq.matches?drop:home).appendChild(box); place(); mq.addEventListener("change",place);
   ["focus","click"].forEach(ev=>$("ofQ").addEventListener(ev,()=>{ if($("ofWhere").value===f.dataset.here) box.classList.remove("closed"); }));
   window.ofGo=(o,href)=>{ try{ history.pushState(null,"",href); }catch(e){} route(); ofApply(o); };
+  /* the status bar as the sidebar's Talent Info box under Quick Info on desktop (owner, 2026-12-07: the wide bar over the
+     trees wrapped badly on narrower windows); phones keep it over the trees */
+  const st=document.querySelector(".main>.status"), ig=$("infoGrp"), tr=$("trees");
+  const placeSt=()=>{ if(mq.matches){ ig.appendChild(st); ig.hidden=false; } else { tr.before(st); ig.hidden=true; } };
+  placeSt(); mq.addEventListener("change",placeSt);
+  const head=()=>{ $("infoHead").textContent=$("app").dataset.mode==="legacy"?"Legacy Info":"Talent Info"; };
+  new MutationObserver(head).observe($("app"),{attributes:true,attributeFilter:["data-mode"]}); head();
+  /* the statue (as on Raid / Sims / Census) under the sidebar, standing on the bottom iron, where the window has room
+     left of the sidebar and the page is tall enough below its boxes; it replaces the ogre */
+  const stat=document.querySelector(".of-statue"), side=document.querySelector(".side");
+  if(stat&&side){ let q=0;
+    const fit=()=>{ q=0; document.body.classList.remove("of-stat"); if(!mq.matches||$("app").hidden) return;
+      side.style.position="relative"; const sr=side.getBoundingClientRect(), br=document.body.getBoundingClientRect(); side.style.position="";   /* where it stands unscrolled (sticky otherwise) */
+      const left=sr.left-br.left-110, top=br.height-103-420;   /* the figure starts ~50px into its 420px picture, ~15px down */
+      stat.style.left=left+"px";
+      if(left+50>=4 && sr.bottom-br.top+24<=top+15) document.body.classList.add("of-stat"); };
+    const later=()=>{ if(!q) q=setTimeout(fit,30); };
+    addEventListener("resize",later); document.addEventListener("click",later); if(window.ResizeObserver) new ResizeObserver(later).observe(document.body);
+    new MutationObserver(later).observe($("app"),{attributes:true,attributeFilter:["hidden","data-mode"]}); later(); }
 })();
 route();
 window.addEventListener("popstate",route);
@@ -2274,7 +2309,7 @@ document.querySelectorAll(".cls").forEach((b,i)=>{ const x=(i*137)%360, y=(i*83+
 
 /* keep the stat bar on one level line: shrink its text a little if the window is narrow */
 (function(){ const st=document.querySelector(".main>.status"); if(!st) return;
-  const fit=()=>{ st.style.fontSize=""; st.classList.remove("wrap"); if(innerWidth<=820 || !st.offsetWidth) return;
+  const fit=()=>{ st.style.fontSize=""; st.classList.remove("wrap"); if(innerWidth<=820 || !st.offsetWidth || st.closest(".side")) return;
     let fs=15, g=0; while(st.scrollWidth>st.clientWidth+1 && fs>12.5 && g++<30){ fs-=0.5; st.style.fontSize=fs+"px"; }
     if(st.scrollWidth>st.clientWidth+1){ st.style.fontSize=""; st.classList.add("wrap"); } };
   addEventListener("resize",fit); if(window.ResizeObserver) new ResizeObserver(fit).observe(st);

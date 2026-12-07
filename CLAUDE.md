@@ -19,11 +19,15 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       own='search')` first in the body and `OLDFRAME_JS` just before the page's script. The home page keeps its look from
       before (logo, tagline and class icons on the forest; no blue bar, iron or search: `body:has(#landing:not([hidden]))`),
       with only the old footer, theme buttons, version stamp and red buttons at the bottom. Elsewhere, the owner's choices: no logo (the
-      banner, its tagline and the critters round it hidden; the ogre stays, moved off the trees; the gold ForeverInfo.io
-      link goes home and is left out on the home page), no statue, no Build Code box (the address is the build: a Copy
+      banner, its tagline and the critters round it hidden, the ogre too since Dec 7, 2026; the gold ForeverInfo.io
+      link goes home and is left out on the home page), the statue standing on the bottom iron under the sidebar only when
+      the script finds room (left of the sidebar and below its boxes: `body.of-stat`, which also stops the sidebar being
+      sticky), no Build Code box (the address is the build: a Copy
       Link button by Reset All, as on Raid; `.of-only` shows it on the website only, and the script that lined Build Code
-      up with Talent Order is skipped there), the status bar as the site's dark box, the top Search button as the page's
-      small red buttons, the theme buttons (30px) bottom left between the bottom iron and the version stamp (phones: the
+      up with Talent Order is skipped there), the status bar on desktop as the sidebar's Talent Info box under Quick Info
+      (Legacy Info on Legacy; moved there by the script, `#infoGrp`; phones keep it over the trees; since Dec 7, 2026, the
+      wide bar wrapping badly on narrower windows), the top Search button the plain red one of Raid / Sims / Census
+      whatever the theme, the theme buttons (30px) bottom left between the bottom iron and the version stamp (phones: the
       blue bar's left end). From 1181px the talent area is centred on the page (under the footer) with the sidebar off its
       left side and an empty column as wide on the right, and `--of-w` is 855px so the top search ends on its right edge;
       narrower, the sidebar and talent area are centred together in 1000px. Content starts on the top iron; the bottom
