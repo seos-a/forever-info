@@ -9,10 +9,20 @@ nodes. legacy_raw.json is rewritten from it, keeping the site's own tree icons, 
 added or removed is applied too, and listed so the new layout can be checked on the page.
 """
 import json, re, sys
+from functools import reduce
+from math import gcd
 import talent_meta as tm
 
-STEP, X0, Y0 = 750, 2400, 1050   # Wowhead's grid: 750 units a slot, the first column / row at 2400 / 1050
 PX = 92                          # the site's slot size; legacy_raw.json positions are 14 + slot * 92
+
+def grid(d):
+    """Wowhead's grid, read off the feed: (slot size, first column, first row). It has changed without notice (750 units
+    a slot from 2400 / 1050 until Nov 2026, then 900 from 2400 / 850, which put the top row at row -1, never drawn), so
+    the slot size is the greatest common divisor of the gaps between positions and the first column / row the smallest."""
+    ns = [n for t in d['trees'] for n in t['nodes']]
+    xs, ys = sorted({n['x'] for n in ns}), sorted({n['y'] for n in ns})
+    step = reduce(gcd, [b - a for v in (xs, ys) for a, b in zip(v, v[1:])], 0)
+    return step or 1, xs[0], ys[0]
 
 def feed():
     # the data URL carries a version parameter, so read it off the calculator page
@@ -37,6 +47,7 @@ def build(d, old):
     icons = {t['name']: t['icon'] for t in old.get('trees', [])}
     nodes = {n['id']: n for t in d['trees'] for n in t['nodes']}
     trees, need = [], {}
+    STEP, X0, Y0 = grid(d)
     for t in d['trees']:
         trees.append({'name': t['name'], 'blurb': t['blurb'], 'icon': icons.get(t['name'], 'inv_misc_questionmark'),
                       'nodes': [[str(n['id']), n['name'], 14 + (n['x'] - X0) // STEP * PX, 14 + (n['y'] - Y0) // STEP * PX,
