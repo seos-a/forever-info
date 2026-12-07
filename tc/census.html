@@ -230,7 +230,17 @@
   .cz td.r.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
   .cz td.r.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
   .cz td.r .nmw { display: inline-flex; align-items: center; vertical-align: middle; }   /* the portrait centred on the row */
-  .cz td.r img { width: 1.5em; height: 1.5em; margin: -.2em .5em -.2em 1px; border-radius: 4px; }   /* the Sims race x spec table's portrait size */
+  .cz td.r img { width: 1.5em; height: 1.5em; margin: -.2em .5em -.2em 1px; border-radius: 4px; }
+  /* As the Sims page's race tables (owner, 2026-12-06): 24px portraits; rows at least 5px above and below the text; the
+     best value marked by its gold edge and tint, not bold; on a desktop larger text (numbers 12.5px, names and headings
+     13px) and every class column (and All) the same width, the race column as wide as its longest name */
+  #czTable td.r img { width: 24px; height: 24px; margin: -4px .5em -4px 1px; }
+  #czTable td { padding-top: 5px; padding-bottom: 5px; }
+  #czTable td.top { font-weight: 400; }
+  @media (min-width: 900px) {
+    #czTable { font-size: 12.5px; } #czTable td.r, #czTable th { font-size: 13px; }
+    #czTable { table-layout: fixed; } #czTable th:first-child { width: 150px; }
+  }
 
   /* the All Race/Class Combinations list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
      columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem (not on phones). */
@@ -1040,9 +1050,9 @@ const tbl = $('czTable'), wrap = tbl.parentElement, card = tbl.closest('section'
 function fit() {
   if (!wrap.clientWidth) return;
   const scale = parseFloat(card.style.getPropertyValue('--mz')) || 1, prev = tbl.style.width;
-  tbl.style.width = 'max-content';
+  tbl.style.width = 'max-content'; tbl.style.tableLayout = 'auto';   // measured at its natural width (a desktop's even columns are table-layout: fixed)
   const w = tbl.offsetWidth / scale;
-  tbl.style.width = prev;
+  tbl.style.width = prev; tbl.style.tableLayout = '';
   if (!w) return;
   const v = Math.max(1, Math.min(1.15, Math.floor(((wrap.clientWidth - 2) / w) * 100) / 100));
   if (Math.abs(v - scale) > 0.005) { card.style.setProperty('--mz', String(v)); $('czBal').style.setProperty('--mz', String(v)); }   // the faction names match the table's class names
