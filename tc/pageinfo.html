@@ -30,6 +30,8 @@ main#dash-root{min-height:100vh;box-sizing:border-box;margin:0 auto;padding-left
 @media (max-width:760px){main#dash-root{padding-bottom:16px}}   /* phones: no iron, footer or buttons below */
 @media (min-width:1270px){.of-statue{display:block}}   /* the statue clear of the panel */
 .panel{flex:1;display:flex;flex-direction:column;padding:3px;background:#0d0d0f;border:1px solid #000;border-radius:3px;box-shadow:inset 0 0 0 1px #b8913f66,0 8px 22px #000d,0 0 0 1px #3a2a10}
+/* the three pages one height on desktop: Legal Documents' (the longest), so the footer doesn't move between them */
+@media (min-width:830px){.panel{min-height:795px;box-sizing:border-box}}
 .bar{display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 14px;color:#ffd100;
   font-family:"Courier New",sans-serif,verdana,arial;font-size:12pt;font-weight:bold;font-variant:small-caps;letter-spacing:2px;   /* the old page's title bar text (span.date) */
   text-shadow:0 1px 0 #000,0 -1px 0 #2a0200,0 0 6px #000;

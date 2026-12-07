@@ -97,7 +97,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-cls { display: grid; justify-items: center; gap: 3px; }
   .rc-specs { display: flex; gap: 3px; }
   .rc-spec { width: 26px; height: 26px; padding: 0; margin: 0; border: 1px solid #000; border-radius: 3px; background: #111; cursor: grab; overflow: hidden;
-    box-shadow: 0 0 0 1px #b8bcc4, 0 0 0 2px #000; touch-action: manipulation; transition: box-shadow .12s, filter .12s; }
+    box-shadow: 0 0 0 1px var(--c), 0 0 0 2px #000; touch-action: manipulation; transition: box-shadow .12s, filter .12s; }
   .rc-spec img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; transform: scale(1.08); }
   .rc-spec:hover { box-shadow: 0 0 0 1px var(--c), 0 0 0 2px #000, 0 0 9px var(--c); filter: brightness(1.15); }
   .rc-spec:active { cursor: grabbing; }
@@ -152,7 +152,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-slot.on .rc-sn { cursor: text; }
   .rc-sn.edit { outline: none; text-overflow: clip; caret-color: #fff; user-select: text; -webkit-user-select: text; }
   /* the remove button over the name's end, shown under the pointer, so a long spec name keeps the slot's width */
-  .rc-x { position: absolute; right: 3px; top: 3px; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 2px; background: #141416e6; color: #d8d0bc; font: 700 15px/1 Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0; text-shadow: 0 1px 2px #000; }
+  .rc-x { position: absolute; right: 4px; top: 4px; width: 15px; height: 15px; padding: 0; border: 1px solid #000; border-radius: 2px; background: var(--btn-red); color: var(--gold-text); font: 700 12px/13px Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0;
+    box-shadow: inset 0 0 2px #000a, 0 0 0 1px #7a5618; text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000; }   /* the page's red buttons (.rr-reset), small (owner, 2026-12-06) */
   .rc-slot.on:hover .rc-x, .rc-x:focus-visible, .touch .rc-x { opacity: 1; }
   /* Sim My Raid (prototype): each simmed player's DPS at the slot's end, the raid's total in the title row */
   /* the sim's row: the scenarios on the left, fight length and the button on the right */
@@ -218,16 +219,14 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; min-height: 20px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }   /* 20px lines + 4px gaps leave room for the icons' 3px rings */
   .rc-dl .sg { font: 700 12px/1 Arial, Helvetica, sans-serif; width: 8px; text-align: center; flex: none; }   /* Verdana's + and − sit low this small */
   .rc-dl.in .sg, .rc-dl .sg.in { color: #1eff00; } .rc-dl.out .sg, .rc-dl .sg.out { color: #ff6b5e; } .rc-dl .sg.ar { color: var(--color-fg-muted); width: auto; }
-  .rc-dl.mv .sg { color: var(--color-fg-muted); } .rc-dl.mv .sg svg { width: 9px; height: 9px; display: block; margin: 0 auto; }   /* moved to another group: the swap arrows */
-  /* a move, worded like a Blessing change: the old group ringed red, an arrow, the new one ringed green; the groups as
-     small dark tags, not icons, so they read apart from the Blessing icons below */
-  .rc-grpmv { display: inline-flex; align-items: center; gap: 7px; margin-left: 3px; }
-  .rc-dmv { display: grid; grid-template-columns: repeat(3, max-content) 1fr; gap: 4px 7px; align-items: center; }   /* the moves as columns, so their group tags line up */
+  /* a move: the spec's icon (hover for the spec), the old group in red, an arrow, the new one in green, as the players
+     in and out read */
+  .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; }   /* the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
-  .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; } .rc-dmv .sg svg { width: 9px; height: 9px; display: block; margin: 0 auto; }
-  .rc-dmv .pn, .rc-dmv .rc-grpmv { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; }
-  .rc-gn { display: inline-block; min-width: 18px; height: 16px; padding: 0 2px; box-sizing: border-box; border-radius: 3px; background: #1c1c20; font: 700 9.5px/16px Verdana, Tahoma, sans-serif; color: #fff; text-align: center; }
-  .rc-gn.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; } .rc-gn.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
+  .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
+  .rc-gt { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; white-space: nowrap; }
+  .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
+  .rc-dmv .rc-ab { margin-left: 15px; }   /* the icon under the players' icons, past their + / − */
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
   .rc-dx { font-weight: 400; font-style: italic; color: var(--color-fg-muted); }
@@ -299,7 +298,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
   .rc-pc { color: var(--c); font-weight: 700; text-shadow: 0 1px 0 #000; }   /* a class name in the picks */
   .rc-btn:disabled { opacity: .7; cursor: progress; }
-  .rc-x:hover { color: #ff8f84; }
+  .rc-x:hover { background: var(--btn-red-hi); color: var(--gold-hi); }
   /* a player's breakdown (click a bar): their abilities as the Sims page's breakdown, and beside it how they compare with
      the Sims page (its DPS for their build, the buffs one has and the other hasn't) */
   .rc-row { cursor: pointer; }
@@ -333,8 +332,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-side2 .rc-tot i { font-style: normal; font-size: 11px; } .rc-side2 .rc-tot i.up { color: #1eff00; } .rc-side2 .rc-tot i.dn { color: #ff6b5e; }
   .rc-side2 .rc-abrow { flex-wrap: wrap; row-gap: 8px; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
-  .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 16px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above */
-  .rc-pb:empty { min-height: 0; margin-top: 0; }   /* no party buffs: no empty row under the group */
+  .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 17px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above; the row's room kept when empty, so the board doesn't shift as party buffs come and go (owner, 2026-12-06) */
   .rc-ic { position: relative; width: 15px; height: 15px; flex: none; border: 1px solid #000; border-radius: 3px; box-shadow: 0 0 0 1px var(--c, #8a6a2a), 0 0 0 2px #000; background: #222; cursor: default; }
   .rc-ic img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 2px; transform: scale(1.12); clip-path: inset(5.4% round 2px); }   /* the inset undone by the zoom: the icon fills its frame, its count badge (outside the frame) unclipped */
   .rc-ic b { position: absolute; right: -4px; bottom: -5px; font-size: 9.5px; line-height: 1; color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
@@ -445,7 +443,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rc-slot { height: 19px; gap: 4px; }
     .rc-slot.on { font-size: 10px; }
     .rc-si { width: 13px; height: 13px; }
-    .rc-x { top: 2px; width: 15px; height: 15px; font-size: 13px; }
+    .rc-x { top: 2px; }
     .rc-bar { margin-top: 4px; gap: 8px 6px; }
     .rc-spec { flex: none; width: 24px; height: 24px; aspect-ratio: auto; }   /* every class's icons one size (Druid's four fit) */
     /* the switches and red buttons as the Sims and Census pages' on a phone (experiment.SKIN): taller, in 11px type */
@@ -805,6 +803,28 @@ let rcSecs = +rcPref("rcFight", ["60", "120", "180", "300"], "180"), rcScen = rc
 const RC_SCEN = { patchwerk: "Patchwerk", cleave: "Cleave", council: "Council", aoe: "AoE" };
 const rcSlotCode = () => rcSlots.map(si => si < 0 ? "-" : RC_CODE[si]).join("");
 const rcSimOn = () => rcSimRes && rcSimRes.code === rcSlotCode();
+// a roster changed back to one the sim already covers (an undo, a player removed and the same spec added again, players
+// reordered inside a group) needs no new sim: the same specs in each group and the tanks in the same order (tank n
+// tanks target n) sim the same raid. The result is then moved to the new slots, so it shows at full brightness again
+function rcSimAlign() {
+  const r = rcSimRes, now = rcSlotCode(); if (!r || r.code.length !== now.length) return;
+  if (r.code === now) {   // the same raid: the chart follows a rename (or a player removed and added again unnamed)
+    const nm = rcName.slice(0, now.length);
+    if ((r.names || []).slice(0, now.length).some((n, i) => (n || "") !== (nm[i] || ""))) rcSimRes = { ...r, names: nm, id: null };
+    return; }
+  const grp = (c, g) => [...c.slice(g * 5, g * 5 + 5)].filter(ch => ch !== "-").sort().join("");
+  for (let g = 0; g * 5 < now.length; g++) if (grp(r.code, g) !== grp(now, g)) return;
+  const tk = new Set(Object.keys(r.tank).map(i => r.code[+i]));
+  if ([...r.code].filter(ch => tk.has(ch)).join() !== [...now].filter(ch => tk.has(ch)).join()) return;
+  const map = {}, used = new Set();
+  [...now].forEach((ch, i) => { if (ch === "-") return; const g = Math.floor(i / 5);
+    const js = [0, 1, 2, 3, 4].map(k => g * 5 + k).filter(j => r.code[j] === ch && !used.has(j));
+    const j = js.find(j => rcName[i] && (r.names || [])[j] === rcName[i]) ?? js.find(j => j === i) ?? js[0];
+    map[i] = j; used.add(j); });
+  const mv = o => { if (!o) return o; const n = {}; Object.entries(map).forEach(([i, j]) => { if (o[j] != null) n[i] = o[j]; }); return n; };
+  rcSimRes = { ...r, code: now, names: rcName.slice(0, now.length), dps: mv(r.dps), tank: mv(r.tank), ab: mv(r.ab), got: mv(r.got), id: null };
+  if (rcOpen != null) { const i = Object.keys(map).find(i => map[i] === rcOpen); rcOpen = i == null ? null : +i; }
+}
 const rcSimSpec = si => { const s = RC_SPECS[si]; return si === RC_SPECS.length - 1 ? "Feral Druid" : s.name === "Feral (Bear)" ? "Feral Bear" : s.name + " " + s.cls; };
 const rcFmt = n => Math.round(n).toLocaleString("en-US");
 // changes are shown only between comparable sims: the same scenario, fight length and number of players
@@ -1066,7 +1086,7 @@ function rcDiff() {
   if (add.length || rem.length) out.push(["Players", [...pl(add, "in"), ...pl(rem, "out")]]);
   const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
   if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
-    return `<span class="rc-dl mv"><b class="sg">${RC_SWAP}</b><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt=""></span><span class="pn" style="color:${rcCol(s.k)}">${esc(b.names[i] || s.name + " " + s.cls)}</span><span class="rc-grpmv" aria-label="Group ${Math.floor(j / 5) + 1} to group ${Math.floor(i / 5) + 1}"><span class="rc-gn out">G${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gn in">G${Math.floor(i / 5) + 1}</span></span></span>`; }).join("")}</div>`]]);
+    return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times): what went and
   // what came, as icons ringed red (gone) and green (new): "[Might] → [Wisdom]", "+ [Kings]", "− [Might]"; hover one for its name
   const x = a.assign, y = b.assign, same = (p, q) => [...p].sort().join() === [...q].sort().join();
@@ -1089,12 +1109,14 @@ function rcDiff() {
 // a chart of every simmed player (the Sims page's DPS chart) and beside it the raid's total (with its change from a
 // comparable last sim: the same scenario, fight length and number of players), the buffs it used and what changed. A
 // result stays, faded, after the roster changes
+const rcTextW = t => { const c = rcTextW.c || (rcTextW.c = document.createElement("canvas").getContext("2d")); c.font = "700 10px Verdana, Tahoma, sans-serif"; return c.measureText(t).width; };
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 function rcRenderRes(status, p) {
   const box = $("rcRes"), body = $("rcResBody");
   if (status != null || !rcSimRes) { $("rcBdCard").hidden = true; $("rcSimCopy").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
   if (status != null) { box.classList.remove("stale");
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
+  rcSimAlign();
   if (!rcSimRes) {
     body.innerHTML = `<p class="rc-empty2">Select a raid composition above and click "Sim Raid"</p>`; return; }
   const r = rcSimRes, on = rcSimOn(), cmp = rcComparable(), d = cmp ? r.raid - rcSimPrev.raid : 0;
@@ -1104,10 +1126,15 @@ function rcRenderRes(status, p) {
   const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
   const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r), [...r.code].some(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "druid"),
     (pals => pals.length === 1 && /Retribution|Protection/.test(pals[0].name))([...r.code].map(ch => RC_SPECS[RC_CODE.indexOf(ch)]).filter(s => s && s.k === "paladin"))), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
-  const chart = `<div class="rc-chart"><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
+  // a player by their first name only (the whole name in the bar's tooltip); the label column as wide as the longest
+  // label needs (up to 190px: the chart has room to spare), longer ones cut short
+  const first = n => (n || "").trim().split(/\s+/)[0];
+  const lab = innerWidth < 600 ? null : Math.min(190, Math.max(126, ...rows.map(([i]) => { const s = RC_SPECS[RC_CODE.indexOf(r.code[i])];
+    return s ? 34 + rcTextW(first(r.names[i]) || s.name) : 0; })));
+  const chart = `<div class="rc-chart"${lab ? ` style="--lab:${Math.ceil(lab)}px"` : ""}><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const pj = cmp ? rcPrevSlots()[i] : -1, dl = pj >= 0 && rcSimPrev.dps[pj] != null ? v - rcSimPrev.dps[pj] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
-        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm ? esc(nm) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
+        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${dl > 0 ? "+" : "−"}${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
