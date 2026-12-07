@@ -49,11 +49,14 @@
     .cz-top > .cz-fac { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 4px 0; }
     .cz-top > .cz-topr { order: -1; margin-left: 0; margin-right: auto; padding-left: 4px; border-radius: 0; } }
   /* the filters, Classes, Races and Faction balance in one box (owner's mockup, 2026-12-06): the filters its head, the
-     three charts under it parted by thin gold lines; the box starts on the iron */
-  .cz-snap > .cz-top { margin: 0 0 6px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-  .cz-part { margin-top: 18px; padding-top: 16px; border-top: 1px solid #b8913f38; }
-  .cz-part > .cz-cardhead:first-child { margin-top: 0; }
-  .cz-top + .cz-part { margin-top: 12px; padding-top: 0; border-top: 0; }   /* no line under the filters, as the mockup */
+     three charts under it, each part parted from the one above by a thin gold line; the box starts on the iron */
+  .cz-snap > .cz-top { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .cz-part { margin-top: 18px; padding-top: 12px; border-top: 1px solid #b8913f38; }
+  .cz-part > .cz-cardhead:first-child { margin-top: 0; padding-bottom: 4px; }   /* the titles 4px nearer their line, further from their charts */
+  /* the top kept tight (owner, 2026-12-06): 12px above the filters, the first line 16px under them */
+  .cz-card.cz-snap { padding-top: 12px; }
+  @media (min-width: 761px) { .cz-snap > .cz-top > .cz-fac { padding: 0; } }
+  .cz-top + .cz-part { margin-top: 8px; padding-top: 8px; }   /* plus the box's own 8px gap: the line 16px under the filters, Classes 8px under it */
   /* the region buttons (first in the row) are the crests' buttons around each region's square flag (images/flags, drawn by art/flags.py) */
 
   .cz-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: 6px; overflow: hidden; }
