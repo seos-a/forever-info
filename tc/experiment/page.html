@@ -618,7 +618,7 @@
   #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 13px; }
   @media (min-width: 701px) {
     #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
-    #t-matrix .lx-matrix th:first-child { width: 39px; }   /* the portrait and its padding */
+    #t-matrix .lx-matrix th:first-child { width: 150px; }
     #h-matrix .lx-matrix th:first-child { width: 150px; }
   }
   .rr-spec .s, .hr-spec .s { font-size: 12.5px; font-weight: 600; }
@@ -782,7 +782,7 @@ rrTitleSet();
     </section>
     <section class="rr-card">
       <div class="rr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
-        <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+        <div class="rr-tools"><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
       </div>
       <p class="rr-note">How close each race comes to the top race (100%) at each fight length, averaged across this spec's builds.</p>
       <div class="rr-legend lx-legend"></div>
@@ -968,7 +968,7 @@ rrTitleSet();
     </section>
     <section class="rr-card">
       <div class="rr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2>
-        <div class="rr-tools"><button type="button" class="rr-reset lx-zoomreset" hidden>Reset zoom</button><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+        <div class="rr-tools"><div class="rr-seg lx-ltargets" data-p="lineTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
       </div>
       <p class="rr-note lx-lineabout"></p>
       <div class="rr-legend lx-legend"></div>
@@ -1351,7 +1351,7 @@ const METRIC = {
 };
 const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailRace: 'all', detailMark: 'all', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
-let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
+let hl = null, query = '';
 
 // Filters
 const seg = (sel, name) => {
@@ -1667,24 +1667,7 @@ function drawLines(p, rows) {
     leads.attr('d', (s) => (s.pts.length ? d3.line()([[x(0), y(100)], [x(xi(s.pts[0].fight)), y(s.pts[0].pct)]]) : null));
     circles.attr('cx', (d) => x(xi(d.fight))).attr('cy', (d) => y(d.pct));
   };
-  const key = [p.faction, p.spec, p.lineTargets, W, H].join('|');
-  if (zoomState.key !== key) zoomState = { key, t: d3.zoomIdentity };
-  const reset = $('.lx-zoomreset');
-  // On a touch screen one finger dragged sideways moves the chart, up or down scrolls the page; two fingers zoom.
-  const zoom = d3.zoom().scaleExtent([1, 40]).extent([[ml, top], [W, bottom]]).translateExtent([[ml, top], [W, bottom]])
-    .filter((ev) => (!ev.ctrlKey || ev.type === 'wheel') && !ev.button && (!ev.touches || ev.touches.length > 1))
-    .on('zoom', (ev) => {
-      zoomState.t = ev.transform;
-      x = ev.transform.rescaleX(x0); y = ev.transform.rescaleY(y0);
-      reset.hidden = ev.transform.k === 1;
-      tip.hidden = true; guide.attr('opacity', 0);
-      render();
-    });
-  // The wheel always zooms the chart, never scrolls the page, even when fully zoomed out.
-  svg.node().addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
-  svg.call(zoom).on('dblclick.zoom', null).on('dblclick', () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
-  touchPanX(svg, zoom);
-  reset.onclick = () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity);
+  // no zoom (owner, 2026-12-06: its Reset zoom button looked bad and broke the box's layout)
   const apply = () => { paths.classed('fade', (s) => hl && s.race !== hl); leads.classed('fade', (s) => hl && s.race !== hl); dots.classed('fade', (s) => hl && s.race !== hl); legend.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.race === hl))); };
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--ui-chart-reference)').attr('opacity', 0);
@@ -1705,7 +1688,7 @@ function drawLines(p, rows) {
       tipAt(tip, box, px, py);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
-  svg.call(zoom.transform, zoomState.t);
+  render();
   apply();
 }
 
@@ -2925,7 +2908,7 @@ const P = () => {
 // This tab's filters carry a t prefix (tFaction, tLineSpec...) so they don't clash with the other tabs'.
 const setP = (o) => dash.setParams(Object.fromEntries(Object.entries(o).map(([k, v]) => ['t' + k[0].toUpperCase() + k.slice(1), v])));
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
-let hl = null, query = '', zoomState = { key: null, t: d3.zoomIdentity };
+let hl = null, query = '';
 
 // Filters
 const seg = (sel, name) => {
@@ -3106,11 +3089,9 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  // the races as their portraits only (the name on hover); the grid's numbers without their unit, which heads the Race column
-  const unit = m.unit || (typeof UNIT === 'function' ? UNIT(p) : '');
   // three columns with room to spare: each spec's full name (owner, 2026-12-06)
   const TANK_FULL = { 'Feral Druid': 'Feral (Bear) Druid' };
-  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: TANK_FULL[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
+  const cols = [{ field: 'race', label: 'Race', title: 'Race' }].concat(order.map((s) => ({ field: s, label: TANK_FULL[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
@@ -3124,7 +3105,7 @@ function drawMatrix(p, rows, specs, overall) {
     (c, r) => {
       if (c.field === 'race') {
         const td = raceCell(r), icon = raceIcon(r.race, r.faction);
-        td.textContent = ''; td.classList.add('lx-raceonly'); td.setAttribute('aria-label', r.race);   // the portrait alone, its name on hover
+        // the table has room: the race's name beside its portrait, and the numbers with their unit (owner, 2026-12-06)
         if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } // the race's portrait, bordered in its faction's colour, for the dot
         td.classList.add('lx-pickrace'); td.classList.toggle('picked', r.race === colRace); td.dataset.race = r.race; td.tabIndex = 0; td.setAttribute('role', 'button');
         Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: r.race === colRace ? 'Click to put the specs back in class order' : 'Click to order the specs by its results, best first' });   // the site's tooltip, not the browser's
@@ -3247,24 +3228,7 @@ function drawLines(p, rows) {
     leads.attr('d', (s) => (s.pts.length ? d3.line()([[x(0), y(100)], [x(xi(s.pts[0].fight)), y(s.pts[0].pct)]]) : null));
     circles.attr('cx', (d) => x(xi(d.fight))).attr('cy', (d) => y(d.pct));
   };
-  const key = [p.faction, p.spec, p.lineTargets, W, H].join('|');
-  if (zoomState.key !== key) zoomState = { key, t: d3.zoomIdentity };
-  const reset = $('.lx-zoomreset');
-  // On a touch screen one finger dragged sideways moves the chart, up or down scrolls the page; two fingers zoom.
-  const zoom = d3.zoom().scaleExtent([1, 40]).extent([[ml, top], [W, bottom]]).translateExtent([[ml, top], [W, bottom]])
-    .filter((ev) => (!ev.ctrlKey || ev.type === 'wheel') && !ev.button && (!ev.touches || ev.touches.length > 1))
-    .on('zoom', (ev) => {
-      zoomState.t = ev.transform;
-      x = ev.transform.rescaleX(x0); y = ev.transform.rescaleY(y0);
-      reset.hidden = ev.transform.k === 1;
-      tip.hidden = true; guide.attr('opacity', 0);
-      render();
-    });
-  // The wheel always zooms the chart, never scrolls the page, even when fully zoomed out.
-  svg.node().addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
-  svg.call(zoom).on('dblclick.zoom', null).on('dblclick', () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
-  touchPanX(svg, zoom);
-  reset.onclick = () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity);
+  // no zoom (owner, 2026-12-06: its Reset zoom button looked bad and broke the box's layout)
   const apply = () => { paths.classed('fade', (s) => hl && s.race !== hl); leads.classed('fade', (s) => hl && s.race !== hl); dots.classed('fade', (s) => hl && s.race !== hl); legend.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.race === hl))); };
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const guide = svg.append('line').attr('y1', 8).attr('y2', H - 24).attr('stroke', 'var(--ui-chart-reference)').attr('opacity', 0);
@@ -3285,7 +3249,7 @@ function drawLines(p, rows) {
       tipAt(tip, box, px, py);
     })
     .on('mouseleave', () => { tip.hidden = true; guide.attr('opacity', 0); });
-  svg.call(zoom.transform, zoomState.t);
+  render();
   apply();
 }
 

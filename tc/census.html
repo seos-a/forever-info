@@ -232,13 +232,14 @@
   .cz td.r .nmw { display: inline-flex; align-items: center; vertical-align: middle; }   /* the portrait centred on the row */
   .cz td.r img { width: 1.5em; height: 1.5em; margin: -.2em .5em -.2em 1px; border-radius: 4px; }
   /* As the Sims page's race tables (owner, 2026-12-06): 24px portraits; rows at least 5px above and below the text; the
-     best value marked by its gold edge and tint, not bold; on a desktop larger text (numbers 12.5px, names and headings
-     13px) and every class column (and All) the same width, the race column as wide as its longest name */
-  #czTable td.r img { width: 24px; height: 24px; margin: -4px .5em -4px 1px; }
+     best value marked by its gold edge and tint, not bold; on a desktop larger text (numbers 11.5px, names and headings
+     12px) and every class column (and All) the same width, the race column as wide as its longest name */
+  #czTable td.r img { width: 22px; height: 22px; margin: 0 .5em 0 1px; }   /* centred, 4px clear of the row's lines (as the Sims tables) */
+  #czTable td.r { padding-top: 4px; padding-bottom: 4px; }
   #czTable td { padding-top: 5px; padding-bottom: 5px; }
   #czTable td.top { font-weight: 400; }
   @media (min-width: 900px) {
-    #czTable { font-size: 12.5px; } #czTable td.r, #czTable th { font-size: 13px; }
+    #czTable { font-size: 11.5px; } #czTable td.r, #czTable th { font-size: 12px; }   /* 12.5 / 13px for a day: a bit too large (owner, 2026-12-06) */
     #czTable { table-layout: fixed; } #czTable th:first-child { width: 150px; }
   }
 

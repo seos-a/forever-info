@@ -165,10 +165,12 @@ SKIN = """
 /* the race tables' portraits a size up (1.75em, was 1.5) and centred between the row's lines: top-aligned, with equal
    negative margins that bring them back to the line's height (1.45em), so the row keeps its height at any font size */
 .lx-matrix td.lx-raceface img{width:1.75em;height:1.75em;vertical-align:top;margin:-.2em .5em -.1em 1px}
-/* the race tables' portraits 24px whatever the table's text size, the row kept its height (owner, 2026-12-06); the race x
-   spec grids show them alone */
-.lx-matrix td.lx-raceface img{width:24px;height:24px;margin:-4px .5em -4px 1px}
-.lx-matrix td.lx-raceonly.lx-raceface img{margin:-4px 0}
+/* the race tables' portraits 22px whatever the table's text size, centred in the row with 4px clear of its lines (their
+   faction ring 2px of it; owner, 2026-12-06: 24px pulled 4px into the padding sat unevenly and touched the lines); the
+   race x spec grids show them alone */
+.lx-matrix td.lx-raceface{padding-top:4px;padding-bottom:4px}
+.lx-matrix td.lx-raceface img{width:22px;height:22px;margin:0 .5em 0 1px;vertical-align:middle}
+.lx-matrix td.lx-raceonly.lx-raceface img{margin:0}
 /* Census class / race bars: the icon a size up (21px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
    falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Bars 21px in 25px rows (27px apart, owner
    2026-12-04: on a 925px-tall window the Factions box then ends at the screen's bottom), the frames clear of each other */
@@ -273,6 +275,7 @@ SKIN = """
 .lx-matrix td.lx-raceface,.lx-legend button{color:#fff}
 .lx-gains svg text.lab{fill:#fff}
 .rr svg text.lab.rk,.hr svg text.lab.rk{stroke-width:1px}   /* the ranking charts' spec names in their class colour, regular weight with a thinner outline (bold read too chunky) */
+.hr .lx-boxchart svg text.lab.rk{font-size:10px}   /* the Healing chart's spec names the size of its encounter names and numbers beside them (owner, 2026-12-06) */
 /* phones, alike on Sims (DPS, Healing, Tanks) and Census: a box's switches span the box, two to a row, each half its
    width (a lone one too); a switch with many or long choices (measures, damage levels, encounters) takes the whole
    width. Their buttons share that width, taller and in a larger type so they're easy to tap. */
