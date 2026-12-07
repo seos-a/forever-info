@@ -1294,17 +1294,28 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
 /* the Talent Info box (the status bar, moved here by the script on desktop): the stats as the Classes box's leather
    buttons, a row each with the number on the right, then Talented / Level cap, then Copy Link and Reset All side by side */
 .info-grp[hidden],#app:is([data-mode="changes"],[data-mode="racials"],[data-mode="spellbook"]) .info-grp{display:none}
-#app .side .status.wood{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:8px 9px;font-size:14px;border:1px solid #5c3d16;outline:0;border-radius:2px;
+#app .side .status.wood{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:10px 9px;font-size:15px;border:1px solid #5c3d16;outline:0;border-radius:2px;
   background:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(180deg,#ebd294,#d8b26c);box-shadow:inset 0 0 0 1px #f9eccb55,inset 0 0 16px #5a3410a0,0 0 0 1px #000}
 #app .side .status .grow{display:none}
-#app .side .status .stat,#app .side .status label{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:30px;box-sizing:border-box;padding:3px 8px;white-space:nowrap}
+#app .side .status .stat,#app .side .status label{display:flex;justify-content:space-between;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 8px;white-space:nowrap}   /* the Classes / Quick Info buttons' size: 32px, 15px words, 4px apart, 10px in from the box's top and bottom */
 #app .side .status .stat b{min-width:0;text-align:right}
 #app .side .status #split{min-width:0}
 #app .side .status .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
 #app .side .status .ctrls label{grid-column:1/-1}
-#app .side .status .ctrls label .perk{width:26px;height:26px;margin:-2px 0;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #8a6a2a}
+#app .side .status .ctrls label .perk{width:24px;height:24px;margin:0 0 0 -3px;box-sizing:border-box;border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #8a6a2a}   /* as the class icons: 24px, 4px clear of the button's edges */
 #app .side .status .ctrls label:has(.perk){justify-content:flex-start}
 #app .side .status .ctrls label:has(.perk) select{margin-left:auto}
+/* Talented: − and + instead of the dropdown (owner, 2026-12-07); the dropdown stays, hidden, holding the value */
+.tal-step{display:none}
+#app .side .status #talented{display:none}
+#app .side .status .tal-step{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+#app .side .status .tal-step b{min-width:0;padding:0 1px;text-align:center;color:#fff}
+#app .side .status .ctrls label:has(.tal-step){gap:6px}
+#app .side .status .tal-step button{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;padding:0 0 1px;border-radius:3px;cursor:pointer;
+  font:700 15px/1 Verdana,Tahoma,sans-serif!important;color:#ffd100!important;border:1px solid #000;background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
+  box-shadow:inset 0 0 2px #000a!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}
+#app .side .status .tal-step button:hover:not(:disabled){color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
+#app .side .status .tal-step button:disabled{opacity:.4;cursor:default}
 /* the words gold, the numbers white (owner, 2026-12-07); the dropdowns as plain white numbers with their arrow, no box, so they
    end on the same right edge as the numbers above */
 #app .side .status .stat,#app .side .status label{color:#ffd100}
@@ -1314,10 +1325,10 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
 #app .side .status select:hover,#app .side .status select:hover::picker-icon{color:#ffd100}
 /* Copy Link and Reset All as the top Search button: the plain red of Raid / Sims / Census, whatever the theme, at its size
    on screen (divided by the page's .684 zoom) */
-#app .side .status .ctrls button{width:100%;margin-top:4px;padding:0 4px;height:calc(20px / .684);font:700 calc(10px / .684)/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif!important;
+#app .side .status .ctrls>button{width:100%;margin-top:4px;padding:0 4px;height:calc(20px / .684);font:700 calc(10px / .684)/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif!important;
   color:#ffd100!important;border:calc(1px / .684) solid #000;border-radius:calc(2px / .684);background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
   box-shadow:inset 0 0 calc(2px / .684) #000a!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}
-#app .side .status .ctrls button:hover{color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
+#app .side .status .ctrls>button:hover{color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
 #app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px}
 #app .side .status .cl-msg:empty{display:none}
 #app[data-mode="legacy"] .side .status .cls-only{display:none}
@@ -1525,7 +1536,7 @@ document.head.appendChild(t);})();
       <div class="stat">Split <b id="split">0/0/0</b></div>
       <div class="grow"></div>
       <div class="ctrls"><label class="cls-only" for="talented" title="Legacy perk: each rank starts your talent points one level earlier, still capped at 51"><img class="perk" src="images/icons/ability_marksmanship.jpg" alt="" onerror="this.remove()">Talented
-        <select id="talented"><option value="0">0/5</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select>
+        <select id="talented"><option value="0">0/5</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select><span class="tal-step"><button type="button" data-d="-1" aria-label="One rank less">&minus;</button><b id="talShow">0/5</b><button type="button" data-d="1" aria-label="One rank more">+</button></span>
       </label>
       <label class="cls-only" for="cap"><span class="cap-l">Level cap</span><span class="cap-s">Cap</span>
         <select id="cap"><option value="30">30 (beta)</option><option value="60" selected>60</option></select>
@@ -2436,6 +2447,14 @@ function route(){
   const st=document.querySelector(".main>.status"), ig=$("infoGrp"), tr=$("trees");
   const placeSt=()=>{ if(mq.matches){ ig.appendChild(st); ig.hidden=false; } else { tr.before(st); ig.hidden=true; } };
   placeSt(); mq.addEventListener("change",placeSt);
+  /* Talented's − / + : step the hidden dropdown and tell the page it changed; its value set by the page shows too */
+  const ts=$("talented"), tv=$("talShow"), tb=[...document.querySelectorAll(".tal-step button")];
+  const showTal=()=>{ tv.textContent=ts.options[ts.selectedIndex].text; tb[0].disabled=ts.selectedIndex<=0; tb[1].disabled=ts.selectedIndex>=ts.options.length-1; };
+  const vd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value");
+  Object.defineProperty(ts,"value",{configurable:true,get(){ return vd.get.call(this); },set(v){ vd.set.call(this,v); showTal(); }});
+  tb.forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); const i=ts.selectedIndex+(+b.dataset.d);
+    if(i<0||i>=ts.options.length) return; ts.selectedIndex=i; showTal(); ts.dispatchEvent(new Event("change",{bubbles:true})); }));
+  ts.addEventListener("change",showTal); showTal();
   const head=()=>{ $("infoHead").textContent=$("app").dataset.mode==="legacy"?"Legacy Info":"Talent Info"; };
   new MutationObserver(head).observe($("app"),{attributes:true,attributeFilter:["data-mode"]}); head();
   /* the statue (as on Raid / Sims / Census) under the sidebar, standing on the bottom iron, where the window has room
