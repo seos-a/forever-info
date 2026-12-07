@@ -1176,7 +1176,7 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
 .home-stamp{display:none!important}
 @media (max-width:820px){.landing>.build-stamp{display:none}.landing:not([hidden])~.home-stamp{display:block!important;order:102;margin:0 0 10px}
   .landing{min-height:0;flex:1 0 auto}}   /* the landing fills what's left of the screen, so Sims and the version both end at its bottom edge */
-.of-only{display:none}
+.of-only{display:none}.of-logo{display:none}
 /*OF{*/
 /* ---- the 2008 worldofwarcraft.com frame, on the website only (build.py fills in experiment.OLDFRAME_CSS here and puts the
    frame's markup in the page; the offline pages leave this block out): the blue bar with gold links and the theme buttons,
@@ -1273,6 +1273,18 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
    empty scrollbar gutter (scrollbar-gutter:stable) as a black column down the right, past the bars and the background */
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
 .site-banner,.critter.top-mur,.critter.top-mur2,.critter.top-gob{display:none!important}
+/* the logo over the top iron's left part, above the sidebar, which starts under it (owner, 2026-12-07, after the 2008
+   site's WoW logo over its menu column): centred on the sidebar, kept clear of the gryphon at the iron's end; desktop pages
+   with the sidebar only (not the home page, not phones) */
+@media (min-width:821px){
+  body:has(#app:not([hidden])) .of-logo{display:block;position:absolute;z-index:41;top:40px;width:290px;line-height:0;
+    left:max(8px,calc(max(16px,50% - 484px) + 79px - 145px))}
+  .of-logo img{width:100%;height:auto;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 3px 5px #000)}
+  .of-logo:hover img{filter:drop-shadow(0 2px 0 #000) drop-shadow(0 3px 5px #000) brightness(1.12)}
+  #app .side{margin-top:calc(36px / .684)}   /* the sidebar starts under the logo; the talent area stays on the iron */
+}
+@media (min-width:1160px){body:has(#app:not([hidden])) .of-logo{left:max(76px,calc(max(16px,50% - 484px) + 79px - 145px))}}   /* clear of the gryphon */
+@media (min-width:1181px){body:has(#app:not([hidden])) .of-logo{left:max(76px,calc(50% - 500px - 145px))}}
 .of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
 body.of-stat .of-statue{display:block!important}
 body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it never slides down over the statue */
@@ -1422,6 +1434,7 @@ document.head.appendChild(t);})();
   <div class="build-stamp"></div>
 </section>
 <div class="build-stamp home-stamp"></div>
+<a class="of-logo" href="/" aria-label="Forever Info home"><img src="images/logo-nobeta.png" data-hw="images/logo-hallow-nobeta.png" alt="Forever Info"></a>
 <div class="frame" id="app" hidden>
 <nav class="mtabs" id="mtabs" aria-label="Pages"></nav>
     <img class="critter top-mur2" loading="lazy" src="images/models/983.png" data-hw="images/models/murloc_scimitar.png" alt="" onerror="this.remove()"><img class="critter top-mur" loading="lazy" src="images/models/441.png" data-hw="images/models/murloc_spear.png" alt="" onerror="this.remove()"><img class="critter top-gob" loading="lazy" src="images/models/7164.png" data-hw="images/models/greenskin_pirate.png" alt="" onerror="this.remove()">
