@@ -240,10 +240,16 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     To change one, re-encode it and replace the data URI in the template. `art/skyborne_icon.py` makes the Horde Skyborne
     portrait (`images/icons/race_bloodelf_female_skyborne.jpg`, a female Blood Elf recoloured Skyborne blue, also embedded in
     `experiment/race_icons.js`); `art/bloodelf_icon.py` the Alliance one (`race_bloodelf_male_tbc.jpg`). Gnome and Night Elf use
-    the female portraits. Phones show the logo without the BETA!
-    sticker instead, from files: `images/logo-nobeta.png` and `images/logo-hallow-nobeta.png` (copies of
-    `art/banner_title_nobeta.png` and `art/banner_hallow_nobeta.png`; the Hallow's End one is made by
-    `HALLOW_SRC=art/banner_title_nobeta.png HALLOW_OUT=art/banner_hallow_nobeta.png py art/hallow_logo.py`).
+    the female portraits. The home page logo (since Dec 7, 2026; desktop and phones) is "Forever <murloc head> Info.io":
+    a still image, `images/logo-io.png` / `images/logo-hallow-io.png` (copies of `art/banner_title_io.png` /
+    `art/banner_hallow_io.png`), with a gap that a turning murloc head fills (`images/murloc-head.png`: 24 frames side by
+    side, no outline or shadow, stepped through by CSS; `.logo-mur` in `template2.html`), after the 2006
+    worldofwarcraft.com logo's turning globe. `art/murloc_logo.py <frames dir>` makes the still image (the ".io" drawn with
+    `banner2.py`'s own letters) and the strip from 24 turntable frames of Wowhead's 3D viewer (how they were taken is in
+    its docstring; the frames aren't kept in the repo), and prints the percentages the CSS uses; the Hallow's End copy is
+    `HALLOW_SRC=art/banner_title_io.png HALLOW_OUT=art/banner_hallow_io.png HALLOW_BAT3=1320,34 py art/hallow_logo.py`.
+    The earlier logo without the BETA! sticker (`images/logo-nobeta.png`, `art/banner_title_nobeta.png`) is the source
+    it is cut from and is still what the link preview (`art/og_image.py`) uses.
 
 ## How the build works
 

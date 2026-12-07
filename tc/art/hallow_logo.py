@@ -43,8 +43,10 @@ def bat(cx, cy, w, ang=0):
     d.ellipse((8.9*u, 3.9*u, 9.5*u, 4.5*u), fill=(255, 150, 30, 255)); d.ellipse((10.5*u, 3.9*u, 11.1*u, 4.5*u), fill=(255, 150, 30, 255))
     L = L.resize((w, w//2), Image.LANCZOS).rotate(ang, resample=Image.BICUBIC, expand=True)
     im.alpha_composite(L, (int(cx - L.width/2), int(cy - L.height/2)))
+BAT3 = os.environ.get("HALLOW_BAT3")   # x,y for the third bat (the home page's "Info.io" logo: above its last "o")
 for cx, cy, w, ang in [(34, 22, 46, -12), (420, 12, 34, 8), (1046, 150, 36, -6), (22, 170, 30, 10)]:
-    if cx > W - 30: cx, cy = W - 30, 40   # a narrower logo (no BETA! sticker): this bat flies above the "o" instead
+    if cx == 1046 and BAT3: cx, cy = map(int, BAT3.split(","))
+    elif cx > W - 30: cx, cy = W - 30, 40   # a narrower logo (no BETA! sticker): this bat flies above the "o" instead
     bat(cx, cy, w, ang)
 im.save(OUT, optimize=True)
 print(OUT, im.size)
