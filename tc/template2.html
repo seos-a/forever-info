@@ -1292,8 +1292,9 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
      the icons instead of at the top. Both rules undo their own zoom */
   body:has(#landing:not([hidden])){--hd:max(30px,(100vh - 600px) / 2)}
   .landing{box-sizing:border-box;min-height:calc(100vh / .684);padding:calc((337px + var(--hd,0px)) / .684) 16px calc(103px / .684)}
-  body:has(#landing:not([hidden])) .site-banner{--bw:min(824px,calc(100vw - 400px));top:calc((163px + var(--hd)) / .684)}   /* 10% larger than elsewhere; its tagline about 55px above the icons */
-  .lp-ql{margin-top:16px}   /* the links a little closer under the icons (30px before) */
+  body:has(#landing:not([hidden])) .site-banner{--bw:min(760px,calc(100vw - 440px));top:calc((190px + var(--hd)) / .684)}   /* its tagline about 35px above the icons */
+  .landing .pick{zoom:.92;column-gap:14px}   /* the group a little smaller and tighter (owner, Dec 7, 2026) */
+  .lp-ql{zoom:.92;margin-top:10px;column-gap:22px}
   .landing>.build-stamp,#buildStamp{display:none!important}
   body .home-stamp{display:block!important;position:absolute;left:10px;bottom:8px}
   .xp-link{position:absolute}
