@@ -606,10 +606,12 @@
   .lx-matrix td.lx-raceface img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; }
   /* the race x spec grid: the races as portraits only (the name on hover), centred, so the numbers (no unit; it heads
      this column) can be larger */
-  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 4px; padding-right: 4px; }
-  .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }
+  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 12px; padding-right: 8px; }
+  .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }   /* (the Sims skin sets them 24px: experiment.py) */
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
-  .rr table.lx-matrix td:not(:first-child) { font-size: 12px; }
+  /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
+     until 2026-12-06 made the cells look cramped), and its best value marked by its gold edge and a gold tint, not bold */
+  .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; color: #ffe9a0; }
   .rr-spec .s, .hr-spec .s { font-size: 12.5px; font-weight: 600; }
   .rr-spec .r, .hr-spec .r { font-size: 12px; }
   /* the filter rows: buttons only (no labels), and the Healing tab's TESTING note beside them so the page doesn't move */
@@ -763,7 +765,7 @@ rrTitleSet();
       <div class="rr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2>
         <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div></div>
       </div>
-      <p class="rr-note">DPS each race adds over the same builds run with no race at all, stat differences included.</p>
+      <p class="rr-note">DPS each race adds over the same builds run with no race at all, stat differences included. Hover a race marked * for a note on its result.</p>
       <div class="rr-chart lx-gains" data-source="bySpec"></div>
       <p class="rr-note lx-gainnote" hidden></p>
     </section>
@@ -1057,9 +1059,11 @@ window.tipAt = (tip, box, mx, my) => {
   document.addEventListener('mousemove', (e) => {
     const b = e.target.closest && e.target.closest('[data-about]');
     if (!b) { hide(); return; }
-    const name = b.textContent.trim(), same = !name || name === b.dataset.about;   // an icon, or a title that only repeats the label: one line
-    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h', textContent: same ? b.dataset.about : name }),
-      ...(same ? [] : [Object.assign(document.createElement('div'), { className: 'about', textContent: b.dataset.about })]));
+    // data-name: the heading when the element shows none (the race tables' portraits), in its faction's colour (data-tipfa);
+    // data-about may hold several lines (\n), each its own paragraph
+    const name = b.dataset.name || b.textContent.trim(), same = !name || name === b.dataset.about;   // an icon, or a title that only repeats the label: one line
+    tip.replaceChildren(Object.assign(document.createElement('div'), { className: 'h' + (b.dataset.tipfa ? ' fa-' + b.dataset.tipfa : ''), textContent: same ? b.dataset.about : name }),
+      ...(same ? [] : b.dataset.about.split('\n').map((t) => Object.assign(document.createElement('div'), { className: 'about', textContent: t }))));
     tip.hidden = false;
     const w = tip.offsetWidth, h = tip.offsetHeight, x = e.clientX - w + 1;
     tip.style.left = (x >= 8 ? x : Math.min(innerWidth - w - 8, e.clientX + 14)) + 'px';
@@ -1536,18 +1540,18 @@ function drawMatrix(p, rows, specs, overall) {
         td.textContent = ''; td.classList.add('lx-raceonly'); td.setAttribute('aria-label', r.race);   // the portrait alone, its name on hover
         if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } // the race's portrait, bordered in its faction's colour, for the dot
         td.classList.add('lx-pickrace'); td.classList.toggle('picked', r.race === colRace); td.dataset.race = r.race; td.tabIndex = 0; td.setAttribute('role', 'button');
-        td.title = r.race + ': ' + (r.race === colRace ? 'put the specs back in class order' : 'order the specs by its results, best first');
+        Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: r.race === colRace ? 'Click to put the specs back in class order' : 'Click to order the specs by its results, best first' });   // the site's tooltip, not the browser's
         return td;
       }
       const v = r[c.field];
-      if (v == null) { const td = el('td', 'na', ''); td.title = `${r.race} can't play ${c.field}`; return td; }
+      if (v == null) { const td = el('td', 'na', ''); Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: `Can't play ${c.field}` }); return td; }
       const td = el('td', v === best[c.field] ? 'top best' : '', c.fmt(v));
       const [lo, hi] = ext[c.field];
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
       td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(10 + t * 30)}%, transparent)`;
-      td.title = `${r.race}, ${c.field}`;
+      Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: c.field });
       return td;
     });
   // Picking a race clears the column sort, so its results alone order the table.
@@ -1738,12 +1742,12 @@ function drawGains(p, rows) {
   // (The page's phone width, not the chart's: two charts side by side are as narrow on a desktop.)
   const narrow = matchMedia('(max-width: 600px)').matches;
   const plain = rows.filter((r) => r.scope === p.faction && r.spec === p.spec && r.fight === p.fight && (r.targets || 1) === p.targets).sort((a, b) => b.gain - a.gain);
-  // Explain each race that lands below "no racials" in this view, and Dwarf's hit past the hit cap; hidden when neither applies.
-  const below = plain.filter((r) => r.gain < 0), note = $('.lx-gainnote'), dwarf = narrow ? null : tradeLine(p, plain, below.length ? 'lx-gnext' : null);
-  note.hidden = !below.length && !dwarf;
-  const parts = below.length ? [el('b', null, 'Below zero: '), ...[...new Set(below.map((r) => belowNote(p, r.race)))].map((t, i) => (i ? el('span', 'lx-gnext', t) : t))] : [];
-  if (dwarf) parts.push(dwarf);
-  note.replaceChildren(...parts);
+  // Why a race lands below "no racials" in this view, and Dwarf's hit past the hit cap: in that race's tooltip, its name
+  // marked with an asterisk (owner, 2026-12-06: no longer a note under the chart)
+  const note = $('.lx-gainnote'), why = new Map(), dwarf = tradeLine(p, plain, null);
+  note.hidden = true;
+  for (const r of plain) if (r.gain < 0) why.set(r.race, [belowNote(p, r.race)]);
+  if (dwarf) why.set('Dwarf', [...(why.get('Dwarf') || []), dwarf.textContent.replace(/^Dwarf: its /, 'Its ')]);
   const list = plain;
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the bars takes its room from the bars.
@@ -1770,7 +1774,7 @@ function drawGains(p, rows) {
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, (r) => window.lxFaction(r.faction));
-  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => r.race);
+  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => r.race + (why.has(r.race) ? '*' : ''));
   // The bars, their values and the 0% line (no racials), clipped to the plot area.
   const plot = svg.append('g').attr('clip-path', xZoomClip(svg, ml, W, H));
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
@@ -1802,7 +1806,7 @@ function drawGains(p, rows) {
     .attr('width', function () { return ix + this.parentNode.querySelector('text.lab').getComputedTextLength() + 4; });
   for (const sel of [names, hits]) sel.on('mousemove', (ev, r) => {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
-        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`));
+        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(why.get(r.race) || []).map((t) => el('div', 'about', t)));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
       tipAt(tip, box, mx, my);
@@ -3108,18 +3112,18 @@ function drawMatrix(p, rows, specs, overall) {
         td.textContent = ''; td.classList.add('lx-raceonly'); td.setAttribute('aria-label', r.race);   // the portrait alone, its name on hover
         if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } // the race's portrait, bordered in its faction's colour, for the dot
         td.classList.add('lx-pickrace'); td.classList.toggle('picked', r.race === colRace); td.dataset.race = r.race; td.tabIndex = 0; td.setAttribute('role', 'button');
-        td.title = r.race + ': ' + (r.race === colRace ? 'put the specs back in class order' : 'order the specs by its results, best first');
+        Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: r.race === colRace ? 'Click to put the specs back in class order' : 'Click to order the specs by its results, best first' });   // the site's tooltip, not the browser's
         return td;
       }
       const v = r[c.field];
-      if (v == null) { const td = el('td', 'na', ''); td.title = `${r.race} can't play ${c.field}`; return td; }
+      if (v == null) { const td = el('td', 'na', ''); Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: `Can't play ${c.field}` }); return td; }
       const td = el('td', v === best[c.field] ? 'top best' : '', c.fmt(v));
       const [lo, hi] = ext[c.field];
       let t = hi > lo ? (v - lo) / (hi - lo) : 1;
       if (!m.high) t = 1 - t;
       const neg = p.metric === 'gain' && v < 0;
       td.style.background = `color-mix(in srgb, ${neg ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${neg ? 22 : Math.round(10 + t * 30)}%, transparent)`;
-      td.title = `${r.race}, ${c.field}`;
+      Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: c.field });
       return td;
     });
   // Picking a race clears the column sort, so its results alone order the table.
@@ -3292,7 +3296,7 @@ function withRegear(p, list) {
 function drawGains(p, rows) {
   const box = $('.lx-gains');
   $('.lx-gainabout').textContent = `How much each race improves ${MEASURE_NAME[p.measure] || 'the chosen measure'} over the same builds with no race at all, stat differences included.`
-    + (p.measure === 'dtps' || p.measure === 'tmi' ? ' A drop counts as a gain.' : '');
+    + (p.measure === 'dtps' || p.measure === 'tmi' ? ' A drop counts as a gain.' : '') + ' Hover a race marked * for a note on its result.';
   box.replaceChildren();
   // Phones: no grid lines, a scale fitted to this view's races (not the one shared by every spec) and no Dwarf note.
   // (The page's phone width, not the chart's: two charts side by side are as narrow on a desktop.)
@@ -3300,9 +3304,9 @@ function drawGains(p, rows) {
   const plain = rows.filter((r) => r.scope === p.faction && r.spec === p.spec && r.fight === p.fight && (r.targets || 1) === p.targets).sort((a, b) => b.gain - a.gain);
   const list = hasRegear(p) ? withRegear(p, plain) : plain;
   // Explain each race that lands below "no racials" in this view (the re-geared Dwarf's own tooltip explains it); hidden when none does.
-  const below = list.filter((r) => r.gain < 0 && !r.regear), note = $('.lx-gainnote');
-  note.hidden = !below.length;
-  note.replaceChildren(...(below.length ? [el('b', null, 'Below zero: '), ...[...new Set(below.map((r) => belowNote(p, r.race)))].map((t, i) => (i ? el('span', 'lx-gnext', t) : t))] : []));
+  // In that race's tooltip, its name marked with an asterisk (owner, 2026-12-06: no longer a note under the chart).
+  const note = $('.lx-gainnote'), why = new Map(list.filter((r) => r.gain < 0 && !r.regear).map((r) => [r.race, belowNote(p, r.race)]));
+  note.hidden = true;
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the bars takes its room from the bars.
   const gap = 6, noteH = note.hidden ? 0 : note.getBoundingClientRect().height + (parseFloat(getComputedStyle(box.parentElement).rowGap) || 0);
@@ -3325,7 +3329,7 @@ function drawGains(p, rows) {
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, (r) => window.lxFaction(r.faction));
-  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => (r.regear ? 'Dwarf (re-geared)' : r.race));
+  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => (r.regear ? 'Dwarf (re-geared)' : r.race + (why.has(r.race) ? '*' : '')));
   // The bars, their values and the 0% line (no racials), clipped to the plot area.
   const plot = svg.append('g').attr('clip-path', xZoomClip(svg, ml, W, H));
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
@@ -3357,7 +3361,7 @@ function drawGains(p, rows) {
     .attr('width', function () { return ix + this.parentNode.querySelector('text.lab').getComputedTextLength() + 4; });
   for (const sel of [names, hits]) sel.on('mousemove', (ev, r) => {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
-        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', REGEAR_TIP)] : []));
+        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', REGEAR_TIP)] : why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
       tipAt(tip, box, mx, my);
