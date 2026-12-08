@@ -92,12 +92,12 @@
   .rc-rh { font-size: 10px; font-weight: 700; color: var(--gold-text); text-shadow: 0 1px 0 #000; margin: 10px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #b8913f38; }
   .rc-rh:first-child { margin-top: 0; }
   /* the side column in the game's look: gold headings outlined in black (no rules), the total as a character-sheet line */
-  .rc-side .rc-rh, .rc-side2 .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 8px 0 3px; font-size: 10px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .rc-side .rc-rh { color: #ffd100; border: 0; padding: 0; margin: 8px 0 3px; font-size: 10px; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
   /* the spell icons' outer ring (3px outside each icon) in line with the heading's first letter, clear of the heading
      above and the names below, and apart from the next icon's; the names in white, as the game writes a spell's name
      under a gold heading */
-  .rc-side .rc-abrow, .rc-side2 .rc-abrow { padding-left: 3px; gap: 8px; margin: 6px 0 0; }
-  .rc-side .rc-abn, .rc-side2 .rc-abn { margin-top: 6px; color: #fff; font-size: 10.5px; text-shadow: 0 1px 0 #000; }
+  .rc-side .rc-abrow { padding-left: 3px; gap: 8px; margin: 6px 0 0; }
+  .rc-side .rc-abn { margin-top: 6px; color: #fff; font-size: 10.5px; text-shadow: 0 1px 0 #000; }
   .rc-tot { font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; white-space: nowrap; }
   .rc-tot span { color: #fff; }
   .rc-tot b { font-variant-numeric: tabular-nums; }
@@ -171,9 +171,9 @@
     .rc-side > .rc-tot { order: -3; margin-bottom: 8px; }
     .rc-side > .rc-chg { order: -2; margin: -4px 0 8px; }
     .rc-chart { order: -1; margin-bottom: 4px; } }
-  .rc-chart { position: relative; --lab: 126px; --tail: 92px; display: flex; flex-direction: column; }
+  .rc-chart { position: relative; --lab: 126px; --tail: 140px; display: flex; flex-direction: column; }
   .rc-rows { flex: 1; display: flex; flex-direction: column; }
-  @media (max-width: 600px) { .rc-chart { --lab: 118px; --tail: 70px; } }
+  @media (max-width: 600px) { .rc-chart { --lab: 132px; --tail: 112px; } }
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
@@ -182,6 +182,9 @@
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; box-sizing: border-box; }
   .rc-row .lb img { width: 20px; height: 20px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-row .lb span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; color: var(--c); }   /* the spec alone (its colour says the class), as Best Blessings writes a class */
+  .rc-row .lb .rk { flex: none; width: 14px; margin-right: -2px; text-align: right; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }   /* the rank, white */
+  .rc-row:hover .lb span, .rc-row:focus-visible .lb span { text-decoration: underline; }   /* click for the breakdown */
+  .rc-row .vl .pc { font-size: 10px; color: var(--color-fg-muted); margin-left: 4px; }   /* the share of the raid's damage */
   .rc-row .lb small { font-size: 9.5px; font-weight: 400; color: var(--color-fg-muted); }
   .rc-row .lb em { font-style: normal; }
   .rc-row .lb i { font-style: normal; } .rc-row .lb .ss { display: none; }
@@ -229,34 +232,30 @@
   /* a player's breakdown (click a bar): their abilities as the Sims page's breakdown, and beside it how they compare with
      the Sims page (its DPS for their build, the buffs one has and the other hasn't) */
   .rc-row { cursor: pointer; }
-  .rc-row.on { background: linear-gradient(90deg, #ffd10024, transparent 70%); box-shadow: inset 2px 0 0 #ffd100; }
   .rc-card[hidden] { display: none; }
-  .rc-bd { margin-top: 4px; }   /* in its own box under the sim's (Player Breakdown) */
+  .rc-bd { margin-top: 4px; }   /* in the sim box, in the chart's place */
   .rc-bdh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  .rc-bdh img { width: 30px; height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; flex: none; }
+  .rc-bdh img { margin-left: 3px; width: 30px; height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; flex: none; }
   .rc-bdh .nm { font-size: 13px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; }
+  .rc-bdh .nm small { font-size: 10px; font-weight: 400; color: var(--color-fg-muted); margin-left: 4px; }
+  .rc-bdh .rc-bdx { margin-left: auto; }
   .rc-bdh .sub { font-size: 10px; color: var(--color-fg-muted); margin-top: 1px; }
   .rc-bdh .dp { margin-left: auto; text-align: right; font-size: 13px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; white-space: nowrap; }
   .rc-bdh .dp span { display: block; font-size: 10px; font-weight: 400; color: var(--color-fg-muted); text-shadow: none; }
   .rc-bdx { flex: none; padding: 0 9px; }
-  .rc-bdg { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px 26px; }
-  @media (max-width: 900px) { .rc-bdg { grid-template-columns: 1fr; } }
   .rc-bdt { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
   .rc-bdt th { font-weight: 700; font-size: 9.5px; color: var(--gold-text); text-align: right; padding: 0 0 4px 8px; border-bottom: 1px solid #b8913f38; white-space: nowrap; }
-  .rc-bdt th:first-child { text-align: left; padding-left: 0; }
+  .rc-bdt th:first-child { text-align: left; padding-left: 3px; }
   .rc-bdt td { padding: 2px 0 2px 8px; text-align: right; white-space: nowrap; color: var(--color-fg); border-bottom: 1px solid #ffffff0a; }
-  .rc-bdt td.ab { text-align: left; padding-left: 0; width: 34%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .rc-bdt td.ab { text-align: left; padding-left: 3px; width: 34%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .rc-bdt td.ab img { width: 16px; height: 16px; vertical-align: -4px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-bdt td.ab small { color: var(--color-fg-muted); }
   .rc-bdt td.bar { width: 30%; padding-left: 10px; }
   .rc-bdt td.bar i { display: block; height: 10px; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); border-radius: 1px; }
   .rc-bdt td.k, .rc-bdt .k { color: var(--color-fg-muted); }
   @media (max-width: 600px) { .rc-bdt .wide { display: none; } .rc-bdt td.bar { width: 22%; } }
+  .rc-bdt tfoot td { font-weight: 700; color: #ffd100; border-bottom: 0; border-top: 1px solid #b8913f38; padding-top: 4px; }
   .rc-bdn { margin-top: 6px; font-size: 9.5px; color: var(--color-fg-muted); }
-  .rc-side2 .rc-rh:first-child { margin-top: 0; }
-  .rc-side2 .rc-tot + .rc-tot { margin-top: 2px; }
-  .rc-side2 .rc-tot i { font-style: normal; font-size: 11px; } .rc-side2 .rc-tot i.up { color: #1eff00; } .rc-side2 .rc-tot i.dn { color: #ff6b5e; }
-  .rc-side2 .rc-abrow { flex-wrap: wrap; row-gap: 8px; }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 17px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above; the row's room kept when empty, so the board doesn't shift as party buffs come and go (owner, 2026-12-06) */
   .rc-ic { position: relative; width: 15px; height: 15px; flex: none; border: 1px solid #000; border-radius: 3px; box-shadow: 0 0 0 1px var(--c, #8a6a2a), 0 0 0 2px #000; background: #222; cursor: default; }
@@ -400,11 +399,6 @@
           <div class="rr-seg rc-seg" id="rcScen" role="group" aria-label="Scenario"><button type="button" data-v="patchwerk">Patchwerk</button><button type="button" data-v="cleave">Cleave</button><button type="button" data-v="council">Council</button><button type="button" data-v="aoe">AoE</button></div><div class="rr-seg rc-seg" id="rcFight" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button></div></div>
         <div class="rc-tools"><span class="rc-msg" id="rcSimMsg" aria-live="polite"></span><span class="rc-stalenote" id="rcStale" hidden>Changes made since this sim</span><button type="button" class="rr-reset rc-btn" id="rcSimCopy" hidden title="A link to this raid with these results, and a picture of them when it's shared">Copy Link</button><button type="button" class="rr-reset rc-btn rc-simbtn" id="rcSim">Sim Raid</button></div></div>
       <div id="rcResBody"></div>
-    </section>
-    <section class="rc-card rc-bdcard" id="rcBdCard" aria-label="Player breakdown" hidden>
-      <div class="rc-cardhead"><div class="rc-title"><h2>Player Breakdown</h2></div>
-        <div class="rc-tools"><button type="button" class="rr-reset rc-btn rc-bdx">Close</button></div></div>
-      <div id="rcBdBody"></div>
     </section>
     <section class="rc-card" aria-label="What the raid brings">
       <div class="rc-cardhead"><div class="rr-seg rc-seg" id="rcTabs" role="group" aria-label="Show"><button type="button" data-t="cats" aria-pressed="true">Categories</button><button type="button" data-t="spells" aria-pressed="false">Spells</button></div>
@@ -806,12 +800,6 @@ function rcBuffName(k) { const [key, imp] = k.split("=");
 const RC_BUFFSP = { judgementOfLight: "Seal of Light", judgementOfWisdom: "Seal of Wisdom", judgementOfTheCrusader: "Seal of the Crusader", moonkinAura: "Moonkin Form",
   shadowProtection: "Prayer of Shadow Protection", powerWordFortitude: "Prayer of Fortitude", arcaneIntellect: "Arcane Brilliance", markOfTheWild: "Gift of the Wild" };
 const rcBuffSp = k => { const n = rcBuffName(k); return RC_SP.findIndex(e => e.n === (RC_BUFFSP[k.split("=")[0]] || n.replace(/^Improved /, ""))); };
-// a list of buffs as the column above lists Curses and Judgements: their icons in a row (hover for each one's tooltip),
-// their names under
-function rcBuffsHtml(ks) {
-  if (!ks.length) return `<div class="rc-abn">Nothing</div>`;
-  const icons = ks.map(k => { const i = rcBuffSp(k); return i < 0 ? "" : `<span class="rc-ab" data-sp="${i}"><img src="${IMG(RC_SP[i].i)}" alt="${esc(rcBuffName(k))}"></span>`; }).join("");
-  return (icons ? `<div class="rc-abrow">${icons}</div>` : "") + `<div class="rc-abn">${ks.map(k => esc(rcBuffName(k))).join(" · ")}</div>`; }
 // buffs and debuffs that take the same slot (the engine keeps one: buffs.go's categories). Moonkin Aura is Leader of the
 // Pack in Forever; Sunder and Expose Armor, Faerie Fire and Curse of Recklessness, the attack power debuffs, the hit
 // chance debuffs each replace each other
@@ -819,14 +807,10 @@ const RC_SLOT = { moonkinAura: "raidCrit", leaderOfThePack: "raidCrit", sunderAr
   curseOfRecklessness: "minorArmor", vindication: "demoralizing", demoralizingShout: "demoralizing", demoralizingRoar: "demoralizing", insectSwarm: "hitReduction",
   scorpidSting: "hitReduction" };
 const rcSlotOf = k => RC_SLOT[k] || k;
-// buffs that can't change a spec's damage aren't listed: the physical ones (attack power, armor, weapon procs) for a
-// caster, the mana ones for a Warrior or Rogue
-const RC_PHYS = /Hunter|Rogue|Warrior|Feral|Retribution|Enhancement|Protection/, RC_NOMANA = /Warrior|Rogue/;
-const RC_PHYS_ONLY = new Set(["battleShout", "strengthOfEarthTotem", "graceOfAirTotem", "windfuryTotem", "trueshotAura", "greaterBlessingOfMight",
-  "sunderArmor", "exposeArmor", "faerieFire", "curseOfRecklessness", "huntersMark", "giftOfArthas"]);
-const RC_MANA_ONLY = new Set(["arcaneIntellect", "prayerOfSpirit", "manaSpringTotem", "manaTideTotems", "innervates", "greaterBlessingOfWisdom", "judgementOfWisdom"]);
-const rcMatters = (k, spec) => { const key = k.split("=")[0];
-  return !(RC_PHYS_ONLY.has(key) && !RC_PHYS.test(spec)) && !(RC_MANA_ONLY.has(key) && RC_NOMANA.test(spec)); };
+// buffs that can't change a spec's damage aren't listed: each build's noHelp (builds.json), measured in the engine by
+// sync_raidsim.py (each buff added alone to the build: no change in damage). Until Dec 8, 2026 a guess by class (physical
+// buffs for melee and Hunters, mana ones for casters) that listed Hunter's Mark as missing for an Enhancement Shaman
+const rcMatters = (k, spec) => { const b = rcBuilds && rcBuilds[spec]; return !(b && b.noHelp && b.noHelp.includes(k.split("=")[0])); };
 // abilities per fight: rows [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit ticks, hit
 // attempts] (worker.js), kept rounded (they're shared too)
 const rcAbRound = ab => (ab || []).map(([k, pet, d, ...v]) => [k, pet, Math.round(d), ...v.map((x, j) => j === 3 ? Math.round(x) : +x.toFixed(2))]);
@@ -835,50 +819,29 @@ function rcAbMerge(a, b, fa, fb) {   // two runs' abilities, weighted by their f
   add(a, fa / (fa + fb)); add(b, fb / (fa + fb)); return rcAbRound([...m.values()]);
 }
 const rcNum = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-// the Player Breakdown box, under the sim's: shown while a player's bar is picked, faded with the result once the raid changes
-function rcRenderBd(on) {
-  const card = $("rcBdCard"); card.hidden = rcOpen == null;
-  card.classList.toggle("stale", !on);
-  $("rcBdBody").innerHTML = rcOpen == null ? "" : rcBdHtml(rcOpen);
-}
+// a player's breakdown, in the sim box in place of the chart while their bar is picked (Back returns to the chart)
 function rcBdHtml(i) {
   const r = rcSimRes, si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
   const b = rcBuilds && rcBuilds[rcSimSpec(si)], nm = r.names[i], v = r.dps[i], N = rcNames || {};
   const rows = ((r.ab || {})[i] || []).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]), tot = rows.reduce((a, x) => a + x[2], 0) || 1, top = rows.length ? rows[0][2] : 1;
-  const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><img src="${IMG(s.icon)}" alt=""><div><div class="nm">${esc(nm || s.name + " " + s.cls)}</div>`
-    + `<div class="sub">${nm ? esc(s.name + " " + s.cls) + " · " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? " · tank" : ""}${b ? ` · ${esc(b.build)} · ${esc(b.player.race.replace(/^Race/, "").replace(/([a-z])([A-Z])/g, "$1 $2"))}` : ""}</div></div>`
-    + `<div class="dp">${rcFmt(v)} DPS<span>${(v / r.raid * 100).toFixed(1)}% of the raid</span></div></div>`;
+  const race = b ? b.player.race.replace(/^Race/, "").replace(/([a-z])([A-Z])/g, "$1 $2") : "";
+  const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><img src="${IMG(s.icon)}" alt=""><div><div class="nm">${esc(nm || s.name + " " + s.cls)}${nm ? ` <small>${esc(s.name + " " + s.cls)}</small>` : ""}</div>`
+    + `<div class="sub">Group ${Math.floor(i / 5) + 1}${race ? " - " + esc(race) : ""}</div></div>`
+    + `<button type="button" class="rr-reset rc-btn rc-bdx">Back</button></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
     : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr><th>Ability</th><th class="wide"></th><th>DPS</th><th>%</th><th class="wide">Casts</th><th class="wide">Avg Hit</th><th>Crit</th></tr></thead><tbody>`
     + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], per = d / tot, dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
         // as WoWSims' results page: the average direct hit (a DoT's: its average tick), crits out of hit attempts (a DoT's: ticks)
         const avg = dot ? t / tk : h >= 0.05 ? (d - t) / h : 0, crit = dot ? ctk / tk : tries >= 0.05 ? cr / tries : null;
-        return `<tr><td class="ab" title="${esc((pet ? pet + ": " : "") + n)}"><img src="${IMG(ic)}" alt="">${pet ? `<small>${esc(pet)}: </small>` : ""}${esc(n)}${dot ? ` <small>(over time)</small>` : ""}</td>`
+        return `<tr><td class="ab" title="${esc((pet ? pet + ": " : "") + n)}"><img src="${IMG(ic)}" alt="">${pet ? `<small>${esc(pet)}: </small>` : ""}${esc(n)}</td>`
           + `<td class="bar wide"><i style="width:${(d / top * 100).toFixed(1)}%"></i></td><td>${rcFmt(v * per)}</td><td class="k">${(per * 100).toFixed(1)}%</td>`
           + `<td class="wide">${c >= 0.05 ? rcNum(c, c < 10 ? 1 : 0) : "–"}</td><td class="wide">${avg ? rcFmt(avg) : "–"}</td><td class="k">${crit != null ? (crit * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("")
-    + `</tbody></table><div class="rc-bdn">Per ${r.secs / 60} minute fight, averaged over ${rcFmt(r.fights)} fights${r.scen !== "patchwerk" ? ", summed over every target" : ""}. Avg Hit is the average direct hit (a damage-over-time effect's: its average tick); Crit is out of every attempt, misses and dodges included.</div>`;
-  // beside the table, in the look of the column above: the Sims page's DPS and this raid's as character-sheet lines, then
-  // the buffs one has and the other hasn't (by slot: a buff another fills, or the player fills itself, isn't listed)
-  let side = "";
-  const pd = b && b.pageDps && b.pageDps[String(r.secs)];
-  if (pd) { const d = v - pd;
-    side += `<div class="rc-rh">Compared with the Sims Page</div><div class="rc-tot"><span>Sims Page:</span> <b>${rcFmt(pd)}</b></div>`
-      + `<div class="rc-tot"><span>This Raid:</span> <b>${rcFmt(v)}</b> <i class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : "−"}${Math.abs(d / pd * 100).toFixed(1)}%</i></div>`
-      + `<div class="rc-abn">The same build at ${r.secs / 60} min on the Sims page: alone, one target, its own buffs${r.scen !== "patchwerk" ? `. This sim has ${RaidScenTargets(r.scen)} targets, so the gap isn't only buffs` : ""}</div>`; }
-  else if (b && b.tank) side += `<div class="rc-rh">Compared with the Sims Page</div><div class="rc-abn">A tank: the Sims page measures tanks by threat and damage taken, not DPS</div>`;
-  const got = (r.got || {})[i];
-  if (b && got) {
-    const own = k => (RC_OWN[rcSlotOf(k)] || RC_OWN[k] || /^$/).test(rcSimSpec(si)), has = (list, k) => list.some(x => rcSlotOf(x) === rcSlotOf(k));
-    const spec = rcSimSpec(si), keep = k => !own(k) && rcMatters(k, spec);
-    const page = rcPageBuffs(b), extra = got.filter(k => !has(page, k) && keep(k)), miss = page.filter(k => !has(got, k) && keep(k));
-    side += `<div class="rc-rh">Missing Here</div>${rcBuffsHtml(miss)}<div class="rc-rh">Extra Here</div>${rcBuffsHtml(extra)}`;
-  }
-  return `<div class="rc-bd" id="rcBd">${head}<div class="rc-bdg"><div>${table}</div><div class="rc-side2">${side}</div></div></div>`;
+    + `</tbody><tfoot><tr><td class="ab">Total</td><td class="wide"></td><td>${rcFmt(v)}</td><td class="k">100%</td><td class="wide"></td><td class="wide"></td><td></td></tr></tfoot></table>`;
+  return `<div class="rc-bd" id="rcBd">${head}${table}</div>`;
 }
 // the slots a spec fills itself (the Sims page's presets leave those buffs out: the player casts them)
 const RC_OWN = { trueshotAura: /Marksmanship/, raidCrit: /Balance|Feral/, hitReduction: /Balance/, minorArmor: /Feral Druid|Balance/,
   battleShout: /Warrior/, darkInspiration: /Shadow/ };
-const RaidScenTargets = sc => ({ patchwerk: 1, cleave: 2, council: 3, aoe: 5 })[sc] || 1;
 function rcShowRaidDps() {
   if (!$("rcSim").disabled) rcRenderRes();
 }
@@ -920,12 +883,11 @@ function rcPicksHtml(a, ks) {   // ks: the classes with a simmed player (the onl
 // their build
 function rcRowTip(i) {
   const r = rcSimRes, s = RC_SPECS[RC_CODE.indexOf(r.code[i])]; if (!s) return null;
-  const v = r.dps[i], rank = Object.values(r.dps).filter(x => x > v).length + 1, n = Object.keys(r.dps).length, nm = r.names[i], b = rcBuilds && rcBuilds[rcSimSpec(RC_CODE.indexOf(r.code[i]))];
+  const v = r.dps[i], nm = r.names[i], b = rcBuilds && rcBuilds[rcSimSpec(RC_CODE.indexOf(r.code[i]))];
   const cmp = rcComparable(), was = cmp && rcPrevSlots()[i] >= 0 ? rcSimPrev.dps[rcPrevSlots()[i]] : null, dl = was != null ? v - was : 0;
   return `<div class="h" style="color:${rcCol(s.k)}">${esc(nm || s.name + " " + s.cls)}</div>`
     + `<div class="k">${nm ? esc(s.name + " " + s.cls) + " · " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? ` · tanking ${Object.keys(r.tank).sort((a, c) => a - c).indexOf(String(i)) ? "an add" : "the boss"}` : ""}</div>`
     + `<div class="d">${rcFmt(v)} DPS</div>`
-    + `<div class="l2">${(v / r.raid * 100).toFixed(1)}% of the raid's damage · #${rank} of ${n}</div>`
     + (cmp ? (was == null ? `<div class="l2" style="color:#69ccf0">New since the last sim</div>`
       : Math.abs(dl) < 0.5 ? `<div class="l2">Since the last sim: no change</div>` : `<div class="l2">Since the last sim: <span class="${dl >= 0 ? "ok" : "rm"}">${dl >= 0 ? "+" : "−"}${rcFmt(Math.abs(dl))} (${dl >= 0 ? "+" : "−"}${Math.abs(dl / was * 100).toFixed(1)}%)</span></div>`) : "")
     + (b ? `<div class="note k">Build: ${esc(b.build)}</div>` : "");
@@ -1044,7 +1006,7 @@ const rcTextW = t => { const c = rcTextW.c || (rcTextW.c = document.createElemen
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 function rcRenderRes(status, p) {
   const box = $("rcRes"), body = $("rcResBody");
-  if (status != null || !rcSimRes) { $("rcBdCard").hidden = true; $("rcSimCopy").hidden = true; $("rcStale").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
+  if (status != null || !rcSimRes) { $("rcSimCopy").hidden = true; $("rcStale").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
   if (status != null) { box.classList.remove("stale");
     body.innerHTML = `<div class="rc-rtext">${esc(status)}</div><div class="rc-prog"><i style="width:${Math.round((p || 0) * 100)}%"></i></div>`; return; }
   rcSimAlign();
@@ -1061,12 +1023,12 @@ function rcRenderRes(status, p) {
   // label needs (up to 190px: the chart has room to spare), longer ones cut short
   const first = n => (n || "").trim().split(/\s+/)[0];
   const lab = innerWidth < 600 ? null : Math.min(190, Math.max(126, ...rows.map(([i]) => { const s = RC_SPECS[RC_CODE.indexOf(r.code[i])];
-    return s ? 34 + rcTextW(first(r.names[i]) || s.name) : 0; })));
+    return s ? 50 + rcTextW(first(r.names[i]) || s.name) : 0; })));
   const chart = `<div class="rc-chart"${lab ? ` style="--lab:${Math.ceil(lab)}px"` : ""}><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
-    + rows.map(([i, v]) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
+    + rows.map(([i, v], ri) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const pj = cmp ? rcPrevSlots()[i] : -1, dl = pj >= 0 && rcSimPrev.dps[pj] != null ? v - rcSimPrev.dps[pj] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
-        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="${rcOpen === i}"><div class="lb"><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
-          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}"><b>${dl > 0 ? "+" : "−"}</b>${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
+        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="false"><div class="lb"><b class="rk">${ri + 1}</b><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
+          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}<span class="pc">(${(v / r.raid * 100).toFixed(1)}%)</span>${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}"><b>${dl > 0 ? "+" : "−"}</b>${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
     + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
@@ -1076,8 +1038,8 @@ function rcRenderRes(status, p) {
     + (cmp ? `<div class="rc-since"><div class="rc-rh">Since the Last Sim</div>${diff.length ? `<div class="rc-dtab">${diff.map(([h, ls]) => `<div class="rc-dv">${ls.join("")}</div>`).join("")}</div>` : `<div class="rc-empty">Nothing changed: the same fights give the same numbers</div>`}</div>` : "")
     + `</div>`;
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
-  rcRenderBd(on);
-  body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`;
+  if (rcOpen != null) body.innerHTML = rcBdHtml(rcOpen);   // a player's breakdown in the chart's place, as on the Sims page
+  else body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`;
   const cp = $("rcSimCopy"); cp.hidden = false; $("rcStale").hidden = on;   // a result the roster has changed since stays as it is, and still shares (with the raid it simmed)
 }
 function rcSegs() {
@@ -1189,9 +1151,8 @@ async function rcToggle(i) {
   rcOpen = rcOpen === i ? null : i; hideTip();
   if (rcOpen != null && (!rcNames || !rcBuilds)) { try { await rcLoadInfo(); } catch (e) {} }
   rcRenderRes();
-  const bd = $("rcBdCard"); if (!bd.hidden) { const rc = bd.getBoundingClientRect(); if (rc.top > innerHeight - 80 || rc.top < 0) bd.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  const box = $("rcRes").getBoundingClientRect(); if (box.top < 0) $("rcRes").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-$("rcBdCard").addEventListener("click", e => { if (e.target.closest(".rc-bdx")) { rcOpen = null; hideTip(); rcRenderRes(); } });
 $("rcResBody").addEventListener("keydown", e => { const row = e.target.closest(".rc-row"); if (row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rcToggle(+row.dataset.ri); } });
 $("rcResBody").addEventListener("click", async e => {
   // Revert: back to the previous sim's raid (its slots and names) and its result, the current one becoming the previous
@@ -1200,6 +1161,7 @@ $("rcResBody").addEventListener("click", async e => {
     const p = rcSimPrev; rcSimPrev = rcSimRes; rcSimRes = p;
     rcSlots = [...p.code].map(ch => RC_CODE.indexOf(ch)); rcName = (p.names || []).slice(); while (rcName.length < 40) rcName.push("");
     rcAge = rcSlots.map((x, i) => i + 1); rcTick = 40; rcOpen = null; rcRender(); setLink(); return; }
+  if (e.target.closest(".rc-bdx")) { rcOpen = null; hideTip(); rcRenderRes(); return; }
   const row = e.target.closest(".rc-row");
   if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
 });
