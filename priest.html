@@ -1362,8 +1362,9 @@ body.hallow #app .status .stat b{color:#9be84a}
     box-shadow:inset 0 0 0 calc(1px / .684) #000,inset 0 0 calc(8px / .684) #000d,0 0 0 calc(1px / .684) #c9a24c,0 0 0 calc(2px / .684) #7a5618,0 0 0 calc(3px / .684) #000}
 }
 /* the home page as it was before the frame (owner, 2026-12-06): the logo and the class icons on the forest, no blue bar,
-   iron or search; the old footer, theme buttons, version stamp and red buttons stay at the bottom */
-body:has(#landing:not([hidden])) :is(.of-top,.of-iron,.of-sw){display:none}
+   iron or search; the theme buttons and version stamp stay at the bottom. No red buttons since Dec 7, 2026: Raid, Census
+   and Sims are the links under the class icons */
+body:has(#landing:not([hidden])) :is(.of-top,.of-iron,.of-sw,.xp-link){display:none}
 body:has(#landing:not([hidden])) .site-banner{display:block!important}
 .of-drop{position:absolute;left:16px;top:31px;width:300px;z-index:42}   /* the sidebar search's results, under the top box */
 .of-drop .srch-info{zoom:.684;top:0;left:0;right:0}
