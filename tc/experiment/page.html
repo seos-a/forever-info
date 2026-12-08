@@ -1024,7 +1024,7 @@ rrTitleSet();
       <div><b>Sim</b><p>WoWSims Forever 4cd0478 (7 Dec), game build 71309 with hotfixes to 6 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
       <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; the Racial Bonus chart adds a re-geared Dwarf where hit is capped.</p></div>
       <div><b>Measures</b><p>Threat and DPS: higher is better. Damage taken and spikes (the worst bursts against the tank's health): lower is better.</p></div>
-      <div><b>Targets</b><p>1 to 5 targets; only the first one attacks, so extra targets add threat and damage, not damage taken.</p></div>
+      <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match.</p></div>
     </div>
   </section>
 </div>
@@ -2776,7 +2776,7 @@ function tankAverages(scoped) {
 }
 
 // The Racial Bonus box's target switch: the race averages at 1 to 5 targets (every race and the no-racials baseline
-// were simmed at each count; only the first target attacks, so damage taken and spikes stay one-target figures).
+// were simmed at each count; each extra target is trash hitting the tank for 30% of the boss's damage, healed to match).
 dash.calc('tankGainsByTargets', {
   inputs: ['tankRuns', 'tankRunsTargets'],
   title: 'Race averages per spec and target count',
@@ -4091,8 +4091,9 @@ function draw() {
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
-  // Top Race's target switch: threat and DPS only (only the first target attacks).
-  const bestPer = p.bestMeasure === 'tps' || p.bestMeasure === 'dps';
+  // Top Race's target switch: every measure (since Dec 8, 2026 the extra targets hit the tank, so damage taken and
+  // spikes change with the count too; before, they were threat and DPS only)
+  const bestPer = true;
   $('.lx-btargets').title = bestPer ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
   ROOT.querySelectorAll('.lx-btargets button').forEach((b) => {
     b.disabled = !bestPer;
@@ -4100,8 +4101,8 @@ function draw() {
   });
   drawCards({ ...p, fight: p.bestFight, measure: p.bestMeasure, targets: bestPer ? +p.bestTargets || 1 : 1 }, M(d.best.data, p.bestMeasure), specs);
   drawMatrix({ ...p, fight: p.matrixFight }, M(d.matrix.data), specs, M(d.overall.data));
-  // Only the first target attacks, so damage taken and spikes are one-target figures: the target switch is for threat and DPS.
-  const GT = rrData(dash.data('tankGainsByTargets')), perTarget = p.gainMeasure === 'tps' || p.gainMeasure === 'dps';
+  // the target switch: every measure, as Top Race's
+  const GT = rrData(dash.data('tankGainsByTargets')), perTarget = true;
   $('.lx-gtargets').title = perTarget ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
   ROOT.querySelectorAll('.lx-gtargets button').forEach((b) => {
     b.disabled = !perTarget;
@@ -4109,8 +4110,8 @@ function draw() {
   });
   const gainRows = M(GT.status === 'ok' ? GT.data : d.bySpec.data, p.gainMeasure).filter((r) => perTarget || (r.targets || 1) === 1);
   drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, measure: p.gainMeasure, targets: perTarget ? +p.gainTargets || 1 : 1 }, gainRows);
-  // Race Standings' target switch, like the Racial Bonus box's: threat and DPS only
-  const linePer = p.lineMeasure === 'tps' || p.lineMeasure === 'dps', lt = linePer ? +p.lineTargets || 1 : 1;
+  // Race Standings' target switch, like the Racial Bonus box's: every measure
+  const linePer = true, lt = linePer ? +p.lineTargets || 1 : 1;
   $('.lx-ltargets').title = linePer ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
   ROOT.querySelectorAll('.lx-ltargets button').forEach((b) => {
     b.disabled = !linePer;
@@ -4141,7 +4142,7 @@ function draw() {
       for (const r of SCOPED) if (r.scope === 'All' && r.spec === view.key && (!r.measure || r.measure === p.measure) && (sp.fight === 'all' || String(r.fight) === sp.fight)) bs.set(r.build, Math.max(bs.get(r.build) ?? -Infinity, HIGHER(p) ? VAL(r) : -VAL(r)));
       view.builds = [...bs].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     }
-    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => setP(SPEC_SYNC(k)), sp.targets === 1 ? '' : `The extra mobs deal no damage, so mostly threat changes. ${touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for every target count, click for the ability breakdown.'}`);
+    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => setP(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Each extra mob is trash hitting the tank for 30% of the boss's damage, healed to match. ${touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for every target count, click for the ability breakdown.'}`);
     // The card's title (apm.js names it, in dataset.base): a breadcrumb while a spec's breakdown is open (drawBreakdown),
     // plain again when none is, and left alone in the APM view, which shows its own.
     const h2 = $('.lx-cmptitle');

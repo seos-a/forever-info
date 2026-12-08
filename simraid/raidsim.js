@@ -10,10 +10,21 @@
   const TARGET = { id: 31146, name: "Raid Target", level: 63, mobType: "MobTypeUnknown", swingSpeed: 2, minBaseDamage: 2601,
     parryHaste: true, canCrush: true, damageSpread: 0.5,
     stats: Array.from({ length: 39 }, (_, i) => ({ 14: 320, 24: 54, 27: 3731, 29: 1428900 })[i] || 0) };   // the UI's default boss, as the Sims page's
-  // scenarios: copies of the boss; each target is tanked by the tank of the same number, one with no tank left deals no damage
+  // scenarios: copies of the boss; each target is tanked by the tank of the same number. A target left with no tank of its
+  // own is trash: it hits for ADD_DAMAGE of the boss's damage (as the Sims page's Tanks tab's extra targets), on the tanks
+  // in turn (tank 1 first); with no tank at all it deals no damage. Until Dec 8, 2026 it dealt none either way.
   const SCENARIOS = { patchwerk: 1, cleave: 2, council: 3, aoe: 5 };
+  const ADD_DAMAGE = 0.3;
+  const tankOf = (i, nTanks) => !nTanks ? 99 : i < nTanks ? i : (i - nTanks) % nTanks;
   const encounter = (secs, n, nTanks) => ({ duration: secs, executeProportion20: 0.2, executeProportion35: 0.35,
-    targets: Array.from({ length: n }, (_, i) => ({ ...TARGET, name: i ? `Add ${i}` : TARGET.name, tankIndex: i < nTanks ? i : 99 })) });
+    targets: Array.from({ length: n }, (_, i) => ({ ...TARGET, name: i ? `Add ${i}` : TARGET.name, tankIndex: tankOf(i, nTanks),
+      ...(i >= nTanks && nTanks ? { minBaseDamage: TARGET.minBaseDamage * ADD_DAMAGE } : {}) })) });
+  // each tank's healing (the Tanks tab's, sized for one boss) grows with the trash it takes, as on the Sims page
+  function healTanks(parties, tanks, n) {
+    tanks.forEach((t, k) => { const p = parties[Math.floor(t.index / 5)].players[t.index % 5];
+      let load = 0; for (let i = 0; i < n; i++) if (tankOf(i, tanks.length) === k) load += i < tanks.length ? 1 : ADD_DAMAGE;
+      if (p.healingModel && load > 1) p.healingModel.hps *= load; });
+  }
 
   const CURSES = [["curseOfElements", "Curse of the Elements"], ["curseOfRecklessness", "Curse of Recklessness"]];
   const JUDGES = [["judgementOfTheCrusader", "Crusader"], ["judgementOfWisdom", "Wisdom"], ["judgementOfLight", "Light"]];
@@ -117,7 +128,9 @@
         players.push(p); simmed.push({ group: g, spec: m.spec, k: m.k, name: p.name, tank: !!b.tank }); });
       parties.push({ players, buffs });
     }
-    return { req: { raid: { parties, buffs: raidBuffs, debuffs, tanks }, encounter: encounter(secs, SCENARIOS[scenario] || 1, tanks.length) }, simmed, assign };
+    const nTargets = SCENARIOS[scenario] || 1;
+    healTanks(parties, tanks, nTargets);
+    return { req: { raid: { parties, buffs: raidBuffs, debuffs, tanks }, encounter: encounter(secs, nTargets, tanks.length) }, simmed, assign };
   }
 
   // ---- the worker pool: started once, each worker loading the engine once; jobs are chunks of iterations ----
