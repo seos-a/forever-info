@@ -1,6 +1,6 @@
 """Refreshes the Raid page's Sim My Raid engine and builds from a race-sims harness work folder.
 
-    py sync_raidsim.py --work <harness work folder> [--tanks <tankdump folder>] [--no-wasm | --wasm-only]
+    py sync_raidsim.py --work <harness work folder> [--tanks <tankdump folder>] [--no-wasm | --wasm-only | --nohelp-only]
 
 The work folder is the one the Sims page's last rerun used (README "Rerun" in race-sims-harness): <work>/sims is the
 WoWSims Forever checkout (protos generated, the harness's patches and Go files in place) and <work>/builds the DPS
@@ -13,6 +13,7 @@ Writes:
   "Pre-BiS (Balanced)"), plus the WoWSims commit
 - ../simraid/lib.wasm.gz: the engine, built for the browser with the item database inside (-tags with_db) and no local
   paths (-trimpath), gzipped. Published straight from the repo root (about 6.4 MB): it isn't copied through web/
+- each build's noHelp in builds.json: the buffs the raid sim can give that can't change its damage (write_nohelp)
 - simraid/wasm_exec.js: Go's loader for it, from the same Go toolchain (they must match)
 Then rebuild (build.py copies simraid/*.js and builds.json to web/simraid/).
 """
@@ -340,6 +341,130 @@ func TestRaidNames(t *testing.T) {
 """
 
 
+# Run natively in the checkout (sim/zznohelp/, removed after) for each build's noHelp list: every buff and debuff the
+# Raid page's sim can give (raidsim.js's buildRequest, with its values) added alone to the build with no other buffs, at
+# 1 and 3 targets, 300 fights, one seed. A buff that can't change the build's damage leaves every fight as it was, so
+# its change is 0 (a proc that rolls dice for nothing, Judgement of Light, can shift the fights a hair: under 0.1% counts
+# as none). Prints {spec: {buff: largest change in %}}
+GO_NOHELP = """package zznohelp
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/wowsims/forever/sim"
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+	gp "google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/reflect/protoreflect"
+)
+
+func init() { sim.RegisterAll() }
+
+var cands = [][3]string{{"raid", "arcaneIntellect", ""}, {"raid", "powerWordFortitude", ""}, {"raid", "prayerOfSpirit", ""}, {"raid", "markOfTheWild", ""},
+	{"raid", "strengthOfEarthTotem", "1"}, {"raid", "graceOfAirTotem", "1"}, {"raid", "windfuryTotem", ""}, {"raid", "battleShout", "1"}, {"raid", "trueshotAura", ""},
+	{"raid", "leaderOfThePack", ""}, {"raid", "moonkinAura", ""},
+	{"deb", "sunderArmor", ""}, {"deb", "exposeArmor", ""}, {"deb", "faerieFire", ""}, {"deb", "huntersMark", ""}, {"deb", "insectSwarm", ""}, {"deb", "giftOfArthas", ""},
+	{"deb", "curseOfElements", ""}, {"deb", "curseOfRecklessness", ""}, {"deb", "judgementOfTheCrusader", "TristateEffectRegular"}, {"deb", "judgementOfWisdom", ""},
+	{"deb", "judgementOfLight", ""},
+	{"party", "bloodPact", ""}, {"party", "manaSpringTotem", "TristateEffectRegular"}, {"party", "manaTideTotems", "1"}, {"party", "darkInspiration", "5"},
+	{"self", "greaterBlessingOfMight", "1"}, {"self", "greaterBlessingOfKings", ""}, {"self", "greaterBlessingOfWisdom", "1"}}
+
+func run(player *proto.Player, pb *proto.PartyBuffs, rb *proto.RaidBuffs, db *proto.Debuffs, tank bool, n int) float64 {
+	raid := core.SinglePlayerRaidProto(player, pb, rb, db)
+	if tank {
+		raid.Tanks = []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}}
+	}
+	targets := make([]*proto.Target, n)
+	for i := range targets {
+		tg := core.FreshDefaultTargetConfig()
+		tg.Id, tg.Name, tg.SwingSpeed = 31146, "Raid Target", 2
+		if tank && i == 0 {
+			tg.TankIndex = 0
+		} else {
+			tg.TankIndex = 99
+		}
+		targets[i] = tg
+	}
+	res := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: &proto.Encounter{Duration: 180, ExecuteProportion_20: 0.2, ExecuteProportion_35: 0.35, Targets: targets},
+		SimOptions: &proto.SimOptions{Iterations: 300, RandomSeed: 7}})
+	if res.Error != nil {
+		panic(res.Error.Message)
+	}
+	return res.RaidMetrics.Dps.Avg
+}
+
+func TestNoHelp(t *testing.T) {
+	in, out := os.Getenv("RAID_NOHELP_BUILDS"), os.Getenv("RAID_NOHELP_OUT")
+	if in == "" || out == "" {
+		t.Skip("RAID_NOHELP_BUILDS or RAID_NOHELP_OUT not set")
+	}
+	data, err := os.ReadFile(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var builds map[string]json.RawMessage
+	if err := json.Unmarshal(data, &builds); err != nil {
+		t.Fatal(err)
+	}
+	un := protojson.UnmarshalOptions{DiscardUnknown: true}
+	res := map[string]map[string]float64{}
+	for spec, raw := range builds {
+		if strings.HasPrefix(spec, "_") {
+			continue
+		}
+		var b struct {
+			Tank   bool            `json:"tank"`
+			Player json.RawMessage `json:"player"`
+		}
+		if err := json.Unmarshal(raw, &b); err != nil {
+			t.Fatal(spec, err)
+		}
+		player := &proto.Player{}
+		if err := un.Unmarshal(b.Player, player); err != nil {
+			t.Fatal(spec, err)
+		}
+		player.Buffs = &proto.IndividualBuffs{}
+		rb, pb, db := &proto.RaidBuffs{}, &proto.PartyBuffs{}, &proto.Debuffs{}
+		res[spec] = map[string]float64{}
+		for _, n := range []int{1, 3} {
+			base := run(player, pb, rb, db, b.Tank, n)
+			for _, c := range cands {
+				m := map[string]gp.Message{"raid": rb, "party": pb, "self": player.Buffs, "deb": db}[c[0]]
+				r := m.ProtoReflect()
+				fd := r.Descriptor().Fields().ByJSONName(c[1])
+				if fd == nil {
+					t.Fatal("no such buff:", c[1])
+				}
+				switch fd.Kind() {
+				case protoreflect.BoolKind:
+					r.Set(fd, protoreflect.ValueOfBool(true))
+				case protoreflect.Int32Kind:
+					var v int32
+					fmt.Sscan(c[2], &v)
+					r.Set(fd, protoreflect.ValueOfInt32(v))
+				case protoreflect.EnumKind:
+					r.Set(fd, protoreflect.ValueOfEnum(fd.Enum().Values().ByName(protoreflect.Name(c[2])).Number()))
+				}
+				d := 100 * math.Abs(run(player, pb, rb, db, b.Tank, n)-base) / base
+				r.Clear(fd)
+				res[spec][c[1]] = math.Max(res[spec][c[1]], math.Round(d*1000)/1000)
+			}
+		}
+		fmt.Println(spec)
+	}
+	data, _ = json.MarshalIndent(res, "", " ")
+	if err := os.WriteFile(out, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+"""
+
 CLASSES = ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior']
 
 
@@ -406,6 +531,29 @@ def write_names(sims_dir):
     print(f'simraid/names.json: {len(res)} actions; no icon for: {sorted(set(missing))}')
 
 
+def write_nohelp(sims_dir):
+    """Each build's noHelp in simraid/builds.json: the buffs and debuffs the Raid page's sim can give that can't change
+    its damage (GO_NOHELP, run natively in the checkout: about 5 minutes). The page leaves those out of Missing Buffs and
+    the breakdown's buff comparison (Hunter's Mark for an Enhancement Shaman, Blood Pact for anyone but a tank...)."""
+    pkg = os.path.join(sims_dir, 'sim', 'zznohelp')
+    os.makedirs(pkg, exist_ok=True)
+    with open(os.path.join(pkg, 'zz_nohelp_test.go'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(GO_NOHELP)
+    out = os.path.join(tempfile.mkdtemp(), 'nohelp.json')
+    env = dict(os.environ, RAID_NOHELP_BUILDS=os.path.abspath('simraid/builds.json'), RAID_NOHELP_OUT=out)
+    try:
+        subprocess.run(['go', 'test', '-tags', 'with_db', '-count=1', '-timeout', '0', '-run', 'TestNoHelp', './sim/zznohelp/'], cwd=sims_dir, env=env, check=True)
+    finally:
+        shutil.rmtree(pkg)
+    found = json.load(open(out, encoding='utf-8'))
+    builds = json.load(open('simraid/builds.json', encoding='utf-8'))
+    for spec, d in sorted(found.items()):
+        builds[spec]['noHelp'] = sorted(k for k, v in d.items() if v < 0.1)
+        print(f"{spec:22} no help: {', '.join(builds[spec]['noHelp'])}")
+    with open('simraid/builds.json', 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(builds, f, ensure_ascii=False, separators=(',', ':'))
+
+
 def fix_race(spec, player, races):
     """A preset's race can be one the class can't play (WoWSims' Feral Cat preset is Human): the engine then has no base
     stats for it and the build sims about 10% low. The Sims page sims every race the class can play, so a race it
@@ -425,10 +573,13 @@ def main():
     ap.add_argument('--tanks')
     ap.add_argument('--no-wasm', action='store_true')
     ap.add_argument('--wasm-only', action='store_true')   # the engine alone, builds.json and names.json left as they are
+    ap.add_argument('--nohelp-only', action='store_true')   # builds.json's noHelp lists alone, measured for the builds it has
     a = ap.parse_args()
     sims_dir, builds_dir = os.path.join(a.work, 'sims'), os.path.join(a.work, 'builds')
     if a.wasm_only:
         return build_wasm(sims_dir)
+    if a.nohelp_only:
+        return write_nohelp(sims_dir)
     tanks = a.tanks or sorted(glob.glob(os.path.join(HARNESS, 'results', '*', 'tankdump')), key=os.path.getmtime)[-1]
     commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -465,6 +616,7 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(f'simraid/builds.json: {len(out) - 1} specs, WoWSims {commit}')
     write_names(sims_dir)
+    write_nohelp(sims_dir)
 
     if not a.no_wasm:
         build_wasm(sims_dir)
