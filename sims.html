@@ -1321,7 +1321,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
 .rr-note.lx-gainnote,.hr-note.lx-gainnote{color:var(--color-fg-muted)}
-.lx-bdwho{color:var(--gold-text)}.lx-bdsum{color:#fff;margin-left:10px}.lx-bdcav{margin-left:10px;color:var(--color-fg-muted)}   /* ability breakdown's head line: build and race in gold, the total in white, no dots (owner, 2026-12-07) */
+.lx-bdsum{color:#fff}.lx-bdcav{margin-left:10px;color:var(--color-fg-muted)}   /* ability breakdown's head line: "Total DPS: x" in white only (owner, 2026-12-07) */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 /* breadcrumb titles, alike on both pages: every part in the title's bold, the way back in the title's gold, a bronze
    chevron, and each part that opens a menu (a spec, build, race, healer, class) followed by a small gold arrow */
@@ -2676,8 +2676,8 @@ function drawBreakdown(p, item, data, fitH) {
   const total = list.reduce((s, a) => s + a.v, 0), race = rows[0].race;
   // The build's total (the sim's own figure for damage; the abilities' sum for threat).
   const sum = key === 'dps' ? rows.reduce((t, r) => t + +r.dps, 0) / rows.length : total;
-  // The build and race in gold, the total in white (the fight length and targets are the buttons' to say).
-  $('.lx-specnote').replaceChildren(el('span', 'lx-bdwho', `${item.build}, ${RACE_NAME[race] || race}`), el('b', 'lx-bdsum', `${fx(sum, 1)} ${unit}`),
+  // Only the total, in white (the build and race are in the breadcrumb, the fight length and targets the buttons').
+  $('.lx-specnote').replaceChildren(el('b', 'lx-bdsum', `Total ${unit}: ${fx(sum, 1)}`),
     ...(p.faction !== 'All' && (ALLIANCE.has(race) ? 'Alliance' : 'Horde') !== p.faction
       ? [el('span', 'lx-bdcav', `Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`)] : []));
   const swatch = (school, kind) => {
@@ -5461,8 +5461,8 @@ function drawBreakdown(p, item, data, fitH) {
   const total = list.reduce((s, a) => s + a.v, 0), race = rows[0].race;
   // The build's total (the sim's own figure for damage; the abilities' sum for threat).
   const sum = key === 'dps' ? rows.reduce((t, r) => t + +r.dps, 0) / rows.length : total;
-  // The build and race in gold, the total in white (the fight length and targets are the buttons' to say).
-  $('.lx-specnote').replaceChildren(el('span', 'lx-bdwho', `${item.build}, ${RACE_NAME[race] || race}`), el('b', 'lx-bdsum', `${fx(sum, 1)} ${unit}`),
+  // Only the total, in white (the build and race are in the breadcrumb, the fight length and targets the buttons').
+  $('.lx-specnote').replaceChildren(el('b', 'lx-bdsum', `Total ${unit}: ${fx(sum, 1)}`),
     ...(p.faction !== 'All' && (ALLIANCE.has(race) ? 'Alliance' : 'Horde') !== p.faction
       ? [el('span', 'lx-bdcav', `Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`)] : []));
   const swatch = (school, kind) => {

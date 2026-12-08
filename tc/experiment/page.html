@@ -1932,8 +1932,8 @@ function drawBreakdown(p, item, data, fitH) {
   const total = list.reduce((s, a) => s + a.v, 0), race = rows[0].race;
   // The build's total (the sim's own figure for damage; the abilities' sum for threat).
   const sum = key === 'dps' ? rows.reduce((t, r) => t + +r.dps, 0) / rows.length : total;
-  // The build and race in gold, the total in white (the fight length and targets are the buttons' to say).
-  $('.lx-specnote').replaceChildren(el('span', 'lx-bdwho', `${item.build}, ${RACE_NAME[race] || race}`), el('b', 'lx-bdsum', `${fx(sum, 1)} ${unit}`),
+  // Only the total, in white (the build and race are in the breadcrumb, the fight length and targets the buttons').
+  $('.lx-specnote').replaceChildren(el('b', 'lx-bdsum', `Total ${unit}: ${fx(sum, 1)}`),
     ...(p.faction !== 'All' && (ALLIANCE.has(race) ? 'Alliance' : 'Horde') !== p.faction
       ? [el('span', 'lx-bdcav', `Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`)] : []));
   const swatch = (school, kind) => {
@@ -3475,8 +3475,8 @@ function drawBreakdown(p, item, data, fitH) {
   const total = list.reduce((s, a) => s + a.v, 0), race = rows[0].race;
   // The build's total (the sim's own figure for damage; the abilities' sum for threat).
   const sum = key === 'dps' ? rows.reduce((t, r) => t + +r.dps, 0) / rows.length : total;
-  // The build and race in gold, the total in white (the fight length and targets are the buttons' to say).
-  $('.lx-specnote').replaceChildren(el('span', 'lx-bdwho', `${item.build}, ${RACE_NAME[race] || race}`), el('b', 'lx-bdsum', `${fx(sum, 1)} ${unit}`),
+  // Only the total, in white (the build and race are in the breadcrumb, the fight length and targets the buttons').
+  $('.lx-specnote').replaceChildren(el('b', 'lx-bdsum', `Total ${unit}: ${fx(sum, 1)}`),
     ...(p.faction !== 'All' && (ALLIANCE.has(race) ? 'Alliance' : 'Horde') !== p.faction
       ? [el('span', 'lx-bdcav', `Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`)] : []));
   const swatch = (school, kind) => {
