@@ -305,7 +305,7 @@ assert RAID_OG.count(RAID_DESC)==2 and f'{SITE}raid' in RAID_OG
 # bottom left, as the main page's: the beta version and the day it appeared (version.json)
 _mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 _vy,_vm,_vd=VER['date'].split('-') if VER.get('date') else ('','','')
-RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('build') else '')+' (Beta)'+(f"<br>{_mon[int(_vm)-1]} {int(_vd)} {_vy}" if _vy else '')
+RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('build') else '')+(f"<br>{_mon[int(_vm)-1]} {int(_vd)} {_vy}" if _vy else '')
 import hashlib
 # Sim My Raid's files' version, in their addresses (?v=), so a browser or Cloudflare (which caches them 4 hours) never
 # mixes an old engine or script with a new page
