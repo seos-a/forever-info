@@ -246,7 +246,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     command). The turning murloc head (`images/murloc-head.png`: 24 frames side by side, stepped through by CSS, after
     the 2006 worldofwarcraft.com logo's turning globe; `art/murloc_logo.py <frames dir>` made it from 24 turntable frames
     of Wowhead's 3D viewer, how they were taken in its docstring, the frames not kept) wears sunglasses like the box logo's
-    (`images/murloc-shades.png`, drawn per frame by `art/murloc_shades.py` from hand-measured eye positions) and peeks up
+    (`images/murloc-shades.webp`, full resolution: `art/murloc_shades.py` turns one 3D model of the shades with the head, its eyes fitted to positions measured by hand, over the viewer's frames, kept cropped in `art/murloc_frames/`) and peeks up
     from the bottom of the home page where the footer was (`.home-mur`; desktop only; the home page has no footer). From
     earlier that day the logo was "Forever <head> Info.io" (`images/logo-io.png`, the head turning in a gap in it).
     The earlier logo without the BETA! sticker (`images/logo-nobeta.png`, `art/banner_title_nobeta.png`) is the source

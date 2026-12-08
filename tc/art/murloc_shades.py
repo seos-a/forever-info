@@ -1,87 +1,111 @@
-"""The turning murloc head with sunglasses, like the box logo's (art/fav_shades.png): images/murloc-shades.png.
+"""The turning murloc head in sunglasses, like the box logo's (art/fav_shades.png): images/murloc-shades.webp.
 
-Reads images/murloc-head.png (24 frames of 2px-block pixel art, made by art/murloc_logo.py) and draws black wraparound
-shades on each frame at art scale (1 art px = 2 image px):
-  - a lens over each eye the viewer can see, centred on the eye (EYES: measured by hand off each frame, art px);
-  - the lenses turned 45 degrees forward from the eye's sideways look, so in the front view both show and in the side
-    view one shows nearly flat on; each is as wide as it looks at that angle;
-  - a bar across the lens tops and the bridge between the two lenses when both show;
-  - the arm from each lens's back edge toward the ear, as long as it looks at that angle, drawn on the head only.
-The head turns 15 degrees a frame, its snout to the viewer's left as the frames go on (frame 0 is the front view).
-Run from tc/:  py art/murloc_shades.py"""
-import math
-from PIL import Image, ImageDraw
+The head: art/murloc_frames/f00.png .. f23.png, the 24 turntable frames of Wowhead's 3D viewer that art/murloc_logo.py
+turned into the logo's pixel art (see its docstring), here cropped to the head (420 x 282, its CROP) and kept at full
+resolution. Each frame is scaled to OUT_H px tall.
 
-SRC, OUT = '../images/murloc-head.png', '../images/murloc-shades.png'
+The shades are one rigid 3D model turned with the head, so they hold still on its face from frame to frame:
+  - head space, in the logo art's units (art/murloc_logo.py drew the head 80 px tall; 1 unit = 282/80 source px):
+    X across the head (the viewer's right in the front view), Y down, Z forward (the snout); the head turns 15 degrees
+    a frame, snout to the viewer's left, about a vertical axis at screen x CX, so a point lands on screen at
+    x = CX + X cos(t) - Z sin(t), and faces the viewer when its normal has X sin(t) + Z cos(t) > 0;
+  - the eyes, fitted to their places measured by hand on every frame where they show (within about 1 unit): X = X0 +/- EX,
+    Z = EZ, Y = EY;
+  - a lens over each eye, turned BETA forward from the eye's sideways look (wraparound shades), the bridge between the
+    lenses' nose edges over the snout, and an arm from each lens's outer edge back along the head toward the ear.
+Which parts show: a lens in the frames where its eye (or the lens standing out in front of it) shows, the bridge while the
+snout faces the viewer, an arm while its side of the head does (and only over the head). Drawn SS times over and scaled
+down, for smooth edges. Run from tc/:  py art/murloc_shades.py"""
+import math, glob
+from PIL import Image, ImageDraw, ImageFilter
+
+FR = 'art/murloc_frames'
+OUT = '../images/murloc-shades.webp'   # WebP: about 470 KB, the PNG 2 MB
 N = 24
-BETA = math.radians(45)      # the lenses turned this far forward from the eye's sideways look
-LW, LH = 16, 11              # a lens seen flat on, art px
-ARM = 24                     # an arm's length seen side on
-LIFT = 0                     # lens centre this far above the eye's centre
+OUT_H = 240                     # px; the page shows it 120 px tall, so it is sharp on 2x screens
+ART_W, ART_H = 119, 80          # the frame in art units (as murloc_logo.py scaled it)
+K = OUT_H / ART_H               # px per art unit
+SS = 4                          # drawn this many times larger, then scaled down
 
-# eye centres (art px, x from the frame's left, y from its top); A is the eye on the viewer's right in the front view
-# (the side the head turns toward the viewer), B the other; None where it is out of sight
-A = {23: (71, 58), 0: (65, 58), 1: (57.5, 60), 2: (48, 59), 3: (41, 60), 4: (35, 60), 5: (32, 60), 6: (30, 60),
-     7: (30.5, 60), 8: (33, 60)}
-B = {16: (88, 60), 17: (90, 59), 18: (89.5, 59), 19: (86, 59), 20: (81, 59), 21: (75, 58), 22: (65, 59), 23: (57, 59),
-     0: (48, 57), 1: (41, 58)}
+CX, X0, EX, EZ, EY = 60, -3.5, 8.5, 30, 59     # turning axis, eyes (fitted)
+BETA_NOSE, BETA_OUT = math.radians(55), math.radians(8)   # wraparound: the nose half turned well forward, the outer half barely
+BETA = math.radians(35)         # the lens's middle (its normal, for which way it faces)
+OUTWARD = 1.6                   # lenses stand this far out from the eye
+BACK = 1.0                      # and sit this far back of it along the head, so the side view's lens covers the whole eye
+# a lens in its own plane: a along it toward the nose, b down; the "deal with it" shape, flat top, the lower corner
+# toward the outside rounded off
+LENS = [(-8.5, -5.2), (0, -5.2), (8.5, -5.2), (8.5, -1.5), (7.6, 2.4), (5.2, 5.0), (0, 5.4), (-1.0, 5.4), (-5.6, 4.6), (-8.0, 2.0), (-8.5, -1.0)]
+ARM_BACK = -14                  # the arms reach back to this Z
+LENS_FRAMES = {1: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8], -1: [16, 17, 18, 19, 20, 21, 22, 23, 0, 1]}
+BLACK, RIM = (6, 6, 8, 255), (58, 62, 72, 255)
 
-sheet = Image.open(SRC).convert('RGBA')
-FW, FH = sheet.width // N, sheet.height
-aw, ah = FW // 2, FH // 2
-small = sheet.resize((aw * N, ah), Image.NEAREST)
-out = Image.new('RGBA', (aw * N, ah), (0, 0, 0, 0))
-BLACK, GLINT, RIM = (8, 8, 10, 255), (255, 255, 255, 255), (70, 70, 80, 255)
+def proj(p, t):
+    X, Y, Z = p
+    return ((CX + X * math.cos(t) - Z * math.sin(t)) * K * SS, Y * K * SS)
 
-def lens(d, cx, cy, w, front):
-    """a lens w wide (art px) centred at cx, cy; front: -1 if its nose edge is on the left, 1 if on the right"""
-    x0, x1 = round(cx - w / 2), round(cx + w / 2) - 1
-    y0, y1 = round(cy - LH / 2), round(cy + LH / 2) - 1
-    d.rectangle([x0, y0, x1, y1 - 2], fill=BLACK)
-    # the lower edge rounds off toward the outer side, as the box logo's lenses do
-    cut = 2 if w >= 7 else 1
-    if front < 0: d.rectangle([x0, y1 - 2, x1 - cut, y1 - 1], fill=BLACK); d.rectangle([x0, y1, x1 - 2 * cut, y1], fill=BLACK)
-    else: d.rectangle([x0 + cut, y1 - 2, x1, y1 - 1], fill=BLACK); d.rectangle([x0 + 2 * cut, y1, x1, y1], fill=BLACK)
-    # the glint: two white steps near the top, toward the outer side
-    if w >= 5:
-        gx = x0 + 2 if front > 0 else x1 - 3
-        if front < 0: gx = x0 + max(1, round(w * .45))
-        else: gx = x1 - max(2, round(w * .45))
-        d.point([(gx, y0 + 2), (gx + 1, y0 + 2), (gx + 1, y0 + 3), (gx + 2, y0 + 3)], fill=GLINT)
-    return x0, x1, y0
+def facing(n, t):
+    return n[0] * math.sin(t) + n[2] * math.cos(t)
 
-for k in range(N):
-    th = math.radians(15 * k)
-    head = small.crop((k * aw, 0, (k + 1) * aw, ah))
-    frame = head.copy()
-    arms = Image.new('RGBA', (aw, ah), (0, 0, 0, 0)); da = ImageDraw.Draw(arms)
-    glass = Image.new('RGBA', (aw, ah), (0, 0, 0, 0)); dg = ImageDraw.Draw(glass)
-    seen = {}
-    for name, eyes, side in (('A', A, 1), ('B', B, -1)):
-        if k not in eyes: continue
-        ex, ey = eyes[k]
-        # the forward tangent of the lens, on screen; its size is how wide the lens looks
-        ux = -math.sin(th + BETA) if side > 0 else math.sin(BETA - th)
-        w = max(3, LW * abs(ux))
-        front = -1 if ux < 0 else 1
-        cy = ey - LIFT
-        x0, x1, y0 = lens(dg, ex, cy, w, front)
-        seen[name] = (x0, x1, y0, front)
-        # the arm: from the lens's back edge toward the ear (the head's -Z, on screen +sin(th) * ARM), a little downhill
-        L = ARM * math.sin(th)
-        bx = x1 if front < 0 else x0
-        if abs(L) >= 2:
-            ax = bx + L
-            for t in (0, 1): da.line([(bx, y0 + 1 + t), (ax, y0 + 3 + t)], fill=BLACK, width=1)
-    if 'A' in seen and 'B' in seen:   # the bridge over the snout between the two lenses' nose edges, and the top bar
-        bxa, bxb = seen['A'][0], seen['B'][1]
-        ya, yb = seen['A'][2], seen['B'][2]
-        dg.line([(bxb, yb + 1), (bxa, ya + 1)], fill=BLACK, width=2)
-        dg.line([(bxb, yb), (bxa, ya)], fill=BLACK, width=1)
-    # the arms only where the head is (they lie along its side); the lenses stand out in front of it
-    arms.putalpha(Image.composite(arms.getchannel('A'), Image.new('L', arms.size, 0), head.getchannel('A').point(lambda v: 255 if v else 0)))
-    frame.alpha_composite(arms); frame.alpha_composite(glass)
-    out.paste(frame, (k * aw, 0))
+def lens_geo(side):
+    """centre, nose-ward tangent u and normal n of the lens on side +1 (A, the viewer's right in the front view) or -1"""
+    n = (side * math.cos(BETA), 0, math.sin(BETA))
+    u = (-side * math.sin(BETA), 0, math.cos(BETA))
+    c = (X0 + side * EX + n[0] * OUTWARD - u[0] * BACK, EY, EZ + n[2] * OUTWARD - u[2] * BACK)
+    return c, u, n
 
-out.resize((FW * N, FH), Image.NEAREST).save(OUT, optimize=True)
-print(OUT, out.size)
+def at(c, u, a, b, side=None):
+    """a point of the lens: a along it (nose-ward), b down; the lens bends at its middle, so each half has its own tangent"""
+    if side is not None:
+        be = BETA_NOSE if a >= 0 else BETA_OUT
+        u = (-side * math.sin(be), 0, math.cos(be))
+    return (c[0] + u[0] * a, c[1] + b, c[2] + u[2] * a)
+
+frames = sorted(glob.glob(FR + '/f*.png')); assert len(frames) == N, len(frames)
+FW = round(ART_W * K)
+sheet = Image.new('RGBA', (FW * N, OUT_H), (0, 0, 0, 0))
+for k, f in enumerate(frames):
+    t = math.radians(15 * k)
+    head = Image.open(f).convert('RGBA').resize((FW * SS, OUT_H * SS), Image.LANCZOS)
+    arms = Image.new('RGBA', head.size, (0, 0, 0, 0)); da = ImageDraw.Draw(arms)
+    glass = Image.new('RGBA', head.size, (0, 0, 0, 0)); dg = ImageDraw.Draw(glass)
+    W = lambda units: max(1, round(units * K * SS))
+    parts = []                   # (depth, draw function) drawn far to near
+    nose = {}
+    for side in (1, -1):
+        c, u, n = lens_geo(side)
+        nose[side] = at(c, u, 8.5, -4.4, side)
+        # the arm: from the lens's outer top corner straight back along the head, a little downhill to the ear
+        if k in LENS_FRAMES[side] and facing((side, 0, 0), t) > 0.1:
+            p0, p1 = at(c, u, -8.0, -4.2, side), (c[0] + side * 3, EY - 2.2, ARM_BACK)
+            da.line([proj(p0, t), proj(p1, t)], fill=BLACK, width=W(1.7))
+        if k in LENS_FRAMES[side]:
+            fa = facing(n, t)
+            def draw_lens(c=c, u=u, fa=fa, side=side):
+                pts = [proj(at(c, u, a, b, side), t) for a, b in LENS[:3]] + [proj(at(c, u, a, b, side), t) for a, b in LENS[3:]]
+                dg.polygon(pts, fill=BLACK)
+                # the frame's top bar, a touch thicker, and a faint rim of light along it
+                top = [proj(at(c, u, a, -5.2, side), t) for a in (-8.5, 0, 8.5)]
+                dg.line(top, fill=BLACK, width=W(1.6))
+                dg.line([(x, y + W(0.9)) for x, y in top], fill=RIM, width=W(0.35))
+                if fa > 0.25:   # the glint: two short white strokes, as on the box logo
+                    for (a0, b0, a1, b1, w) in ((-5.6, -2.6, -3.6, -0.6, 0.9), (-2.8, -2.6, -2.0, -1.8, 0.7)):
+                        dg.line([proj(at(c, u, a0, b0, side), t), proj(at(c, u, a1, b1, side), t)], fill=(255, 255, 255, 235), width=W(w))
+            parts.append((facing(c, t), draw_lens))
+    # the bridge over the snout, between the nose edges, arched a little up; shown while the snout faces the viewer
+    if math.cos(t) > 0.1:
+        a, b = nose[1], nose[-1]
+        mid = ((a[0] + b[0]) / 2, EY - 5.0, max(a[2], b[2]) + 1.0)
+        def draw_bridge():
+            pts = [proj(p, t) for p in (b, mid, a)]
+            dg.line(pts, fill=BLACK, width=W(1.6), joint='curve')
+        parts.append((facing(mid, t), draw_bridge))
+    for _, fn in sorted(parts, key=lambda q: q[0]):
+        fn()
+    # the arms lie along the head, so only over it; the lenses and bridge stand out in front
+    mask = head.getchannel('A').point(lambda v: 255 if v > 128 else 0).filter(ImageFilter.MinFilter(2 * SS + 1))
+    arms.putalpha(Image.composite(arms.getchannel('A'), Image.new('L', arms.size, 0), mask))
+    head.alpha_composite(arms); head.alpha_composite(glass)
+    sheet.paste(head.resize((FW, OUT_H), Image.LANCZOS), (k * FW, 0))
+
+sheet.save(OUT, 'WEBP', quality=80, alpha_quality=90, method=6)
+print(OUT, sheet.size)
