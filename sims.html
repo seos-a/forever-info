@@ -2789,16 +2789,15 @@ function drawTimeline(p, item, minH) {
   const rk = (n) => (rank.has(n) ? rank.get(n) : 1e9);
   const ordered = names.slice().sort((a, b) => rk(a) - rk(b)), rowOf = names.map((n) => ordered.indexOf(n));
   tl = tl.map(([i, ...c]) => [rowOf[i], ...c]); wins = wins.map(([i, ...w]) => [rowOf[i], ...w]); names = ordered;
-  const notes = [`${item.build} · ${RACE_NAME[r.race] || r.race} · ${fight / 60} minute fight${+p.targets > 1 ? ' · one target' : ''}.`];
-  if (p.specTab === 'dot') notes.push(`Average of ${r.runs} runs of the sim (${fx(r.dps, 1)} DPS), smoothed over 6 seconds. Hover for each ability's damage at that moment.`);
-  else {
-    notes.push(`Casts counted from the pull, averaged over ${r.runs} runs of the sim. Timeline is an average run, with the opener's last 5 seconds before the pull.`);
+  // No how-to or method lines (owner, 2026-12-07): only what the chart can't show.
+  const notes = [];
+  if (p.specTab !== 'dot') {
     // Pressed only well before the pull (an aspect, an aura): simply on when the fight starts, so named here, not shown.
     const setup = suJson(r.setup || '[]');
     if (setup.length) notes.push(`Before the pull: ${setup.join(', ')}.`);
   }
   if (item.pinned && r.race !== item.best) notes.push(`The combat logs were run only with each build's best race in each faction, so this is ${r.race}, not ${item.best}.`);
-  wrap.append(el('div', 'tl-note', notes.join(' ')));
+  if (notes.length) wrap.append(el('div', 'tl-note', notes.join(' ')));
   box.append(wrap);
   const W = Math.max(280, box.clientWidth);
   if (p.specTab === 'dot') {
@@ -3099,8 +3098,6 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
   $('.lx-specnote').textContent = note || (items.length > 1 && !up ? 'Lower is better.' : '');   // (no "Solid bar..." line: the hover shows the numbers)
   if (!items.length) return;
-  // 2 to 5 targets: some presets ignore extra targets, so their AoE was added by hand (the harness's pack play)
-  if (+p.specTargets > 1 && $('.lx-targets')) $('.lx-specnote').append(' Some sims’ AoE was added by hand.');
   items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
@@ -3320,7 +3317,7 @@ function draw() {
       for (const r of SCOPED) if (r.scope === 'All' && r.spec === view.key && (!r.measure || r.measure === p.measure) && (sp.fight === 'all' || String(r.fight) === sp.fight)) bs.set(r.build, Math.max(bs.get(r.build) ?? -Infinity, HIGHER(p) ? VAL(r) : -VAL(r)));
       view.builds = [...bs].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     }
-    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => dash.setParams(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Best race and build at ${sp.targets} targets. ${touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for every target count, click for the ability breakdown.'}`);
+    drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => dash.setParams(SPEC_SYNC(k)), '');   // no how-to line over the chart (owner, 2026-12-07)
     // The card's title (apm.js names it, in dataset.base): a breadcrumb while a spec's breakdown is open (drawBreakdown),
     // plain again when none is, and left alone in the APM view, which shows its own.
     const h2 = $('.lx-cmptitle');
@@ -5577,16 +5574,15 @@ function drawTimeline(p, item, minH) {
   const rk = (n) => (rank.has(n) ? rank.get(n) : 1e9);
   const ordered = names.slice().sort((a, b) => rk(a) - rk(b)), rowOf = names.map((n) => ordered.indexOf(n));
   tl = tl.map(([i, ...c]) => [rowOf[i], ...c]); wins = wins.map(([i, ...w]) => [rowOf[i], ...w]); names = ordered;
-  const notes = [`${item.build} · ${RACE_NAME[r.race] || r.race} · ${fight / 60} minute fight${+p.targets > 1 ? ' · one target' : ''}.`];
-  if (p.specTab === 'dot') notes.push(`Average of ${r.runs} runs of the sim (${fx(r.dps, 1)} DPS), smoothed over 6 seconds. Hover for each ability's damage at that moment.`);
-  else {
-    notes.push(`Casts counted from the pull, averaged over ${r.runs} runs of the sim. Timeline is an average run, with the opener's last 5 seconds before the pull.`);
+  // No how-to or method lines (owner, 2026-12-07): only what the chart can't show.
+  const notes = [];
+  if (p.specTab !== 'dot') {
     // Pressed only well before the pull (an aspect, an aura): simply on when the fight starts, so named here, not shown.
     const setup = suJson(r.setup || '[]');
     if (setup.length) notes.push(`Before the pull: ${setup.join(', ')}.`);
   }
   if (item.pinned && r.race !== item.best) notes.push(`The combat logs were run only with each build's best race in each faction, so this is ${r.race}, not ${item.best}.`);
-  wrap.append(el('div', 'tl-note', notes.join(' ')));
+  if (notes.length) wrap.append(el('div', 'tl-note', notes.join(' ')));
   box.append(wrap);
   const W = Math.max(280, box.clientWidth);
   if (p.specTab === 'dot') {
