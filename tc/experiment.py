@@ -265,6 +265,7 @@ SKIN = """
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
 .rr-note.lx-gainnote,.hr-note.lx-gainnote{color:var(--color-fg-muted)}
+.lx-bdwho{color:var(--gold-text)}.lx-bdsum{color:#fff;margin-left:10px}.lx-bdcav{margin-left:10px;color:var(--color-fg-muted)}   /* ability breakdown's head line: build and race in gold, the total in white, no dots (owner, 2026-12-07) */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
 /* breadcrumb titles, alike on both pages: every part in the title's bold, the way back in the title's gold, a bronze
    chevron, and each part that opens a menu (a spec, build, race, healer, class) followed by a small gold arrow */

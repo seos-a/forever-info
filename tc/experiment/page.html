@@ -1930,12 +1930,12 @@ function drawBreakdown(p, item, data, fitH) {
   }
   const list = [...acc.values()].map((a) => ({ ...a, v: a[key], crit: a.critN ? a.crit / a.critN : null })).filter((a) => a.v > 0.05).sort((a, b) => b.v - a.v);
   const total = list.reduce((s, a) => s + a.v, 0), race = rows[0].race;
-  const fightText = p.fight === 'all' ? 'averaged over 1, 2, 3 and 5 minute fights' : `${p.fight / 60} minute fight${rows.length > 1 ? 's' : ''}`;
   // The build's total (the sim's own figure for damage; the abilities' sum for threat).
   const sum = key === 'dps' ? rows.reduce((t, r) => t + +r.dps, 0) / rows.length : total;
-  $('.lx-specnote').replaceChildren(`${item.build} · ${RACE_NAME[race] || race} · ${fightText}${+p.targets > 1 ? ` · ${p.targets} targets` : ''} · `, el('b', null, `${fx(sum, 1)} ${unit}`),
+  // The build and race in gold, the total in white (the fight length and targets are the buttons' to say).
+  $('.lx-specnote').replaceChildren(el('span', 'lx-bdwho', `${item.build}, ${RACE_NAME[race] || race}`), el('b', 'lx-bdsum', `${fx(sum, 1)} ${unit}`),
     ...(p.faction !== 'All' && (ALLIANCE.has(race) ? 'Alliance' : 'Horde') !== p.faction
-      ? [` · Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`] : []));
+      ? [el('span', 'lx-bdcav', `Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`)] : []));
   const swatch = (school, kind) => {
     const sw = el('span', 'rr-bdsw');
     sw.dataset.kind = kind; sw.style.setProperty('--c', SCHOOL_COLOR[school] || SCHOOL_COLOR.Physical);
@@ -1959,8 +1959,8 @@ function drawBreakdown(p, item, data, fitH) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const narrow = narrowChart(W);  // a phone: the share only (the hover has the rest)
   const label = (a) => (a.pet ? `${a.name} (${a.pet})` : a.name), valText = (a) => (narrow ? `${fx((a.v / total) * 100, 1)}%` : `${fx(a.v, 1)} ${unit} · ${fx((a.v / total) * 100, 1)}%`);
-  // Names, values and icons grow with the bars (12 to 15 px text, icons up to 28 px; 13 px and 20 px at the usual 22 px bars).
-  const fs = Math.round(Math.min(15, Math.max(12, bh * 0.6))) + 'px';
+  // Names, values and icons grow with the bars (11 to 14 px text, icons up to 28 px; 11 px and 20 px at the usual 22 px bars).
+  const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   probe.style('font-size', fs);
   const iz = Math.min(28, Math.max(14, bh * 0.9)), ml = iz + 8 + Math.max(...list.map((a) => textW(label(a)))) + 14;
   for (const a of list) a.vw = textW(valText(a));
@@ -3476,12 +3476,12 @@ function drawBreakdown(p, item, data, fitH) {
   }
   const list = [...acc.values()].map((a) => ({ ...a, v: a[key], crit: a.critN ? a.crit / a.critN : null })).filter((a) => a.v > 0.05).sort((a, b) => b.v - a.v);
   const total = list.reduce((s, a) => s + a.v, 0), race = rows[0].race;
-  const fightText = p.fight === 'all' ? 'averaged over 1, 2, 3 and 5 minute fights' : `${p.fight / 60} minute fight${rows.length > 1 ? 's' : ''}`;
   // The build's total (the sim's own figure for damage; the abilities' sum for threat).
   const sum = key === 'dps' ? rows.reduce((t, r) => t + +r.dps, 0) / rows.length : total;
-  $('.lx-specnote').replaceChildren(`${item.build} · ${RACE_NAME[race] || race} · ${fightText}${+p.targets > 1 ? ` · ${p.targets} targets` : ''} · `, el('b', null, `${fx(sum, 1)} ${unit}`),
+  // The build and race in gold, the total in white (the fight length and targets are the buttons' to say).
+  $('.lx-specnote').replaceChildren(el('span', 'lx-bdwho', `${item.build}, ${RACE_NAME[race] || race}`), el('b', 'lx-bdsum', `${fx(sum, 1)} ${unit}`),
     ...(p.faction !== 'All' && (ALLIANCE.has(race) ? 'Alliance' : 'Horde') !== p.faction
-      ? [` · Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`] : []));
+      ? [el('span', 'lx-bdcav', `Each faction's best race was simmed for breakdowns at one target only, so this is ${RACE_NAME[race] || race}'s.`)] : []));
   const swatch = (school, kind) => {
     const sw = el('span', 'rr-bdsw');
     sw.dataset.kind = kind; sw.style.setProperty('--c', SCHOOL_COLOR[school] || SCHOOL_COLOR.Physical);
@@ -3505,8 +3505,8 @@ function drawBreakdown(p, item, data, fitH) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const narrow = narrowChart(W);  // a phone: the share only (the hover has the rest)
   const label = (a) => (a.pet ? `${a.name} (${a.pet})` : a.name), valText = (a) => (narrow ? `${fx((a.v / total) * 100, 1)}%` : `${fx(a.v, 1)} ${unit} · ${fx((a.v / total) * 100, 1)}%`);
-  // Names, values and icons grow with the bars (12 to 15 px text, icons up to 28 px; 13 px and 20 px at the usual 22 px bars).
-  const fs = Math.round(Math.min(15, Math.max(12, bh * 0.6))) + 'px';
+  // Names, values and icons grow with the bars (11 to 14 px text, icons up to 28 px; 11 px and 20 px at the usual 22 px bars).
+  const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   probe.style('font-size', fs);
   const iz = Math.min(28, Math.max(14, bh * 0.9)), ml = iz + 8 + Math.max(...list.map((a) => textW(label(a)))) + 14;
   for (const a of list) a.vw = textW(valText(a));
