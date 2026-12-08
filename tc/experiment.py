@@ -576,7 +576,7 @@ def oldframe(here, pages, own='', cur=None):
     and the footer. OLDFRAME_JS runs the search."""
     opts = ''.join(f'<option value="{v}" data-href="{h}"{" selected" if v == here else ""}>{l}</option>' for v, l, h in pages)
     div = '<img src="/images/oldsite/topnav-div.gif" alt="">'
-    links = div.join(f'<a href="{h}">{t}</a>' for h, t in (('/', 'ForeverInfo.io'), ('/raid', 'Raid'), ('/sims', 'Sims'), ('/census', 'Census')) if cur is None or h != '/' + cur)
+    links = div.join(f'<a href="{h}">{t}</a>' for h, t in (('/', 'ForeverInfo.io'), ('/census', 'Census'), ('/raid', 'Raid'), ('/sims', 'Sims')) if cur is None or h != '/' + cur)
     return ('<div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site">'
             f'{links}</nav></div></div>'
             '<div class="of-iron t"></div>'

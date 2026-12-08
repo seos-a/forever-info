@@ -33,6 +33,10 @@
     .rr-cardhead { align-items: flex-start; }
     .rr-cardhead > .rr-title { flex: 1 0 auto; max-width: 100%; }
     .rr-cardhead > .rr-tools { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
+    /* Racial Bonus / Race Standings: the title wraps (its spec shortened first, fitSpecHead) rather than the switches dropping a row (owner, 2026-12-07) */
+    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) { flex-wrap: nowrap; }
+    .rr-cardhead > .lx-gainhead, .rr-cardhead > .lx-lenhead { min-width: 0; }
+    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
@@ -450,6 +454,10 @@
     .rr-cardhead { align-items: flex-start; }
     .rr-cardhead > .rr-title { flex: 1 0 auto; max-width: 100%; }
     .rr-cardhead > .rr-tools { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
+    /* Racial Bonus / Race Standings: the title wraps (its spec shortened first, fitSpecHead) rather than the switches dropping a row (owner, 2026-12-07) */
+    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) { flex-wrap: nowrap; }
+    .rr-cardhead > .lx-gainhead, .rr-cardhead > .lx-lenhead { min-width: 0; }
+    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
@@ -692,7 +700,8 @@
   .lx-gnext { display: block; margin-top: 2px; }
   .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }
   /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
-  .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }   /* the notes kept close: they sit under the chart, one after another */
+  .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }
+  .rr-notes, .hr-notes { font-size: 10px; }   /* the text no larger than its headings (owner, 2026-12-07) */   /* the notes kept close: they sit under the chart, one after another */
   /* the race x spec tables (DPS, healing, tanks) have no title: its arrow, then the measure buttons on the left (as the Census page's
      table), the target and fight-length switches on the right */
   #matrix .rr-cardhead > .rr-title, #t-matrix .rr-cardhead > .rr-title, #h-matrix .hr-cardhead > .hr-title { flex: none; }
@@ -1754,7 +1763,8 @@ function drawGains(p, rows) {
   const bh = Math.max(14, (boxH - 20) / list.length - gap); // the bars fill the box, however many races
   const W = Math.max(280, box.clientWidth), H = list.length * (bh + gap) + 20;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const probe = svg.append('text').attr('class', 'lab').text(list.reduce((a, r) => (r.race.length > a.length ? r.race : a), ''));
+  // the name column as wide as the longest race name of any spec, so the chart doesn't move from spec to spec (owner, 2026-12-07)
+  const probe = svg.append('text').attr('class', 'lab').text(rows.filter((r) => r.scope === p.faction).reduce((a, r) => (r.race.length > a.length ? r.race : a), '') + '*');
   const iz = Math.min(34, bh), ix = iz + 8; // race portrait size, and where the name starts
   const ml = ix + probe.node().getComputedTextLength() + 12; probe.remove();
   const vprobe = svg.append('text').attr('class', 'val').text('+0.00%');
@@ -1764,8 +1774,14 @@ function drawGains(p, rows) {
   // it gets a scale of its own rather than squeezing every other spec's bars.
   const own = gainOutliers(rows.filter((r) => r.scope === p.faction));
   const all = (narrow ? list : rows.filter((r) => r.scope === p.faction && (own.has(p.spec) ? r.spec === p.spec : !own.has(r.spec))).concat(list)).map((r) => r.gain);
-  const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
-  const x0 = d3.scaleLinear([lo, hi], [ml + (lo < 0 ? vw : 0), W - vw]).nice();
+  // whole percents at both ends, the end labels inside the box, and the axis only as much wider as the outermost
+  // bars' values need (owner, 2026-12-07: the lines used the box's width, and the last one each side labelled)
+  const lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all);
+  let lo = Math.floor(lo0), hi = Math.ceil(hi0), x0;
+  const fit = () => (x0 = d3.scaleLinear([lo, hi], [ml + (lo < 0 ? 14 : 0), W - 14]));
+  fit();
+  for (let k = 0; k < 6 && x0(hi0) + vw > W; k++) { hi++; fit(); }
+  for (let k = 0; k < 6 && lo0 < 0 && x0(lo0) - vw < ml; k++) { lo--; fit(); }
   const yOf = (i) => i * (bh + gap) + 4;
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -2534,8 +2550,8 @@ function draw() {
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
-  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec, true));
-  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec, true));
+  fitSpecHead($('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec);
+  fitSpecHead($('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec);
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
@@ -3295,15 +3311,21 @@ function drawGains(p, rows) {
   const bh = Math.max(14, (boxH - 20) / list.length - gap); // the bars fill the box, however many races
   const W = Math.max(280, box.clientWidth), H = list.length * (bh + gap) + 20;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const probe = svg.append('text').attr('class', 'lab').text(list.reduce((a, r) => (r.race.length > a.length ? r.race : a), list.some((r) => r.regear) ? 'Dwarf (re-geared)' : ''));
+  const probe = svg.append('text').attr('class', 'lab').text(rows.reduce((a, r) => (r.race.length > a.length ? r.race : a), rows.some((r) => r.regear) ? 'Dwarf (re-geared)' : '') + '*');
   const iz = Math.min(34, bh), ix = iz + 8; // race portrait size, and where the name starts
   const ml = ix + probe.node().getComputedTextLength() + 12; probe.remove();
   const vprobe = svg.append('text').attr('class', 'val').text('+0.00%');
   const vw = vprobe.node().getComputedTextLength() + 8; vprobe.remove();
   // One scale for every spec, fight length and target count at this faction, so a 1% bar is the same width whichever is shown.
   const all = (narrow ? list : rows.filter((r) => r.scope === p.faction).concat(list)).map((r) => r.gain);
-  const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
-  const x0 = d3.scaleLinear([lo, hi], [ml + (lo < 0 ? vw : 0), W - vw]).nice();
+  // whole percents at both ends, the end labels inside the box, and the axis only as much wider as the outermost
+  // bars' values need (owner, 2026-12-07: the lines used the box's width, and the last one each side labelled)
+  const lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all);
+  let lo = Math.floor(lo0), hi = Math.ceil(hi0), x0;
+  const fit = () => (x0 = d3.scaleLinear([lo, hi], [ml + (lo < 0 ? 14 : 0), W - 14]));
+  fit();
+  for (let k = 0; k < 6 && x0(hi0) + vw > W; k++) { hi++; fit(); }
+  for (let k = 0; k < 6 && lo0 < 0 && x0(lo0) - vw < ml; k++) { lo--; fit(); }
   const yOf = (i) => i * (bh + gap) + 4;
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -4072,8 +4094,8 @@ function draw() {
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
-  $('.lx-lenhead').replaceChildren('Race Standings over Time – ', specName(p.lineSpec, true));
-  $('.lx-gainhead').replaceChildren('Racial Bonus – ', specName(p.gainSpec, true));
+  fitSpecHead($('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec);
+  fitSpecHead($('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec);
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);

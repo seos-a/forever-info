@@ -64,6 +64,14 @@ window.shortSpec = (n) => n.replace(/^Protection /, 'Prot ').replace(/^Restorati
   .replace(/^Marksmanship /, 'MM ').replace(/^Enhancement /, 'Enh ').replace(/^Assassination /, 'Assa ').replace(/^Survival /, 'Surv ').replace(/^Demonology /, 'Demo ')
   .replace(/^Destruction /, 'Destro ').replace(/^Affliction /, 'Affli ').replace(/^Elemental /, 'Ele ').replace(/^Retribution /, 'Ret ').replace(/^Subtlety /, 'Sub ');
 window.narrowChart = (W) => W < 560;
+// A card title "Racial Bonus – Demonology": the spec shortened ("Demo") when the full title would take two lines
+// beside the card's switches (owner, 2026-12-07); `span` is the coloured spec name, `spec` its full name.
+window.fitSpecHead = (h, label, span, spec) => {
+  if (!h) return;
+  h.replaceChildren(label, span);
+  const lh = parseFloat(getComputedStyle(h).lineHeight) || 20;
+  if (h.offsetHeight > lh * 1.5) span.textContent = shortSpec(spec).replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '');
+};
 // A touch screen has no hover, so the charts' notes say "tap" and leave out what hovering shows.
 window.touchScreen = () => matchMedia('(hover: none)').matches;
 // A ranking chart's spec names on a phone: the spec alone ("Survival", "Fury") when no two rows would then read the

@@ -149,7 +149,7 @@
   .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
-  .rc-dx { font-weight: 400; font-style: italic; color: var(--color-fg-muted); }
+  .rc-dx { font-weight: 400; color: var(--color-fg-muted); }
   .rc-dbl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; align-items: center; }   /* Blessing changes: the classes a column, their icons lined up after */
   .rc-dcls { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; }
   .rc-dl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
@@ -158,7 +158,6 @@
   .rc-prog { height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 0 0 1px #2c2417; overflow: hidden; margin: 6px 0 4px; }
   .rc-prog > i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #ffd96a, #b8913f); transition: width .25s; }
   /* a result the roster has changed since: still shown as it was, a little faded, under a note saying so (bright) */
-  .rc-res.stale .rc-chart, .rc-res.stale .rc-side, .rc-res.stale .rc-footrow { opacity: .65; }
   /* the note in the box's title row, left of Copy Link (greyed as an unpicked switch button), so nothing below moves */
   .rc-stalenote { display: flex; align-items: center; gap: 6px; font-size: 10.5px; white-space: nowrap; font-weight: 700; color: #ffd100; text-shadow: 0 1px 0 #000; }
   .rc-stalenote[hidden] { display: none; }
@@ -233,7 +232,6 @@
   .rc-row.on { background: linear-gradient(90deg, #ffd10024, transparent 70%); box-shadow: inset 2px 0 0 #ffd100; }
   .rc-card[hidden] { display: none; }
   .rc-bd { margin-top: 4px; }   /* in its own box under the sim's (Player Breakdown) */
-  .rc-bdcard.stale #rcBdBody { opacity: .65; }
   .rc-bdh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .rc-bdh img { width: 30px; height: 30px; border-radius: 3px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; flex: none; }
   .rc-bdh .nm { font-size: 13px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; }
@@ -315,10 +313,11 @@
   .rc-card.collapsed > .rc-cardhead { margin-top: 0; }
   .rc-secs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-gap-md); align-items: stretch; }   /* side by side boxes as tall as each other */
   .rc-secs > .rc-wide { grid-column: 1 / -1; }
-  @media (max-width: 800px) { .rc-secs { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 800px) { .rc-secs { grid-template-columns: minmax(0, 1fr); } .rc-secs > [data-sec="Immunities"] { order: 1; } }   /* one column: Short and Long Crowd Control together */
 
   .rc-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .rc-notes b { display: block; color: var(--color-fg); font-weight: 600; }
+  .rc-notes { font-size: 10px; } .rc-notes > div > b { font-weight: 700; }   /* as the Sims page's: text and headings 10px (owner, 2026-12-07) */
   .rc-notes .rc-mk { color: #ffd100; }
   .rc-notes i { font-style: normal; color: #ff9f40; }
   @media (max-width: 600px) { .rc-notes { grid-template-columns: 1fr; } }
@@ -580,8 +579,9 @@ function rcRenderSum() {
   }
   $("rcSum").innerHTML = h;
 }
-// the lists under the board fold to their titles; which are folded is remembered on this browser
-const rcFold = new Set((() => { try { return JSON.parse(localStorage.getItem("rcFold") || "[]"); } catch (e) { return []; } })());
+// the lists under the board fold to their titles, all folded at first (owner, 2026-12-07); which are open is remembered on this browser
+const rcUnfold = new Set((() => { try { return JSON.parse(localStorage.getItem("rcUnfold") || "[]"); } catch (e) { return []; } })());
+const rcFold = { has: n => !rcUnfold.has(n) };
 function rcRenderSecs() {
   $("rcSecs").innerHTML = RAIDCOMP.secs.map(s => { const list = s.s.map(i => [i, rcCountSpell(i)]).filter(x => x[1][0] || x[1][1]);
     const shut = rcFold.has(s.n), n = list.filter(x => x[1][0]).length;
@@ -687,7 +687,7 @@ root.addEventListener("click", e => {
   const sp = e.target.closest(".rc-spec"); if (sp) { rcAdd(+sp.dataset.si); if (canHover) rcShowTip(sp, e); return; }
   const fd = e.target.closest(".rc-fold"); if (fd) { const card = fd.closest(".rc-card"), shut = !card.classList.contains("collapsed"), n = card.dataset.sec, t = card.querySelector("h2").textContent;
     card.classList.toggle("collapsed", shut); fd.setAttribute("aria-expanded", String(!shut)); fd.setAttribute("aria-label", (shut ? "Expand " : "Collapse ") + t);
-    if (n) { if (shut) rcFold.add(n); else rcFold.delete(n); try { localStorage.setItem("rcFold", JSON.stringify([...rcFold])); } catch (err) {} }
+    if (n) { if (shut) rcUnfold.delete(n); else rcUnfold.add(n); try { localStorage.setItem("rcUnfold", JSON.stringify([...rcUnfold])); } catch (err) {} }
     hideTip(); return; }
   const tb = e.target.closest("#rcTabs button"); if (tb) { rcTab = tb.dataset.t; hideTip(); rcRenderSum(); rcSearch(); return; }
   if (e.target.closest(".rc-sn.edit")) return;
@@ -1025,12 +1025,14 @@ function rcDiff() {
       return got.length && gone.length ? `${ic(gone, "out")}<b class="sg ar">→</b>${ic(got, "in")}`
         : got.length ? `<b class="sg in">+</b>${ic(got, "in")}` : `<b class="sg out">−</b>${ic(gone, "out")}`; };
     if (!same(x.curses, y.curses)) out.push(["Curse", [`<span class="rc-dl">${swap(x.curses, y.curses)}</span>`]]);
-    if (!same(x.judges, y.judges)) out.push(["Judgement", [`<span class="rc-dl">${swap(x.judges, y.judges)}</span>`]]);
+    // a Paladin in or out brings or takes their own Judgement (a Ret's Crusader): the Players line already says so (owner, 2026-12-07)
+    const npal = c => [...c].filter(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "paladin").length;
+    if (!same(x.judges, y.judges) && npal(a.code) === npal(b.code)) out.push(["Judgement", [`<span class="rc-dl">${swap(x.judges, y.judges)}</span>`]]);
     const by = new Map();
     RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
       if (same(p, q)) return; const key = swap(p, q, fs => RC_BLESS.filter(f => fs.includes(f)));
       (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
-    if (by.size) out.push(["Blessings", [`<div class="rc-dbl">${[...by].map(([key, ks]) => `<span class="rc-dcls">${ks.join(", ")}</span><span class="rc-dl">${key}</span>`).join("")}</div>`]]);
+    if (by.size) out.push(["Blessings", [`<div class="rc-dbl">${[...by].sort((p, q) => q[1].length - p[1].length).map(([key, ks]) => `<span class="rc-dcls">${ks.join(", ")}</span><span class="rc-dl">${key}</span>`).join("")}</div>`]]);
   }
   return out;
 }
@@ -1076,7 +1078,7 @@ function rcRenderRes(status, p) {
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
   rcRenderBd(on);
   body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`;
-  const cp = $("rcSimCopy"); cp.hidden = false; cp.disabled = !on; cp.classList.toggle("rc-off", !on); $("rcStale").hidden = on;   // Copy Link greyed for a result the roster has changed since
+  const cp = $("rcSimCopy"); cp.hidden = false; $("rcStale").hidden = on;   // a result the roster has changed since stays as it is, and still shares (with the raid it simmed)
 }
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
@@ -1095,7 +1097,7 @@ const RC_SIMV = "/*SIMV*/";
 const RC_SWAP = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 7.2A5.5 5.5 0 0 1 12.5 4.6"/><path d="M12.9 1.5 12.6 4.7 9.4 4.4"/><path d="M13.4 8.8A5.5 5.5 0 0 1 3.5 11.4"/><path d="M3.1 14.5 3.4 11.3 6.6 11.6"/></svg>`;
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
 function rcScene() {
-  $("rcRes").classList.remove("stale");
+  $("rcRes").classList.remove("stale"); $("rcStale").hidden = true;
   $("rcResBody").innerHTML = `<div class="rc-scene" id="rcScene"><div class="rc-dlg"><span class="t" id="rcSceneT"></span><div class="sb" id="rcSceneS"></div>`
     + `<div class="segrow"><div class="seg" id="rcSceneBar">${"<i></i>".repeat(25)}<span class="pc" id="rcScenePc"></span></div></div><button type="button" class="rr-reset rc-btn rc-cancel" id="rcCancel">Cancel</button></div></div>`;
   $("rcCancel").onclick = () => { rcCancelled = true; if (window.RaidSim) RaidSim.cancel(); };
@@ -1171,12 +1173,15 @@ function rcShareSim() {
   if (r.id) return Promise.resolve("https://foreverinfo.io/raid/" + r.id);
   if (location.hostname !== "foreverinfo.io") return Promise.reject(new Error("Sharing a sim works on foreverinfo.io"));
   const { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took } = r;
-  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
-  return fetch("/raid-sim-share", { method: "POST", signal: ac.signal, body: JSON.stringify({ code: rcEncode(),
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000), on = rcSimOn();
+  // the raid the sim ran, though the roster has changed since: its slots and the names it showed
+  const simCode = () => { const c = code.replace(/-+$/, ""), nm = Array.from({ length: code.length }, (_, i) => rcClean((names || {})[i] || "")).join(",").replace(/,+$/, "");
+    return c + (nm ? "~" + nm.replace(/ /g, "_") : ""); };
+  return fetch("/raid-sim-share", { method: "POST", signal: ac.signal, body: JSON.stringify({ code: on ? rcEncode() : simCode(),
     res: { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took } }) })
     .then(x => x.ok ? x.json() : null).then(j => {
       if (!j || !/^https:\/\/foreverinfo\.io\/raid\/\w{8}$/.test(j.url)) throw new Error("Couldn't make a link: try again");
-      if (rcSimRes === r) { r.id = j.id; setLink(); }
+      if (rcSimRes === r) { r.id = j.id; if (on && rcSimOn()) setLink(); }
       return j.url; }, () => { throw new Error("Couldn't make a link: try again"); }).finally(() => clearTimeout(t));
 }
 // click a bar (or Enter on it) for that player's breakdown; again, or ×, to close it
@@ -1199,7 +1204,7 @@ $("rcResBody").addEventListener("click", async e => {
   if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
 });
 $("rcSimCopy").addEventListener("click", async () => {   // in the box's title row, not in #rcResBody
-  if (!rcSimRes || !rcSimOn()) return;
+  if (!rcSimRes) return;
   const got = rcShareSim();
   try {
     // Safari only copies during the click itself: hand the clipboard a promise of the link rather than waiting for it
