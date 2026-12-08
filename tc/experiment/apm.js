@@ -241,7 +241,9 @@ function apmPicker(b, spec, specs, opts) {
     // no room above for more than a couple of specs (the name near the top of the window, the current spec near the
     // list's end), it opens as a plain dropdown below the name instead, scrolled to the current spec.
     let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
-    const below = 8 - y > cb.height * 2;
+    // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
+    const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
+    const below = T - y > Math.min(cb.height * 2, lb.height / 4);   // a short list (a spec's 2 or 3 builds) cut at all looks broken
     list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
     if (below) {
       for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';
@@ -249,7 +251,7 @@ function apmPicker(b, spec, specs, opts) {
       list.style.maxHeight = Math.min(lb.height, innerHeight - 8 - y) + 'px';
       list.scrollTop = Math.max(0, cur.offsetTop - (list.clientHeight - cur.offsetHeight) / 2);
     } else {
-      if (y < 8) { h -= 8 - y; list.style.maxHeight = h + 'px'; list.scrollTop += 8 - y; y = 8; }
+      if (y < T) { h -= T - y; list.style.maxHeight = h + 'px'; list.scrollTop += T - y; y = T; }
       if (y + h > innerHeight - 8) list.style.maxHeight = (h = innerHeight - 8 - y) + 'px';
     }
     list.style.left = x - ob.left + 'px'; list.style.top = y - ob.top + 'px';
