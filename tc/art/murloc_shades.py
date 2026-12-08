@@ -36,7 +36,12 @@ BACK = 1.0                      # and sit this far back of it along the head, so
 # toward the outside rounded off
 LENS = [(-8.5, -5.2), (0, -5.2), (8.5, -5.2), (8.5, -1.5), (7.6, 2.4), (5.2, 5.0), (0, 5.4), (-1.0, 5.4), (-5.6, 4.6), (-8.0, 2.0), (-8.5, -1.0)]
 ARM_BACK = -14                  # the arms reach back to this Z
+# where each lens shows over its eye; in FAR frames the far lens also peeks out past the snout (owner's mockup, Dec 7,
+# 2026): there it is drawn flat, just past the near lens's nose edge with the bridge between, narrower the further the
+# head is turned from the front (the 3D model would put it almost on top of the near lens)
 LENS_FRAMES = {1: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8], -1: [16, 17, 18, 19, 20, 21, 22, 23, 0, 1]}
+FAR = {19: -1, 20: -1, 21: -1, 22: -1, 2: 1, 3: 1, 4: 1, 5: 1}   # frame: the near lens's side
+EYE_FRAMES = LENS_FRAMES   # arms only with these
 BLACK, RIM = (6, 6, 8, 255), (58, 62, 72, 255)
 
 def proj(p, t):
@@ -75,7 +80,7 @@ for k, f in enumerate(frames):
         c, u, n = lens_geo(side)
         nose[side] = at(c, u, 8.5, -4.4, side)
         # the arm: from the lens's outer top corner straight back along the head, a little downhill to the ear
-        if k in LENS_FRAMES[side] and facing((side, 0, 0), t) > 0.1:
+        if k in EYE_FRAMES[side] and facing((side, 0, 0), t) > 0.1:
             p0, p1 = at(c, u, -8.0, -4.2, side), (c[0] + side * 3, EY - 2.2, ARM_BACK)
             da.line([proj(p0, t), proj(p1, t)], fill=BLACK, width=W(1.7))
         if k in LENS_FRAMES[side]:
@@ -91,8 +96,23 @@ for k, f in enumerate(frames):
                     for (a0, b0, a1, b1, w) in ((-5.6, -2.6, -3.6, -0.6, 0.9), (-2.8, -2.6, -2.0, -1.8, 0.7)):
                         dg.line([proj(at(c, u, a0, b0, side), t), proj(at(c, u, a1, b1, side), t)], fill=(255, 255, 255, 235), width=W(w))
             parts.append((facing(c, t), draw_lens))
-    # the bridge over the snout, between the nose edges, arched a little up; shown while the snout faces the viewer
-    if math.cos(t) > 0.1:
+    if k in FAR:   # the far lens past the snout, and the bridge to it
+        side = FAR[k]; c, u, n = lens_geo(side)
+        x0, y0 = proj(at(c, u, 8.5, -5.2, side), t)             # the near lens's nose edge, top
+        d = 1 if proj(at(c, u, 8.5, 0, side), t)[0] > proj(at(c, u, -8.5, 0, side), t)[0] else -1   # toward the snout
+        cf = abs(math.cos(t)); wf = 17 * 0.8 * (cf - 0.12) * K * SS; gap = (3.2 + 1.2 * cf) * K * SS
+        def draw_far(x0=x0, y0=y0, d=d, wf=wf, gap=gap, cf=cf):
+            xa = lambda a: x0 + d * (gap + (8.5 - a) / 17 * wf)
+            yb = lambda b: y0 + (b + 5.2) * K * SS
+            dg.polygon([(xa(a), yb(b)) for a, b in LENS], fill=BLACK)
+            dg.line([(x0, y0), (xa(8.5), y0)], fill=BLACK, width=W(1.6))
+            dg.line([(xa(8.5), y0), (xa(-8.5), y0)], fill=BLACK, width=W(1.6))
+            if cf > 0.6:
+                for (a0, b0, a1, b1, w) in ((-5.6, -2.6, -3.6, -0.6, 0.9), (-2.8, -2.6, -2.0, -1.8, 0.7)):
+                    dg.line([(xa(-a0), yb(b0)), (xa(-a1), yb(b1))], fill=(255, 255, 255, 235), width=W(w * .8))
+        parts.append((99, draw_far))
+    # the bridge over the snout, between the nose edges, arched a little up, while both lenses face the viewer
+    elif math.cos(t) > 0.1:
         a, b = nose[1], nose[-1]
         mid = ((a[0] + b[0]) / 2, EY - 5.0, max(a[2], b[2]) + 1.0)
         def draw_bridge():
