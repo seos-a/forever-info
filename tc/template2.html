@@ -290,12 +290,9 @@ ol.order li span{color:#7a6a52;font-size:11px}
     border:1px solid #000;border-radius:3px;box-shadow:0 0 0 1px #b8902f,0 0 0 2px #000}   /* the class icons' gold edge, so each name reads as its own button */
   .lp-a{font-size:calc(var(--u)*9);box-sizing:border-box;justify-content:center;padding:0;height:calc(var(--u)*24.6)}
   /* each box keeps the size it had with 10px text, so the row still lines up with the class icons */
-  /* two rows as wide as the class icons above (400 units): Class Changes and Raid Composition, then the other three */
-  /* a six-column grid (each of the first two spans three, the other three span two), so rounding never pushes one to the next row */
-  .lp-ql{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:calc(var(--u)*400);margin-inline:auto;gap:calc(var(--u)*10) calc(var(--u)*13.3)}
-  .lp-a{grid-column:span 2;min-width:0}
-  .lp-a[data-h="changes"],.lp-a[data-h="raid"]{grid-column:span 3}
-  .lp-ql:not(:has(.lp-a[data-h="raid"])) .lp-a{grid-column:span 3}   /* the website: four links, two rows of two */
+  /* Raid, Census and Sims in one row as wide as the class icons above (400 units) */
+  .lp-ql{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:calc(var(--u)*400);margin-inline:auto;gap:calc(var(--u)*10) calc(var(--u)*13.3)}
+  .lp-a{min-width:0}
   .lp-a .lp-i{display:none}}
 .pk{display:grid;justify-items:center;gap:8px;background:none;border:0;cursor:pointer;padding:6px;border-radius:6px;
   font-family:var(--font);font-weight:700;font-size:14px;color:var(--c);text-shadow:0 1px 0 #000,0 0 8px #000,0 0 3px #000}
@@ -2173,12 +2170,12 @@ raidBtn.addEventListener("click",e=>{ e.stopImmediatePropagation(); openRaid("",
 // the website reaches Raid from the frame's blue bar and red buttons: no Quick Info button or home page link (owner, 2026-12-06)
 if($("ofSearch")){ raidBtn.hidden=true; raidBtn.style.display="none"; }
 
-for(const [id,hash] of [["changesLink","changes"],["raidLink","raid"],["spellLink","spellbook"],["racialLink","racials"],["legacyLink","legacy"]]){
-  const src=$(id); if(src.hidden) continue;
-  const a=document.createElement("a"); a.className="lp-a"; a.dataset.h=hash; a.href=linkFor(hash);
-  if(hash==="raid") a.href=RAID_URL;   // its own page
-  else a.addEventListener("click",e=>{ if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault(); setLink(hash,true); route(); });   // a new tab still opens the address
-  a.innerHTML=`<span class="lp-i">${src.querySelector(".ci").innerHTML}</span><span>${src.querySelector(".ci+span").textContent}</span>`;
+// the home page's links: the site's own pages Raid, Census and Sims (owner, Dec 7, 2026; before, the Quick Info pages).
+// The offline files open the website's.
+const ZI="https://wow.zamimg.com/images/wow/icons/large/";
+for(const [h,name,ic,hw] of [["raid","Raid Composition","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["census","Population Census","inv_scroll_03"],["sims","Simulations","trade_engineering"]]){
+  const a=document.createElement("a"); a.className="lp-a"; a.dataset.h=h; a.href=(pathLinks()?"/":"https://foreverinfo.io/")+h;
+  a.innerHTML=`<span class="lp-i"><img src="${ZI+ic}.jpg"${hw?` data-hw="${ZI+hw}.jpg"`:""} alt="" onerror="this.remove()"></span><span>${name}</span>`;
   $("lpLinks").appendChild(a); }
 // middle-click a page button (a class, a Quick Info page, a class on Class Changes): that page opens in a new tab, as a link would
 const PAGEBTN="#classbar .cls,#chgClasses .rp,.legacy-link";
