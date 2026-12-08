@@ -240,14 +240,15 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     To change one, re-encode it and replace the data URI in the template. `art/skyborne_icon.py` makes the Horde Skyborne
     portrait (`images/icons/race_bloodelf_female_skyborne.jpg`, a female Blood Elf recoloured Skyborne blue, also embedded in
     `experiment/race_icons.js`); `art/bloodelf_icon.py` the Alliance one (`race_bloodelf_male_tbc.jpg`). Gnome and Night Elf use
-    the female portraits. The home page logo (since Dec 7, 2026; desktop and phones) is "Forever <murloc head> Info.io":
-    a still image, `images/logo-io.png` / `images/logo-hallow-io.png` (copies of `art/banner_title_io.png` /
-    `art/banner_hallow_io.png`), with a gap that a turning murloc head fills (it turns behind the words; both words redrawn from `banner2.py`'s own letters, a little further apart) (`images/murloc-head.png`: 24 frames side by
-    side, no outline or shadow, stepped through by CSS; `.logo-mur` in `template2.html`), after the 2006
-    worldofwarcraft.com logo's turning globe. `art/murloc_logo.py <frames dir>` makes the still image (the ".io" drawn with
-    `banner2.py`'s own letters) and the strip from 24 turntable frames of Wowhead's 3D viewer (how they were taken is in
-    its docstring; the frames aren't kept in the repo), and prints the percentages the CSS uses; the Hallow's End copy is
-    `HALLOW_SRC=art/banner_title_io.png HALLOW_OUT=art/banner_hallow_io.png HALLOW_BAT3=1390,34 py art/hallow_logo.py`.
+    the female portraits. The home page logo (since Dec 7, 2026; desktop and phones) is "Forever Info!":
+    `images/logo-bang.png` / `images/logo-hallow-bang.png` (copies of `art/banner_title_bang.png` / `art/banner_hallow_bang.png`,
+    made by `art/logo_bang.py`, which reuses `art/murloc_logo.py`'s letters and spacing; it prints the Hallow's End
+    command). The turning murloc head (`images/murloc-head.png`: 24 frames side by side, stepped through by CSS, after
+    the 2006 worldofwarcraft.com logo's turning globe; `art/murloc_logo.py <frames dir>` made it from 24 turntable frames
+    of Wowhead's 3D viewer, how they were taken in its docstring, the frames not kept) wears sunglasses like the box logo's
+    (`images/murloc-shades.png`, drawn per frame by `art/murloc_shades.py` from hand-measured eye positions) and peeks up
+    from the bottom of the home page where the footer was (`.home-mur`; desktop only; the home page has no footer). From
+    earlier that day the logo was "Forever <head> Info.io" (`images/logo-io.png`, the head turning in a gap in it).
     The earlier logo without the BETA! sticker (`images/logo-nobeta.png`, `art/banner_title_nobeta.png`) is the source
     it is cut from and is still what the link preview (`art/og_image.py`) uses.
 

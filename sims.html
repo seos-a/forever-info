@@ -2475,14 +2475,6 @@ function tradeLine(p, plain, cls) {
     + (rest.length ? ` (${rest.map(({ t, builds: bs }) => `${tradeGets(t)} on ${and(bs)}`).join(', ')})` : '') + '.');
   return line;
 }
-// Specs whose biggest racial bonus is more than 1.5 times any other spec's: their Racial Bonus chart gets its own scale.
-function gainOutliers(rows) {
-  const top = new Map();
-  for (const r of rows) top.set(r.spec, Math.max(top.get(r.spec) || 0, Math.abs(r.gain)));
-  const out = new Set();
-  for (const [spec, v] of top) if (v > 1.5 * Math.max(0, ...[...top].filter(([s]) => s !== spec).map(([, w]) => w))) out.add(spec);
-  return out;
-}
 function drawGains(p, rows) {
   const box = $('.lx-gains');
   box.replaceChildren();
@@ -2512,11 +2504,9 @@ function drawGains(p, rows) {
   const ml = ix + probe.node().getComputedTextLength() + 12; probe.remove();
   const vprobe = svg.append('text').attr('class', 'val').text('+0.00%');
   const vw = vprobe.node().getComputedTextLength() + 8; vprobe.remove();
-  // One scale for every spec, fight length and target count at this faction, so a 1% bar is the same width whichever is
-  // shown, except a spec far out of line with the rest (Combat: Gnome +7.87% at 2 targets, no other spec past ~4%):
-  // it gets a scale of its own rather than squeezing every other spec's bars.
-  const own = gainOutliers(rows.filter((r) => r.scope === p.faction));
-  const all = (narrow ? list : rows.filter((r) => r.scope === p.faction && (own.has(p.spec) ? r.spec === p.spec : !own.has(r.spec))).concat(list)).map((r) => r.gain);
+  // One scale per spec (owner, 2026-12-07: one shared by every spec ran to +8% and left most specs' bars short): the
+  // same for all of the spec's fight lengths and target counts at this faction, so switching those doesn't rescale it.
+  const all = (narrow ? list : rows.filter((r) => r.scope === p.faction && r.spec === p.spec).concat(list)).map((r) => r.gain);
   // whole percents at both ends, the end labels inside the box, and the axis only as much wider as the outermost
   // bars' values need (owner, 2026-12-07: the lines used the box's width, and the last one each side labelled)
   const lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all);
@@ -5299,8 +5289,8 @@ function drawGains(p, rows) {
   const ml = ix + probe.node().getComputedTextLength() + 12; probe.remove();
   const vprobe = svg.append('text').attr('class', 'val').text('+0.00%');
   const vw = vprobe.node().getComputedTextLength() + 8; vprobe.remove();
-  // One scale for every spec, fight length and target count at this faction, so a 1% bar is the same width whichever is shown.
-  const all = (narrow ? list : rows.filter((r) => r.scope === p.faction).concat(list)).map((r) => r.gain);
+  // One scale per spec (owner, 2026-12-07), the same for all of its fight lengths and target counts at this faction.
+  const all = (narrow ? list : rows.filter((r) => r.scope === p.faction && r.spec === p.spec).concat(list)).map((r) => r.gain);
   // whole percents at both ends, the end labels inside the box, and the axis only as much wider as the outermost
   // bars' values need (owner, 2026-12-07: the lines used the box's width, and the last one each side labelled)
   const lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all);
