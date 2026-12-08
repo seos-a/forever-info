@@ -71,8 +71,6 @@ def build(head_extra=''):
 {experiment.SCROLL_JS}
 {experiment.HOVER_JS}
 <div class="xp-stamp">Raider.IO Census<br>{MONTHS[m - 1]} {d} {y}</div>
-<a class="xp-quit xp-up2" href="raid">Raid</a>
-<a class="xp-quit xp-up" href="sims">Sims</a>
 <a class="xp-quit" href="/">Home</a>
 </body>
 </html>

@@ -111,8 +111,6 @@ def page(data, rcd, head_extra='', stamp=''):
 {experiment.oldframe('raid', [('raid', 'Raid', '/raid'), ('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook'), ('racials', 'Racials', '/racials')], own='rcQ', cur='raid')}
 {experiment.OLDFRAME_JS}
 <div class="xp-stamp">{stamp}</div>
-<a class="xp-quit xp-up2" href="census">Census</a>
-<a class="xp-quit xp-up" href="sims">Sims</a>
 <a class="xp-quit" href="/">Home</a>
 </body>
 </html>

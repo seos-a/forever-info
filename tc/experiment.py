@@ -121,7 +121,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .xp-quit:hover{color:var(--gold-hi);background:var(--btn-red-hi)}
 .xp-quit:active{background:var(--btn-red);padding:2px 0 0}
-.xp-quit.xp-up{bottom:34px}.xp-quit.xp-up2{bottom:60px}   /* three stacked: Raid / Census / Sims, then Home */
+/* (Raid / Census / Sims buttons stacked above Home removed Dec 7, 2026: the top bar links to them) */
 #dash-root{padding-bottom:104px}
 @media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}.xp-quit.xp-up2{bottom:98px}}   /* phones: centered above the stamp */
 /* the WoWSims build the sims ran on, in the page's bottom left corner like the main site's beta version (the WoW login screen) */
@@ -457,8 +457,6 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {SCROLL_JS}
 {HOVER_JS}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD} (Beta)<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD} (Beta)<br>{SIMS_DATE}</div>
-<a class="xp-quit xp-up2" href="raid">Raid</a>
-<a class="xp-quit xp-up" href="census">Census</a>
 <a class="xp-quit" href="/">Home</a>
 {js}</body>
 </html>
