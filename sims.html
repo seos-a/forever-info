@@ -189,9 +189,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rr-cardhead > .rr-title { flex: 1 0 auto; max-width: 100%; }
     .rr-cardhead > .rr-tools { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
     /* Racial Bonus / Race Standings: the title wraps (its spec shortened first, fitSpecHead) rather than the switches dropping a row (owner, 2026-12-07) */
-    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) { flex-wrap: nowrap; }
-    .rr-cardhead > .lx-gainhead, .rr-cardhead > .lx-lenhead { min-width: 0; }
-    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
+    /* (the page's script puts the h2 in a .rr-title, so these match through it) */
+    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) { flex-wrap: nowrap; }
+    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) > .rr-title { flex: 1 1 auto; min-width: 0; }
+    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
@@ -610,9 +611,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rr-cardhead > .rr-title { flex: 1 0 auto; max-width: 100%; }
     .rr-cardhead > .rr-tools { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
     /* Racial Bonus / Race Standings: the title wraps (its spec shortened first, fitSpecHead) rather than the switches dropping a row (owner, 2026-12-07) */
-    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) { flex-wrap: nowrap; }
-    .rr-cardhead > .lx-gainhead, .rr-cardhead > .lx-lenhead { min-width: 0; }
-    .rr-cardhead:has(> .lx-gainhead, > .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
+    /* (the page's script puts the h2 in a .rr-title, so these match through it) */
+    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) { flex-wrap: nowrap; }
+    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) > .rr-title { flex: 1 1 auto; min-width: 0; }
+    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
   }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
