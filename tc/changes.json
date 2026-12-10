@@ -1,6 +1,198 @@
 {
  "updates": [
   {
+   "date": "2026-12-10",
+   "version": "1.60.1",
+   "build": "71346",
+   "classes": {
+    "hunter": [
+     [
+      "buff",
+      "Mend Pet",
+      "ability_hunter_mendpet",
+      "Spell",
+      "Heals your pet {+306} (up from 245) health every second while you focus. Lasts 5 sec.",
+      "",
+      [
+       [
+        7,
+        "Heals your pet {+306} (up from 245) health every second while you focus. Lasts 5 sec.",
+        ""
+       ],
+       [
+        6,
+        "Heals your pet {+236} (up from 189) health every second while you focus. Lasts 5 sec.",
+        ""
+       ],
+       [
+        5,
+        "Heals your pet {+178} (up from 142) health every second while you focus. Lasts 5 sec.",
+        ""
+       ],
+       [
+        4,
+        "Heals your pet {+129} (up from 103) health every second while you focus. Lasts 5 sec.",
+        ""
+       ],
+       [
+        3,
+        "Heals your pet {+85} (up from 68) health every second while you focus. Lasts 5 sec.",
+        ""
+       ],
+       [
+        2,
+        "Heals your pet {+48} (up from 38) health every second while you focus. Lasts 5 sec.",
+        ""
+       ],
+       [
+        1,
+        "Heals your pet {+25} (up from 20) health every second while you focus. Lasts 5 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "other",
+      "Lone Wolf",
+      "ability_mount_whitedirewolf",
+      "Marksmanship talent",
+      "Damage bonus reduced from 20 to 15.†",
+      ""
+     ],
+     [
+      "other",
+      "Strider Kick",
+      "ability_hunter_pet_tallstrider",
+      "Survival talent",
+      "Its cooldown is now shared with Aimed Shot, Multi-Shot.†",
+      ""
+     ]
+    ],
+    "warlock": [
+     [
+      "buff",
+      "Create Healthstone",
+      "inv_stone_04",
+      "Spell",
+      "Creates a Major Healthstone that can be used to instantly restore {+1800} (up from 1440) health.\nConjured items disappear if logged out for more than 15 minutes.",
+      "",
+      [
+       [
+        5,
+        "Creates a Major Healthstone that can be used to instantly restore {+1800} (up from 1440) health.\nConjured items disappear if logged out for more than 15 minutes.",
+        ""
+       ],
+       [
+        4,
+        "Creates a Greater Healthstone that can be used to instantly restore {+1200} (up from 960) health.\nConjured items disappear if logged out for more than 15 minutes.",
+        ""
+       ],
+       [
+        3,
+        "Creates a Healthstone that can be used to instantly restore {+750} (up from 600) health.\nConjured items disappear if logged out for more than 15 minutes.",
+        ""
+       ],
+       [
+        2,
+        "Creates a Lesser Healthstone that can be used to instantly restore {+375} (up from 300) health.\nConjured items disappear if logged out for more than 15 minutes.",
+        ""
+       ],
+       [
+        1,
+        "Creates a Minor Healthstone that can be used to instantly restore {+150} (up from 120) health.\nConjured items disappear if logged out for more than 15 minutes.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Health Funnel",
+      "spell_shadow_lifedrain",
+      "Spell",
+      "Gives {+191} (up from 153) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+      "",
+      [
+       [
+        7,
+        "Gives {+191} (up from 153) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ],
+       [
+        6,
+        "Gives {+149} (up from 119) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ],
+       [
+        5,
+        "Gives {+111} (up from 89) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ],
+       [
+        4,
+        "Gives {+80} (up from 64) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ],
+       [
+        3,
+        "Gives {+54} (up from 43) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ],
+       [
+        2,
+        "Gives {+30} (up from 24) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ],
+       [
+        1,
+        "Gives {+15} (up from 12) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ]
+      ]
+     ]
+    ],
+    "rogue": [
+     [
+      "other",
+      "Boot Knife",
+      "inv_sword_32",
+      "Subtlety talent",
+      "Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+      ""
+     ]
+    ],
+    "paladin": [
+     [
+      "nerf",
+      "Holy Shield",
+      "spell_holy_blessingofprotection",
+      "Protection talent",
+      "Spell power coefficient reduced from 8% to {-6.5%}.†",
+      ""
+     ],
+     [
+      "nerf",
+      "Judgement of Fury",
+      "spell_holy_retributionaura",
+      "Spell",
+      "Spell power coefficient reduced from 42.9% to {-35.2%} (ranks 3, 4, 5, 6, 7).†",
+      ""
+     ],
+     [
+      "nerf",
+      "Seal of Fury",
+      "spell_holy_retributionaura",
+      "Spell",
+      "Its triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ]
+    ]
+   },
+   "client": [
+    "1.60.1.71309",
+    "1.60.1.71346"
+   ]
+  },
+  {
    "date": "2026-12-05",
    "version": "1.60.1",
    "build": "71309",

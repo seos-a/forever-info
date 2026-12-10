@@ -291,13 +291,13 @@
   "name": "Touch of the Grave",
   "icon": "spell_shadow_fingerofdeath",
   "cells": [],
-  "text": "Your spells and attacks have a 20% chance to drain Health from the target, up to 5% of your maximum Health."
+  "text": "Your spells and attacks have a 20% chance to drain Health from the target, up to 4% of your maximum Health."
  },
  "1260201": {
   "name": "Touch of the Grave",
   "icon": "spell_shadow_fingerofdeath",
   "cells": [],
-  "text": "Your spells and attacks have a 30% chance to drain Health from the target, up to 5% of your maximum Health."
+  "text": "Your spells and attacks have a 30% chance to drain Health from the target, up to 4% of your maximum Health."
  },
  "1260270": {
   "name": "Rapid Regeneration",
