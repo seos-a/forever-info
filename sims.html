@@ -5891,8 +5891,9 @@ function drawSetup(p, item, race, minH, headTo) {
   box.append(wrap);
 }
 
-// (until Dec 11, 2026 the three bars were spread to a tank's ability breakdown's height; now as close as the DPS tab's: owner)
-const CMP_MIN_H = () => 0;
+// The three bars at 28 px, 40 px apart (owner, 2026-12-11): until then spread to a tank's ability breakdown's height,
+// then for a moment as small as the DPS tab's 20 px.
+const CMP_MIN_H = () => 3 * 40 + 22;
 let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the spec ranking's drawn height
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
