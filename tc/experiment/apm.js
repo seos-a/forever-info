@@ -243,7 +243,9 @@ function apmPicker(b, spec, specs, opts) {
     let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
     // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
     const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
-    const below = T - y > Math.min(cb.height * 2, lb.height / 4);   // a short list (a spec's 2 or 3 builds) cut at all looks broken
+    const cut = T - y, below = cut > Math.min(cb.height * 2, lb.height / 4)
+      // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
+      || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
     list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
     if (below) {
       for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';
