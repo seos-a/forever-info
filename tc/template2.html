@@ -2129,8 +2129,9 @@ function showChanges(k,build){
   if(build!=null){ const i=CHANGES.updates.findIndex(u=>u.build===String(build)||(u.merged||[]).includes(String(build))); if(i>=0) chgUpd=i; }
   const m=chgClass&&MODEL[chgClass], upd=CHANGES.updates[chgUpd], up=chgClass&&upd&&upd.classes[chgClass]?upd:null;
   if(!chgClass||!upd) $("chgPrompt").textContent=!CHANGES.updates.length?"No updates recorded yet.":"Choose a class to see what each update changed.";
-  else $("chgPrompt").innerHTML=`${esc(m.name)} changes from the <select id="chgUpd" class="chg-sel" aria-label="Update">`
-    +CHANGES.updates.map((u,i)=>`<option value="${i}"${i===chgUpd?" selected":""}>${esc(chgDate(u.date))}</option>`).join("")+`</select> update`;
+  else $("chgPrompt").innerHTML=`${esc(m.name)} changes from the `+(CHANGES.updates.length<2?`<b>${esc(chgDate(upd.date))}</b>`   // one update: no one-item menu
+    :`<select id="chgUpd" class="chg-sel" aria-label="Update">`
+    +CHANGES.updates.map((u,i)=>`<option value="${i}"${i===chgUpd?" selected":""}>${esc(chgDate(u.date))}</option>`).join("")+`</select>`)+` update`;
   $("chgNone").hidden=!(chgClass&&upd&&!up); if(chgClass&&upd&&!up) $("chgNone").textContent=`No ${m.name} talents or spells changed in this update.`;
   $("chgWrap").hidden=!up;
   if(up){ const all=up.classes[chgClass], of=kd=>all.filter(e=>e[0]===kd);

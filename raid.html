@@ -356,6 +356,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-crumbs .rr-pick { font: inherit; display: inline-flex; align-items: center; gap: .3em; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: 2px; background: none; cursor: pointer; color: var(--c); text-shadow: inherit; }
   .rc-crumbs .rr-pick:hover, .rc-crumbs .rr-pick[aria-expanded="true"] { background: #ffffff14; }
   .rc-crumbs .rr-pick img { width: 16px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; margin: 0 .25em 0 3px; }
+  .rc-crumbs .rc-bdone { cursor: default; background: none !important; }
+  .rc-crumbs .rc-bdone::after { display: none; }
   .rc-crumbs .rr-pick small { font-size: 10px; font-weight: 400; color: var(--color-fg-muted); }
   .rc-crumbs .bd { color: var(--color-fg); }
   .rc-crumbs .rc { color: var(--color-fg-muted); font-weight: 400; text-shadow: none; }   /* the race muted, as "Group 1" under it (owner, 2026-12-11) */
@@ -956,7 +958,10 @@ function rcBdHtml(i) {
   const rows = ((r.ab || {})[i] || []).filter(x => x[2] > 0).sort((x, y) => y[2] - x[2]), tot = rows.reduce((a, x) => a + x[2], 0) || 1, top = rows.length ? rows[0][2] : 1;
   const race = b ? b.player.race.replace(/^Race/, "").replace(/([a-z])([A-Z])/g, "$1 $2") : "";
   const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><div class="rc-crumbs"><button type="button" class="rr-crumb rc-bdx" title="Back to the raid">Raid DPS</button><span class="rr-crumbsep">›</span>`
-    + `<button type="button" class="rr-pick rc-bdp" title="Choose a player" aria-haspopup="menu" aria-expanded="false"><img src="${IMG(s.icon)}" alt="">${esc(nm || s.name + " " + s.cls)}${nm ? ` <small>${esc(s.name + " " + s.cls)}</small>` : ""}</button>`
+    // the player: a menu of every simmed player, or plain when there is only the one (owner, 2026-12-12: no one-item menus)
+    + (Object.values(r.dps).filter(x => x != null).length > 1
+      ? `<button type="button" class="rr-pick rc-bdp" title="Choose a player" aria-haspopup="menu" aria-expanded="false"><img src="${IMG(s.icon)}" alt="">${esc(nm || s.name + " " + s.cls)}${nm ? ` <small>${esc(s.name + " " + s.cls)}</small>` : ""}</button>`
+      : `<span class="rr-pick rc-bdone"><img src="${IMG(s.icon)}" alt="">${esc(nm || s.name + " " + s.cls)}${nm ? ` <small>${esc(s.name + " " + s.cls)}</small>` : ""}</span>`)
     + (b ? `<span class="rr-crumbsep">›</span><span class="bd">${esc(rcBuildName(b, si))}</span>` : "") + (race ? `<span class="rr-crumbsep">›</span><span class="rc">${esc(race)}</span>` : "") + `</div>`
     + `<b class="rc-bdsum"><span>Total DPS:</span> ${rcNum(v, 1)}</b></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
@@ -1576,6 +1581,7 @@ rcRender();
 .lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:-2px;filter:drop-shadow(0 1px 0 #000)}
 .lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
+.lx-crumbdd{margin:0 0 0 .15em;padding:0 .2em;gap:0}   /* the breadcrumb's first part's arrow (the DPS / APM menu): apart from its name, as the build menu's arrow is from its */
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */

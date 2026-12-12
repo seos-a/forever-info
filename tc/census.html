@@ -95,6 +95,7 @@
   .cz-pickwrap + .cz-root { margin-left: .45em; }
   /* the breadcrumb's pick: its name in its colour, a small gold arrow, a faint dark plate on hover */
   .cz .cz-crumbpick { gap: .3em; text-shadow: 0 1px 0 #000; }
+  .cz .cz-crumbone { text-shadow: 0 1px 0 #000; }   /* a breadcrumb's only choice, no menu */
   .cz .cz-crumbpick::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid #ffd100; border-bottom: 0; position: relative; top: 1px; }
   .cz .cz-crumbpick:hover, .cz .cz-crumbpick[aria-expanded="true"] { background: #ffffff12; box-shadow: inset 0 0 0 1px #b8913f55; }
   .cz-crumbpick + .cz-menu, .cz-pickwrap > .cz-menu { z-index: 20; }
@@ -643,9 +644,13 @@ function move(now, nowTot, was, wasTot, date) {
 const crumbs = (head, box, root, items, cur, sel, count, on) => {
   const it = items.find((d) => d.idx === cur);
   head.innerHTML = `<div class="cz-crumbs"><button type="button" class="cz-crumb" title="Back to all ${root.toLowerCase()}">${root}</button><span class="cz-crumbsep" aria-hidden="true">›</span>`
-    + `<span class="cz-pickwrap"><button type="button" class="cz-pick cz-crumbpick" aria-haspopup="menu" aria-expanded="false"><span style="color:${it.color}">${it.name}</span></button></span>${sel}${count}</div>`;
+    // the picked class or race: a menu of the others, or plain when the filters leave only it (owner, 2026-12-12: no one-item menus)
+    + (items.length > 1 ? `<span class="cz-pickwrap"><button type="button" class="cz-pick cz-crumbpick" aria-haspopup="menu" aria-expanded="false"><span style="color:${it.color}">${it.name}</span></button></span>`
+      : `<span class="cz-pickwrap"><span class="cz-crumbone" style="color:${it.color}">${it.name}</span></span>`) + `${sel}${count}</div>`;
   head.querySelector('.cz-crumb').onclick = () => (on ? on.back() : hide(box));
-  const pick = head.querySelector('.cz-pick'), wrap = pick.parentElement;
+  const pick = head.querySelector('.cz-pick');
+  if (!pick) return;
+  const wrap = pick.parentElement;
   pick.onclick = (e) => {
     e.stopPropagation();
     const was = wrap.querySelector('.cz-menu'); closeMenus(); if (was) return;
