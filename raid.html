@@ -345,8 +345,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-card[hidden] { display: none; }
   .rc-bd { margin-top: 4px; }   /* in the sim box, in the chart's place */
   /* its head as the Sims page's breakdown: a breadcrumb (Raid DPS, back to the chart; the player, a menu of the raid's
-     other simmed players, best first; their build; their race), then the total in white (owner, 2026-12-11) */
-  .rc-bdh { margin-bottom: 8px; }
+     other simmed players, best first; their build; their race), and on the right the total as the Sims page's: "Total DPS:"
+     gold, the number white to one decimal (owner, 2026-12-11) */
+  .rc-bdh { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .rc-crumbs { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; font-size: 11px; font-weight: 700; text-shadow: 0 1px 0 #000; }
   .rc-crumbs .rr-crumb { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
   .rc-crumbs .rr-crumb:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -357,9 +358,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-crumbs .rr-pick small { font-size: 10px; font-weight: 400; color: var(--color-fg-muted); }
   .rc-crumbs .bd { color: var(--color-fg); }
   .rc-crumbs .rc { color: var(--color-fg-muted); font-weight: 400; text-shadow: none; }   /* the race muted, as "Group 1" under it (owner, 2026-12-11) */
-  .rc-bdsum { margin-top: 5px; font-size: 11px; }
-  .rc-bdsum b { color: #fff; }
-  .rc-bdsum span { margin-left: 10px; color: var(--color-fg-muted); }
+  .rc-bdsum { margin-left: auto; white-space: nowrap; font-size: .8125rem; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }
+  .rc-bdsum span { color: var(--gold-text, #ffd100); }
   .rc-menu { position: fixed; z-index: 50; display: grid; max-height: 20rem; overflow: auto; overscroll-behavior: contain; font-family: Verdana, Tahoma, sans-serif; }
   .rc-menu button { display: grid; grid-template-columns: 18px 16px auto 1fr auto; align-items: center; gap: 6px; text-align: left; border: 0; background: none; cursor: pointer; font-family: inherit; white-space: nowrap; }
   .rc-menu button .rk { color: #fff; text-align: right; font-variant-numeric: tabular-nums; }
@@ -951,7 +951,7 @@ function rcBdHtml(i) {
   const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><div class="rc-crumbs"><button type="button" class="rr-crumb rc-bdx" title="Back to the raid">Raid DPS</button><span class="rr-crumbsep">›</span>`
     + `<button type="button" class="rr-pick rc-bdp" title="Choose a player" aria-haspopup="menu" aria-expanded="false"><img src="${IMG(s.icon)}" alt="">${esc(nm || s.name + " " + s.cls)}${nm ? ` <small>${esc(s.name + " " + s.cls)}</small>` : ""}</button>`
     + (b ? `<span class="rr-crumbsep">›</span><span class="bd">${esc(rcBuildName(b, si))}</span>` : "") + (race ? `<span class="rr-crumbsep">›</span><span class="rc">${esc(race)}</span>` : "") + `</div>`
-    + `<div class="rc-bdsum"><b>Total DPS: ${rcFmt(v)}</b></div></div>`;
+    + `<b class="rc-bdsum"><span>Total DPS:</span> ${rcNum(v, 1)}</b></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
     : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr><th>Ability</th><th class="wide"></th><th>DPS</th><th>%</th><th class="wide">Casts</th><th class="wide">Avg Hit</th><th>Crit</th></tr></thead><tbody>`
     + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], per = d / tot, dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
