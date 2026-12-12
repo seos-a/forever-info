@@ -1056,11 +1056,11 @@ function rcDiff() {
   // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
   // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
   const pl = (sis, c) => [...new Set(sis)].map(si => { const s = RC_SPECS[si], n = sis.filter(v => v === si).length;
-    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="images/icons/classicon_${s.k}.jpg" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg ${c}">${c === "in" ? "+" : "−"}</b>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
+    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg ${c}">${c === "in" ? "+" : "−"}</b>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
   if (add.length || rem.length) out.push(["Players", [`<div class="rc-dmv pl">${[...pl(add, "in"), ...pl(rem, "out")].join("")}</div>`]]);
   const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
   if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
-    return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="images/icons/classicon_${s.k}.jpg" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
+    return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times): what went and
   // what came, as icons ringed red (gone) and green (new): "[Might] → [Wisdom]", "+ [Kings]", "− [Might]"; hover one for its name
   const x = a.assign, y = b.assign, same = (p, q) => [...p].sort().join() === [...q].sort().join();
