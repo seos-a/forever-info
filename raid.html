@@ -225,7 +225,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      in and out read */
   .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
-  .rc-dmv.pl { grid-template-columns: max-content max-content max-content; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
+  .rc-dmv.pl { display: flex; flex-direction: column; align-items: flex-start; }
+  .rc-dmv.pl > .rc-dl { display: flex; align-items: center; gap: 7px; min-height: 20px; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
   .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
   .rc-gt { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; white-space: nowrap; }
   .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
