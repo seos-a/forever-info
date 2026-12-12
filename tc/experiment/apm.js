@@ -11,7 +11,7 @@ const PROC = new Set(["Alcor's Sunrazor"]);
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
 const specColor = (s) => { if (CLASS_OF[s.split(' ').pop()] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s.split(' ').pop()]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
 // WoW's combat-log school colours, as the damage breakdowns use them.
-const SCHOOL_COLOR = { Physical: '#f0d24a', Holy: '#ffe680', Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
+const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680', Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
 const raceName = (r) => RACE_NAME[r] || r;
 const list = (v) => (typeof v === 'string' ? JSON.parse(v) : v || []);
@@ -140,7 +140,7 @@ function setup(b) {
     const crumb = !on && title.querySelector('.rr-crumb');
     if (crumb) crumb.textContent = title.dataset.base; else title.textContent = on ? 'Actions Per Minute' : title.dataset.base;
     box.replaceChildren();
-    note.textContent = ''; note.hidden = true;   // no note over the ranking (owner, 2026-12-12); the breakdown fills it
+    note.textContent = ''; note.hidden = false;   // no note over the ranking (owner, 2026-12-12); the breakdown fills it. Kept (empty) as the damage view's, whose empty note line spaces the box from its title alike
     if (!on) return;
     const res = dash.data(b.source);
     if (res.status !== 'ok') { box.textContent = '—'; return; }
@@ -315,7 +315,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   // the legend's right end; the note only says when the race shown isn't the one picked (owner, 2026-12-12).
   const pinRace = b.race && q[b.race] && b.pin && q[b.pin] === item.spec + '|' + item.build ? q[b.race] : '';
   const cav = pinRace && pinRace !== item.race;
-  note.hidden = !cav;
+  note.hidden = false;   // empty unless there's a caveat, as the damage breakdown's (its line spaces the box from the title)
   note.replaceChildren(...(cav ? [`Presses were counted only with each build's best race, so this is ${raceName(item.race)}'s, not ${raceName(pinRace)}'s.`] : []));
   // The box's title becomes a breadcrumb, as in the damage breakdown: its name goes back to all specs, then the spec
   // and (DPS and Tanks) the build, each a menu of the others; picking a build here picks it in the DPS view too.
@@ -354,14 +354,17 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
     });
     seg.append(pr, su); bar.append(seg, legend); box.append(bar);
   } else box.append(legend);
-  const slot = b.userH ? Math.max(16, (b.userH - 22) / rows.length) : 26, bh = Math.min(64, slot * 0.78), gap = slot - bh;
-  const W = Math.max(280, box.clientWidth), H = rows.length * slot + 22, iz = Math.min(28, Math.max(14, bh));
+  // Rows, icons and text sized as the damage breakdown's (page.html): bars 3/4 of a row (22 px at most until dragged), icons
+  // 0.9 of a bar, 11 to 14 px text in white (owner, 2026-12-12: the two views looked different).
+  const slot = b.userH ? Math.max(16, (b.userH - 22) / rows.length) : 26, bh = Math.min(b.userH ? 56 : 22, slot * 0.75), gap = slot - bh;
+  const W = Math.max(280, box.clientWidth), H = rows.length * slot + 22, iz = Math.min(28, Math.max(14, bh * 0.9));
+  const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const probe = svg.append('text').attr('class', 'lab');
+  const probe = svg.append('text').attr('class', 'lab').style('font-size', fs);
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const valText = (a) => (narrowChart(W) ? `${a.v.toFixed(a.v < 1 ? 2 : 1)}` : `${a.v.toFixed(a.v < 1 ? 2 : 1)} / min · ${((a.v / total) * 100).toFixed(1)}%`);
   for (const a of rows) a.vw = textW(valText(a));
-  const ml = iz + 6 + Math.max(...rows.map((a) => textW(a.name))) + 14;
+  const ml = iz + 8 + Math.max(...rows.map((a) => textW(a.name))) + 14;
   probe.remove();
   // The rankings' scale: it ends on a labelled gridline (10 for a top bar of 9.7), the values still fitting after the bars.
   const x = rankScale(rows, (a) => a.v, ml, W, (a) => 6 + a.vw, 5);
@@ -380,12 +383,12 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   const fill = (a) => (a.kind === 'utility' ? 'var(--color-fg-muted)' : a.kind === 'dot' || a.kind === 'hot' ? `url(#${pid(col(a), 'dot')})` : a.kind === 'channel' ? `url(#${pid(col(a), 'ch')})` : col(a));
   const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (a, i) => `translate(0,${i * slot + 2})`);
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.raw] || (window.ABILITY_ICONS || {})[a.name] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 6).attr('y', bh / 2 + 4).text((a) => a.name);
+  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text((a) => a.name);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.raw, a.name]);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'utility' ? 0.5 : a.kind === 'absorb' ? 0.25 : 0.9))
     .style('stroke', (a) => (a.kind === 'absorb' ? col(a) : 'none')).attr('stroke-width', 1.5);
-  g.append('text').attr('class', 'val').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2 + 4).text(valText);
+  g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
   // Hovering the bar (or its value) shows its numbers; the icon has Wowhead's tooltip of its own.
