@@ -47,6 +47,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
      shadow made a double, raised edge (owner) */
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
+.xp-quit{cursor:var(--cur)!important}   /* the 32px glove, not the page's 2x one (59px): Chrome drops a custom cursor over 32px that wouldn't fit inside the window, so beside the window's bottom / right edge this button showed the arrow and the text cursor (owner, 2026-12-12) */
 .xp-quit:hover{color:var(--gold-hi);background:var(--btn-red-hi)}
 .xp-quit:active{background:var(--btn-red);padding:2px 0 0}
 /* (Raid / Census / Sims buttons stacked above Home removed Dec 7, 2026: the top bar links to them) */
@@ -308,7 +309,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-tlgx::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 5px); height: var(--h); width: 1px; background: #ffffff0a; }
   .rc-tlcur { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff59; pointer-events: none; }
   .rc-tlcur[hidden] { display: none; }
-  .rc-tip .rc-tlrow { display: flex; align-items: center; gap: 6px; font-size: 10.5px; line-height: 1.5; }
+  .rc-tip .rc-tlrow { display: flex; align-items: center; gap: 6px; font-size: 10px; line-height: 1.5; }
   .rc-tip .rc-tlrow i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
   .rc-tip .rc-tlrow span { flex: 1; color: var(--c); font-weight: 700; } .rc-tip .rc-tlrow b { font-weight: 400; font-variant-numeric: tabular-nums; }
   #rcResBody { margin-top: 8px; }   /* room under the title row, for cropping a screenshot of the results */
@@ -449,9 +450,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 
   /* tooltips in the game's own style, as the Census page's: navy-black, a silver frame, white text with a hard shadow */
   .rc-tip { position: fixed; z-index: 50; pointer-events: none; max-width: 290px; background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px;
-    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a; padding: 5px 8px 6px; font-size: 10.5px; line-height: 1.4; color: #fff; text-shadow: 1px 1px 0 #000; }
+    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000, 0 6px 18px #000a; padding: 4px 7px 5px; font-size: 10px; line-height: 1.35; color: #fff; text-shadow: 1px 1px 0 #000; }   /* the Census tooltips' sizes (owner, 2026-12-12; 10.5px / 1.4 / 5px 8px 6px before) */
   .rc-tip[hidden] { display: none; }
-  .rc-tip .h { font-weight: 700; font-size: 11.5px; }
+  .rc-tip .h { font-weight: 700; font-size: 11px; }
   .rc-tip .k { color: #9d9d9d; }
   .rc-tip .d { color: #ffd100; margin-top: 4px; white-space: pre-line; }
   .rc-tip .l2 { color: #9d9d9d; margin-top: 4px; }
