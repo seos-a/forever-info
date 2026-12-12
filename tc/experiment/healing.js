@@ -581,12 +581,12 @@ function drawHealSetup(p, view, minH) {
   if (!s) return;
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
-  const pts = [...suJson(s.points), 0, 0].slice(0, 3), head = el('div', 'su-head'), cal = el('a', null, pts.join(' / '));
+  const pts = [...suJson(s.points), 0, 0].slice(0, 3), head = el('div', 'su-head'), cal = el('a', null, pts.join('/'));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(el('b', null, s.build), ` · ${view.race} · ${ROLE_TEXT[p.role]} · Talents `, cal);
+  head.append(cal, ` - ${view.race}`);
   if (view.options) head.append(el('div', 'su-note', 'The same in every run on this page.'));
   wrap.append(head);
-  const section = (title, ...kids) => { const sec = el('div'); sec.append(el('h3', null, title), ...kids); wrap.append(sec); return sec; };
+  const section = (title, ...kids) => { const sec = el('div'); sec.append(...kids); wrap.append(sec); return sec; };
   const gear = el('div', 'su-gear');
   gear.append(...suJson(s.gear).map((g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url), ico = suLink('su-ico', null, g.url);

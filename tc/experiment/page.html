@@ -161,7 +161,7 @@
   .rr-chart.lx-speccmp svg { cursor: default; }
   .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
   .rr-bdbar .rr-bdlegend { flex: 1 1 auto; margin-bottom: 0; }
-  .rr-bdbar .rr-seg { margin-left: auto; }
+  .rr-bdbar .rr-seg { margin-left: 0; }
   /* a phone: the view switch (Abilities / Timeline / Casts / Setup) first, across the box, above the legend */
   @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
   .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
@@ -174,7 +174,10 @@
   .rr-bdsw[data-kind="proc"] { background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
   .rr-bdsw[data-kind="resource"] { background: var(--color-fg-muted); opacity: .5; }
   /* Setup: the gear, talents, consumables and buffs a spec's breakdown was simmed with. */
-  .su { display: grid; align-content: start; gap: var(--ui-gap-md); font-size: .75rem; }   /* compact, so the whole setup fits on one screen */
+  .su { display: flex; flex-direction: column; gap: var(--ui-gap-md); font-size: .75rem; }
+  .su > .su-cols { flex: 1 1 auto; }   /* the columns run to the box's foot, so Settings can sit at it */
+  .su-cols > .su-col:first-child { align-self: stretch; display: flex; flex-direction: column; }
+  .su-cols > .su-col:first-child > div:last-child:not(:first-child) { margin-top: auto; }   /* Settings at the foot of the first column, under the stats (owner, 2026-12-11) */   /* compact, so the whole setup fits on one screen */
   /* Each section under a faint rule, its heading in the text colour; sub-groups are labelled in muted text beside their chips. */
   .su > div + div { border-top: 1px solid #ffffff12; padding-top: var(--ui-gap-md); }
   .su-head { color: var(--color-fg-muted); }
@@ -235,12 +238,12 @@
   .tl { display: grid; gap: var(--ui-gap-md); font-size: .8125rem; }
   .tl-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }
   .tl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .rr .tl-table th { position: static; background: none; text-align: left; font-weight: 600; font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); padding: 4px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .rr .tl-table th { position: static; background: none; text-align: left; font-weight: 600; font-size: var(--ui-font-size-caption); color: var(--gold-text, #ffd100); padding: 4px 8px; border-bottom: 1px solid #b8913f38; white-space: nowrap; }   /* gold, as the Raid page's breakdown (owner, 2026-12-11) */
   .rr .tl-table td { padding: 2px 8px; border-bottom: 1px solid #ffffff0a; white-space: nowrap; }   /* .rr: over the page's .rr td (4px, which won before); rows a little closer (owner, 2026-12-04) */
   .rr .tl-table tfoot td { border-bottom: 0; }  /* the timeline's own border follows */
   .rr .tl-table th.n, .tl-table td.n { text-align: right; }
   .rr .tl-table th { cursor: pointer; user-select: none; }
-  .rr .tl-table th:hover { color: var(--color-fg); }
+  .rr .tl-table th:hover { color: var(--gold-hi, #ffe14d); }
   /* Every header keeps room for its arrow, so sorting doesn't shift the columns. */
   .rr .tl-table th::after { content: ' ▼'; font-size: 9px; visibility: hidden; }
   .rr .tl-table th[aria-sort="ascending"]::after { content: ' ▲'; visibility: visible; }
@@ -264,10 +267,13 @@
   .tl-zoombar { display: flex; align-items: center; justify-content: flex-end; gap: var(--ui-gap-sm); margin-top: calc(6px - var(--ui-gap-md)); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .tl-zoombar + .tl-scroll { margin-top: calc(4px - var(--ui-gap-md)); }
   .tl-zoombar button { min-width: 2.2em; }
+  .tl-zbtns { display: flex; gap: 6px; }   /* − / + / Fit as the site's red buttons (Copy Link, Sim Raid), not grey switches (owner, 2026-12-11) */
+  .tl-zbtns .rr-reset { padding: 0 6px; font-size: 10px; line-height: 15px; }
+  .tl-zbtns .rr-reset:disabled, .tl-zbtns .rr-reset:disabled:hover { opacity: .45; cursor: default; background: var(--btn-red); color: var(--gold-text); }
   .rr-tip .row.tl-ticks b { white-space: normal; max-width: 220px; text-align: right; }
   .tl-svg text { fill: var(--color-fg-muted); font-size: 11px; }
   .tl-svg .lab { fill: var(--color-fg); font-size: 12px; }
-  .tl-legend { display: flex; flex-wrap: wrap; gap: 4px var(--ui-gap-md); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
+  .tl-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px var(--ui-gap-md); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .tl-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .tl-legend i { width: 12px; height: 10px; border-radius: 2px; }
   .tl-chart { position: relative; }
@@ -580,7 +586,7 @@
   .rr-chart.lx-speccmp svg { cursor: default; }
   .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
   .rr-bdbar .rr-bdlegend { flex: 1 1 auto; margin-bottom: 0; }
-  .rr-bdbar .rr-seg { margin-left: auto; }
+  .rr-bdbar .rr-seg { margin-left: 0; }
   /* a phone: the view switch (Abilities / Timeline / Casts / Setup) first, across the box, above the legend */
   @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
   .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
@@ -1902,15 +1908,15 @@ function drawBreakdown(p, item, data, fitH) {
   // Abilities (the damage meter) or the character setup it was simmed with.
   const tabs = el('div', 'rr-seg');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-  for (const [v, text] of [['abilities', 'Abilities'], ['dot', 'Timeline'], ['casts', 'Casts'], ['setup', 'Setup']]) {
+  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ['dot', 'Timeline'], ['setup', 'Setup']]) {
     const b = el('button', null, text);
     b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab || 'abilities') === v));
     b.addEventListener('click', () => dash.setParams({ specTab: v }));
     tabs.append(b);
   }
-  // The view switch sits at the right end of the legend's row (alone on the right in a view with no legend).
+  // The view switch starts the legend's row, on the left (owner, 2026-12-11; at its right end until then).
   const legend = el('div', 'rr-bdlegend');
-  bar.append(legend, tabs);
+  bar.append(tabs, legend);
   box.append(bar);
   // Setup and Casts are as tall as what they list, so the box's drag handle has nothing to resize there.
   $('.lx-cmpgrip').style.display = p.specTab === 'setup' || p.specTab === 'casts' ? 'none' : '';
@@ -2049,11 +2055,7 @@ function drawTimeline(p, item, minH) {
   tl = tl.map(([i, ...c]) => [rowOf[i], ...c]); wins = wins.map(([i, ...w]) => [rowOf[i], ...w]); names = ordered;
   // No how-to or method lines (owner, 2026-12-07): only what the chart can't show.
   const notes = [];
-  if (p.specTab !== 'dot') {
-    // Pressed only well before the pull (an aspect, an aura): simply on when the fight starts, so named here, not shown.
-    const setup = suJson(r.setup || '[]');
-    if (setup.length) notes.push(`Before the pull: ${setup.join(', ')}.`);
-  }
+  // (no "Before the pull: Aspect of the Hawk." line: an aspect or aura is simply on; owner, 2026-12-11)
   if (item.pinned && r.race !== item.best) notes.push(`The combat logs were run only with each build's best race in each faction, so this is ${r.race}, not ${item.best}.`);
   if (notes.length) wrap.append(el('div', 'tl-note', notes.join(' ')));
   box.append(wrap);
@@ -2139,8 +2141,8 @@ function drawTimeline(p, item, minH) {
   const start = Math.min(0, ...tl.map((c) => c[1])), rowH = 22, lw = 150, pad = 12, fit = (W - 2 - lw - pad - 16) / (fight - start), maxPps = 160;  // W - 2: inside the box's border
   // It opens at least 14 px a second (as it always has; tlZoom keeps a zoom from view to view), zooming out to fit the whole fight.
   let pps = Math.max(fit, Math.min(maxPps, Math.max(fit, 14) * tlZoom));
-  const bar = el('div', 'tl-zoombar'), seg = el('div', 'rr-seg'), sc = el('div', 'tl-scroll');
-  const zbtn = (text, title, f) => { const b = el('button', null, text); b.type = 'button'; b.title = title; b.addEventListener('click', f); seg.append(b); return b; };
+  const bar = el('div', 'tl-zoombar'), seg = el('div', 'tl-zbtns'), sc = el('div', 'tl-scroll');
+  const zbtn = (text, title, f) => { const b = el('button', 'rr-reset', text); b.type = 'button'; b.title = title; b.addEventListener('click', f); seg.append(b); return b; };
   bar.append(el('span', null, 'Ctrl + scroll to zoom, drag to move'), seg);
   wrap.append(bar, sc);
   // Hover a cast for what it did: its damage and its hits, crits, misses and ticks.
@@ -2272,11 +2274,11 @@ function drawSetup(p, item, race, minH, headTo) {
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
   const gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
-  const head = el('div', 'su-head'), cal = el('a', null, pts.join(' / '));
+  const head = el('div', 'su-head'), cal = el('a', null, pts.join('/'));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(el('b', null, item.build), ` · ${race ? race + ' · ' : ''}WoWSims preset gear · Talents `, cal);
+  head.append(cal, race ? ` - ${race}` : '');   // the talents (a link to them) and the race: "0/20/31 - Night Elf" (owner, 2026-12-11)
   (headTo || wrap).append(head);
-  const section = (title, ...kids) => { const sec = el('div'); sec.append(el('h3', null, title), ...kids); wrap.append(sec); return sec; };
+  const section = (title, ...kids) => { const sec = el('div'); sec.append(...kids); wrap.append(sec); return sec; };
   const itemRow = (g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url);
     name.style.color = QUALITY[g.q] || QUALITY[1];
@@ -3445,15 +3447,15 @@ function drawBreakdown(p, item, data, fitH) {
   // Abilities (the damage meter) or the character setup it was simmed with.
   const tabs = el('div', 'rr-seg');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-  for (const [v, text] of [['abilities', 'Abilities'], ['dot', 'Timeline'], ['casts', 'Casts'], ['setup', 'Setup']]) {
+  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ['dot', 'Timeline'], ['setup', 'Setup']]) {
     const b = el('button', null, text);
     b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab || 'abilities') === v));
     b.addEventListener('click', () => setP({ specTab: v }));
     tabs.append(b);
   }
-  // The view switch sits at the right end of the legend's row (alone on the right in a view with no legend).
+  // The view switch starts the legend's row, on the left (owner, 2026-12-11; at its right end until then).
   const legend = el('div', 'rr-bdlegend');
-  bar.append(legend, tabs);
+  bar.append(tabs, legend);
   box.append(bar);
   // Setup and Casts are as tall as what they list, so the box's drag handle has nothing to resize there.
   $('.lx-cmpgrip').style.display = p.specTab === 'setup' || p.specTab === 'casts' ? 'none' : '';
@@ -3592,11 +3594,7 @@ function drawTimeline(p, item, minH) {
   tl = tl.map(([i, ...c]) => [rowOf[i], ...c]); wins = wins.map(([i, ...w]) => [rowOf[i], ...w]); names = ordered;
   // No how-to or method lines (owner, 2026-12-07): only what the chart can't show.
   const notes = [];
-  if (p.specTab !== 'dot') {
-    // Pressed only well before the pull (an aspect, an aura): simply on when the fight starts, so named here, not shown.
-    const setup = suJson(r.setup || '[]');
-    if (setup.length) notes.push(`Before the pull: ${setup.join(', ')}.`);
-  }
+  // (no "Before the pull: Aspect of the Hawk." line: an aspect or aura is simply on; owner, 2026-12-11)
   if (item.pinned && r.race !== item.best) notes.push(`The combat logs were run only with each build's best race in each faction, so this is ${r.race}, not ${item.best}.`);
   if (notes.length) wrap.append(el('div', 'tl-note', notes.join(' ')));
   box.append(wrap);
@@ -3682,8 +3680,8 @@ function drawTimeline(p, item, minH) {
   const start = Math.min(0, ...tl.map((c) => c[1])), rowH = 22, lw = 150, pad = 12, fit = (W - 2 - lw - pad - 16) / (fight - start), maxPps = 160;  // W - 2: inside the box's border
   // It opens at least 14 px a second (as it always has; tlZoom keeps a zoom from view to view), zooming out to fit the whole fight.
   let pps = Math.max(fit, Math.min(maxPps, Math.max(fit, 14) * tlZoom));
-  const bar = el('div', 'tl-zoombar'), seg = el('div', 'rr-seg'), sc = el('div', 'tl-scroll');
-  const zbtn = (text, title, f) => { const b = el('button', null, text); b.type = 'button'; b.title = title; b.addEventListener('click', f); seg.append(b); return b; };
+  const bar = el('div', 'tl-zoombar'), seg = el('div', 'tl-zbtns'), sc = el('div', 'tl-scroll');
+  const zbtn = (text, title, f) => { const b = el('button', 'rr-reset', text); b.type = 'button'; b.title = title; b.addEventListener('click', f); seg.append(b); return b; };
   bar.append(el('span', null, 'Ctrl + scroll to zoom, drag to move'), seg);
   wrap.append(bar, sc);
   // Hover a cast for what it did: its damage and its hits, crits, misses and ticks.
@@ -3815,11 +3813,11 @@ function drawSetup(p, item, race, minH, headTo) {
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
   const gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
-  const head = el('div', 'su-head'), cal = el('a', null, pts.join(' / '));
+  const head = el('div', 'su-head'), cal = el('a', null, pts.join('/'));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(el('b', null, item.build), ` · ${race ? race + ' · ' : ''}WoWSims preset gear · Talents `, cal);
+  head.append(cal, race ? ` - ${race}` : '');   // the talents (a link to them) and the race: "0/20/31 - Night Elf" (owner, 2026-12-11)
   (headTo || wrap).append(head);
-  const section = (title, ...kids) => { const sec = el('div'); sec.append(el('h3', null, title), ...kids); wrap.append(sec); return sec; };
+  const section = (title, ...kids) => { const sec = el('div'); sec.append(...kids); wrap.append(sec); return sec; };
   const itemRow = (g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url);
     name.style.color = QUALITY[g.q] || QUALITY[1];
