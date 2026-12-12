@@ -1,6 +1,6 @@
 // Actions per Minute by Spec, shown in each tab's ranking box when its DPS / APM switch is on APM (it uses the box's
-// fight length buttons). DPS and Tanks read the `apm` dataset (WoWSims runs counting every press, each build's best race
-// at 1 target); (The Healing tab shows casts per minute as a measure in its Each Healer Alone box.) Clicking a spec shows what it presses,
+// target count and fight length buttons). DPS and Tanks read the `apm` dataset (WoWSims runs counting every press, each
+// build's best race at 1 target, simmed with that race at 1 to 5 targets; rows without `targets` are 1 target); (The Healing tab shows casts per minute as a measure in its Each Healer Alone box.) Clicking a spec shows what it presses,
 // damage-meter style: each ability's school colour (from the ability breakdowns), striped when it works over time.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const CLASS_OF = { Druid: 'druid', Hunter: 'hunter', Mage: 'mage', Paladin: 'paladin', Priest: 'priest', Rogue: 'rogue', Shaman: 'shaman', Warlock: 'warlock', Warrior: 'warrior', Bear: 'druid' };
@@ -22,20 +22,20 @@ const fightText = (f, lens) => (f === 'all' ? `averaged over ${lens}` : `${f / 6
 const TANK_TITLE = { tps: 'Threat Per Second', dtps: 'Damage Taken Per Second', tmi: 'Spikes', dps: 'Damage Per Second' };
 // pin / race / specTab: the DPS view's build and race picked (from its breadcrumb or the builds table) and its view switch.
 const BOXES = [
-  { tab: 'dps', id: 'speccmp', mode: 'cmpMode', fight: 'specFight', view: 'apmView', spec: 'specView', pin: 'specBuild', race: 'specRace', specTab: 'specTab', source: 'apm', role: 'dps', by: 'dps', title: () => 'Damage Per Second', bd: 'breakdown', lens: '1, 2, 3 and 5 minute fights' },
-  { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.dps, measure: 'tMeasure', measures: ['dps', 'tps', 'dtps', 'tmi'], bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
+  { tab: 'dps', id: 'speccmp', mode: 'cmpMode', fight: 'specFight', targets: 'specTargets', view: 'apmView', spec: 'specView', pin: 'specBuild', race: 'specRace', specTab: 'specTab', source: 'apm', role: 'dps', by: 'dps', title: () => 'Damage Per Second', bd: 'breakdown', lens: '1, 2, 3 and 5 minute fights' },
+  { tab: 'tanks', id: 't-speccmp', mode: 'tCmpMode', fight: 'tSpecFight', targets: 'tSpecTargets', view: 'tApmView', spec: 'tSpecView', pin: 'tSpecBuild', race: 'tSpecRace', specTab: 'tSpecTab', source: 'apm', role: 'tank', minH: 3 * 40 + 22, by: 'tps', title: (q) => TANK_TITLE[q.tMeasure] || TANK_TITLE.dps, measure: 'tMeasure', measures: ['dps', 'tps', 'dtps', 'tmi'], bd: 'tankBreakdown', lens: '1, 2, 3 and 5 minute fights' },
 ];
 
 // Each spec at the chosen fight length (All: averaged over the four), on the build that does most damage (tanks: threat),
 // or the build picked in the DPS view (pin: "spec|build"). Each keeps its spec's builds, best first, for the build menu.
-function specItems(b, rows, fight, pin) {
-  const pick = rows.filter((r) => fight === 'all' || String(r.fight) === fight);
+function specItems(b, rows, fight, pin, targets) {
+  const pick = rows.filter((r) => (fight === 'all' || String(r.fight) === fight) && (r.targets || 1) === targets);
   const acc = new Map();
   for (const r of pick) {
     const spec = r.spec;
     if (!spec) continue;
     const k = spec + '|' + (r.build || '');
-    if (!acc.has(k)) acc.set(k, { spec, build: r.build, race: r.race, n: 0, apm: 0, val: 0, presses: new Map(), type: new Map() });
+    if (!acc.has(k)) acc.set(k, { spec, build: r.build, race: r.race, faction: r.faction, n: 0, apm: 0, val: 0, presses: new Map(), type: new Map() });
     const a = acc.get(k);
     a.n++; a.val += b.by ? +r[b.by] : 0;
     for (const [name, v, type] of list(r.presses)) {
@@ -111,6 +111,7 @@ function setup(b) {
   b.userH = 0;
   const render = () => {
     const q = dash.params(), on = q[b.mode] === 'apm', fight = String(q[b.fight] || 'all');
+    let targets = +q[b.targets] || 1;
     seg.querySelectorAll('button').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === (on ? 'apm' : 'rank'))));
     card.classList.toggle('apm-on', on);
     // The box's title names what it shows (the Tanks tab: its chosen measure). While a spec's breakdown is open the
@@ -125,10 +126,14 @@ function setup(b) {
     if (res.status !== 'ok') { box.textContent = '—'; return; }
     // the Healing tab: the role its ranking box's Raid healer / Tank healer switch picks
     const rows = b.role ? res.data.filter((r) => r.role === b.role) : res.data;
-    const items = specItems(b, rows, fight, q[b.view] && b.pin && q[b.pin]);  // the ranking shows each spec's best build
+    // The target buttons show (and count) only once the dataset has rows at 2 to 5 targets; until then it is 1 target.
+    const multi = rows.some((r) => (r.targets || 1) > 1);
+    card.classList.toggle('apm-tgt', multi);
+    if (!multi) targets = 1;
+    const items = specItems(b, rows, fight, q[b.view] && b.pin && q[b.pin], targets);  // the ranking shows each spec's best build
     if (!items.length) { box.textContent = '—'; return; }
     const view = q[b.view] && items.find((d) => d.spec === q[b.view]);
-    if (view) drawBreakdown(b, box, note, view, fight, items.map((d) => d.spec), q);
+    if (view) drawBreakdown(b, box, note, view, fight, items.map((d) => d.spec), q, targets);
     else draw(b, box, items);
   };
   dash.onData(render);
@@ -147,31 +152,39 @@ function setup(b) {
 }
 
 function draw(b, box, items) {
-  // Rows are 20 px bars with 6 px gaps, spread out (bars up to 64 px) when the box has been dragged taller.
-  let bh = 20, gap = 6;
-  if (b.userH) { const slot = Math.max(12, (b.userH - 22) / items.length); bh = Math.min(64, slot * 0.75); gap = slot - bh; }
-  const iz = Math.min(28, Math.max(14, bh)), W = Math.max(280, box.clientWidth), H = items.length * (bh + gap) + 22;
+  // Drawn as the box's own ranking (page.html's drawSpecCompare): 20 px bars with 4 px gaps (a phone: 22 and 5), spread
+  // out when that is shorter than the ranking's minimum (the Tanks tab's three bars) or the box has been dragged taller,
+  // the spec alone in its class colour ("Fury"), the value after the bar and then the race's portrait in its faction's
+  // frame (the hover names the build and race), and the same scale, ending on a labelled gridline.
+  const W = Math.max(280, box.clientWidth), narrow = narrowChart(W);
+  let bh = narrow ? 22 : 20, gap = bh > 20 ? 5 : 4;
+  const minH = Math.max(b.minH || 0, b.userH || 0);
+  if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(b.userH ? 64 : 40, slot * 0.7); gap = slot - bh; }
+  const iz = Math.min(30, Math.max(18, bh)), H = items.length * (bh + gap) + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const probe = svg.append('text').attr('class', 'lab');
+  const probe = svg.append('text').attr('class', 'lab rk');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  const label = (d) => d.apm.toFixed(1);
-  // A phone: short spec names, no build and race after the bar (the hover has them), so the bars keep room.
-  const narrow = narrowChart(W), nm = (d) => (narrow ? shortSpec(d.spec) : d.spec);
-  const side = (d) => (b.role && !narrow ? `${d.build} · ${RACE_NAME[d.race] || d.race}` : '');
+  const names = (narrow ? rankNames : specNames)(items.map((d) => d.spec)), nm = (d) => names[items.indexOf(d)];
+  const label = (d) => d.apm.toFixed(1), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.lw = textW(label(d)); probe.attr('class', 'lab rk');
-  const ml = iz + 8 + Math.max(...items.map((d) => textW(nm(d)))) + 12;
-  const mr = 8 + Math.max(...items.map((d) => d.lw + 8 + textW(side(d)))) + 4;
+  const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
-  const x = d3.scaleLinear([0, d3.max(items, (d) => d.apm)], [ml, W - mr]).nice();
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
-  svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => t);
+  const x = rankScale(items, (d) => d.apm, ml, W, (d) => ig + d.lw + (narrow || !b.role ? 4 : sp + iz), narrow ? 3 : 5);
+  const ticks = x.ticks(narrow ? 3 : 5);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
-  g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[b.role === 'tank' && d.spec === 'Feral Druid' ? 'Feral Bear' : d.spec] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
-  g.append('text').attr('class', 'lab rk').attr('x', iz + 8).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
+  g.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => specColor(d.spec)).text(nm);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => Math.max(1, x(d.apm) - x(0))).style('fill', (d) => specColor(d.spec));
-  g.append('text').attr('class', 'val').attr('x', (d) => x(d.apm) + 8).attr('y', bh / 2 + 4).text(label);
-  g.append('text').attr('x', (d) => x(d.apm) + 8 + d.lw + 8).attr('y', bh / 2 + 4).text(side);
+  const ex = (d) => x(d.apm) + ig;
+  g.append('text').attr('class', 'val').attr('x', ex).attr('y', bh / 2 + 4).text(label);
+  if (!narrow && b.role) {
+    const icons = window.RACE_ICONS || {};
+    g.append('image').attr('href', (d) => icons[d.race] || icons[raceName(d.race)] || null).attr('x', (d) => ex(d) + d.lw + sp).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+    window.lxFrame(g, (d) => ex(d) + d.lw + sp, (bh - iz) / 2, iz, (d) => window.lxFaction(d.faction));
+  }
   // Hover a spec's icon, name or bar for its numbers; click it for what it presses.
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
@@ -179,7 +192,7 @@ function draw(b, box, items) {
     .on('mousemove', (ev, d) => {
       const head = el('div', 'h', d.spec); head.style.color = specColor(d.spec);
       tip.replaceChildren(head, line('Actions per minute', d.apm.toFixed(1)),
-        ...(b.role ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build), line('Race', RACE_NAME[d.race] || d.race)] : []),
+        ...(b.role ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build), line('Race', raceName(d.race))] : []),
         line('Most pressed', d.presses[0] ? d.presses[0].name : '–'));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box);
@@ -267,7 +280,7 @@ function apmPicker(b, spec, specs, opts) {
   });
   return btn;
 }
-function drawBreakdown(b, box, note, item, fight, specs, q) {
+function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   const healer = !b.role, cls = healer ? specColor(item.spec) : null, K = kinds(b, item.spec);
   const rows = item.presses.map((p) => {
     if (healer) {
@@ -280,7 +293,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q) {
   const total = rows.reduce((t, a) => t + a.v, 0);
   // What was simmed and the total: the build, the race and the fight length, then every press per minute added up.
   const pinRace = b.race && q[b.race] && b.pin && q[b.pin] === item.spec + '|' + item.build ? q[b.race] : '';
-  note.replaceChildren(`${b.role ? `${item.build} · ${raceName(item.race)} · ` : ''}${fight === 'all' ? `averaged over ${b.lens}` : `${fight / 60} minute fight${b.role ? '' : 's'}`} · `,
+  note.replaceChildren(`${b.role ? `${item.build} · ${raceName(item.race)} · ` : ''}${fight === 'all' ? `averaged over ${b.lens}` : `${fight / 60} minute fight${b.role ? '' : 's'}`}${targets > 1 ? ` · ${targets} targets` : ''} · `,
     el('b', null, `${total.toFixed(1)} actions per minute`),
     ...(pinRace && pinRace !== item.race ? [` · Presses were counted only with each build's best race, so this is ${raceName(item.race)}'s, not ${raceName(pinRace)}'s.`] : []));
   // The box's title becomes a breadcrumb, as in the damage breakdown: its name goes back to all specs, then the spec

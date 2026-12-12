@@ -186,6 +186,9 @@
   .su-head { color: var(--color-fg-muted); }
   .su-head b { color: var(--color-fg); font-weight: 600; }
   .su-head a { color: var(--color-fg); }
+  .su-cal { color: var(--color-fg); }
+  .su-cal:hover { color: #ffd100; }
+  .su-race { margin-bottom: 8px; }   /* Build and Race apart from the settings under them */
   .su h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg); }
   .su-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 5px 12px; }
   .su-item { display: grid; grid-template-columns: 26px 1fr; gap: 0 6px; align-items: center; min-width: 0; }
@@ -607,7 +610,8 @@
   /* Ranking boxes: the DPS / APM switch shows the Actions per Minute chart (apm.js) in place of the ranking */
   .lx-apm, .lx-apmnote { display: none; }
   .apm-on .lx-apm, .apm-on .lx-apmnote { display: block; }
-  .apm-on .lx-speccmp, .apm-on .lx-specnote, .apm-on .lx-cmpgrip, .apm-on .lx-targets { display: none !important; }
+  .apm-on .lx-speccmp, .apm-on .lx-specnote, .apm-on .lx-cmpgrip { display: none !important; }
+  .apm-on:not(.apm-tgt) .lx-targets { display: none !important; }   /* the target buttons in the APM view only once the apm dataset has 2 to 5 target rows (apm.js) */
   /* the APM view's own drag handle, and the race/spec tables' text size (--mz, set to fit their box: matrix_fit.js) */
   .lx-apmgrip { display: none; }
   .rr-chart.lx-apm, .hr-chart.lx-apm { min-height: 0; }   /* as tall as its bars, not the ranking's minimum */
@@ -2285,10 +2289,10 @@ function drawSetup(p, item, race, minH, headTo) {
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
   const gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
-  const head = el('div', 'su-head'), cal = el('a', null, pts.join('/'));
+  // The talents (a link to them) and the race: rows under the stats, above the settings (owner, 2026-12-12; a "0/20/31 - Night Elf"
+  // line beside the view buttons until then)
+  const cal = el('a', 'su-cal', pts.join('/'));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(cal, race ? ` - ${race}` : '');   // the talents (a link to them) and the race: "0/20/31 - Night Elf" (owner, 2026-12-11)
-  (headTo || wrap).append(head);
   const section = (title, ...kids) => { const sec = el('div'); sec.append(...kids); wrap.append(sec); return sec; };
   const itemRow = (g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url);
@@ -2354,6 +2358,8 @@ function drawSetup(p, item, race, minH, headTo) {
   const debSec = section('Debuffs on the target', group('Debuffs', chips(suJson(s.debuffs))));
   const options = suJson(s.options), prof = options.find(([k]) => k === 'Professions');
   const opts = el('div', 'su-opts');
+  const build = el('div', 'su-stat su-opt'), bv = el('b'); bv.append(cal); build.append(el('span', null, 'Build'), bv); opts.append(build);
+  if (race) { const r = el('div', 'su-stat su-opt su-race'); r.append(el('span', null, 'Race'), el('b', null, race)); opts.append(r); }
   for (const [k, v] of options.filter((o) => o !== prof)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
   const setSec = opts.childElementCount ? section('Settings', opts) : null;
   const profSec = prof ? section('Professions', group('Professions', chips(prof[1].split(' / ').map((n) => ({ name: n, icon: PROF_ICONS[n] }))))) : null;
@@ -3824,10 +3830,10 @@ function drawSetup(p, item, race, minH, headTo) {
   const wrap = el('div', 'su');
   wrap.style.minHeight = Math.max(0, minH - 8) + 'px';
   const gear = suJson(s.gear), pts = [...suJson(s.points), 0, 0].slice(0, 3);
-  const head = el('div', 'su-head'), cal = el('a', null, pts.join('/'));
+  // The talents (a link to them) and the race: rows under the stats, above the settings (owner, 2026-12-12; a "0/20/31 - Night Elf"
+  // line beside the view buttons until then)
+  const cal = el('a', 'su-cal', pts.join('/'));
   cal.href = `/${s.cls}?${s.talents}`; cal.target = '_blank'; cal.rel = 'noopener'; cal.title = 'Open these talents in the talent calculator';
-  head.append(cal, race ? ` - ${race}` : '');   // the talents (a link to them) and the race: "0/20/31 - Night Elf" (owner, 2026-12-11)
-  (headTo || wrap).append(head);
   const section = (title, ...kids) => { const sec = el('div'); sec.append(...kids); wrap.append(sec); return sec; };
   const itemRow = (g) => {
     const row = el('div', 'su-item'), name = suLink('su-name', g.name, g.url);
@@ -3891,6 +3897,8 @@ function drawSetup(p, item, race, minH, headTo) {
   const debSec = section('Debuffs on the target', group('Debuffs', chips(suJson(s.debuffs))));
   const options = suJson(s.options), prof = options.find(([k]) => k === 'Professions');
   const opts = el('div', 'su-opts');
+  const build = el('div', 'su-stat su-opt'), bv = el('b'); bv.append(cal); build.append(el('span', null, 'Build'), bv); opts.append(build);
+  if (race) { const r = el('div', 'su-stat su-opt su-race'); r.append(el('span', null, 'Race'), el('b', null, race)); opts.append(r); }
   for (const [k, v] of options.filter((o) => o !== prof)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
   const setSec = opts.childElementCount ? section('Settings', opts) : null;
   const profSec = prof ? section('Professions', group('Professions', chips(prof[1].split(' / ').map((n) => ({ name: n, icon: PROF_ICONS[n] }))))) : null;
