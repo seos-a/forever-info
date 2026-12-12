@@ -123,12 +123,12 @@
   /* the ranking charts: the name column (icon and name), then the bar column with its gridlines and axis; each bar is
      followed by its share in bold, the character count, and (the classes) the most played race. The longest bar leaves
      --lab of room for that label. */
-  .cz-rank { --name: 8.5rem; --lab: 8rem; position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  .cz-rank { --name: 8.5rem; --lab: 8rem; --rowh: 20px; min-height: calc(var(--rows, 0) * (var(--rowh) + 2px) + 16px); position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
   .cz-rank.cz-hastop { --lab: 17rem; }   /* the classes' bars also carry the most played race */
   .cz-grid { position: absolute; top: 0; bottom: 0; left: var(--name); right: 0; pointer-events: none; }
   .cz-grid i { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--ui-chart-grid); }
   .cz-grid span { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--ui-chart-axis); font-variant-numeric: tabular-nums; line-height: 14px; }
-  .cz-row { font: inherit; position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; height: 20px; padding: 0; border: 0;
+  .cz-row { font: inherit; position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; height: var(--rowh); padding: 0; border: 0;
     background: none; color: var(--color-fg); text-align: left; white-space: nowrap; }
   button.cz-row { cursor: pointer; }
   /* hovered bars as the tables' hovered cells: brighter, in a thin white frame */
@@ -150,7 +150,7 @@
   .cz-row .mv { font-weight: 600; font-size: .92em; font-variant-numeric: tabular-nums; margin-left: -3px; white-space: nowrap; }
   .cz-row .mv.up { color: #4ec46a; }
   .cz-row .mv.down { color: #f0605a; }
-  .cz-axis { height: 16px; }
+  .cz-axis { height: 16px; margin-top: auto; }   /* at the box's foot when the box is held taller than its rows (draw(): fullRows) */
   .cz-empty { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); padding: 6px 0; }
   @media (max-width: 760px) { .cz-rank, .cz-rank.cz-hastop { --name: 7.5rem; --lab: 8.5rem; } .cz-row .c, .cz-row .top span { display: none; } }
   @media (max-width: 420px) { .cz-rank, .cz-rank.cz-hastop { --name: 7.9rem; --lab: 3.5rem; } .cz-row .top { display: none; } }
@@ -769,6 +769,15 @@ function draw() {
   }
 
   rank(...cBox); rank(...rBox);   // each on its own scale; their gridlines stand in the same places (rank())
+  // each box keeps one height whether a class or race is open or not (owner, 2026-12-12: the boxes below jumped up and
+  // down under the pointer): the longest list it can show for the filters picked, the whole list or the longest opened
+  // one (one faction: a race's classes outnumber its 5 races, so the Races box keeps room for them). Rows at their usual
+  // size from the top, the gridlines and axis at the foot: CSS works it out (.cz-rank's --rows), since the skin, which
+  // sizes the rows (--rowh), isn't applied yet on the first draw.
+  const fullRows = (el, n) => el.style.setProperty('--rows', n);
+  const racesOn = RACES.map((_, i) => i).filter(raceOn);
+  fullRows($('czClass'), Math.max(CLASSES.length, racesOn.length));
+  fullRows($('czRace'), Math.max(racesOn.length, ...racesOn.map((i) => CLASSES.filter((_, j) => EXISTS[j][i]).length)));
   fitNames();
 
   // the faction balance at the box's levels (the region and ruleset apply): both factions, or once a faction is picked

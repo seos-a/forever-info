@@ -1253,10 +1253,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* Census class / race bars: the icon a size up (21px, was 18) in its frame, zoomed in 15% so the icon's own dark edge
    falls outside it (more of the picture shows); the race portrait's frame in its faction's colour. Bars 21px in 25px rows (27px apart, owner
    2026-12-04: on a 925px-tall window the Factions box then ends at the screen's bottom), the frames clear of each other */
-.cz-row{height:25px}.cz-row .bar>i{height:21px}
+.cz-rank{--rowh:25px}.cz-row .bar>i{height:21px}
 .cz-row .nm .ic{flex:none;width:21px;height:21px;overflow:hidden;display:block;margin-left:2px}
 .cz-row .nm .ic img{display:block;width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none;transform:scale(1.15)}
-@media (max-width:600px){.cz-row{height:22px}.cz-row .bar>i{height:18px}.cz-row .nm .ic{width:18px;height:18px}}   /* phones: a little shorter, so the Races box's last row shows (owner, 2026-12-04) */
+@media (max-width:600px){.cz-rank{--rowh:22px}.cz-row .bar>i{height:18px}.cz-row .nm .ic{width:18px;height:18px}}   /* phones: a little shorter, so the Races box's last row shows (owner, 2026-12-04) */
 .cz-row .nm .ic img.mirror{transform:scale(-1.15,1.15)}
 .cz-row .nm .ic:has(> img.race){border-radius:2px;box-shadow:0 0 0 1px #3f7fd9,0 0 0 2px #000}
 .cz-row .nm .ic:has(> img.race.Horde){box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}   /* the tables' portraits had their own rounder corners */
