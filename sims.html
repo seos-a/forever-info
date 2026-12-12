@@ -1351,6 +1351,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .lx-matrix td.lx-raceface,.lx-legend button{color:#fff}
 .lx-gains svg text.lab{fill:#fff}
 .rr svg text.lab.rk,.hr svg text.lab.rk{stroke-width:1px}   /* the ranking charts' spec names in their class colour, regular weight with a thinner outline (bold read too chunky) */
+.rr .lx-speccmp svg text.lab.rk{font:600 10.5px Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;stroke:none}   /* DPS / Tanks ranking: the spec names as the Top Race cards' (owner, 2026-12-11) */
 .hr .lx-boxchart svg text.lab.rk{font-size:10px}   /* the Healing chart's spec names the size of its encounter names and numbers beside them (owner, 2026-12-06) */
 /* phones, alike on Sims (DPS, Healing, Tanks) and Census: a box's switches span the box, two to a row, each half its
    width (a lone one too); a switch with many or long choices (measures, damage levels, encounters) takes the whole
@@ -1770,6 +1771,12 @@ const CLASS_WORD = / (Warrior|Paladin|Hunter|Rogue|Priest|Shaman|Mage|Warlock|Dr
 window.rankNames = (names) => {
   const short = names.map(shortSpec), bare = short.map((n) => n.replace(CLASS_WORD, ''));
   return new Set(bare).size === bare.length ? bare : short;
+};
+// The same on wider screens, unshortened: "Beast Mastery", or every name whole when two would read the same (the Tanks
+// tab's two Protections) (owner, 2026-12-11).
+window.specNames = (names) => {
+  const bare = names.map((n) => n.replace(CLASS_WORD, ''));
+  return new Set(bare).size === bare.length ? bare : names;
 };
 // A ranking chart's scale: it ends on a labelled gridline (the longest bar inside it) and is as wide as it can be while
 // each bar's value and portrait (tail(d) px after the bar) still fit, so the top bars' values may pass the last line.
@@ -3130,7 +3137,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
-  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const narrow = narrowChart(W), names = (narrow ? rankNames : specNames)(items.map((d) => d.name)), nm = (d) => names[items.indexOf(d)];
   const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
@@ -5917,7 +5924,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
-  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const narrow = narrowChart(W), names = (narrow ? rankNames : specNames)(items.map((d) => d.name)), nm = (d) => names[items.indexOf(d)];
   const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);

@@ -2388,7 +2388,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
-  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const narrow = narrowChart(W), names = (narrow ? rankNames : specNames)(items.map((d) => d.name)), nm = (d) => names[items.indexOf(d)];
   const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
@@ -3933,7 +3933,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
-  const narrow = narrowChart(W), names = narrow ? rankNames(items.map((d) => d.name)) : null, nm = (d) => (narrow ? names[items.indexOf(d)] : d.name);
+  const narrow = narrowChart(W), names = (narrow ? rankNames : specNames)(items.map((d) => d.name)), nm = (d) => names[items.indexOf(d)];
   const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
