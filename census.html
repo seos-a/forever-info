@@ -631,8 +631,9 @@ function rank(el, items, sum, share, forceMax) {
   // Gridlines always at the same five places (0, a quarter, half, three quarters and the end of the plot), in both boxes,
   // whatever the box's scale (owner, 2026-12-11): each box picks its own round step, the smallest whose four steps reach
   // past its longest bar and leave room for every bar's label (0 5 10 15 20% for a 15% top class, 0 10 20 30 40% for a
-  // 37% race); the labels under the lines change, the lines don't.
-  const STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25];
+  // 37% race); the labels under the lines change, the lines don't. Whole-number steps only (owner, 2026-12-12: 12.5 gave
+  // 0 12.5 25 37.5 50%); a label that would only just miss the box may run into the box's padding (below).
+  const STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25];
   const step = STEPS.find((s) => 4 * s >= (forceMax || maxPct) - 1e-9) || 25, axisMax = 4 * step;
   let every = 1;
   const W = el.clientWidth;
@@ -659,7 +660,9 @@ function rank(el, items, sum, share, forceMax) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const rows = [...el.querySelectorAll('.cz-row')], first = rows[0] && rows[0].querySelector('.bar');
     if (first) {
-      const room = first.getBoundingClientRect().width, plotW = room - 1.2 * rem;
+      // a label may end in the box's right padding, 3px short of its border
+      const card = el.closest('.cz-card'), pad = card ? Math.max(0, (parseFloat(getComputedStyle(card).paddingRight) || 0) - 3) : 0;
+      const plotW = first.getBoundingClientRect().width - 1.2 * rem, room = first.getBoundingClientRect().width + pad;
       let need = axisMax;
       rows.forEach((r, k) => {
         // the label's rightmost shown piece (phones hide the count and top pick: a hidden one measures 0 wide at 0)
