@@ -58,6 +58,14 @@ QUOTES = {'s': ('pts',), 'm': ('pts',), 'w': ('pts',), 'o': ('pts', 'period', 'd
 
 # ---- the client tables ----
 
+
+def rank_list(a):
+    """Rank numbers as the Class Changes page words them (its chgList): "3", "2 and 4", "3, 5 and 6", "3–7"."""
+    a = [str(x) for x in a]
+    if len(a) < 2: return a[0] if a else ''
+    if len(a) > 2 and all(int(a[j]) == int(a[j - 1]) + 1 for j in range(1, len(a))): return f'{a[0]}–{a[-1]}'
+    return ', '.join(a[:-1]) + ' and ' + a[-1]
+
 def builds():
     """The wowf client builds, oldest first, as full versions ('1.60.1.70685')."""
     return sorted({b['version'] for b in json.loads(tm.get(f'{WAGO}/api/builds'))['wowf']}, key=lambda v: int(v.rsplit('.', 1)[1]))
@@ -462,10 +470,10 @@ def sentences(e, A, B, site):
         rank_note = ''
         if len(set(zip(olds, news))) == 1:
             o, n = olds[0], news[0]
-            if len(vals) < ranks_total and ranks_total > 1: rank_note = f" (rank{'s' if len(vals) > 1 else ''} {', '.join(str(x[0]) for x in vals)})"
+            if len(vals) < ranks_total and ranks_total > 1: rank_note = f" (rank{'s' if len(vals) > 1 else ''} {rank_list([x[0] for x in vals])})"
         else:
             o, n = ' / '.join(olds), ' / '.join(news)
-            rank_note = f" (rank{'s' if len(vals) > 1 else ''} {', '.join(str(x[0]) for x in vals)})" if len(vals) < ranks_total else ' (by rank)'
+            rank_note = f" (rank{'s' if len(vals) > 1 else ''} {rank_list([x[0] for x in vals])})" if len(vals) < ranks_total else ' (by rank)'
         what = (f'{who}: {lab}' if who else lab[0].upper() + lab[1:])
         if base == 'gcd' and vals[-1][2] == 0: txt = f"{who + ': n' if who else 'N'}o longer triggers the global cooldown{rank_note} (was {o})."
         elif base == 'cd' and vals[-1][1] == 0: txt = f"{what}: now {mark(n)}{rank_note} (had none)."

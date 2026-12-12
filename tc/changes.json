@@ -140,7 +140,7 @@
       "Judgement of Fury",
       "spell_holy_retributionaura",
       "Spell",
-      "Spell power coefficient reduced from 42.9% to {-35.2%} (ranks 3, 4, 5, 6, 7).†",
+      "Spell power coefficient reduced from 42.9% to {-35.2%} (ranks 3–7).†",
       ""
      ],
      [
@@ -679,7 +679,7 @@
       "Lightning Mastery",
       "spell_nature_unrelentingstorm",
       "Elemental talent",
-      "Cooldown reduced from 3 min cooldown to {+2 min cooldown}."
+      "Cooldown reduced from 3 min to {+2 min}."
      ],
      [
       "other",
@@ -1540,27 +1540,27 @@
       "Chain Lightning",
       "spell_nature_chainlightning",
       "Spell",
-      "Cast time increased from 2 sec cast to {-2.5 sec cast}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2, 4).†",
+      "Cast time increased from 2 sec to {-2.5 sec}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2 and 4).†",
       "",
       [
        [
         4,
-        "Cast time increased from 2 sec cast to {-2.5 sec cast}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2, 4).†",
+        "Cast time increased from 2 sec to {-2.5 sec}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2 and 4).†",
         ""
        ],
        [
         3,
-        "Cast time increased from 2 sec cast to {-2.5 sec cast}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2, 4).†",
+        "Cast time increased from 2 sec to {-2.5 sec}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2 and 4).†",
         ""
        ],
        [
         2,
-        "Cast time increased from 2 sec cast to {-2.5 sec cast}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2, 4).†",
+        "Cast time increased from 2 sec to {-2.5 sec}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2 and 4).†",
         ""
        ],
        [
         1,
-        "Cast time increased from 2 sec cast to {-2.5 sec cast}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2, 4).†",
+        "Cast time increased from 2 sec to {-2.5 sec}. Spell power coefficient increased from 57.1% to {+71.4%} (ranks 2 and 4).†",
         ""
        ]
       ]
@@ -2732,7 +2732,7 @@
       "Stormstrike",
       "ability_shaman_stormstrike",
       "Enhancement talent, reworked",
-      "Instantly strike for {*150%*} weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec. Cooldown reduced from 8 sec cooldown to {+6 sec cooldown}.",
+      "Instantly strike for {*150%*} weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec. Cooldown reduced from 8 sec to {+6 sec}.",
       "Instantly strike for {~normal~} weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec."
      ],
      [
@@ -2740,7 +2740,7 @@
       "Riptide",
       "spell_nature_riptide",
       "Restoration talent, reworked",
-      "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%. Cost reduced from 245 Mana to {+150 Mana}. Cooldown increased from 6 sec cooldown to {-12 sec cooldown}.",
+      "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%. Cost reduced from 245 Mana to {+150 Mana}. Cooldown increased from 6 sec to {-12 sec}.",
       "Heals a friendly target for {~486 to 534, an additional~} 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%."
      ],
      [
@@ -2923,7 +2923,7 @@
       "Totemic Call",
       "ability_shaman_totemrelocation",
       "Spell, reworded",
-      "Renamed from Totemic Projection. Relocates your active totems to {*your*} location. Cooldown changed from 1 min cooldown to 30 sec cooldown.",
+      "Renamed from Totemic Projection. Relocates your active totems to {*your*} location. Cooldown changed from 1 min to 30 sec.",
       "Relocates your active totems to {~the specified~} location."
      ],
      [
@@ -3130,32 +3130,32 @@
       "Slam",
       "ability_warrior_decisivestrike",
       "Spell",
-      "Cooldown reduced from 18 sec cooldown to {+15 sec cooldown}.",
+      "Cooldown reduced from 18 sec to {+15 sec}.",
       "",
       [
        [
         5,
-        "Cooldown reduced from 18 sec cooldown to {+15 sec cooldown}.",
+        "Cooldown reduced from 18 sec to {+15 sec}.",
         ""
        ],
        [
         4,
-        "Cooldown reduced from 18 sec cooldown to {+15 sec cooldown}.",
+        "Cooldown reduced from 18 sec to {+15 sec}.",
         ""
        ],
        [
         3,
-        "Cooldown reduced from 18 sec cooldown to {+15 sec cooldown}.",
+        "Cooldown reduced from 18 sec to {+15 sec}.",
         ""
        ],
        [
         2,
-        "Cooldown reduced from 18 sec cooldown to {+15 sec cooldown}.",
+        "Cooldown reduced from 18 sec to {+15 sec}.",
         ""
        ],
        [
         1,
-        "Cooldown reduced from 18 sec cooldown to {+15 sec cooldown}.",
+        "Cooldown reduced from 18 sec to {+15 sec}.",
         ""
        ]
       ]
@@ -3293,7 +3293,7 @@
       "Shifting Power",
       "spell_druid_displacement",
       "Feral Combat talent",
-      "Cooldown reduced from 16 sec cooldown to {+8 sec cooldown}."
+      "Cooldown reduced from 16 sec to {+8 sec}."
      ],
      [
       "other",
@@ -3350,7 +3350,7 @@
       "Wild Growth",
       "ability_druid_flourish",
       "Restoration talent",
-      "Cast time changed from Instant to 3 sec cast."
+      "Cast time changed from Instant to 3 sec."
      ],
      [
       "other",
@@ -3562,7 +3562,7 @@
       "Light's Vigil",
       "ability_paladin_judgementofthepure",
       "Holy talent, reworked",
-      "Applies Light's Vigil to {*a friendly*} target for 30 sec. {*The caster's*} next Holy Shock on {*the target incurs*} no cooldown and {*heals the target*} and their party for 326 to 344. {*Only one Vigil per Paladin*} may {*be*} active {*in each*} party. Range increased from 20 yd range to {+40 yd range}.",
+      "Applies Light's Vigil to {*a friendly*} target for 30 sec. {*The caster's*} next Holy Shock on {*the target incurs*} no cooldown and {*heals the target*} and their party for 326 to 344. {*Only one Vigil per Paladin*} may {*be*} active {*in each*} party. Range increased from 20 yd to {+40 yd}.",
       "Applies Light's Vigil to {~the~} target for 30 sec. {~Your~} next Holy Shock {~cast~} on {~them triggers~} no cooldown and {~causes enemy targets to suffer 175 to 189 Holy damage~} and {~refund 75% of Light's Vigil's Mana cost, or allied targets to heal~} their party for 326 to 344. {~You~} may {~only have one Light's Vigil~} active {~per~} party."
      ],
      [
@@ -4933,32 +4933,32 @@
       "Dismember",
       "ability_hunter_pet_crocolisk",
       "Spell",
-      "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
+      "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
       "",
       [
        [
         5,
-        "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
+        "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
         ""
        ],
        [
         4,
-        "Viciously bites enemy appendages for 39 to 45 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
+        "Viciously bites enemy appendages for 39 to 45 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
         ""
        ],
        [
         3,
-        "Viciously bites enemy appendages for 26 to 30 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
+        "Viciously bites enemy appendages for 26 to 30 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
         ""
        ],
        [
         2,
-        "Viciously bites enemy appendages for 18 to 20 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
+        "Viciously bites enemy appendages for 18 to 20 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
         ""
        ],
        [
         1,
-        "Viciously bites enemy appendages for 11 to 13 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
+        "Viciously bites enemy appendages for 11 to 13 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
         ""
        ]
       ]
@@ -4968,32 +4968,32 @@
       "Mine!",
       "spell_nature_natureswrath",
       "Spell",
-      "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
+      "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
       "",
       [
        [
         5,
-        "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
+        "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
         ""
        ],
        [
         4,
-        "Grabs an enemy's weapon with its talons, causing 33 to 37 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
+        "Grabs an enemy's weapon with its talons, causing 33 to 37 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
         ""
        ],
        [
         3,
-        "Grabs an enemy's weapon with its talons, causing 20 to 24 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
+        "Grabs an enemy's weapon with its talons, causing 20 to 24 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
         ""
        ],
        [
         2,
-        "Grabs an enemy's weapon with its talons, causing 14 to 16 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
+        "Grabs an enemy's weapon with its talons, causing 14 to 16 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
         ""
        ],
        [
         1,
-        "Grabs an enemy's weapon with its talons, causing 10 to 12 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
+        "Grabs an enemy's weapon with its talons, causing 10 to 12 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
         ""
        ]
       ]
@@ -5003,39 +5003,39 @@
       "Multi-Shot",
       "ability_upgrademoonglaive",
       "Spell",
-      "Cast time changed from 0.5 sec cast to Instant."
+      "Cast time changed from 0.5 sec to Instant."
      ],
      [
       "nerf",
       "Sonic Blast",
       "ability_vehicle_sonicshockwave",
       "Spell",
-      "Emits a piercing shriek, inflicting 77 to 91 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec cooldown to {-1 min cooldown}.",
+      "Emits a piercing shriek, inflicting 77 to 91 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec to {-1 min}.",
       "",
       [
        [
         5,
-        "Emits a piercing shriek, inflicting 77 to 91 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec cooldown to {-1 min cooldown}.",
+        "Emits a piercing shriek, inflicting 77 to 91 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec to {-1 min}.",
         ""
        ],
        [
         4,
-        "Emits a piercing shriek, inflicting 62 to 74 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec cooldown to {-1 min cooldown}.",
+        "Emits a piercing shriek, inflicting 62 to 74 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec to {-1 min}.",
         ""
        ],
        [
         3,
-        "Emits a piercing shriek, inflicting 44 to 52 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec cooldown to {-1 min cooldown}.",
+        "Emits a piercing shriek, inflicting 44 to 52 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec to {-1 min}.",
         ""
        ],
        [
         2,
-        "Emits a piercing shriek, inflicting 33 to 39 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec cooldown to {-1 min cooldown}.",
+        "Emits a piercing shriek, inflicting 33 to 39 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec to {-1 min}.",
         ""
        ],
        [
         1,
-        "Emits a piercing shriek, inflicting 15 to 17 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec cooldown to {-1 min cooldown}.",
+        "Emits a piercing shriek, inflicting 15 to 17 Nature damage and increasing the casting time of all spells by {-30%} (down from 60%) for {-20} (down from 30) sec. Cooldown increased from 30 sec to {-1 min}.",
         ""
        ]
       ]
@@ -5122,7 +5122,7 @@
       "Arcane Blast",
       "spell_arcane_blast",
       "Arcane talent, reworked",
-      "Blasts the target with energy, dealing {*34*} to {*38*} Arcane damage. Each time you cast Arcane Blast, {*you gain 15%*} of your {*Intellect as Spell Damage*} and the mana cost of Arcane Blast is increased by 175%. Effect stacks up to 4 times and lasts {*15*} sec {*from time of initial application*}. Cast time reduced from 2.5 sec cast to {+1.5 sec cast}.",
+      "Blasts the target with energy, dealing {*34*} to {*38*} Arcane damage. Each time you cast Arcane Blast, {*you gain 15%*} of your {*Intellect as Spell Damage*} and the mana cost of Arcane Blast is increased by 175%. Effect stacks up to 4 times and lasts {*15*} sec {*from time of initial application*}. Cast time reduced from 2.5 sec to {+1.5 sec}.",
       "Blasts the target with energy, dealing {~57~} to {~65~} Arcane damage. Each time you cast Arcane Blast, {~the damage~} of {~all~} your {~other spells is increased by 10%~} and the mana cost of Arcane Blast is increased by 175%. Effect stacks up to 4 times and lasts {~8~} sec {~or until any other damage spell is cast~}."
      ],
      [
@@ -5691,7 +5691,7 @@
       "Vampiric Embrace",
       "spell_shadow_unsummonbuilding",
       "Shadow talent",
-      "Cooldown reduced from 1 min cooldown to {+30 sec cooldown}. {*Can no longer be resisted.*}*"
+      "Cooldown reduced from 1 min to {+30 sec}. {*Can no longer be resisted.*}*"
      ],
      [
       "other",
@@ -5759,37 +5759,37 @@
       "Devouring Plague",
       "spell_shadow_devouringplague",
       "Spell",
-      "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+      "Cooldown reduced from 1 min to {+24 sec}.",
       "",
       [
        [
         6,
-        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+        "Cooldown reduced from 1 min to {+24 sec}.",
         ""
        ],
        [
         5,
-        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+        "Cooldown reduced from 1 min to {+24 sec}.",
         ""
        ],
        [
         4,
-        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+        "Cooldown reduced from 1 min to {+24 sec}.",
         ""
        ],
        [
         3,
-        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+        "Cooldown reduced from 1 min to {+24 sec}.",
         ""
        ],
        [
         2,
-        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+        "Cooldown reduced from 1 min to {+24 sec}.",
         ""
        ],
        [
         1,
-        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
+        "Cooldown reduced from 1 min to {+24 sec}.",
         ""
        ]
       ]
@@ -5814,27 +5814,27 @@
       "Shadow Word: Death",
       "spell_shadow_demonicfortitude",
       "Spell",
-      "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+      "Cooldown increased from 15 sec to {-18 sec}.",
       "",
       [
        [
         4,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         3,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         2,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         1,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ]
       ]
@@ -7158,7 +7158,7 @@
       "Sniper Shot",
       "hunter_pvp_snipershot",
       "Marksmanship talent, reworked",
-      "A long-range shot that deals ranged damage plus 160 and increases the range of your next 3 Shots by 10 yards for 10 sec. Range increased from 35 yd range to {+45 yd range}.",
+      "A long-range shot that deals ranged damage plus 160 and increases the range of your next 3 Shots by 10 yards for 10 sec. Range increased from 35 yd to {+45 yd}.",
       "A steady snipe that increases ranged damage by 160."
      ],
      [
@@ -8259,47 +8259,47 @@
       "Holy Strike",
       "classicon_paladin",
       "Spell",
-      "An instant strike that causes {+50%} (up from 40%) weapon damage plus an additional 97 to 121 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+      "An instant strike that causes {+50%} (up from 40%) weapon damage plus an additional 97 to 121 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
       "",
       [
        [
         8,
-        "An instant strike that causes {+50%} (up from 40%) weapon damage plus an additional 97 to 121 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+50%} (up from 40%) weapon damage plus an additional 97 to 121 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         7,
-        "An instant strike that causes {+46%} (up from 40%) weapon damage plus an additional 74 to 91 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+46%} (up from 40%) weapon damage plus an additional 74 to 91 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         6,
-        "An instant strike that causes {+43%} (up from 35%) weapon damage plus an additional 54 to 67 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+43%} (up from 35%) weapon damage plus an additional 54 to 67 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         5,
-        "An instant strike that causes {+39%} (up from 35%) weapon damage plus an additional 32 to 40 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+39%} (up from 35%) weapon damage plus an additional 32 to 40 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         4,
-        "An instant strike that causes {+36%} (up from 30%) weapon damage plus an additional 23 to 29 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+36%} (up from 30%) weapon damage plus an additional 23 to 29 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         3,
-        "An instant strike that causes {+32%} (up from 30%) weapon damage plus an additional 18 to 22 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+32%} (up from 30%) weapon damage plus an additional 18 to 22 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         2,
-        "An instant strike that causes {+29%} (up from 25%) weapon damage plus an additional 15 to 20 as Holy damage. Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "An instant strike that causes {+29%} (up from 25%) weapon damage plus an additional 15 to 20 as Holy damage. Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ],
        [
         1,
-        "Cooldown reduced from 12 sec cooldown to {+10 sec cooldown}.",
+        "Cooldown reduced from 12 sec to {+10 sec}.",
         ""
        ]
       ]
@@ -8554,32 +8554,32 @@
       "Slam",
       "ability_warrior_decisivestrike",
       "Spell",
-      "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+      "Cooldown increased from 15 sec to {-18 sec}.",
       "",
       [
        [
         5,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         4,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         3,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         2,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ],
        [
         1,
-        "Cooldown increased from 15 sec cooldown to {-18 sec cooldown}.",
+        "Cooldown increased from 15 sec to {-18 sec}.",
         ""
        ]
       ]

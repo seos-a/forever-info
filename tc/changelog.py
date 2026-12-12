@@ -142,6 +142,9 @@ def text_change(old, new):
 def row_change(label, old, new):
     """A cost / cast time / cooldown / range line: '100 Mana' -> '150 Mana'."""
     if (old or '') == (new or ''): return None
+    # the row's own word goes, as the label already says it: "from 3 min to 2 min", not "from 3 min cooldown to 2 min cooldown"
+    tail = re.compile(r'\s+(?:cooldown|cast|range)$', re.I)
+    if old and new: old, new = tail.sub('', old), tail.sub('', new)
     if not old: return f'Now has a {label}: {new}.', {'other'}
     if not new: return f'No longer has a {label} (was {old}).', {'other'}
     o, n = NUM.findall(old), NUM.findall(new)

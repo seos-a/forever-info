@@ -1461,7 +1461,7 @@ body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur,.site-b
     </section>
 
     <div class="build-stamp" id="buildStamp"></div>
-    <p class="foot">Fan-made project, not affiliated with or endorsed by Blizzard Entertainment. Game art and icons &copy; Blizzard Entertainment.<br>Data reflects the WoW Forever beta and may change between builds.</p>
+    <p class="foot">Fan-made project, not affiliated with or endorsed by Blizzard Entertainment. Game art and icons &copy; Blizzard Entertainment.<br>Data reflects the current WoW Forever build and may change between patches.</p>
   </main>
 </div>
 <div class="tip" id="tip" hidden role="tooltip"></div>
@@ -1707,7 +1707,7 @@ function renderTalents(m){
     const b=t.el; b.classList.remove("locked","avail","part","max");
     if(t.pts===t.max) b.classList.add("max"); else if(t.pts>0) b.classList.add("part"); else if(canAdd(t)) b.classList.add("avail"); else b.classList.add("locked");
     b.querySelector(".rk").textContent=`${t.pts}/${t.max}`;
-    b.setAttribute("aria-label",`${t.name}, ${t.pts} of ${t.max} points`);
+    b.setAttribute("aria-label",`${t.name}, ${t.pts} of ${t.max} point${t.max===1?"":"s"}`);
     if(t.line) t.line.classList.toggle("met",t.pre.pts>=t.preNeed);
   });
 }

@@ -475,7 +475,7 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {OLDFRAME_JS}
 {SCROLL_JS}
 {HOVER_JS}
-<div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD} (Beta)<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD} (Beta)<br>{SIMS_DATE}</div>
+<div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD}<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD}<br>{SIMS_DATE}</div>
 <a class="xp-quit" href="/">Home</a>
 {js}</body>
 </html>

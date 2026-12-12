@@ -307,7 +307,7 @@ function render(){
     const b=t.el; b.classList.remove("locked","avail","part","max");
     if(t.pts===t.max) b.classList.add("max"); else if(t.pts>0) b.classList.add("part"); else if(canAdd(t)) b.classList.add("avail"); else b.classList.add("locked");
     b.querySelector(".rk").textContent=`${t.pts}/${t.max}`;
-    b.setAttribute("aria-label",`${t.name}, ${t.pts} of ${t.max} points`);
+    b.setAttribute("aria-label",`${t.name}, ${t.pts} of ${t.max} point${t.max===1?"":"s"}`);
     if(t.line) t.line.classList.toggle("met",t.pre.pts>=t.preNeed);
   });
   bar.querySelectorAll(".cls").forEach(b=>b.classList.toggle("has",totalSpent(MODEL[b.dataset.key])>0));

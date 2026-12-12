@@ -239,7 +239,7 @@ DESC0='content="Up-to-date WoW Forever class data: talent calculator, spellbook,
 PAGES=[(k, f'{n} Talents', f'WoW Forever {n} talent calculator: plan a build, see every rank of every talent and share the build as a link.') for k,n,_ in CLASSES]
 PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-wide tree, with every rank.'),
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),
-        ('spellbook','Spellbook','The WoW Forever spellbook for every class and race, with every rank and the level it is learned.'),
+        ('spellbook','Spellbook','The WoW Forever spellbook for every class, with every rank and the level it is learned.'),
         ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
 for k,t,d in PAGES:
     pg=web
