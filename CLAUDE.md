@@ -21,7 +21,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       with only the old footer, theme buttons, version stamp and red buttons at the bottom. Elsewhere, the owner's choices: no logo over the top iron (a small one over the sidebar was tried and removed on Dec 7, 2026; the sidebar's top lines up with the talent trees'); not the big home-page logo (the
       banner, its tagline and the critters round it hidden, the ogre too since Dec 7, 2026; the gold ForeverInfo.io
       link goes home and is left out on the home page), the statue standing on the bottom iron under the sidebar only when
-      the script finds room (left of the sidebar and below its boxes: `body.of-stat`, which also stops the sidebar being
+      the script finds room (left of the sidebar and below its boxes, and since Dec 12, 2026 only with the talent area's last box reaching its shoulders, so it never stands alone under a short page: `body.of-stat`, which also stops the sidebar being
       sticky), no Build Code box (the address is the build: a Copy
       Link button by Reset All, as on Raid; `.of-only` shows it on the website only, and the script that lined Build Code
       up with Talent Order is skipped there), the status bar on desktop as the sidebar's Talent Info box under Quick Info (its rows the Classes buttons' size; Talented set with − / + buttons, `.tal-step`, the dropdown kept hidden, no icon since Dec 12, 2026 so they have room; hovering it shows the Legacy talent's tooltip at that rank). Every tooltip (`.tip`) wears the Sims / Census / Raid frame since Dec 12, 2026 (2px grey between black rings, 10px text on desktop)

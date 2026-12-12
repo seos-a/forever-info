@@ -2497,7 +2497,11 @@ function route(){
       side.style.position="relative"; const sr=side.getBoundingClientRect(), br=document.body.getBoundingClientRect(); side.style.position="";   /* where it stands unscrolled (sticky otherwise) */
       const left=sr.left-br.left-110, top=br.height-103-420;   /* the figure starts ~50px into its 420px picture, ~15px down */
       stat.style.left=left+"px";
-      if(left+50>=4 && sr.bottom-br.top+24<=top+15) document.body.classList.add("of-stat"); };
+      /* and only with content beside it, as on Raid / Sims / Census, whose last box ends on the bottom iron (owner, 2026-12-12:
+         a tall window left it standing alone under short pages like Legacy): the talent area's last box reaches at least its
+         shoulders, ~60px into the picture */
+      const cb=Math.max(0,...[...document.querySelector(".main").children].filter(e=>!e.matches(".foot,.build-stamp")).map(e=>{ const r=e.getBoundingClientRect(); return r.height?r.bottom-br.top:0; }));
+      if(left+50>=4 && sr.bottom-br.top+24<=top+15 && cb>=top+60) document.body.classList.add("of-stat"); };
     const later=()=>{ if(!q) q=setTimeout(fit,30); };
     addEventListener("resize",later); document.addEventListener("click",later); if(window.ResizeObserver) new ResizeObserver(later).observe(document.body);
     new MutationObserver(later).observe($("app"),{attributes:true,attributeFilter:["hidden","data-mode"]}); later(); }
