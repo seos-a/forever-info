@@ -111,7 +111,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       (so it toggles). The scenario and fight-length buttons have the page's own tooltips (what each fights). Under the chart
       and buffs, "DPS Over Time" (since Dec 11, 2026, after Warcraft Logs' damage graph): a line per simmed player (pets
       included) in the class colour, a second player of a class dashed, a third dotted, each second averaged over the
-      fights and smoothed over 5 seconds (`RC_TL_AVG`), the raid's Total line off at first; the legend toggles lines (hover
+      fights and smoothed (a Gaussian average, 5 seconds either side: `RC_TL_SIGMA`; a 5-second rolling average looked jagged) and drawn as curves, the raid's Total line off at first; the legend toggles lines (hover
       one to pick it out), hover the plot for every line's DPS at that second. The engine counts it: `GO_TIMELINE` in
       `sync_raidsim.py` (patched into `dealDamageInternal`, `Cleanup` and `Simulation.run` for the wasm build only) totals
       each player's damage to the enemies per second, handed to the page in the result's `logs`; shared sims keep it

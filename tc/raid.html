@@ -1077,15 +1077,17 @@ function rcDiff() {
 const rcTextW = t => { const c = rcTextW.c || (rcTextW.c = document.createElement("canvas").getContext("2d")); c.font = "700 10px Verdana, Tahoma, sans-serif"; return c.measureText(t).width; };
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 // DPS Over Time: each simmed player's DPS through the fight (the engine's damage in each second, averaged over the fights,
-// sync_raidsim.py GO_TIMELINE), smoothed over RC_TL_AVG seconds as Warcraft Logs smooths its graph. order: the slots, best
+// sync_raidsim.py GO_TIMELINE), smoothed as Warcraft Logs smooths its graph (a Gaussian
+// average, RC_TL_SIGMA seconds either side; 5-second rolling averages looked jagged, Dec 11, 2026) and drawn as curves. order: the slots, best
 // first. A player of a class already drawn gets the next dash pattern
-const RC_TL_AVG = 5, RC_TL_DASH = ["", "7 4", "2 3", "9 3 2 3", "4 2", "1 5"], RC_TL_TOTAL = "#cfd6e6";
+const RC_TL_SIGMA = 5, RC_TL_DASH = ["", "7 4", "2 3", "9 3 2 3", "4 2", "1 5"], RC_TL_TOTAL = "#cfd6e6";
 let rcTlOff = new Set(["t"]), rcTlHl = null;   // the lines turned off in the legend ("t": the raid's total, off at first); the line hovered there
 document.addEventListener("pointerdown", e => { const c = $("rcTlCur"); if (c && !c.hidden && !e.target.closest(".rc-tlplot")) { c.hidden = true; hideTip(); } });   // a tapped crosshair, closed by a tap elsewhere
 function rcTlLines(order) {
   const r = rcSimRes; if (!r || !r.tl || !r.cover) return null;
-  const n = r.cover.length, smooth = t => Array.from({ length: n }, (_, s) => { let a = 0, k = 0;
-    for (let j = Math.max(0, s - (RC_TL_AVG >> 1)); j <= Math.min(n - 1, s + (RC_TL_AVG >> 1)); j++) if (r.cover[j] > 0) { a += t[j] || 0; k++; }
+  const n = r.cover.length, R = 3 * RC_TL_SIGMA, wt = Array.from({ length: R + 1 }, (_, d) => Math.exp(-d * d / (2 * RC_TL_SIGMA * RC_TL_SIGMA)));
+  const smooth = t => Array.from({ length: n }, (_, s) => { let a = 0, k = 0;   // near the ends, the weights that fall inside the fight
+    for (let j = Math.max(0, s - R); j <= Math.min(n - 1, s + R); j++) if (r.cover[j] > 0) { const w = wt[Math.abs(j - s)]; a += (t[j] || 0) * w; k += w; }
     return k ? a / k : 0; });
   const seen = {}, lines = order.filter(i => r.tl[i]).map(i => { const s = RC_SPECS[RC_CODE.indexOf(r.code[i])]; if (!s) return null;
     const nm = (r.names[i] || "").trim().split(/\s+/)[0];
@@ -1100,11 +1102,14 @@ function rcTlHtml(order) {
   const on = L.lines.filter(l => !rcTlOff.has(l.id)), top = Math.max(1, ...on.flatMap(l => l.v));
   const raw = top / 4, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p, step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p, ymax = Math.ceil(top * 1.06 / step) * step;
   const xstep = L.n <= 60 ? 10 : L.n <= 180 ? 15 : 30, W = 1000, H = 1000, X = s => (s + 0.5) / L.n * W, Y = v => H - v / ymax * H;
-  const path = l => "M" + l.v.map((v, s) => `${X(s).toFixed(1)},${Y(v).toFixed(1)}`).join("L");
+  // a curve through every second's point (Catmull-Rom as cubic Béziers)
+  const path = l => { const P = l.v.map((v, s) => [X(s), Y(v)]), f = x => x.toFixed(1);
+    return "M" + f(P[0][0]) + "," + f(P[0][1]) + P.slice(1).map((p, k) => { const a = P[Math.max(0, k - 1)], b = P[k], c = p, d = P[Math.min(P.length - 1, k + 2)];
+      return `C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (d[0] - b[0]) / 6)},${f(c[1] - (d[1] - b[1]) / 6)} ${f(c[0])},${f(c[1])}`; }).join(""); };
   const sample = l => `<svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="${l.c}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/></svg>`;
   const ys = Array.from({ length: Math.round(ymax / step) + 1 }, (_, k) => k * step), xs = Array.from({ length: Math.floor(L.n / xstep) + 1 }, (_, k) => k * xstep);
   const v = rcSimRes.cover[0] || 0;
-  return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3><small>each second averaged over ${rcFmt(v)} fights, ${RC_TL_AVG}-second rolling average</small></div>`
+  return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3><small>each second averaged over ${rcFmt(v)} fights, smoothed</small></div>`
     + `<div class="rc-tlleg" role="group" aria-label="Lines to show">${L.lines.map(l => `<button type="button" class="${rcTlOff.has(l.id) ? "off" : ""}" data-tl="${l.id}" style="--c:${l.c}" aria-pressed="${!rcTlOff.has(l.id)}" title="${esc(l.full)}">${sample(l)}<span>${esc(l.name)}</span></button>`).join("")}</div>`
     + `<div class="rc-tlplot" id="rcTlPlot" data-n="${L.n}">${ys.map(y => `<div class="rc-tlgy" style="top:${(100 - y / ymax * 100).toFixed(2)}%"><b>${y >= 1000 ? +(y / 1000).toFixed(1) + "k" : rcFmt(y)}</b></div>`).join("")}`
     + xs.map(x => `<div class="rc-tlgx" style="left:${(x / L.n * 100).toFixed(2)}%">${rcTlTime(x)}</div>`).join("")
