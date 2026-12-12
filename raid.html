@@ -377,7 +377,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-bdt td.bar i { display: block; height: 10px; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); border-radius: 1px; }
   .rc-bdt td.k, .rc-bdt .k { color: var(--color-fg-muted); }
   @media (max-width: 600px) { .rc-bdt .wide { display: none; } .rc-bdt td.bar { width: 22%; } }
-  .rc-bdt tfoot td { font-weight: 700; color: #ffd100; border-bottom: 0; border-top: 1px solid #b8913f38; padding-top: 4px; }
+  .rc-bdsort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+  .rc-bdsort:hover, .rc-bdsort:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+  .rc-bdsort.on { color: #fff; }
+  .rc-bdsort i { font-style: normal; font-size: 7px; }
   .rc-bdn { margin-top: 6px; font-size: 9.5px; color: var(--color-fg-muted); }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 17px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above; the row's room kept when empty, so the board doesn't shift as party buffs come and go (owner, 2026-12-06) */
@@ -942,7 +945,10 @@ function rcAbMerge(a, b, fa, fb) {   // two runs' abilities, weighted by their f
   add(a, fa / (fa + fb)); add(b, fb / (fa + fb)); return rcAbRound([...m.values()]);
 }
 const rcNum = (v, d = 0) => v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-// a player's breakdown, in the sim box in place of the chart while their bar is picked (Back returns to the chart)
+// a player's breakdown, in the sim box in place of the chart while their bar is picked (Back returns to the chart). Its
+// columns sort (click a heading; again to turn it round), the pick kept from player to player: DPS, highest first, at first
+const RC_BD_COLS = [["name", "Ability"], ["", "", "wide"], ["dps", "DPS"], ["dps%", "%"], ["casts", "Casts", "wide"], ["avg", "Avg Hit", "wide"], ["crit", "Crit"]];
+let rcBdSort = { k: "dps", dir: -1 };
 function rcBdHtml(i) {
   const r = rcSimRes, si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
   const b = rcBuilds && rcBuilds[rcSimSpec(si)], nm = r.names[i], v = r.dps[i], N = rcNames || {};
@@ -953,14 +959,20 @@ function rcBdHtml(i) {
     + (b ? `<span class="rr-crumbsep">›</span><span class="bd">${esc(rcBuildName(b, si))}</span>` : "") + (race ? `<span class="rr-crumbsep">›</span><span class="rc">${esc(race)}</span>` : "") + `</div>`
     + `<b class="rc-bdsum"><span>Total DPS:</span> ${rcNum(v, 1)}</b></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
-    : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr><th>Ability</th><th class="wide"></th><th>DPS</th><th>%</th><th class="wide">Casts</th><th class="wide">Avg Hit</th><th>Crit</th></tr></thead><tbody>`
-    + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], per = d / tot, dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
+    : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr>${RC_BD_COLS.map(([key, label, cls]) => { const on = rcBdSort.k === key;
+        return `<th${cls ? ` class="${cls}"` : ""}${key ? ` aria-sort="${on ? (rcBdSort.dir > 0 ? "ascending" : "descending") : "none"}"` : ""}>${key ? `<button type="button" class="rc-bdsort${on ? " on" : ""}" data-sort="${key}">${label}${on ? `<i>${rcBdSort.dir > 0 ? "▲" : "▼"}</i>` : ""}</button>` : ""}</th>`; }).join("")}</tr></thead><tbody>`
+    + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
         // as WoWSims' results page: the average direct hit (a DoT's: its average tick), crits out of hit attempts (a DoT's: ticks)
-        const avg = dot ? t / tk : h >= 0.05 ? (d - t) / h : 0, crit = dot ? ctk / tk : tries >= 0.05 ? cr / tries : null;
+        return { k, pet, n, ic, d, c, avg: dot ? t / tk : h >= 0.05 ? (d - t) / h : 0, crit: dot ? ctk / tk : tries >= 0.05 ? cr / tries : null }; })
+      .sort((x, y) => { const f = rcBdSort.k, val = o => f === "name" ? (o.pet + o.n).toLowerCase() : f === "casts" ? (o.c >= 0.05 ? o.c : null) : f === "avg" ? o.avg || null : f === "crit" ? o.crit : o.d,
+        a = val(x), b = val(y);
+        if (a == null || b == null) return (a == null) - (b == null) || y.d - x.d;   // no value ("–") last either way
+        return (a < b ? -1 : a > b ? 1 : 0) * rcBdSort.dir || y.d - x.d; })
+      .map(({ k, pet, n, ic, d, c, avg, crit }) => { const per = d / tot;
         return `<tr><td class="ab" title="${esc((pet ? pet + ": " : "") + n)}"><img src="${IMG(ic)}" alt="">${pet ? `<small>${esc(pet)}: </small>` : ""}${esc(n)}</td>`
           + `<td class="bar wide"><i style="width:${(d / top * 100).toFixed(1)}%"></i></td><td>${rcFmt(v * per)}</td><td class="k">${(per * 100).toFixed(1)}%</td>`
           + `<td class="wide">${c >= 0.05 ? rcNum(c, c < 10 ? 1 : 0) : "–"}</td><td class="wide">${avg ? rcFmt(avg) : "–"}</td><td class="k">${crit != null ? (crit * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("")
-    + `</tbody><tfoot><tr><td class="ab">Total</td><td class="wide"></td><td>${rcFmt(v)}</td><td class="k">100%</td><td class="wide"></td><td class="wide"></td><td></td></tr></tfoot></table>`;
+    + `</tbody></table>`;
   return `<div class="rc-bd" id="rcBd">${head}${table}</div>`;
 }
 // a build's name in the breadcrumb: the Sims page's preset names, less the gear tags (every build is simmed in pre-raid
@@ -1379,6 +1391,8 @@ $("rcResBody").addEventListener("click", async e => {
     rcAge = rcSlots.map((x, i) => i + 1); rcTick = 40; rcOpen = null; rcRender(); setLink(); return; }
   const bp = e.target.closest(".rc-bdp"); if (bp) { if (rcMenu && rcMenu.btn === bp) rcMenuClose(); else rcMenuOpen(bp); return; }
   if (e.target.closest(".rc-bdx")) { rcOpen = null; hideTip(); rcRenderRes(); return; }
+  const so = e.target.closest(".rc-bdsort"); if (so) { const k = so.dataset.sort === "dps%" ? "dps" : so.dataset.sort;   // % sorts as DPS does
+    rcBdSort = rcBdSort.k === k ? { k, dir: -rcBdSort.dir } : { k, dir: k === "name" ? 1 : -1 }; rcRenderRes(); return; }
   const row = e.target.closest(".rc-row");
   if (row && !$("rcSim").disabled && (canHover || Date.now() - rcLP > 1000)) { rcToggle(+row.dataset.ri); return; }
 });

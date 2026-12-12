@@ -116,7 +116,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       `sync_raidsim.py` (patched into `dealDamageInternal`, `Cleanup` and `Simulation.run` for the wasm build only) totals
       each player's damage to the enemies per second, handed to the page in the result's `logs`; shared sims keep it
       (`tl` / `cover`, checked in `worker/src/sim.js`). Click a bar (Enter on it, or tap on a phone) for that player's breakdown in the chart's place (since Dec 11, 2026 headed as the Sims page's breakdown: a breadcrumb "Raid DPS › player ▾ › build › race", Raid DPS going back to the chart and the player a menu of every simmed player, best first, and on the right "Total DPS:" as the Sims page shows it): their abilities as the Sims
-      page's breakdown (DPS, %, casts, average hit, crit, counted as WoWSims' own results page counts them; pets' abilities
+      page's breakdown (columns sort by clicking a heading; no Total row) (DPS, %, casts, average hit, crit, counted as WoWSims' own results page counts them; pets' abilities
       too), and beside them the Sims page's DPS for the same build, race and fight length (`builds.json` `pageDps`) and the
       buffs each has that the other hasn't, compared by the engine's buff slots (Moonkin Aura and Leader of the Pack are one
       in Forever, as are Sunder / Expose Armor and Faerie Fire / Curse of Recklessness: `RC_SLOT`), leaving out a spec's own
