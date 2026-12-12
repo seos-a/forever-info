@@ -1285,7 +1285,7 @@ body.hallow #app .status .stat b{color:#9be84a}
 body:has(#landing:not([hidden])) :is(.of-top,.of-iron,.of-sw,.xp-link){display:none}
 body:has(#landing:not([hidden])) .site-banner{display:block!important}
 /* the home page has nothing in its bottom corners (owner, Dec 11, 2026): no theme buttons, version stamp or murloc (the murloc's files stay) */
-body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur){display:none!important}
+body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur,.site-banner .tagline){display:none!important}   /* the tagline too (Dec 11, 2026); its phrases and script stay in the file */
 .of-drop{position:absolute;left:16px;top:31px;width:300px;z-index:42}   /* the sidebar search's results, under the top box */
 .of-drop .srch-info{zoom:.684;top:0;left:0;right:0}
 @media (min-width:821px){
