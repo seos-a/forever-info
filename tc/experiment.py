@@ -383,6 +383,11 @@ HALLOW_BG = ('html.hallow body{background:linear-gradient(#0000 300px,#000000b8 
 HALLOW_JS = '<script>try{if(localStorage.getItem("theme")==="w")document.documentElement.classList.add("hallow")}catch(e){}</script>'
 
 
+BUILD_NAMES = {'Fury (Pre-BiS)': 'Fury DW', 'Fury 2H (Pre-BiS)': 'Fury 2H', 'Arms (Pre-BiS)': 'Arms', 'Moonkin Pre-BiS': 'Moonkin',
+               'Pre-BiS (Balanced)': 'Balanced', 'Pre-BiS (Offensive)': 'Offensive'}
+BUILD_DEFAULT = {'Feral Bear': 'Bear', 'Feral Druid': 'Bear', 'Protection Paladin': 'Protection'}
+
+
 def build(head_extra=''):
     D = 'experiment/'
     # the main site's background (bg.jpg, which build.py embeds there too): along the top, 540px tall, repeated across
@@ -393,6 +398,18 @@ def build(head_extra=''):
     bg += HALLOW_BG
     page = open(D + 'page.html', encoding='utf-8').read()
     data = {f[:-5]: json.load(open(D + 'data/' + f, encoding='utf-8')) for f in sorted(os.listdir(D + 'data')) if f.endswith('.json')}
+    # Builds named as builds: WoWSims' preset names tag the gear ("Fury (Pre-BiS)"), which says nothing here (every build
+    # is simmed in pre-raid gear), and its tank presets are "Default" (owner, 2026-12-11; the Raid page's RC_BUILDN too)
+    def rename(o):
+        if isinstance(o, list):
+            for x in o: rename(x)
+        elif isinstance(o, dict):
+            b = o.get('build')
+            if isinstance(b, str):
+                o['build'] = BUILD_DEFAULT.get(o.get('spec'), b) if b == 'Default' else BUILD_NAMES.get(b, b)
+            for x in o.values():
+                if isinstance(x, (list, dict)): rename(x)
+    rename(data)
     # The sims call the bear tank "Feral Bear"; the Tanks tab names it Feral Druid (its icon stays the bear's: page.html's
     # TANK_ICON, apm.js). The DPS tab's cat "Feral Druid" is in other datasets, and the APM rows are told apart by role.
     for k, rows in data.items():
