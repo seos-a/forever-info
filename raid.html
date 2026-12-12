@@ -274,7 +274,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   @media (max-width: 600px) { .rc-row .lb .sf { display: none; } .rc-row .lb .ss { display: inline; } }   /* phones: the spec alone, shortened as on the Sims page ("BM", "Surv") */
   .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); padding: 1px 0; }   /* bars nearly the row's height: 6px between them */
   .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--b, var(--c)) 85%, var(--color-fg)); }
-  .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 11px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
+  .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 10px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
   .rc-row .vl i { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 2px; }
   .rc-row .vl i b { display: inline-block; width: 7px; margin-right: 1px; font: 400 10px/1 Arial, Helvetica, sans-serif; text-align: center; }   /* Verdana's + and − sit low and thin this small */ .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
   .rc-row .vl i.nw { color: var(--color-fg-muted); }   /* swapped in since the last sim: "(new)", plain grey like "since the last sim" */
@@ -1113,7 +1113,7 @@ function rcRenderRes(status, p) {
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}<span class="pc">(${(v / r.raid * 100).toFixed(1)}%)</span>${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}"><b>${dl > 0 ? "+" : "−"}</b>${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
-    + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%) <span>over previous raid comp</span>` : `<span>Same as the previous raid comp</span>`}</b>`
+    + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)` : `<span>Same as the previous raid comp</span>`}</b>`
       + (rcSimPrev.code !== r.code ? `<button type="button" class="rc-revert" id="rcRevert" aria-label="Revert changes">${RC_SWAP}</button>` : "") + `</div>` : "")
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
