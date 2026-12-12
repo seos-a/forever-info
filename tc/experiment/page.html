@@ -2538,11 +2538,11 @@ function draw() {
   for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
-  // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
   {
     const g = ROOT.querySelector('.lx-fight[data-p="specFight"]'), card = $('.lx-speccmp').closest('section');
-    // The APM view's press breakdown too (owner, 2026-12-12; apm.js does the same): a spec open there shows one fight length.
-    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().apmView : !!p.specView && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
+    // Every view of a spec's breakdown shows one fight length (owner, 2026-12-12: Abilities and the APM view's press
+    // breakdown too; apm.js does the same there), so the box drops its "All" button while one is open (All: 3 minutes).
+    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().apmView : !!p.specView, all = g && g.querySelector('[data-v="all"]');
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
@@ -2600,7 +2600,7 @@ function draw() {
     h2.dataset.base ||= h2.textContent;
     if (p.cmpMode !== 'apm' && !view && h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
     // The breakdown is drawn over the ranking, at the ranking's height.
-    if (view) drawBreakdown(sp, view, B.data, $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
+    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, B.data, $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
   }
 }
 
@@ -4080,11 +4080,11 @@ function draw() {
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-measure').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
-  // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
   {
     const g = ROOT.querySelector('.lx-fight[data-p="specFight"]'), card = $('.lx-speccmp').closest('section');
-    // The APM view's press breakdown too (owner, 2026-12-12; apm.js does the same): a spec open there shows one fight length.
-    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().tApmView : !!p.specView && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
+    // Every view of a spec's breakdown shows one fight length (owner, 2026-12-12: Abilities and the APM view's press
+    // breakdown too; apm.js does the same there), so the box drops its "All" button while one is open (All: 3 minutes).
+    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().tApmView : !!p.specView, all = g && g.querySelector('[data-v="all"]');
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
@@ -4164,7 +4164,7 @@ function draw() {
     h2.dataset.base ||= h2.textContent;
     if (dash.params().tCmpMode !== 'apm' && !view && h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
     // The breakdown is drawn over the ranking, at the ranking's height.
-    if (view) drawBreakdown(sp, view, B.data, $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
+    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, B.data, $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
   }
 }
 
