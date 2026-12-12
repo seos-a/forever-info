@@ -134,6 +134,7 @@
   /* The spec breakdown's breadcrumb title: "Damage Per Second › Combat Rogue", the first part going back to all specs */
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
   .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .rr-crumbtxt { color: var(--color-fg); }   /* a breadcrumb part that is no menu (a spec's only build) */
   .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
   .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
   .rr-chart .lab { fill: var(--color-fg); }
@@ -567,6 +568,7 @@
   /* The spec breakdown's breadcrumb title: "Damage Per Second › Combat Rogue", the first part going back to all specs */
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
   .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .rr-crumbtxt { color: var(--color-fg); }   /* a breadcrumb part that is no menu (a spec's only build) */
   .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
   .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
   .rr-chart .lab { fill: var(--color-fg); }
@@ -1908,7 +1910,8 @@ function drawBreakdown(p, item, data, fitH) {
   if (p.cmpMode !== 'apm') {
     // Then the build, a menu of the spec's others (best first): picking one pins it, as a row of the builds table does.
     // The race is the one the breakdown was simmed with (each build's best race in each faction), so it's no menu.
-    const build = choicePicker(item.build, item.build, 'Choose a build', { items: item.builds || [item.build], pick: (bd) => dash.setParams({ specBuild: item.key + '|' + bd, specRace: '' }) });
+    // A spec with one build shows it as plain text: a menu with a single choice is a dead click (owner, 2026-12-12).
+    const build = (item.builds || [item.build]).length < 2 ? el('span', 'rr-crumbtxt', item.build) : choicePicker(item.build, item.build, 'Choose a build', { items: item.builds || [item.build], pick: (bd) => dash.setParams({ specBuild: item.key + '|' + bd, specRace: '' }) });
     const shown = rows.length ? rows[0].race : item.race || item.best, races = el('span', null, RACE_NAME[shown] || shown);
     races.style.color = ALLIANCE.has(shown) ? 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--rr-horde) 80%, #fff)';
     const sep = () => el('span', 'rr-crumbsep', '›');
@@ -3451,7 +3454,8 @@ function drawBreakdown(p, item, data, fitH) {
   if (dash.params().tCmpMode !== 'apm') {
     // Then the build, a menu of the spec's others (best first): picking one pins it, as a row of the builds table does.
     // The race is the one the breakdown was simmed with (each build's best race in each faction), so it's no menu.
-    const build = choicePicker(item.build, item.build, 'Choose a build', { items: item.builds || [item.build], pick: (bd) => setP({ specBuild: item.key + '|' + bd, specRace: '' }) });
+    // A spec with one build shows it as plain text: a menu with a single choice is a dead click (owner, 2026-12-12).
+    const build = (item.builds || [item.build]).length < 2 ? el('span', 'rr-crumbtxt', item.build) : choicePicker(item.build, item.build, 'Choose a build', { items: item.builds || [item.build], pick: (bd) => setP({ specBuild: item.key + '|' + bd, specRace: '' }) });
     const shown = rows.length ? rows[0].race : item.race || item.best, races = el('span', null, RACE_NAME[shown] || shown);
     races.style.color = ALLIANCE.has(shown) ? 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)' : 'color-mix(in srgb, var(--rr-horde) 80%, #fff)';
     const sep = () => el('span', 'rr-crumbsep', '›');

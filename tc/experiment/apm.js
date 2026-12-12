@@ -327,7 +327,8 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   back.addEventListener('click', () => dash.setParams({ [b.view]: '' }));
   const sep = () => el('span', 'rr-crumbsep', '›');
   b.titleEl.replaceChildren(back, sep(), apmPicker(b, item.spec, specs),
-    ...(b.role ? [sep(), apmPicker(b, item.build, null, { items: item.buildList, title: 'Choose a build', pick: (bd) => dash.setParams({ [b.pin]: item.spec + '|' + bd, [b.race]: '' }) }), sep(), race] : []));
+    ...(b.role ? [sep(), item.buildList.length < 2 ? el('span', 'rr-crumbtxt', item.build)   // one build: plain text, as the damage breakdown's
+      : apmPicker(b, item.build, null, { items: item.buildList, title: 'Choose a build', pick: (bd) => dash.setParams({ [b.pin]: item.spec + '|' + bd, [b.race]: '' }) }), sep(), race] : []));
   const col = (a) => (healer ? cls : SCHOOL_COLOR[a.school] || 'var(--color-fg-muted)');
   // Legend swatches reuse the damage breakdown's styles: over time as its stripes, utility as its grey, absorbs outlined.
   const sw = (c, kind) => { const e = el('span', 'rr-bdsw'); e.dataset.kind = kind === 'hot' ? 'dot' : kind === 'utility' ? 'resource' : kind === 'absorb' ? 'proc' : kind; e.style.setProperty('--c', c); return e; };
