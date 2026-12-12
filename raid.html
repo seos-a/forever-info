@@ -24,7 +24,7 @@
   --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#ffffff;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
   --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
   --font-sans:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;--font-serif:ui-serif,Georgia,"Times New Roman",serif;
-  --ui-border:#6b6f86;--ui-chart-grid:#ffd1001a;--ui-chart-axis:#ffd1008c;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
+  --ui-border:#6b6f86;--ui-chart-grid:#ffffff14;--ui-chart-axis:#ffffff;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
   --ui-dur-slow:.45s;--ui-font-size-body:.875rem;--ui-font-size-caption:.75rem;--ui-font-size-heading:.9375rem;--ui-font-size-title:1.375rem;
   --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
@@ -284,6 +284,34 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-footrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }   /* the foot, and Copy Link for the result */
   .rc-footrow .rc-foot { flex: 1 1 220px; }
   .rc-footrow .rc-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+  /* DPS Over Time (under the chart, as Warcraft Logs' damage graph): a line per simmed player in its class colour (a second
+     player of a class dashed, a third dotted...), the raid's total off at first; the legend toggles them, hover for each
+     line's DPS at that moment */
+  .rc-tl { margin-top: 14px; padding-top: 10px; border-top: 1px solid #b8913f38; }
+  .rc-tlhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 6px; }
+  .rc-tlhead h3 { margin: 0; font-size: 10px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .rc-tlhead small { font-size: 9.5px; color: var(--color-fg-muted); }
+  .rc-tlleg { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-bottom: 8px; }
+  .rc-tlleg button { all: unset; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 10px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; white-space: nowrap; }
+  .rc-tlleg button.off { opacity: .35; }
+  .rc-tlleg button:hover span, .rc-tlleg button:focus-visible span { text-decoration: underline; }
+  .rc-tlleg svg { flex: none; overflow: visible; }
+  .rc-tlplot { --h: 230px; position: relative; height: var(--h); margin: 0 38px 20px 0; touch-action: pan-y; }
+  @media (max-width: 600px) { .rc-tlplot { --h: 180px; } }
+  .rc-tlplot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rc-tlplot path { fill: none; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: opacity .1s; }
+  .rc-tlplot.hl path:not(.hl) { opacity: .12; }
+  .rc-tlplot path.hl { stroke-width: 2.4; }
+  .rc-tlgy, .rc-tlgx { position: absolute; pointer-events: none; }
+  .rc-tlgy { left: 0; right: 0; height: 1px; background: #ffffff14; }
+  .rc-tlgy b { position: absolute; left: 100%; margin-left: 6px; top: -6px; font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #ffffff; white-space: nowrap; }
+  .rc-tlgx { top: 100%; margin-top: 5px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #ffffff; white-space: nowrap; }
+  .rc-tlgx::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 5px); height: var(--h); width: 1px; background: #ffffff0a; }
+  .rc-tlcur { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff59; pointer-events: none; }
+  .rc-tlcur[hidden] { display: none; }
+  .rc-tip .rc-tlrow { display: flex; align-items: center; gap: 6px; font-size: 10.5px; line-height: 1.5; }
+  .rc-tip .rc-tlrow i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .rc-tip .rc-tlrow span { flex: 1; color: var(--c); font-weight: 700; } .rc-tip .rc-tlrow b { font-weight: 400; font-variant-numeric: tabular-nums; }
   #rcResBody { margin-top: 8px; }   /* room under the title row, for cropping a screenshot of the results */
   .rc-empty2 { font-size: 11px; line-height: 1.6; color: #fff; text-shadow: 0 1px 0 #000; text-align: center; padding: 14px 0; }
   /* while a sim runs: the game's log-in dialogs (Connecting, Retrieving raid information, Logging in to the raid, then the
@@ -765,7 +793,7 @@ let rcTipOn = null, rcLP = 0;   // phones: the entry whose tooltip is open (a se
 function rcShowTip(el, ev) { const h = rcTipEl(el); if (!h) return; tip.innerHTML = h; tip.hidden = false; rcTipOn = el;
   if (ev && canHover) placeTipAt(ev.clientX, ev.clientY, el.matches(".rc-spec"), el); else placeTip(el); }
 const root = $("rc");
-root.addEventListener("mouseover", e => { if (!canHover || rcDrag && e.buttons) return; const el = e.target.closest(RC_TIPS);
+root.addEventListener("mouseover", e => { if (!canHover || rcDrag && e.buttons || e.target.closest(".rc-tlplot")) return;   /* DPS Over Time keeps its own tooltip */ const el = e.target.closest(RC_TIPS);
   if (el && !e.target.closest(".rc-x,.rc-sn.edit")) rcShowTip(el, e); else hideTip(); });
 root.addEventListener("mousemove", e => { const el = canHover && !tip.hidden && e.target.closest(RC_TIPS); if (el) placeTipAt(e.clientX, e.clientY, el.matches(".rc-spec"), el); });
 root.addEventListener("mouseout", e => { const el = e.target.closest(RC_TIPS); if (el && canHover && !el.contains(e.relatedTarget)) hideTip(); });
@@ -1129,6 +1157,62 @@ function rcDiff() {
 // result stays, faded, after the roster changes
 const rcTextW = t => { const c = rcTextW.c || (rcTextW.c = document.createElement("canvas").getContext("2d")); c.font = "700 10px Verdana, Tahoma, sans-serif"; return c.measureText(t).width; };
 const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+// DPS Over Time: each simmed player's DPS through the fight (the engine's damage in each second, averaged over the fights,
+// sync_raidsim.py GO_TIMELINE), smoothed over RC_TL_AVG seconds as Warcraft Logs smooths its graph. order: the slots, best
+// first. A player of a class already drawn gets the next dash pattern
+const RC_TL_AVG = 5, RC_TL_DASH = ["", "7 4", "2 3", "9 3 2 3", "4 2", "1 5"], RC_TL_TOTAL = "#cfd6e6";
+let rcTlOff = new Set(["t"]), rcTlHl = null;   // the lines turned off in the legend ("t": the raid's total, off at first); the line hovered there
+document.addEventListener("pointerdown", e => { const c = $("rcTlCur"); if (c && !c.hidden && !e.target.closest(".rc-tlplot")) { c.hidden = true; hideTip(); } });   // a tapped crosshair, closed by a tap elsewhere
+function rcTlLines(order) {
+  const r = rcSimRes; if (!r || !r.tl || !r.cover) return null;
+  const n = r.cover.length, smooth = t => Array.from({ length: n }, (_, s) => { let a = 0, k = 0;
+    for (let j = Math.max(0, s - (RC_TL_AVG >> 1)); j <= Math.min(n - 1, s + (RC_TL_AVG >> 1)); j++) if (r.cover[j] > 0) { a += t[j] || 0; k++; }
+    return k ? a / k : 0; });
+  const seen = {}, lines = order.filter(i => r.tl[i]).map(i => { const s = RC_SPECS[RC_CODE.indexOf(r.code[i])]; if (!s) return null;
+    const nm = (r.names[i] || "").trim().split(/\s+/)[0];
+    return { id: String(i), name: nm || s.name, full: r.names[i] ? `${r.names[i]} (${s.name} ${s.cls})` : `${s.name} ${s.cls}`, c: rcCol(s.k), dash: RC_TL_DASH[(seen[s.k] = (seen[s.k] || 0) + 1) - 1] || "", v: smooth(r.tl[i]) }; }).filter(Boolean);
+  if (!lines.length) return null;
+  lines.unshift({ id: "t", name: "Total", full: "Raid total", c: RC_TL_TOTAL, dash: "", v: Array.from({ length: n }, (_, s) => lines.reduce((a, l) => a + l.v[s], 0)) });
+  return { n, lines };
+}
+const rcTlTime = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+function rcTlHtml(order) {
+  const L = rcTlLines(order); if (!L) return "";
+  const on = L.lines.filter(l => !rcTlOff.has(l.id)), top = Math.max(1, ...on.flatMap(l => l.v));
+  const raw = top / 4, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p, step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p, ymax = Math.ceil(top * 1.06 / step) * step;
+  const xstep = L.n <= 60 ? 10 : L.n <= 180 ? 15 : 30, W = 1000, H = 1000, X = s => (s + 0.5) / L.n * W, Y = v => H - v / ymax * H;
+  const path = l => "M" + l.v.map((v, s) => `${X(s).toFixed(1)},${Y(v).toFixed(1)}`).join("L");
+  const sample = l => `<svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="${l.c}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/></svg>`;
+  const ys = Array.from({ length: Math.round(ymax / step) + 1 }, (_, k) => k * step), xs = Array.from({ length: Math.floor(L.n / xstep) + 1 }, (_, k) => k * xstep);
+  const v = rcSimRes.cover[0] || 0;
+  return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3><small>each second averaged over ${rcFmt(v)} fights, ${RC_TL_AVG}-second rolling average</small></div>`
+    + `<div class="rc-tlleg" role="group" aria-label="Lines to show">${L.lines.map(l => `<button type="button" class="${rcTlOff.has(l.id) ? "off" : ""}" data-tl="${l.id}" style="--c:${l.c}" aria-pressed="${!rcTlOff.has(l.id)}" title="${esc(l.full)}">${sample(l)}<span>${esc(l.name)}</span></button>`).join("")}</div>`
+    + `<div class="rc-tlplot" id="rcTlPlot" data-n="${L.n}">${ys.map(y => `<div class="rc-tlgy" style="top:${(100 - y / ymax * 100).toFixed(2)}%"><b>${y >= 1000 ? +(y / 1000).toFixed(1) + "k" : rcFmt(y)}</b></div>`).join("")}`
+    + xs.map(x => `<div class="rc-tlgx" style="left:${(x / L.n * 100).toFixed(2)}%">${rcTlTime(x)}</div>`).join("")
+    + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="DPS over time">${on.slice().reverse().map(l => `<path class="${rcTlHl === l.id ? "hl" : ""}" data-tl="${l.id}" d="${path(l)}" stroke="${l.c}"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/>`).join("")}</svg>`
+    + `<i class="rc-tlcur" id="rcTlCur" hidden></i></div></div>`;
+}
+// the legend's toggles and highlight, and the plot's crosshair with every shown line's DPS at that second
+function rcTlWire() {
+  const plot = $("rcTlPlot"); if (!plot) return;
+  const box = plot.closest(".rc-tl"), order = Object.entries(rcSimRes.dps).sort((x, y) => y[1] - x[1]).map(([i]) => +i);
+  const redraw = () => { const old = box; old.outerHTML = rcTlHtml(order); rcTlWire(); };
+  box.querySelector(".rc-tlleg").addEventListener("click", e => { const b = e.target.closest("button[data-tl]"); if (!b) return;
+    const id = b.dataset.tl; if (rcTlOff.has(id)) rcTlOff.delete(id); else rcTlOff.add(id); rcTlHl = null; redraw(); });
+  const hl = id => { rcTlHl = id; plot.classList.toggle("hl", !!id); plot.querySelectorAll("path").forEach(p => p.classList.toggle("hl", p.dataset.tl === id)); };
+  box.querySelector(".rc-tlleg").addEventListener("mouseover", e => { const b = canHover && e.target.closest("button[data-tl]"); if (b && !rcTlOff.has(b.dataset.tl)) hl(b.dataset.tl); });
+  box.querySelector(".rc-tlleg").addEventListener("mouseleave", () => hl(null));
+  const cur = $("rcTlCur"), n = +plot.dataset.n;
+  const at = e => { const L = rcTlLines(order); if (!L) return;
+    const rc = plot.getBoundingClientRect(), s = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - rc.left) / rc.width * n)));
+    cur.hidden = false; cur.style.left = ((s + 0.5) / n * 100) + "%";
+    const shown = L.lines.filter(l => !rcTlOff.has(l.id)).sort((a, b) => (b.id === "t") - (a.id === "t") || b.v[s] - a.v[s]);
+    tip.innerHTML = `<div class="h">${rcTlTime(s)}–${rcTlTime(s + 1)}</div>` + shown.map(l => `<div class="rc-tlrow" style="--c:${l.c}"><i></i><span>${esc(l.name)}</span><b>${rcFmt(l.v[s])}</b></div>`).join("");
+    tip.hidden = false; rcTipOn = null; placeTipAt(e.clientX, e.clientY, false, null); };
+  const off = () => { cur.hidden = true; hideTip(); };
+  plot.addEventListener("pointermove", at); plot.addEventListener("pointerdown", at); plot.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") off(); });   // a tap's stays until the next tap elsewhere
+  if (rcTlHl) hl(rcTlHl);
+}
 function rcRenderRes(status, p) {
   const box = $("rcRes"), body = $("rcResBody");
   if (status != null || !rcSimRes) { $("rcSimCopy").hidden = true; $("rcStale").hidden = true; }   // Copy Link only for a current result   // no breakdown while a sim runs or with no result
@@ -1165,7 +1249,7 @@ function rcRenderRes(status, p) {
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
   rcMenuClose();
   if (rcOpen != null) body.innerHTML = rcBdHtml(rcOpen);   // a player's breakdown in the chart's place, as on the Sims page
-  else body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div><div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`;
+  else { body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>${rcTlHtml(rows.map(([i]) => i))}<div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`; rcTlWire(); }
   const cp = $("rcSimCopy"); cp.hidden = false; $("rcStale").hidden = on;   // a result the roster has changed since stays as it is, and still shares (with the raid it simmed)
 }
 function rcSegs() {
@@ -1180,7 +1264,7 @@ rcSegs();
 // the Sims page's phone names for specs (experiment/xzoom.js shortSpec), for the sim's rows on a phone
 const RC_SHORT = { "Beast Mastery": "BM", Marksmanship: "MM", Survival: "Surv", Assassination: "Assa", Subtlety: "Sub", Enhancement: "Enh", Elemental: "Ele",
   Retribution: "Ret", Demonology: "Demo", Destruction: "Destro", Affliction: "Affli", Protection: "Prot", Restoration: "Resto" };
-const RC_SIMV = "8a256ff18d";
+const RC_SIMV = "81b34f9f35";
 // the Revert changes button's icon: two arrows round a circle, as WoWSims' Swap button
 const RC_SWAP = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 7.2A5.5 5.5 0 0 1 12.5 4.6"/><path d="M12.9 1.5 12.6 4.7 9.4 4.4"/><path d="M13.4 8.8A5.5 5.5 0 0 1 3.5 11.4"/><path d="M3.1 14.5 3.4 11.3 6.6 11.6"/></svg>`;
 // the log-in dialog while a sim runs (rcScene builds it, rcSay changes its words and bar), and its Cancel
@@ -1222,9 +1306,12 @@ $("rcSim").onclick = async () => {
       check();
       const dps = { ...old.dps }, ab = { ...(old.ab || {}) }; r.players.forEach(p => { const i = +p.name; dps[i] = (old.dps[i] * old.fights + p.dps * 200) / total;
         ab[i] = old.ab && old.ab[i] ? rcAbMerge(old.ab[i], p.ab, old.fights, 200) : rcAbRound(p.ab); });
+      // DPS Over Time: each second's average over all the fights that reached it (none if either run lacks it)
+      const tl = {}, cover = RaidSim.mergeCover(old.cover, r.cover);
+      if (cover) r.players.forEach(p => { const t = RaidSim.mergeTl((old.tl || {})[+p.name], old.cover, p.tl, r.cover); if (t) tl[+p.name] = t.map(Math.round); });
       const samples = old.samples.concat(r.samples), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / total;
       const se = Math.sqrt(samples.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / Math.max(1, samples.length - 1) / total);
-      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), ab, got: old.got || rcGot(req, old.assign.judges), id: null, shared: false };   // a new result: shared again under a new link
+      rcSimRes = { ...old, dps, raid: mean, se, samples, fights: total, runs: old.runs + 1, took: old.took + (performance.now() - t0), names: rcName.slice(), ab, tl: cover ? tl : null, cover: cover && cover.map(Math.round), got: old.got || rcGot(req, old.assign.judges), id: null, shared: false };   // a new result: shared again under a new link
       btn.disabled = false; rcRender(); return;
     }
     await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
@@ -1237,12 +1324,12 @@ $("rcSim").onclick = async () => {
     if (best) r = await RaidSim.optimize(members, rcBuilds, opts, { onProgress: (p, label) => pct(p, p >= 0.95 && /best pick/.test(label) ? "Counting the damage" : label.replace(/^Simming the best pick$/, "Simming the best pick")) });
     else r = { ...await RaidSim.runRaid(first.req, { ...opts.run, iters: 200, onProgress: p => pct(p) }), assign: first.assign };
     check();
-    const dps = {}, tank = {}, ab = {}; r.players.forEach(p => { dps[+p.name] = p.dps; ab[+p.name] = rcAbRound(p.ab); });
+    const dps = {}, tank = {}, ab = {}, tl = {}; r.players.forEach(p => { dps[+p.name] = p.dps; ab[+p.name] = rcAbRound(p.ab); if (p.tl) tl[+p.name] = p.tl.map(Math.round); });
     const got = rcGot(RaidSim.buildRequest(members, rcBuilds, { secs, scenario: scen, assign: r.assign }).req, r.assign.judges);
     first.simmed.forEach(m => { if (m.tank) tank[+m.name] = true; });
     const ks = [...new Set(first.simmed.map(m => m.k))];
     if (rcSimRes) rcSimPrev = rcSimRes;
-    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, kept: false, ks, assign: r.assign, dps, tank, ab, got, raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
+    rcSimRes = { code, n: members.length, names: rcName.slice(), scen, secs, best, kept: false, ks, assign: r.assign, dps, tank, ab, got, ...(r.cover ? { tl, cover: r.cover.map(Math.round) } : {}), raid: r.raidDps, se: r.raidSe, samples: r.samples, fights: 200, runs: 1, took: performance.now() - t0 };
   } catch (e) { if (!rcCancelled && e.message !== "cancelled") failed = e.message; }
   btn.disabled = false;
   if (failed) {   // as the game's disconnect: the reason, and Okay back to the last results
@@ -1260,13 +1347,13 @@ function rcShareSim() {
   const r = rcSimRes;
   if (r.id) return Promise.resolve("https://foreverinfo.io/raid/" + r.id);
   if (location.hostname !== "foreverinfo.io") return Promise.reject(new Error("Sharing a sim works on foreverinfo.io"));
-  const { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took } = r;
+  const { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took, tl, cover } = r;
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000), on = rcSimOn();
   // the raid the sim ran, though the roster has changed since: its slots and the names it showed
   const simCode = () => { const c = code.replace(/-+$/, ""), nm = Array.from({ length: code.length }, (_, i) => rcClean((names || {})[i] || "")).join(",").replace(/,+$/, "");
     return c + (nm ? "~" + nm.replace(/ /g, "_") : ""); };
   return fetch("/raid-sim-share", { method: "POST", signal: ac.signal, body: JSON.stringify({ code: on ? rcEncode() : simCode(),
-    res: { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took } }) })
+    res: { code, n, names, scen, secs, best, kept, ks, assign, dps, tank, ab, got, raid, se, samples, fights, runs, took, ...(tl && cover ? { tl, cover } : {}) } }) })
     .then(x => x.ok ? x.json() : null).then(j => {
       if (!j || !/^https:\/\/foreverinfo\.io\/raid\/\w{8}$/.test(j.url)) throw new Error("Couldn't make a link: try again");
       if (rcSimRes === r) { r.id = j.id; if (on && rcSimOn()) setLink(); }

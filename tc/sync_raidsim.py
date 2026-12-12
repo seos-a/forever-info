@@ -25,12 +25,15 @@ TANK_PICK = {'Protection Warrior': 'Pre-BiS (Balanced)'}
 # Added to the engine for the build only (sim/wasm/, removed after): the raid sim with the request and result as JSON
 # and a progress callback, cb(done, total) as the iterations run, so the Raid page's button shows real progress (the
 # engine's own async call speaks binary protobuf, which the page has no decoder for); the result trimmed to what the
-# page reads (trim: about 4 s and 34 MB less per call for 20 players, Dec 6, 2026)
+# page reads (trim: about 4 s and 34 MB less per call for 20 players, Dec 6, 2026). The result's Logs (empty: the page
+# runs no debug log) carries the DPS Over Time chart's numbers instead (GO_TIMELINE, since Dec 11, 2026)
 GO_PROGRESS = '''//go:build wasm
 
 package main
 
 import (
+	"encoding/json"
+	"math"
 	"syscall/js"
 
 	"github.com/wowsims/forever/sim/core"
@@ -92,6 +95,18 @@ func init() {
 							}
 						}
 						m.FinalRaidResult.EncounterMetrics = nil
+						// the DPS Over Time chart's numbers (GO_TIMELINE): {"cover": [fights' share of each second, summed],
+						// "dmg": {raid index: [damage in each second, summed over the fights]}}
+						dmg := map[int32][]float64{}
+						for k, row := range core.ZZTimeline {
+							r := make([]float64, len(row))
+							for i, v := range row {
+								r[i] = math.Round(v)
+							}
+							dmg[k] = r
+						}
+						tl, _ := json.Marshal(map[string]any{"cover": core.ZZCover, "dmg": dmg})
+						m.FinalRaidResult.Logs = string(tl)
 						out, _ := protojson.MarshalOptions{EmitUnpopulated: true}.Marshal(m.FinalRaidResult)
 						resolve.Invoke(string(out))
 						return
@@ -103,6 +118,76 @@ func init() {
 			return nil
 		}))
 	}))
+}
+'''
+
+# Added to the engine for the build only (sim/core/, removed after): the Raid page's DPS Over Time chart. Each player's
+# damage to the enemies in each second of the fight (its pets' counted as its own), summed over the fights, and how much
+# of each second the fights lasted (cover: a fight's last second can be part of one). dealDamageInternal and Cleanup
+# call in, patched by build_wasm; Simulation.run resets it, so a presim's fights (its own run) are left out.
+# raidSimJsonProgress (GO_PROGRESS) hands it to the page in the result's Logs. One call at a time per worker (wasm: one
+# thread), so a plain global is enough
+GO_TIMELINE = '''package core
+
+import (
+	"math"
+	"time"
+)
+
+var (
+	ZZTimeline = map[int32][]float64{} // a player's raid index -> damage in each second, summed over the fights
+	ZZCover    []float64               // each second: how much of it the fights lasted, summed
+	zzOwner    = map[*Unit]int32{}     // a pet -> its owner's raid index (-1: no player's)
+)
+
+func zzTimelineReset() {
+	ZZTimeline, ZZCover, zzOwner = map[int32][]float64{}, nil, map[*Unit]int32{}
+}
+
+func zzDamage(sim *Simulation, spell *Spell, result *SpellResult) {
+	if result.Target == nil || result.Target.Type != EnemyUnit || result.Damage <= 0 || spell.Unit == nil {
+		return
+	}
+	u, idx := spell.Unit, spell.Unit.Index
+	switch u.Type {
+	case PlayerUnit:
+	case PetUnit:
+		i, ok := zzOwner[u]
+		if !ok {
+			i = -1
+			for _, p := range sim.Raid.AllPlayerUnits {
+				for _, pa := range p.PetAgents {
+					if &pa.GetPet().Unit == u {
+						i = p.Index
+					}
+				}
+			}
+			zzOwner[u] = i
+		}
+		idx = i
+	default:
+		return
+	}
+	if idx < 0 {
+		return
+	}
+	s := int(sim.CurrentTime / time.Second)
+	row := ZZTimeline[idx]
+	for len(row) <= s {
+		row = append(row, 0)
+	}
+	row[s] += result.Damage
+	ZZTimeline[idx] = row
+}
+
+func zzDone(sim *Simulation) {
+	d := sim.Duration.Seconds()
+	for s := 0; float64(s) < d; s++ {
+		if len(ZZCover) <= s {
+			ZZCover = append(ZZCover, 0)
+		}
+		ZZCover[s] += math.Min(1, d-float64(s))
+	}
 }
 '''
 
@@ -626,12 +711,18 @@ def build_wasm(sims_dir):
     env = dict(os.environ, GOOS='js', GOARCH='wasm')
     raw = os.path.abspath('simraid/lib.wasm')
     extras = {os.path.join(sims_dir, 'sim', 'wasm', 'zz_foreverinfo.go'): GO_PROGRESS,
-              os.path.join(sims_dir, 'sim', 'core', 'buffs', 'zz_foreverinfo_judge.go'): GO_JUDGE}
+              os.path.join(sims_dir, 'sim', 'core', 'buffs', 'zz_foreverinfo_judge.go'): GO_JUDGE,
+              os.path.join(sims_dir, 'sim', 'core', 'zz_foreverinfo_timeline.go'): GO_TIMELINE}
     # the engine's own files, changed for the build only, then restored: (file, text, replacement), each text found once
     # - WoWSims panics once a unit has 200 auras (a guard against registering one every iteration). In a raid the boss
     #   holds every player's debuffs and DoTs, one aura per spell rank, so 20 players pass 200 while the sim is set up
     # - the raid's Judgements (Paladins not simmed) rotate over the targets instead of sitting on all of them (GO_JUDGE)
-    patches = [('sim/core/aura.go', 'len(at.auras) > 200', 'len(at.auras) > 5000')] + [
+    # - the DPS Over Time chart's hooks (GO_TIMELINE): every hit's damage, each fight's end, each run's start
+    patches = [('sim/core/aura.go', 'len(at.auras) > 200', 'len(at.auras) > 5000'),
+               ('sim/core/spell_result.go', 'spell.SpellMetrics[result.Target.UnitIndex].TotalDamage += result.Damage',
+                'zzDamage(sim, spell, result); spell.SpellMetrics[result.Target.UnitIndex].TotalDamage += result.Damage'),
+               ('sim/core/sim.go', 'sim.CurrentTime = sim.Duration', 'sim.CurrentTime = sim.Duration; zzDone(sim)'),
+               ('sim/core/sim.go', 't0 := time.Now()', 't0 := time.Now(); zzTimelineReset()')] + [
         ('sim/core/buffs/drivers.go', f'core.MakePermanent(NewSpellDataJudgementOf{j}Aura(target, false, 0))',
          f'rotateJudgement(NewSpellDataJudgementOf{j}Aura(target, false, 0))') for j in ('Light', 'Wisdom')] + [
         ('sim/core/buffs/debuffs.go', 'core.MakePermanent(NewSpellDataJudgementOfTheCrusaderAuraRank(target, rank))',

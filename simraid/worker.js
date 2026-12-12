@@ -6,7 +6,9 @@
 // done} as it goes, and answers {job, w, raidDps, players: [{name, dps, ab}]} or {job, w, error}. ab is the player's
 // abilities (and its pets'), per fight: [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit
 // ticks, hit attempts] (counted as WoWSims' own results page counts them: sim_result.ts), keyed as names.json
-// (sync_raidsim.py: GO_NAMES) keys them.
+// (sync_raidsim.py: GO_NAMES) keys them. tl is the player's damage in each second of the fight (its pets' too), summed
+// over this call's fights, and the answer's cover how much of each second they lasted, summed (the DPS Over Time chart:
+// sync_raidsim.py's GO_TIMELINE, handed over in the result's logs).
 const V = self.location.search;   // "?v=<the sim files' version>", passed on to the engine's files
 importScripts("wasm_exec.js" + V);
 let ready = null;
@@ -39,8 +41,10 @@ onmessage = async (e) => {
   if (!r) { postMessage({ job, w, error: "the sim returned nothing" }); return; }
   if (r.error && r.error.message) { postMessage({ job, w, error: r.error.message.split("\n")[0] }); return; }
   const players = [];
-  r.raidMetrics.parties.forEach(p => (p.players || []).forEach(pl => { if (pl.name) players.push({ name: pl.name, dps: pl.dps.avg, ab: abilities(pl, iters) }); }));
-  postMessage({ job, w, raidDps: r.raidMetrics.dps.avg, players });
+  let tl = null; try { tl = r.logs ? JSON.parse(r.logs) : null; } catch (err) {}   // an older engine has none
+  r.raidMetrics.parties.forEach((p, pi) => (p.players || []).forEach((pl, j) => { if (pl.name) players.push({ name: pl.name, dps: pl.dps.avg, ab: abilities(pl, iters),
+    tl: tl && tl.dmg ? tl.dmg[pi * 5 + j] || [] : null }); }));
+  postMessage({ job, w, raidDps: r.raidMetrics.dps.avg, players, cover: tl && tl.cover || null });
 };
 
 // s<spell>, i<item>, o<OtherAction name>:<tag>, with #<tag> on a tagged spell or item

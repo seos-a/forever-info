@@ -38,11 +38,15 @@ export function parseShared(body) {
       .map(x => [x[0], clean(x[1]).slice(0, 20), ...x.slice(2).map(v => Math.round(v * 100) / 100)]);
   for (const [k, keys] of Object.entries(r.got || {})) if (dps[k] != null && Array.isArray(keys))
     got[k] = keys.slice(0, 60).filter(x => typeof x === "string" && /^[a-zA-Z]{1,40}(=Improved)?$/.test(x));
+  // the DPS Over Time chart: each player's DPS in each second of the fight and how many fights lasted into each second
+  const secs = r.secs + 2, tl = {};
+  const cover = Array.isArray(r.cover) && r.cover.length <= secs && r.cover.every(v => num(v, 0, 1e5)) ? r.cover.map(Math.round) : null;
+  if (cover) for (const [k, row] of Object.entries(r.tl || {})) if (dps[k] != null && Array.isArray(row) && row.length <= secs && row.every(v => num(v, 0, 1e7))) tl[k] = row.map(Math.round);
   const samples = Array.isArray(r.samples) ? r.samples.slice(0, 400).filter(s => Array.isArray(s) && num(s[0], 0, 1e7) && num(s[1], 1, 1e5)).map(([v, k]) => [r1(v), k]) : [];
   const res = { code: slots, n, names, scen: r.scen, secs: r.secs, best: !!r.best, kept: !!r.kept,
     ks: Array.isArray(r.ks) ? r.ks.filter(k => KS.has(k)) : [], assign: { curses: picks(a.curses), judges: picks(a.judges), bless },
     dps, tank, ab, got, raid: r1(r.raid), se: Math.round(r.se * 100) / 100, samples, fights: Math.round(r.fights), runs: num(r.runs, 1, 1000) ? Math.round(r.runs) : 1,
-    took: num(r.took, 0, 1e8) ? Math.round(r.took) : 0 };
+    took: num(r.took, 0, 1e8) ? Math.round(r.took) : 0, ...(cover && Object.keys(tl).length ? { tl, cover } : {}) };
   return { code: encodeRoster(roster), res };
 }
 

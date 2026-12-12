@@ -183,8 +183,9 @@
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
   // few iterations of a big raid), worker w with seed `seed` + w * WORKER_SEEDS (`seed` 1000 by default, the same every run, so two runs differ only by
-  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps, ab}], ms}
-  // (ab: the player's abilities per fight, worker.js)
+  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps, ab, tl}], cover, ms}
+  // (ab: the player's abilities per fight, worker.js; tl: their DPS in each second of the fight, averaged over the fights
+  // that lasted into it, and cover: how many fights did, for the DPS Over Time chart; null from an engine without it)
   // the engine seeds iteration i with the call's seed + i, so workers seeded 1 apart replayed almost the same fights (200
   // fights were about 32 different ones, and the ± from the workers' spread came out about 8x too small, until Dec 6,
   // 2026): each worker's seeds start this far from the next one's, more than any run's iterations
@@ -192,7 +193,8 @@
   async function runRaid(req, { iters = 200, base = "", v = "", seed = 1000, onLoad, onProgress } = {}) {
     const P = getPool(base, onLoad, v); await P.readyP;
     const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
-    const t0 = performance.now(), raid = [], sums = new Map(), abs = new Map(), prog = per.map(() => 0);
+    const t0 = performance.now(), raid = [], sums = new Map(), abs = new Map(), tls = new Map(), prog = per.map(() => 0);
+    let cover = [];
     await new Promise((ok, bad) => {
       const id = P.next++, json = JSON.stringify(req);
       let left = per.length;
@@ -203,7 +205,8 @@
         if (d.error) { drop(P, new Error(d.error)); return; }
         if (d.prog != null) { prog[d.w] = d.prog; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters); return; }
         prog[d.w] = per[d.w]; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters);
-        raid.push([d.raidDps, per[d.w]]); d.players.forEach(p => { sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]);
+        raid.push([d.raidDps, per[d.w]]); if (d.cover) d.cover.forEach((c, s) => { cover[s] = (cover[s] || 0) + c; }); else cover = null;
+        d.players.forEach(p => { if (p.tl) { const t = tls.get(p.name) || []; p.tl.forEach((x, s) => { t[s] = (t[s] || 0) + x; }); tls.set(p.name, t); } sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]);
           const m = abs.get(p.name) || new Map(); abs.set(p.name, m);
           (p.ab || []).forEach(([k, pet, ...v]) => { const id = pet + "|" + k, o = m.get(id) || [k, pet, 0, 0, 0, 0, 0, 0, 0, 0]; v.forEach((x, j) => { o[j + 2] += x * per[d.w]; }); m.set(id, o); }); });
         if (--left === 0) { P.jobs.delete(id); P.fails.delete(id); ok(); }
@@ -213,8 +216,9 @@
     // the raid's standard error from the spread between the workers' averages, each over its own iterations
     const mean = raid.reduce((a, [v, k]) => a + v * k, 0) / iters;
     const varMean = raid.length > 1 ? raid.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / (raid.length - 1) / iters : 0;
-    return { raidDps: mean, raidSe: Math.sqrt(varMean), samples: raid, ms: performance.now() - t0,
-      players: [...sums].map(([name, s]) => ({ name, dps: s / iters, ab: [...(abs.get(name) || new Map()).values()].map(([k, pet, ...v]) => [k, pet, ...v.map(x => x / iters)]) })) };
+    const tlOf = name => { if (!cover) return null; const t = tls.get(name) || []; return cover.map((c, s) => c > 0 ? (t[s] || 0) / c : 0); };
+    return { raidDps: mean, raidSe: Math.sqrt(varMean), samples: raid, ms: performance.now() - t0, cover,
+      players: [...sums].map(([name, s]) => ({ name, dps: s / iters, tl: tlOf(name), ab: [...(abs.get(name) || new Map()).values()].map(([k, pet, ...v]) => [k, pet, ...v.map(x => x / iters)]) })) };
   }
 
   // finds the best Curses, Judgements and Blessings for this raid: every Curse x Judgement pick (raid-wide) at `scout`
@@ -265,13 +269,19 @@
     const players = a.players.map(p => { const q = bp.get(p.name) || { dps: p.dps, ab: [] }, ab = new Map();
       p.ab.forEach(([k, pet, ...v]) => ab.set(pet + "|" + k, [k, pet, ...v.map(x => x * na / n)]));
       q.ab.forEach(([k, pet, ...v]) => { const o = ab.get(pet + "|" + k) || [k, pet, ...v.map(() => 0)]; v.forEach((x, j) => { o[j + 2] += x * nb / n; }); ab.set(pet + "|" + k, o); });
-      return { name: p.name, dps: (p.dps * na + q.dps * nb) / n, ab: [...ab.values()] }; });
-    return { raidDps: mean, raidSe: se, samples, ms: a.ms + b.ms, players };
+      return { name: p.name, dps: (p.dps * na + q.dps * nb) / n, ab: [...ab.values()], tl: mergeTl(p.tl, a.cover, q.tl, b.cover) }; });
+    return { raidDps: mean, raidSe: se, samples, ms: a.ms + b.ms, players, cover: mergeCover(a.cover, b.cover) };
+  }
+  // two runs' DPS over time (each second's average over the fights that reached it, cover those fights) as one
+  const mergeCover = (ca, cb) => ca && cb ? Array.from({ length: Math.max(ca.length, cb.length) }, (_, s) => (ca[s] || 0) + (cb[s] || 0)) : null;
+  function mergeTl(ta, ca, tb, cb) {
+    if (!ta || !tb || !ca || !cb) return null;
+    return mergeCover(ca, cb).map((c, s) => c > 0 ? ((ta[s] || 0) * (ca[s] || 0) + (tb[s] || 0) * (cb[s] || 0)) / c : 0);
   }
   // stops whatever is running: the workers are ended (the next sim starts a fresh pool) and every run waiting on them
   // fails with "cancelled"
   function cancel() { if (pool) drop(pool, new Error("cancelled")); }
   // starts the workers (each loading the engine) and resolves once all are ready; onLoad(0..1) as they come up
   const ready = (base = "", v = "", onLoad) => getPool(base, onLoad, v).readyP;
-  window.RaidSim = { buildRequest, runRaid, optimize, choices, defaultAssign, describe, cancel, ready, SCENARIOS };
+  window.RaidSim = { buildRequest, runRaid, optimize, mergeTl, mergeCover, choices, defaultAssign, describe, cancel, ready, SCENARIOS };
 })();
