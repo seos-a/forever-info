@@ -1036,7 +1036,7 @@ rrTitleSet();
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever d52dd5a (12 Dec), game build 71346 with hotfixes to 12 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
-      <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; the Racial Bonus chart adds a re-geared Dwarf where hit is capped.</p></div>
+      <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; on the Racial Bonus chart, Dwarf trades its hit past the cap for crit.</p></div>
       <div><b>Measures</b><p>Threat and DPS: higher is better. Damage taken and spikes (the worst bursts against the tank's health): lower is better.</p></div>
       <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match.</p></div>
     </div>
@@ -3284,10 +3284,11 @@ function drawLines(p, rows) {
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
 // Both Prot Warrior builds are already at the 8% melee hit cap (Balanced 8.3%, Offensive 8.0%; Nov 20), so Dwarf's 1% hit
 // gains nothing there. Its bar is always the run geared as a Dwarf would gear (1% hit traded for 1% crit), from the
-// "tankRegear" dataset, labelled "Dwarf (re-geared)" and explained in its tooltip.
+// "tankRegear" dataset, labelled "Dwarf*" and explained in its tooltip in the DPS tab's words (owner, 2026-12-12: it was
+// "Dwarf (re-geared)" with a longer tooltip).
 // (at 1 target: the re-geared runs are one-target runs)
 const hasRegear = (p) => p.spec === 'Protection Warrior' && (p.measure === 'tps' || p.measure === 'dps') && p.targets === 1;
-const REGEAR_TIP = 'Geared with 1% less hit and 1% more crit, as a Dwarf would gear: both builds are already at the 8% hit cap, so Dwarf’s 1% hit (Artisan’s Precision) gains nothing there.';
+const REGEAR_TIP = 'Its +1% hit is over the cap on both builds, so it is traded for 1% crit.';
 // the measure picked at the top of the tab, as the Racial Bonus and Race Standings notes name it
 const MEASURE_NAME = { dps: 'DPS', tps: 'threat (TPS)', dtps: 'damage taken (DTPS)', tmi: 'spikes (TMI)' };
 function withRegear(p, list) {
@@ -3322,7 +3323,7 @@ function drawGains(p, rows) {
   const bh = Math.max(14, (boxH - 20) / list.length - gap); // the bars fill the box, however many races
   const W = Math.max(280, box.clientWidth), H = list.length * (bh + gap) + 20;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const probe = svg.append('text').attr('class', 'lab').text(rows.reduce((a, r) => (r.race.length > a.length ? r.race : a), rows.some((r) => r.regear) ? 'Dwarf (re-geared)' : '') + '*');
+  const probe = svg.append('text').attr('class', 'lab').text(rows.reduce((a, r) => (r.race.length > a.length ? r.race : a), '') + '*');
   const iz = Math.min(34, bh), ix = iz + 8; // race portrait size, and where the name starts
   const ml = ix + probe.node().getComputedTextLength() + 12; probe.remove();
   const vprobe = svg.append('text').attr('class', 'val').text('+0.00%');
@@ -3341,7 +3342,7 @@ function drawGains(p, rows) {
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, (r) => window.lxFaction(r.faction));
-  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => (r.regear ? 'Dwarf (re-geared)' : r.race + (why.has(r.race) ? '*' : '')));
+  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => r.race + (r.regear || why.has(r.race) ? '*' : ''));
   // The bars, their values and the 0% line (no racials), clipped to the plot area.
   const plot = svg.append('g').attr('clip-path', xZoomClip(svg, ml, W, H));
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
