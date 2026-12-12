@@ -287,10 +287,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* DPS Over Time (under the chart, as Warcraft Logs' damage graph): a line per simmed player in its class colour (a second
      player of a class dashed, a third dotted...), the raid's total off at first; the legend toggles them, hover for each
      line's DPS at that moment */
-  .rc-tl { margin-top: 14px; padding-top: 10px; border-top: 1px solid #b8913f38; }
+  .rc-tl { margin-top: 18px; }
   .rc-tlhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 6px; }
   .rc-tlhead h3 { margin: 0; font-size: 10px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
-  .rc-tlhead small { font-size: 9.5px; color: var(--color-fg-muted); }
   .rc-tlleg { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-bottom: 8px; }
   .rc-tlleg button { all: unset; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 10px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; white-space: nowrap; }
   .rc-tlleg button.off { opacity: .35; }
@@ -1189,8 +1188,7 @@ function rcTlHtml(order) {
       return `C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (d[0] - b[0]) / 6)},${f(c[1] - (d[1] - b[1]) / 6)} ${f(c[0])},${f(c[1])}`; }).join(""); };
   const sample = l => `<svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="${l.c}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/></svg>`;
   const ys = Array.from({ length: Math.round(ymax / step) + 1 }, (_, k) => k * step), xs = Array.from({ length: Math.floor(L.n / xstep) + 1 }, (_, k) => k * xstep);
-  const v = rcSimRes.cover[0] || 0;
-  return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3><small>each second averaged over ${rcFmt(v)} fights, smoothed</small></div>`
+  return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3></div>`
     + `<div class="rc-tlleg" role="group" aria-label="Lines to show">${L.lines.map(l => `<button type="button" class="${rcTlOff.has(l.id) ? "off" : ""}" data-tl="${l.id}" style="--c:${l.c}" aria-pressed="${!rcTlOff.has(l.id)}" title="${esc(l.full)}">${sample(l)}<span>${esc(l.name)}</span></button>`).join("")}</div>`
     + `<div class="rc-tlplot" id="rcTlPlot" data-n="${L.n}">${ys.map(y => `<div class="rc-tlgy" style="top:${(100 - y / ymax * 100).toFixed(2)}%"><b>${y >= 1000 ? +(y / 1000).toFixed(1) + "k" : rcFmt(y)}</b></div>`).join("")}`
     + xs.map(x => `<div class="rc-tlgx" style="left:${(x / L.n * 100).toFixed(2)}%">${rcTlTime(x)}</div>`).join("")
