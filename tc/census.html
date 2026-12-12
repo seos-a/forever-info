@@ -556,19 +556,23 @@ function rank(el, items, sum, share, forceMax) {
   // 0 12.5 25 37.5 50%); a label that would only just miss the box may run into the box's padding (below).
   const STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25];
   const step = STEPS.find((s) => 4 * s >= (forceMax || maxPct) - 1e-9) || 25, axisMax = 4 * step;
+  // the plot's span: the axis, or past 100% when a bar near 100% leaves its label no room before the box's edge (a class
+  // only one race of the faction picked plays: Dwarf Shaman at 100%; owner, 2026-12-12). The gridlines stay 0-100%, the
+  // last one short of the edge.
+  const span = Math.max(axisMax, forceMax || 0);
   let every = 1;
   const W = el.clientWidth;
   // a phone: when the labels would touch ("5%10%15%"), only every second (or fourth) is shown; every line stays
   if (W) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, nameW = parseFloat(getComputedStyle(el).getPropertyValue('--name')) || 0;
-    const per = (W - (getComputedStyle(el).getPropertyValue('--name').trim().endsWith('rem') ? nameW * rem : nameW) - 1.2 * rem) * step / axisMax;
+    const per = (W - (getComputedStyle(el).getPropertyValue('--name').trim().endsWith('rem') ? nameW * rem : nameW) - 1.2 * rem) * step / Math.max(axisMax, forceMax || 0);
     every = per >= 32 ? 1 : per * 2 >= 32 ? 2 : 4;
   }
   el.dataset.ax = axisMax;
   const ticks = [0, 1, 2, 3, 4].map((k) => k * step);
   // the plot: the box's width, short of its edge by room for the last tick's label
   const plot = '(100% - 1.2rem)';
-  const x = (v) => `calc(${plot} * ${(v / axisMax).toFixed(4)})`;
+  const x = (v) => `calc(${plot} * ${(v / span).toFixed(4)})`;
   el.innerHTML = '<div class="cz-grid">' + ticks.map((t, i) => `<i style="left:${x(t)}"></i><span style="left:${x(t)}${i % every ? ';visibility:hidden' : ''}">${+t.toFixed(1)}%</span>`).join('') + '</div>'
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
@@ -591,9 +595,9 @@ function rank(el, items, sum, share, forceMax) {
         const end = Math.max(...[...r.querySelector('.bar').children].map((c) => { const b = c.getBoundingClientRect(); return b.width ? b.right : 0; }));
         const lab = end - bar.getBoundingClientRect().right;
         const p = pct(shown[k].n, sum);
-        if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 100);
+        if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 200);
       });
-      need = Math.min(100, need);
+      need = Math.min(200, need);
       if (need > axisMax + 1e-6) { rank(el, items, sum, share, need); return; }
     }
   }
