@@ -197,8 +197,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-ab.sm { width: 16px; height: 16px; }
   .rc-ab:hover { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffd100, 0 0 0 3px #000; }
   .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
-  .rc-picktop { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 28px; }   /* Curse and Judgements, and Missing Buffs beside them */
-  .rc-picktop > :only-child { grid-column: 1 / -1; }
+  .rc-picktop { display: flex; flex-wrap: wrap; gap: 0 28px; }   /* Curse and Judgements side by side, Missing Buffs under them */
   .rc-side .rc-missrow { flex-wrap: wrap; row-gap: 8px; }
   .rc-bgrid { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 16px; }   /* each column as wide as its longest class name: Shaman and Warlock in full */
   .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
@@ -255,9 +254,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rc-side > .rc-tot { order: -3; margin-bottom: 8px; }
     .rc-side > .rc-chg { order: -2; margin: -4px 0 8px; }
     .rc-chart { order: -1; margin-bottom: 4px; } }
-  .rc-chart { position: relative; --lab: 138px; --tail: 118px; display: flex; flex-direction: column; }
+  .rc-chart { position: relative; --lab: 144px; --tail: 118px; display: flex; flex-direction: column; }
   .rc-rows { flex: 1; display: flex; flex-direction: column; }
-  @media (max-width: 600px) { .rc-chart { --lab: 140px; --tail: 108px; } }
+  @media (max-width: 600px) { .rc-chart { --lab: 146px; --tail: 108px; } }
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
@@ -266,7 +265,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .lb { flex: none; width: var(--lab); display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 2px; padding-right: 8px; box-sizing: border-box; }
   .rc-row .lb img { width: 20px; height: 20px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-row .lb span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; color: var(--c); }   /* the spec alone (its colour says the class), as Best Blessings writes a class */
-  .rc-row .lb .rk { flex: none; width: 14px; margin-right: -2px; text-align: right; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }   /* the rank, white */
+  .rc-row .lb .rk { flex: none; width: 16px; margin-right: 2px; text-align: right; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }   /* the rank, white */
   .rc-row:hover .lb span, .rc-row:focus-visible .lb span { text-decoration: underline; }   /* click for the breakdown */
   .rc-row .vl .pc { font-size: 10px; color: var(--color-fg-muted); margin-left: 4px; }   /* the share of the raid's damage */
   .rc-row .lb small { font-size: 9.5px; font-weight: 400; color: var(--color-fg-muted); }
@@ -1009,8 +1008,7 @@ function rcMissHtml(r) {
       if (have.has(sl) || RC_MISS_SKIP.has(k) || (RC_MISS_CHOSEN[k] && inRaid(RC_MISS_CHOSEN[k])) || (RC_OWN[sl] || RC_OWN[k] || /^$/).test(spec) || !rcMatters(k, spec)) return;
       const m = miss.get(sl) || miss.set(sl, { k: RC_MISS_PREF[sl] || k, who: [] }).get(sl); if (!m.who.includes(i)) m.who.push(i); }); });
   rcMissList = [...miss.entries()].map(([sl, m]) => ({ sl, ...m, sp: rcBuffSp(m.k) })).filter(m => m.sp >= 0).sort((x, y) => y.who.length - x.who.length);
-  return `<div class="rc-rh">Missing Buffs</div>` + (rcMissList.length ? `<div class="rc-abrow rc-missrow">${rcMissList.map((m, j) => `<span class="rc-ab rc-miss" data-miss="${j}"><img src="${IMG(RC_SP[m.sp].i)}" alt="${esc(rcBuffName(m.k))}"></span>`).join("")}</div>`
-    : `<div class="rc-empty rc-none">None</div>`);
+  return rcMissList.length ? `<div class="rc-rh">Missing Buffs</div><div class="rc-abrow rc-missrow">${rcMissList.map((m, j) => `<span class="rc-ab rc-miss" data-miss="${j}"><img src="${IMG(RC_SP[m.sp].i)}" alt="${esc(rcBuffName(m.k))}"></span>`).join("")}</div>` : "";   // nothing missing: no section
 }
 // who brings a spell: a whole class when each of its specs does ("Warrior"), else the specs ("Balance Druid")
 function rcBringers(e) {
@@ -1042,9 +1040,9 @@ function rcPicksSecs(a, ks, best, miss, curseSet, judgeChoice) {
   const nb = Math.max(0, ...Object.values(a.bless).map(fs => fs.length));
   const row = fs => `<div class="rc-abrow">${fs.map(f => rcAb(f)).join("")}</div>`;   // icons only: hover one for its name and tooltip
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
-  const left = (a.curses.length ? head("Curse", a.curses.length > 1, a.curses.length < 2 && !curseSet) + row(a.curses) : "")
-    + (a.judges.length ? head("Judgement", a.judges.length > 1, judgeChoice) + row(RC_JUDGE_ORDER(a.judges)) : "");
-  return `<div class="rc-picktop">${left ? `<div>${left}</div>` : ""}<div>${miss || ""}</div></div>`
+  const cu = a.curses.length ? `<div>${head("Curse", a.curses.length > 1, a.curses.length < 2 && !curseSet) + row(a.curses)}</div>` : "",
+    ju = a.judges.length ? `<div>${head("Judgement", a.judges.length > 1, judgeChoice) + row(RC_JUDGE_ORDER(a.judges))}</div>` : "";
+  return `<div class="rc-picktop">${cu}${ju}</div>${miss ? `<div class="rc-miss-sec">${miss}</div>` : ""}`
     + (cls.length ? head("Blessing", true, nb < 2) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
 // what changed between the last sim and this one (comparable ones: the same fight and raid size): players in and out,
@@ -1106,12 +1104,12 @@ function rcRenderRes(status, p) {
   // a player by their first name only (the whole name in the bar's tooltip); the label column as wide as the longest
   // label needs (up to 190px: the chart has room to spare), longer ones cut short
   const first = n => (n || "").trim().split(/\s+/)[0];
-  const lab = innerWidth < 600 ? null : Math.min(200, Math.max(138, ...rows.map(([i]) => { const s = RC_SPECS[RC_CODE.indexOf(r.code[i])];
-    return s ? 60 + rcTextW(first(r.names[i]) || s.name) : 0; })));
+  const lab = innerWidth < 600 ? null : Math.min(200, Math.max(144, ...rows.map(([i]) => { const s = RC_SPECS[RC_CODE.indexOf(r.code[i])];
+    return s ? 66 + rcTextW(first(r.names[i]) || s.name) : 0; })));
   const chart = `<div class="rc-chart"${lab ? ` style="--lab:${Math.ceil(lab)}px"` : ""}><div class="rc-grid">${ticks.map(t => `<i style="left:${(t / axis * 100).toFixed(2)}%"></i><b style="left:${(t / axis * 100).toFixed(2)}%">${rcFmt(t)}</b>`).join("")}</div><div class="rc-rows">`
     + rows.map(([i, v], ri) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const pj = cmp ? rcPrevSlots()[i] : -1, dl = pj >= 0 && rcSimPrev.dps[pj] != null ? v - rcSimPrev.dps[pj] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
-        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="false"><div class="lb"><b class="rk">${ri + 1}</b><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
+        return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="false"><div class="lb"><b class="rk">${ri + 1}.</b><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
           + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}<span class="pc">(${(v / r.raid * 100).toFixed(1)}%)</span>${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}"><b>${dl > 0 ? "+" : "−"}</b>${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
