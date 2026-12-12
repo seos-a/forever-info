@@ -134,7 +134,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* the filters, Classes, Races and Faction balance in one box (owner's mockup, 2026-12-06): the filters its head, the
      three charts under it, each part parted from the one above by a thin gold line; the box starts on the iron */
   .cz-snap > .cz-top { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
-  .cz-part { margin-top: 18px; padding-top: 12px; }   /* no gold line between parts (owner, 2026-12-12) */
+  .cz-part { margin-top: 6px; padding-top: 8px; }   /* no gold line between parts (owner, 2026-12-12); 18px + 12px until then: the whole box (Classes, Races, Factions) now fits a 1080p screen's window */
   .cz-part > .cz-cardhead:first-child { margin-top: 0; padding-bottom: 4px; }   /* the titles 4px nearer their line, further from their charts */
   /* the top kept tight (owner, 2026-12-06): 12px above the filters, the first line 16px under them */
   .cz-card.cz-snap { padding-top: 12px; }
@@ -858,7 +858,7 @@ function draw() {
   // sizes the rows (--rowh), isn't applied yet on the first draw.
   const fullRows = (el, n) => el.style.setProperty('--rows', n);
   const racesOn = RACES.map((_, i) => i).filter(raceOn);
-  fullRows($('czClass'), Math.max(CLASSES.length, racesOn.length));
+  fullRows($('czClass'), Math.max(CLASSES.length, ...CLASSES.map((_, j) => racesOn.filter((i) => EXISTS[j][i]).length)));   // a class's races, not every race: no class is all 10
   fullRows($('czRace'), Math.max(racesOn.length, ...racesOn.map((i) => CLASSES.filter((_, j) => EXISTS[j][i]).length)));
   fitNames();
 
