@@ -186,7 +186,6 @@
   .su-head { color: var(--color-fg-muted); }
   .su-head b { color: var(--color-fg); font-weight: 600; }
   .su-head a { color: var(--color-fg); }
-  td a.lx-tal { color: var(--color-fg); text-underline-offset: 2px; white-space: nowrap; }   /* Sim Results by Build: the talents, linked to the calculator */
   .su h3 { margin: 0 0 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--color-fg); }
   .su-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 5px 12px; }
   .su-item { display: grid; grid-template-columns: 26px 1fr; gap: 0 6px; align-items: center; min-width: 0; }
@@ -621,6 +620,9 @@
   .rr .lx-matrix td:not(:first-child), .hr .lx-matrix td:not(:first-child),
   .rr .lx-detail td:not(.t), .hr .lx-detail td:not(.t) { font-size: calc(1em - .5px); }   /* the values half a pixel under the race names and headers (10.5px at 11px), as the Census tables' */
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
+  .rr .lx-detail th:not(.t), .rr .lx-detail td:not(.t) { text-align: center; }   /* Sim Results by Build: a race x fight length grid */
+  .rr .lx-detail td.tie { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--rr-gold) 45%, transparent); }
+  .rr a.lx-dtal { color: var(--color-fg); font-size: var(--ui-font-size-caption); text-underline-offset: 2px; white-space: nowrap; align-self: center; }   /* the build's talents, linked to the calculator */
   /* touch screens draw the scrollbar over a table's last row, where the pinned first column (above the cells) hid it as it
      slid past: a strip under the table for it to run in (as on the Census page) */
   @media (hover: none), (max-width: 760px) { .rr-scroll, .hr-scroll, .tl-scroll, .tl-tablewrap { padding-bottom: 8px; } }
@@ -831,19 +833,14 @@ rrTitleSet();
     <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build</h2>
       <div class="rr-filters">
         <select id="lx-build" class="lx-build" aria-label="Build"></select>
+        <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
         <select id="lx-dtargets" class="lx-dtargets" aria-label="Targets" data-source="targets">
           <option value="1">1 target</option><option value="2">2 targets</option><option value="3">3 targets</option><option value="4">4 targets</option><option value="5">5 targets</option>
         </select>
-        <select id="lx-dfight" class="lx-dfight" aria-label="Fight length"></select>
-        <select id="lx-drace" class="lx-drace" aria-label="Race"></select>
-        <select id="lx-dmark" class="lx-dmark" aria-label="Rows to show">
-          <option value="all">All rows</option><option value="best">Best only</option><option value="ties">Best and ties</option>
-        </select>
-        <input id="lx-q" class="lx-q" type="search" placeholder="Search race or build" aria-label="Search race or build">
+        <div class="rr-seg lx-dmetric" role="group" aria-label="Measure"></div>
       </div>
     </div>
     <div class="rr-scroll tall"><table class="lx-detail" data-source="scoped" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-detnote">Rows are grouped by build and fight length, with a line between groups. <b>Best</b> is the top race within its group; <b>Tie</b> means within two standard errors of it, too close for these sims to separate.</p>
   </section>
 
   <section class="rr-card" id="notes" data-collapsed>
@@ -1016,19 +1013,14 @@ rrTitleSet();
     <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build</h2>
       <div class="rr-filters">
         <select id="t-lx-build" class="lx-build" aria-label="Build"></select>
+        <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
         <select id="t-lx-dtargets" class="lx-dtargets" aria-label="Targets" data-source="tankTargets">
           <option value="1">1 target</option><option value="2">2 targets</option><option value="3">3 targets</option><option value="4">4 targets</option><option value="5">5 targets</option>
         </select>
-        <select id="t-lx-dfight" class="lx-dfight" aria-label="Fight length"></select>
-        <select id="t-lx-drace" class="lx-drace" aria-label="Race"></select>
-        <select id="t-lx-dmark" class="lx-dmark" aria-label="Rows to show">
-          <option value="all">All rows</option><option value="best">Best only</option><option value="ties">Best and ties</option>
-        </select>
-        <input id="t-lx-q" class="lx-q" type="search" placeholder="Search race or build" aria-label="Search race or build">
+        <div class="rr-seg lx-dmetric" role="group" aria-label="Measure"></div>
       </div>
     </div>
     <div class="rr-scroll tall"><table class="lx-detail" data-source="tankScoped" data-row-key="key"><thead></thead><tbody></tbody></table></div>
-    <p class="rr-note lx-detnote">Rows are grouped by build and fight length, with a line between groups. <b>Best</b> is the top race within its group; <b>Tie</b> means within two standard errors of it, too close for these sims to separate.</p>
   </section>
 
   <section class="rr-card" id="t-notes" data-collapsed>
@@ -1373,7 +1365,7 @@ const METRIC = {
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', cell: (v) => sign(v, 2), unit: '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
   gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), unit: 'DPS', high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
 };
-const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailRace: 'all', detailMark: 'all', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
+const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailMetric: 'val', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
 let hl = null, query = '';
 
@@ -1394,11 +1386,7 @@ ROOT.querySelectorAll('.lx-fight').forEach((g) => {
   g.replaceChildren(...FIGHT_BTNS.map(([v, label], i) => { const b = el('button', null, FIGHT_BTN(v, label, i)); b.type = 'button'; b.dataset.v = v; return b; }));
   g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ [g.dataset.p]: b.dataset.v }); });
 });
-const dfight = $('.lx-dfight');
-dfight.replaceChildren(...FIGHTS.map(([v, label]) => new Option(v === 'all' ? 'All lengths' : label, v)));
-dfight.addEventListener('change', (e) => dash.setParams({ detailFight: e.target.value }));
-$('.lx-drace').addEventListener('change', (e) => dash.setParams({ detailRace: e.target.value }));
-$('.lx-dmark').addEventListener('change', (e) => dash.setParams({ detailMark: e.target.value }));
+$('.lx-dmetric').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ detailMetric: b.dataset.v }); });
 $('.lx-dtargets').addEventListener('change', (e) => dash.setParams({ detailTargets: e.target.value }));
 // Spec pickers: the spec name in a card's title opens a menu of every spec in its class colour.
 let SPECS = [], menu = null;
@@ -1486,7 +1474,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 $('.lx-build').addEventListener('change', (e) => dash.setParams({ build: e.target.value }));
-$('.lx-q').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); draw(); });
 $('.lx-cards').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-spec]');
   if (b) pickSpec(b.dataset.spec, false); // the page stays put: the boxes below follow the pick
@@ -2441,85 +2428,77 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
 const DETAIL_VAL = 'dps', DETAIL_DEC = () => 1;
 const DETAIL_GAINED = (p) => UNIT(p) + ' gained';
 function drawDetail(p, rows, trows) {
-  const builds = [...new Set(rows.filter((r) => r.scope === 'All' && r.spec === p.spec).map((r) => r.build))];
-  const sel = $('.lx-build');
-  sel.replaceChildren(new Option('All builds', 'all'), ...builds.map((b) => new Option(b, b)));
-  sel.value = builds.includes(p.build) ? p.build : 'all';
+  // A grid: one row per race (2 to 5 targets: per build, each run with one race), one column per fight length.
   const nT = ['1', '2', '3', '4', '5'].includes(String(p.detailTargets)) ? +p.detailTargets : 1, multi = nT > 1;
+  const up = HIGHER(p), dec = DETAIL_DEC(p), unit = UNIT(p), fights = Object.keys(FIGHT).filter((k) => k !== 'all').map(Number);
+  const better = (a, b) => (up ? a > b : a < b);
   const forSpec = rows.filter((r) => r.scope === p.faction && r.spec === p.spec);
-  const races = [...new Set((multi ? trows.filter((r) => r.spec === p.spec) : forSpec).map((r) => r.race))].sort();
-  const rsel = $('.lx-drace');
-  rsel.replaceChildren(new Option('All races', 'all'), ...races.map((r) => new Option(r, r)));
-  rsel.value = races.includes(p.detailRace) ? p.detailRace : 'all';
-  $('.lx-dfight').value = p.fight;
+  // The builds, the spec's best first (its top race's average over the fight lengths); the best one is shown at first.
+  const bAvg = new Map();
+  for (const r of rows) if (r.scope === 'All' && r.spec === p.spec) { const a = bAvg.get(r.build) || {}; a[r.fight] = a[r.fight] == null || better(+r[DETAIL_VAL], a[r.fight]) ? +r[DETAIL_VAL] : a[r.fight]; bAvg.set(r.build, a); }
+  const avg = (a) => Object.values(a).reduce((x, y) => x + y, 0) / Object.values(a).length;
+  const builds = [...bAvg.keys()].sort((a, b) => (up ? avg(bAvg.get(b)) - avg(bAvg.get(a)) : avg(bAvg.get(a)) - avg(bAvg.get(b))));
+  const sel = $('.lx-build');
+  sel.replaceChildren(...builds.map((b) => new Option(b, b)));
+  const build = builds.includes(p.build) ? p.build : builds[0];
+  sel.value = build || '';
+  sel.hidden = multi || builds.length < 2;
   $('.lx-dtargets').value = String(nT);
-  $('.lx-dmark').value = p.detailMark;
-  $('.lx-dmark').disabled = multi; // only one race per build was run at 2 to 5 targets
-  const dec = DETAIL_DEC(p), unit = UNIT(p);
-  const withSe = (r) => `${fx(r[DETAIL_VAL], dec)} ± ${fx(r.se, dec + 1)}`;
-  const keep = (r) => (p.fight === 'all' || String(r.fight) === p.fight) && (sel.value === 'all' || r.build === sel.value) && (rsel.value === 'all' || r.race === rsel.value)
-    && (!query || (r.race + ' ' + r.build).toLowerCase().includes(query));
-  const SU = rrData(dash.data(SETUP_ID)), tal = new Map(SU.status === 'ok' ? SU.data.filter((s) => s.spec === p.spec).map((s) => [s.build, s]) : []);
-  let list, cols;
-  if (!multi) {
-    list = forSpec.filter((r) => keep(r) && (p.detailMark === 'all' || r.status === 'Best' || (p.detailMark === 'ties' && r.status === 'Tie')));
-    cols = [
-      { field: 'build', label: 'Build' },
-      { field: 'talents', label: 'Talents' },
-      { field: 'length', label: 'Fight' },
-      { field: 'race', label: 'Race' },
-      { field: DETAIL_VAL, label: unit, num: true, cell: withSe },
-      { field: 'pct', label: '% of best', num: true, fmt: (v) => fx(v, 2) + '%' },
-      { field: 'gain', label: 'Gain over no racials', num: true, fmt: (v) => sign(v, 2) + '%' },
-      { field: 'gainDps', label: DETAIL_GAINED(p), num: true, fmt: (v) => sign(v, dec) },
-      { field: 'status', label: 'Mark' },
-    ];
-  } else {
-    // 2 to 5 targets: each build's best race at one target, with how much it gains over its own one-target run.
-    const one = new Map(trows.filter((r) => +r.targets === 1).map((r) => [[r.spec, r.build, r.race, r.fight].join('|'), +r[DETAIL_VAL]]));
-    list = trows.filter((r) => r.spec === p.spec && +r.targets === nT && keep(r)).map((r) => {
-      const v = +r[DETAIL_VAL], base = one.get([r.spec, r.build, r.race, r.fight].join('|'));
-      return { key: [r.spec, r.build, r.race, r.fight, nT].join('|'), build: r.build, fight: +r.fight, length: r.fight / 60 + ' min', race: r.race, faction: r.faction,
-        [DETAIL_VAL]: v, se: +r.se, vsOne: base ? Math.round((v / base - 1) * 10000) / 100 : null, addOne: base ? Math.round((v - base) * 10 ** dec) / 10 ** dec : null };
-    });
-    cols = [
-      { field: 'build', label: 'Build' },
-      { field: 'talents', label: 'Talents' },
-      { field: 'length', label: 'Fight' },
-      { field: 'race', label: 'Race' },
-      { field: DETAIL_VAL, label: unit, num: true, cell: withSe },
-      { field: 'vsOne', label: 'Change from 1 target', num: true, fmt: (v) => (v == null ? '' : sign(v, 2) + '%') },
-      { field: 'addOne', label: `${unit} added over 1 target`, num: true, fmt: (v) => (v == null ? '' : sign(v, dec)) },
-    ];
-  }
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
-  list = list.map((r) => { const s = tal.get(r.build); return s ? { ...r, talents: [...suJson(s.points), 0, 0].slice(0, 3).join(' / ') } : r; });
-  list = list.slice().sort((a, b) => a.build.localeCompare(b.build) || a.fight - b.fight || (+b[DETAIL_VAL] - +a[DETAIL_VAL]));
-  const sortCols = cols.map((c) => (c.field === 'length' ? Object.assign({}, c, { field: 'fight', num: true }) : c));
-  const s = sorts.detail.field === 'length' ? { field: 'fight', dir: sorts.detail.dir } : sorts.detail;
-  const sorted = sortRows(list, s, sortCols);
+  const SU = rrData(dash.data(SETUP_ID)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
+  const tal = $('.lx-dtal');
+  tal.hidden = multi || !su;
+  if (su) { tal.textContent = [...suJson(su.points), 0, 0].slice(0, 3).join(' / '); tal.href = `/${su.cls}?${su.talents}`; }
+  // The measure switch: the value, % of best and gain over no racials (2 to 5 targets: the value and its change from 1 target).
+  const metrics = multi ? [['val', unit], ['vs1', 'Change from 1 target']] : [['val', unit], ['pct', '% of best'], ['gain', 'Gain over no racials']];
+  const metric = metrics.some(([v]) => v === p.detailMetric) ? p.detailMetric : 'val';
+  const mseg = $('.lx-dmetric');
+  mseg.replaceChildren(...metrics.map(([v, label]) => { const b = el('button', null, label); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', String(v === metric)); return b; }));
+  const len = (f) => f / 60 + ' min';
+  let list, label;
+  if (!multi) {
+    const byRace = new Map();
+    for (const r of forSpec) if (r.build === build) { if (!byRace.has(r.race)) byRace.set(r.race, { key: r.race, race: r.race, faction: r.faction, c: {} }); byRace.get(r.race).c[r.fight] = r; }
+    list = [...byRace.values()];
+    for (const row of list) for (const f of fights) { const r = row.c[f]; row['f' + f] = r ? +r.pct : null; }
+    label = { field: 'race', label: 'Race' };
+  } else {
+    const one = new Map(trows.filter((r) => +r.targets === 1).map((r) => [[r.spec, r.build, r.race, r.fight].join('|'), +r[DETAIL_VAL]]));
+    const byBuild = new Map();
+    for (const r of trows) if (r.spec === p.spec && +r.targets === nT) {
+      if (!byBuild.has(r.build)) byBuild.set(r.build, { key: r.build, build: r.build, race: r.race, faction: r.faction, c: {} });
+      const v = +r[DETAIL_VAL], base = one.get([r.spec, r.build, r.race, r.fight].join('|'));
+      byBuild.get(r.build).c[r.fight] = { [DETAIL_VAL]: v, se: +r.se, vsOne: base ? (v / base - 1) * 100 : null, addOne: base ? v - base : null };
+    }
+    list = [...byBuild.values()];
+    // the best build in each column, as the race grid's best race
+    for (const f of fights) {
+      const top = list.reduce((a, row) => (row.c[f] && (!a || better(row.c[f][DETAIL_VAL], a.c[f][DETAIL_VAL])) ? row : a), null);
+      if (top) top.c[f].status = 'Best';
+    }
+    for (const row of list) for (const f of fights) { const r = row.c[f]; row['f' + f] = r ? (up ? 1 : -1) * r[DETAIL_VAL] : null; }
+    label = { field: 'build', label: 'Build' };
+  }
+  const cols = [label, ...fights.map((f) => ({ field: 'f' + f, label: len(f), num: true }))];
+  if (!cols.some((c) => c.field === sorts.detail.field)) Object.assign(sorts.detail, { field: 'f' + fights[0], dir: 'desc' });
+  const sorted = sortRows(list, sorts.detail, cols);
+  const cellText = (r) => (metric === 'pct' ? fx(r.pct, 2) + '%' : metric === 'gain' ? sign(r.gain, 2) + '%' : metric === 'vs1' ? (r.vsOne == null ? '' : sign(r.vsOne, 2) + '%') : fx(r[DETAIL_VAL], dec));
   table($('.lx-detail'), cols, sorted, sorts.detail,
     (c) => toggle('detail', c, (c) => (c.num ? 'desc' : 'asc')),
-    (c, r) => {
-      if (c.field === 'race') return raceCell(r);
-      if (c.field === 'talents') {
-        const td = el('td', 't'), s = tal.get(r.build);
-        if (s) { const a = el('a', 'lx-tal', r.talents); a.href = `/${s.cls}?${s.talents}`; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open these talents in the talent calculator'; td.append(a); }
-        return td;
-      }
-      if (c.field === 'status') { const td = el('td', 't', r.status); if (r.status === 'Best') td.classList.add('top'); return td; }
-      if (c.cell) return el('td', '', c.cell(r));
-      return el('td', c.num ? '' : 't', c.fmt ? c.fmt(r[c.field]) : r[c.field]);
+    (c, row) => {
+      if (c.field === 'race') return raceCell(row);
+      if (c.field === 'build') { const td = el('td', 't', `${row.build} (${row.race})`); td.dataset.fa = row.faction; return td; }
+      const f = +c.field.slice(1), r = row.c[f], td = el('td', '', r ? cellText(r) : '');
+      if (!r) { td.classList.add('na'); return td; }
+      if (r.status === 'Best') td.classList.add('best', 'top');
+      else if (r.status === 'Tie') td.classList.add('tie');
+      td.dataset.name = `${multi ? row.build : row.race} · ${len(f)}`;
+      td.dataset.about = [`${fx(r[DETAIL_VAL], dec)} ± ${fx(r.se, dec + 1)} ${unit}`,
+        ...(multi ? (r.vsOne == null ? [] : [`${sign(r.vsOne, 2)}% (${sign(r.addOne, dec)} ${unit}) over 1 target`])
+          : [`${fx(r.pct, 2)}% of best`, `${sign(r.gain, 2)}% (${sign(r.gainDps, dec)} ${unit}) over no racials`]),
+        ...(r.status === 'Best' ? [multi ? 'Best build' : 'Best race'] : r.status === 'Tie' ? ['Tied with the best (within two standard errors)'] : [])].join('\n');
+      return td;
     });
-  // A line between build and fight length groups, so each group's Best reads against its own rows.
-  if (!sorts.detail.field) {
-    const trs = $('.lx-detail').tBodies[0].rows;
-    sorted.forEach((r, i) => { if (i && (r.build !== sorted[i - 1].build || r.fight !== sorted[i - 1].fight)) trs[i].classList.add('group'); });
-  }
-  $('.lx-detnote').replaceChildren(...(multi
-    ? [`At ${nT} targets each build was run only with its best race at one target, so there's no race comparison here: the last two columns show how much the extra targets add over that race's own one-target run. The faction and Best filters don't apply.`]
-    : ['Rows are grouped by build and fight length, with a line between groups. ', el('b', null, 'Best'), ' is the top race within its group; ', el('b', null, 'Tie'),
-      ' means within two standard errors of it, too close for these sims to separate. ', el('b', null, '±'), ' is the standard error of the average over the sim’s iterations.']));
 }
 
 // A build's races, best first (averaged over the fight lengths shown), among the faction filter's races.
@@ -2929,7 +2908,7 @@ const P = () => {
   return { faction: q.tFaction ?? 'All', metric: q.tMetric ?? 'pct', measure: q.tMeasure ?? 'dps', build: q.tBuild ?? 'all',
     bestMeasure: q.tBestMeasure ?? 'dps', gainMeasure: q.tMeasure ?? 'dps', lineMeasure: q.tMeasure ?? 'dps',
     bestFight: q.tBestFight ?? 'all', bestTargets: q.tBestTargets ?? '1', rankFight: q.tRankFight ?? 'all', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
-    detailFight: q.tDetailFight ?? 'all', detailTargets: q.tDetailTargets ?? '1', detailRace: q.tDetailRace ?? 'all', detailMark: q.tDetailMark ?? 'all',
+    detailFight: q.tDetailFight ?? 'all', detailTargets: q.tDetailTargets ?? '1', detailMetric: q.tDetailMetric ?? 'val',
     lineSpec: q.tLineSpec ?? d, gainSpec: q.tGainSpec ?? d, detailSpec: q.tDetailSpec ?? d };
 };
 // This tab's filters carry a t prefix (tFaction, tLineSpec...) so they don't clash with the other tabs'.
@@ -2956,11 +2935,7 @@ ROOT.querySelectorAll('.lx-fight').forEach((g) => {
   g.replaceChildren(...FIGHT_BTNS.map(([v, label], i) => { const b = el('button', null, FIGHT_BTN(v, label, i)); b.type = 'button'; b.dataset.v = v; return b; }));
   g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [g.dataset.p]: b.dataset.v }); });
 });
-const dfight = $('.lx-dfight');
-dfight.replaceChildren(...FIGHTS.map(([v, label]) => new Option(v === 'all' ? 'All lengths' : label, v)));
-dfight.addEventListener('change', (e) => setP({ detailFight: e.target.value }));
-$('.lx-drace').addEventListener('change', (e) => setP({ detailRace: e.target.value }));
-$('.lx-dmark').addEventListener('change', (e) => setP({ detailMark: e.target.value }));
+$('.lx-dmetric').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ detailMetric: b.dataset.v }); });
 $('.lx-dtargets').addEventListener('change', (e) => setP({ detailTargets: e.target.value }));
 // Spec pickers: the spec name in a card's title opens a menu of every spec in its class colour.
 let SPECS = [], menu = null;
@@ -3045,7 +3020,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 $('.lx-build').addEventListener('change', (e) => setP({ build: e.target.value }));
-$('.lx-q').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); draw(); });
 $('.lx-cards').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-spec]');
   if (b) pickSpec(b.dataset.spec, false); // the page stays put: the boxes below follow the pick
@@ -3983,85 +3957,77 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
 const DETAIL_VAL = 'value', DETAIL_DEC = (p) => (p.measure === 'tmi' ? 2 : 1);
 const DETAIL_GAINED = (p) => 'Change in ' + UNIT(p);
 function drawDetail(p, rows, trows) {
-  const builds = [...new Set(rows.filter((r) => r.scope === 'All' && r.spec === p.spec).map((r) => r.build))];
-  const sel = $('.lx-build');
-  sel.replaceChildren(new Option('All builds', 'all'), ...builds.map((b) => new Option(b, b)));
-  sel.value = builds.includes(p.build) ? p.build : 'all';
+  // A grid: one row per race (2 to 5 targets: per build, each run with one race), one column per fight length.
   const nT = ['1', '2', '3', '4', '5'].includes(String(p.detailTargets)) ? +p.detailTargets : 1, multi = nT > 1;
+  const up = HIGHER(p), dec = DETAIL_DEC(p), unit = UNIT(p), fights = Object.keys(FIGHT).filter((k) => k !== 'all').map(Number);
+  const better = (a, b) => (up ? a > b : a < b);
   const forSpec = rows.filter((r) => r.scope === p.faction && r.spec === p.spec);
-  const races = [...new Set((multi ? trows.filter((r) => r.spec === p.spec) : forSpec).map((r) => r.race))].sort();
-  const rsel = $('.lx-drace');
-  rsel.replaceChildren(new Option('All races', 'all'), ...races.map((r) => new Option(r, r)));
-  rsel.value = races.includes(p.detailRace) ? p.detailRace : 'all';
-  $('.lx-dfight').value = p.fight;
+  // The builds, the spec's best first (its top race's average over the fight lengths); the best one is shown at first.
+  const bAvg = new Map();
+  for (const r of rows) if (r.scope === 'All' && r.spec === p.spec) { const a = bAvg.get(r.build) || {}; a[r.fight] = a[r.fight] == null || better(+r[DETAIL_VAL], a[r.fight]) ? +r[DETAIL_VAL] : a[r.fight]; bAvg.set(r.build, a); }
+  const avg = (a) => Object.values(a).reduce((x, y) => x + y, 0) / Object.values(a).length;
+  const builds = [...bAvg.keys()].sort((a, b) => (up ? avg(bAvg.get(b)) - avg(bAvg.get(a)) : avg(bAvg.get(a)) - avg(bAvg.get(b))));
+  const sel = $('.lx-build');
+  sel.replaceChildren(...builds.map((b) => new Option(b, b)));
+  const build = builds.includes(p.build) ? p.build : builds[0];
+  sel.value = build || '';
+  sel.hidden = multi || builds.length < 2;
   $('.lx-dtargets').value = String(nT);
-  $('.lx-dmark').value = p.detailMark;
-  $('.lx-dmark').disabled = multi; // only one race per build was run at 2 to 5 targets
-  const dec = DETAIL_DEC(p), unit = UNIT(p);
-  const withSe = (r) => `${fx(r[DETAIL_VAL], dec)} ± ${fx(r.se, dec + 1)}`;
-  const keep = (r) => (p.fight === 'all' || String(r.fight) === p.fight) && (sel.value === 'all' || r.build === sel.value) && (rsel.value === 'all' || r.race === rsel.value)
-    && (!query || (r.race + ' ' + r.build).toLowerCase().includes(query));
-  const SU = rrData(dash.data(SETUP_ID)), tal = new Map(SU.status === 'ok' ? SU.data.filter((s) => s.spec === p.spec).map((s) => [s.build, s]) : []);
-  let list, cols;
-  if (!multi) {
-    list = forSpec.filter((r) => keep(r) && (p.detailMark === 'all' || r.status === 'Best' || (p.detailMark === 'ties' && r.status === 'Tie')));
-    cols = [
-      { field: 'build', label: 'Build' },
-      { field: 'talents', label: 'Talents' },
-      { field: 'length', label: 'Fight' },
-      { field: 'race', label: 'Race' },
-      { field: DETAIL_VAL, label: unit, num: true, cell: withSe },
-      { field: 'pct', label: '% of best', num: true, fmt: (v) => fx(v, 2) + '%' },
-      { field: 'gain', label: 'Gain over no racials', num: true, fmt: (v) => sign(v, 2) + '%' },
-      { field: 'gainDps', label: DETAIL_GAINED(p), num: true, fmt: (v) => sign(v, dec) },
-      { field: 'status', label: 'Mark' },
-    ];
-  } else {
-    // 2 to 5 targets: each build's best race at one target, with how much it gains over its own one-target run.
-    const one = new Map(trows.filter((r) => +r.targets === 1).map((r) => [[r.spec, r.build, r.race, r.fight].join('|'), +r[DETAIL_VAL]]));
-    list = trows.filter((r) => r.spec === p.spec && +r.targets === nT && keep(r)).map((r) => {
-      const v = +r[DETAIL_VAL], base = one.get([r.spec, r.build, r.race, r.fight].join('|'));
-      return { key: [r.spec, r.build, r.race, r.fight, nT].join('|'), build: r.build, fight: +r.fight, length: r.fight / 60 + ' min', race: r.race, faction: r.faction,
-        [DETAIL_VAL]: v, se: +r.se, vsOne: base ? Math.round((v / base - 1) * 10000) / 100 : null, addOne: base ? Math.round((v - base) * 10 ** dec) / 10 ** dec : null };
-    });
-    cols = [
-      { field: 'build', label: 'Build' },
-      { field: 'talents', label: 'Talents' },
-      { field: 'length', label: 'Fight' },
-      { field: 'race', label: 'Race' },
-      { field: DETAIL_VAL, label: unit, num: true, cell: withSe },
-      { field: 'vsOne', label: 'Change from 1 target', num: true, fmt: (v) => (v == null ? '' : sign(v, 2) + '%') },
-      { field: 'addOne', label: `${unit} added over 1 target`, num: true, fmt: (v) => (v == null ? '' : sign(v, dec)) },
-    ];
-  }
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
-  list = list.map((r) => { const s = tal.get(r.build); return s ? { ...r, talents: [...suJson(s.points), 0, 0].slice(0, 3).join(' / ') } : r; });
-  list = list.slice().sort((a, b) => a.build.localeCompare(b.build) || a.fight - b.fight || (+b[DETAIL_VAL] - +a[DETAIL_VAL]));
-  const sortCols = cols.map((c) => (c.field === 'length' ? Object.assign({}, c, { field: 'fight', num: true }) : c));
-  const s = sorts.detail.field === 'length' ? { field: 'fight', dir: sorts.detail.dir } : sorts.detail;
-  const sorted = sortRows(list, s, sortCols);
+  const SU = rrData(dash.data(SETUP_ID)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
+  const tal = $('.lx-dtal');
+  tal.hidden = multi || !su;
+  if (su) { tal.textContent = [...suJson(su.points), 0, 0].slice(0, 3).join(' / '); tal.href = `/${su.cls}?${su.talents}`; }
+  // The measure switch: the value, % of best and gain over no racials (2 to 5 targets: the value and its change from 1 target).
+  const metrics = multi ? [['val', unit], ['vs1', 'Change from 1 target']] : [['val', unit], ['pct', '% of best'], ['gain', 'Gain over no racials']];
+  const metric = metrics.some(([v]) => v === p.detailMetric) ? p.detailMetric : 'val';
+  const mseg = $('.lx-dmetric');
+  mseg.replaceChildren(...metrics.map(([v, label]) => { const b = el('button', null, label); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', String(v === metric)); return b; }));
+  const len = (f) => f / 60 + ' min';
+  let list, label;
+  if (!multi) {
+    const byRace = new Map();
+    for (const r of forSpec) if (r.build === build) { if (!byRace.has(r.race)) byRace.set(r.race, { key: r.race, race: r.race, faction: r.faction, c: {} }); byRace.get(r.race).c[r.fight] = r; }
+    list = [...byRace.values()];
+    for (const row of list) for (const f of fights) { const r = row.c[f]; row['f' + f] = r ? +r.pct : null; }
+    label = { field: 'race', label: 'Race' };
+  } else {
+    const one = new Map(trows.filter((r) => +r.targets === 1).map((r) => [[r.spec, r.build, r.race, r.fight].join('|'), +r[DETAIL_VAL]]));
+    const byBuild = new Map();
+    for (const r of trows) if (r.spec === p.spec && +r.targets === nT) {
+      if (!byBuild.has(r.build)) byBuild.set(r.build, { key: r.build, build: r.build, race: r.race, faction: r.faction, c: {} });
+      const v = +r[DETAIL_VAL], base = one.get([r.spec, r.build, r.race, r.fight].join('|'));
+      byBuild.get(r.build).c[r.fight] = { [DETAIL_VAL]: v, se: +r.se, vsOne: base ? (v / base - 1) * 100 : null, addOne: base ? v - base : null };
+    }
+    list = [...byBuild.values()];
+    // the best build in each column, as the race grid's best race
+    for (const f of fights) {
+      const top = list.reduce((a, row) => (row.c[f] && (!a || better(row.c[f][DETAIL_VAL], a.c[f][DETAIL_VAL])) ? row : a), null);
+      if (top) top.c[f].status = 'Best';
+    }
+    for (const row of list) for (const f of fights) { const r = row.c[f]; row['f' + f] = r ? (up ? 1 : -1) * r[DETAIL_VAL] : null; }
+    label = { field: 'build', label: 'Build' };
+  }
+  const cols = [label, ...fights.map((f) => ({ field: 'f' + f, label: len(f), num: true }))];
+  if (!cols.some((c) => c.field === sorts.detail.field)) Object.assign(sorts.detail, { field: 'f' + fights[0], dir: 'desc' });
+  const sorted = sortRows(list, sorts.detail, cols);
+  const cellText = (r) => (metric === 'pct' ? fx(r.pct, 2) + '%' : metric === 'gain' ? sign(r.gain, 2) + '%' : metric === 'vs1' ? (r.vsOne == null ? '' : sign(r.vsOne, 2) + '%') : fx(r[DETAIL_VAL], dec));
   table($('.lx-detail'), cols, sorted, sorts.detail,
     (c) => toggle('detail', c, (c) => (c.num ? 'desc' : 'asc')),
-    (c, r) => {
-      if (c.field === 'race') return raceCell(r);
-      if (c.field === 'talents') {
-        const td = el('td', 't'), s = tal.get(r.build);
-        if (s) { const a = el('a', 'lx-tal', r.talents); a.href = `/${s.cls}?${s.talents}`; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open these talents in the talent calculator'; td.append(a); }
-        return td;
-      }
-      if (c.field === 'status') { const td = el('td', 't', r.status); if (r.status === 'Best') td.classList.add('top'); return td; }
-      if (c.cell) return el('td', '', c.cell(r));
-      return el('td', c.num ? '' : 't', c.fmt ? c.fmt(r[c.field]) : r[c.field]);
+    (c, row) => {
+      if (c.field === 'race') return raceCell(row);
+      if (c.field === 'build') { const td = el('td', 't', `${row.build} (${row.race})`); td.dataset.fa = row.faction; return td; }
+      const f = +c.field.slice(1), r = row.c[f], td = el('td', '', r ? cellText(r) : '');
+      if (!r) { td.classList.add('na'); return td; }
+      if (r.status === 'Best') td.classList.add('best', 'top');
+      else if (r.status === 'Tie') td.classList.add('tie');
+      td.dataset.name = `${multi ? row.build : row.race} · ${len(f)}`;
+      td.dataset.about = [`${fx(r[DETAIL_VAL], dec)} ± ${fx(r.se, dec + 1)} ${unit}`,
+        ...(multi ? (r.vsOne == null ? [] : [`${sign(r.vsOne, 2)}% (${sign(r.addOne, dec)} ${unit}) over 1 target`])
+          : [`${fx(r.pct, 2)}% of best`, `${sign(r.gain, 2)}% (${sign(r.gainDps, dec)} ${unit}) over no racials`]),
+        ...(r.status === 'Best' ? [multi ? 'Best build' : 'Best race'] : r.status === 'Tie' ? ['Tied with the best (within two standard errors)'] : [])].join('\n');
+      return td;
     });
-  // A line between build and fight length groups, so each group's Best reads against its own rows.
-  if (!sorts.detail.field) {
-    const trs = $('.lx-detail').tBodies[0].rows;
-    sorted.forEach((r, i) => { if (i && (r.build !== sorted[i - 1].build || r.fight !== sorted[i - 1].fight)) trs[i].classList.add('group'); });
-  }
-  $('.lx-detnote').replaceChildren(...(multi
-    ? [`At ${nT} targets each build was run only with its best race at one target, so there's no race comparison here: the last two columns show how much the extra targets add over that race's own one-target run. The faction and Best filters don't apply.`]
-    : ['Rows are grouped by build and fight length, with a line between groups. ', el('b', null, 'Best'), ' is the top race within its group; ', el('b', null, 'Tie'),
-      ' means within two standard errors of it, too close for these sims to separate. ', el('b', null, '±'), ' is the standard error of the average over the sim’s iterations.']));
 }
 
 // A build's races, best first (averaged over the fight lengths shown), among the faction filter's races.
