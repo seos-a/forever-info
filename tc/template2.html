@@ -603,6 +603,8 @@ img[src*="race_bloodelf_male_tbc"]{transform:scaleX(-1)}
   .frame{max-width:1726px;grid-template-columns:232px minmax(0,1fr) 232px}
   .side{gap:12px}
   #app[data-mode="class"] #trees .grid{zoom:1.16}   /* bigger talent icons: the trees fill the height the sidebar sets instead of stretching with empty space under the capstones */
+  #app[data-mode="legacy"] #trees .grid{zoom:1.16}   /* the Legacy trees as big as the class trees (owner, 2026-12-12): the same icons, and */
+  #app[data-mode="legacy"] #trees .tree.legacy{padding-bottom:22px}   /* the class trees' bottom padding, the blurb over the grid's empty last rows, so both are 628px tall */
   .critter.top-gob{right:200px}
 }
 @media (max-width:820px){.critter{display:none!important}}
@@ -1236,6 +1238,7 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
 #app .side .status .tal-step b{order:3;min-width:0;padding:0 0 0 3px;text-align:right;color:#fff}   /* the value last, on the numbers' right edge */
 #app .side .status .tal-step button[data-d="1"]{order:1}#app .side .status .tal-step button[data-d="-1"]{order:2}   /* + then −, left of the value (owner, 2026-12-07) */
 #app .side .status .ctrls label:has(.tal-step){gap:6px}
+#app .side .status .ctrls label .perk{display:none}   /* no icon, so − / + have room beside "Talented" (owner, 2026-12-12: it looked cramped), and the row lines up with those above */
 #app .side .status .tal-step button{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;padding:0 0 1px;border-radius:3px;cursor:pointer;
   font:700 15px/1 Verdana,Tahoma,sans-serif!important;color:#ffd100!important;border:1px solid #000;background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
   box-shadow:inset 0 0 2px #000a!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}

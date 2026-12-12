@@ -24,7 +24,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       the script finds room (left of the sidebar and below its boxes: `body.of-stat`, which also stops the sidebar being
       sticky), no Build Code box (the address is the build: a Copy
       Link button by Reset All, as on Raid; `.of-only` shows it on the website only, and the script that lined Build Code
-      up with Talent Order is skipped there), the status bar on desktop as the sidebar's Talent Info box under Quick Info (its rows the Classes buttons' size; Talented set with − / + buttons, `.tal-step`, the dropdown kept hidden)
+      up with Talent Order is skipped there), the status bar on desktop as the sidebar's Talent Info box under Quick Info (its rows the Classes buttons' size; Talented set with − / + buttons, `.tal-step`, the dropdown kept hidden, no icon since Dec 12, 2026 so they have room)
       (Legacy Info on Legacy; moved there by the script, `#infoGrp`; phones keep it over the trees; since Dec 7, 2026, the
       wide bar wrapping badly on narrower windows), the top Search button the plain red one of Raid / Sims / Census
       whatever the theme, the theme buttons (30px) bottom left between the bottom iron and the version stamp (phones: the
