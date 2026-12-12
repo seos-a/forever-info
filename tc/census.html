@@ -547,10 +547,14 @@ function rank(el, items, sum, share, forceMax) {
   // The scale isn't rounded up to a gridline (15% on a 0-20% scale left a quarter of the box empty): the longest bar ends
   // 95% of the way across, or as far as its label (share, arrow, count, the top pick) still fits: drawn once, then each
   // row's label is measured and the chart drawn again on the scale that fits them all (below).
-  let axisMax = forceMax || Math.min(100, maxPct / .95), every = 1;
+  // Gridlines always at the same five places (0, a quarter, half, three quarters and the end of the plot), in both boxes,
+  // whatever the box's scale (owner, 2026-12-11): each box picks its own round step, the smallest whose four steps reach
+  // past its longest bar and leave room for every bar's label (0 5 10 15 20% for a 15% top class, 0 10 20 30 40% for a
+  // 37% race); the labels under the lines change, the lines don't.
+  const STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 25];
+  const step = STEPS.find((s) => 4 * s >= (forceMax || maxPct) - 1e-9) || 25, axisMax = 4 * step;
+  let every = 1;
   const W = el.clientWidth;
-  // gridlines: a round step giving about four or five of them up to the scale's end (0 4 8 12 16% for a 15% top class)
-  const step = [1, 2, 4, 5, 10, 20, 25, 50].find((s) => axisMax / s <= 5) || 50;
   // a phone: when the labels would touch ("5%10%15%"), only every second (or fourth) is shown; every line stays
   if (W) {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, nameW = parseFloat(getComputedStyle(el).getPropertyValue('--name')) || 0;
@@ -558,13 +562,11 @@ function rank(el, items, sum, share, forceMax) {
     every = per >= 32 ? 1 : per * 2 >= 32 ? 2 : 4;
   }
   el.dataset.ax = axisMax;
-  // gridlines past the axis's end too, at the same spacing (up to 100%): fitTicks() keeps those whose label fits in the box,
-  // so the lines run across the whole chart rather than stopping at the step past the longest bar
-  const ticks = []; for (let t = 0; t <= 100 + 1e-9; t += step) ticks.push(t);
+  const ticks = [0, 1, 2, 3, 4].map((k) => k * step);
   // the plot: the box's width, short of its edge by room for the last tick's label
   const plot = '(100% - 1.2rem)';
   const x = (v) => `calc(${plot} * ${(v / axisMax).toFixed(4)})`;
-  el.innerHTML = '<div class="cz-grid">' + ticks.map((t, i) => `<i style="left:${x(t)}"></i><span style="left:${x(t)}${i % every ? ';visibility:hidden' : ''}">${t}%</span>`).join('') + '</div>'
+  el.innerHTML = '<div class="cz-grid">' + ticks.map((t, i) => `<i style="left:${x(t)}"></i><span style="left:${x(t)}${i % every ? ';visibility:hidden' : ''}">${+t.toFixed(1)}%</span>`).join('') + '</div>'
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
       return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm"><span class="ic">${d.img}</span><b style="color:${d.nameColor || '#fff'}">${d.name}</b></span>`
@@ -587,7 +589,7 @@ function rank(el, items, sum, share, forceMax) {
         if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 100);
       });
       need = Math.min(100, need);
-      if (need > axisMax + 1e-6) { rank(el, items, sum, share, need); el.dataset.ax = need; return; }
+      if (need > axisMax + 1e-6) { rank(el, items, sum, share, need); return; }
     }
   }
   const click = Object.fromEntries(shown.filter((d) => d.onClick).map((d) => [d.key, d.onClick]));
@@ -759,11 +761,7 @@ function draw() {
     }), raceTot[i]];
   }
 
-  rank(...cBox); rank(...rBox);   // each on its own scale first (its own longest bar and labels)
-  // then both on the scale the roomier-needing one picked, so their gridlines line up and a share is as long in either
-  // (owner, 2026-12-06: always, now they're one box; until then only when that cut the other's longest bar by a tenth at most)
-  const drawn = [cBox, rBox].filter((b) => b[0].querySelector('.cz-row')), m = Math.max(0, ...drawn.map((b) => +b[0].dataset.ax || 0));
-  drawn.forEach((b) => { if (+b[0].dataset.ax !== m) rank(...b, null, m); });
+  rank(...cBox); rank(...rBox);   // each on its own scale; their gridlines stand in the same places (rank())
   fitNames();
 
   // the faction balance at the box's levels (the region and ruleset apply): both factions, or once a faction is picked
