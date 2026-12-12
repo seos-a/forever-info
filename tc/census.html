@@ -173,7 +173,8 @@
   .cz-segl span.cut { visibility: hidden; }
   .cz-balbar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #000c; transition: left .25s; }
   .cz-ballab { grid-column: 2; display: flex; justify-content: space-between; font-size: 12px; margin-top: -8px; font-variant-numeric: tabular-nums; }
-  .cz-ballab b { font-weight: var(--ui-font-weight-medium); }   /* the size of the Classes and Races boxes' names; the share and count a size down, as their numbers */
+  .cz-ballab b { font-weight: var(--ui-font-weight-medium); }   /* the share (below) */
+  .cz-ballab b[style] { font: 600 10px Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; }   /* the faction names as the Classes and Races names (owner, 2026-12-12) */
   .cz-ballab b:not([style]), .cz-ballab em { font-size: 11px; }
   .cz-ballab span { display: flex; gap: .45em; align-items: baseline; color: #fff; }   /* the faction's name in its colour, its share and count in white */
   .cz-ballab em { font-style: normal; }
