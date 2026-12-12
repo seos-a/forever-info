@@ -670,7 +670,7 @@ function rcSpellTip(i, grp) {
   const why = rcWhy(e), cats = RAIDCOMP.cats.filter(c => c.s.includes(i)).map(c => c.n);
   return `<div class="h" style="color:${rcCol(e.c)}">${esc(e.n)}</div>` + (why ? `<div class="k">${rcMark(e)} ${esc(why)}</div>` : "") + (e.g ? `<div class="k">Reaches only the caster's group</div>` : "")
     + (e.ch != null ? `<div class="k">${esc(RAIDCOMP.choose[e.ch].note)}${grp != null ? ` This group: ${rcChooseIn(e.ch, grp)}.` : ""}</div>` : "")
-    + `<div class="d">${esc(e.d)}</div>` + (cats.length ? `<div class="l2">${esc(cats.join(" · "))}</div>` : "")
+    + `<div class="d">${esc(e.d)}</div>` + (cats.length ? `<div class="l2">${esc(cats.join(", "))}</div>` : "")
     + (who.length || could.length ? `<div class="note">${who.length ? `${grp != null ? "In this group" : "In this raid"}: ${who.map(sp).join(", ")}` : ""}${who.length && could.length ? "<br>" : ""}${could.length ? `Could talent into it: ${could.map(sp).join(", ")}` : ""}</div>` : "");
 }
 function rcTipEl(el) {
@@ -975,7 +975,7 @@ function rcRowTip(i) {
   const v = r.dps[i], nm = r.names[i], b = rcBuilds && rcBuilds[rcSimSpec(RC_CODE.indexOf(r.code[i]))];
   const cmp = rcComparable(), was = cmp && rcPrevSlots()[i] >= 0 ? rcSimPrev.dps[rcPrevSlots()[i]] : null, dl = was != null ? v - was : 0;
   return `<div class="h" style="color:${rcCol(s.k)}">${esc(nm || s.name + " " + s.cls)}</div>`
-    + `<div class="k">${nm ? esc(s.name + " " + s.cls) + " · " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? ` · tanking ${Object.keys(r.tank).sort((a, c) => a - c).indexOf(String(i)) ? "an add" : "the boss"}` : ""}</div>`
+    + `<div class="k">${nm ? esc(s.name + " " + s.cls) + ", " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? `, tanking ${Object.keys(r.tank).sort((a, c) => a - c).indexOf(String(i)) ? "an add" : "the boss"}` : ""}</div>`
     + `<div class="d">${rcFmt(v)} DPS</div>`
     + (cmp ? (was == null ? `<div class="l2" style="color:#69ccf0">New since the last sim</div>`
       : Math.abs(dl) < 0.5 ? `<div class="l2">Since the last sim: no change</div>` : `<div class="l2">Since the last sim: <span class="${dl >= 0 ? "ok" : "rm"}">${dl >= 0 ? "+" : "−"}${rcFmt(Math.abs(dl))} (${dl >= 0 ? "+" : "−"}${Math.abs(dl / was * 100).toFixed(1)}%)</span></div>`) : "")
@@ -1254,7 +1254,7 @@ $("rcSim").onclick = async () => {
       btn.disabled = false; rcRender(); return;
     }
     await rcPause(Math.max(0, 1500 - (performance.now() - t1))); check();
-    rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""} · ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(1500); check();
+    rcSay("Retrieving raid information", `${members.length} player${members.length > 1 ? "s" : ""}, ${RC_SCEN[scen]}, ${secs / 60} min`); await rcPause(1500); check();
     rcSay("Logging in to the raid", `${first.simmed.length} to sim${members.length > first.simmed.length ? `, ${members.length - first.simmed.length} healer${members.length - first.simmed.length > 1 ? "s" : ""} for their buffs` : ""}`); await rcPause(1500); check();
     rcSay(best ? "Trying each buff pick" : "Simming 200 fights", "", true, 0);
     const opts = { secs, scenario: scen, run: { base: "simraid/", v: RC_SIMV } };

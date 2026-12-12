@@ -87,14 +87,14 @@
    "build": "70425",
    "class": "druid",
    "name": "Shred",
-   "where": "Spell · corrected tooltip",
+   "where": "Spell, corrected tooltip",
    "why": "12.1.5 patch notes: the tooltip's flat damage now scales with Savage Fury; a visual fix, the damage is unchanged"
   },
   {
    "build": "70425",
    "class": "druid",
    "name": "Moonkin Form",
-   "where": "Balance talent · reworked",
+   "where": "Balance talent, reworked",
    "text": "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party {*or raid*} members within 45 yards have their {~spell~} Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
    "why": "raid-wide is new (reworked, not just reworded), and only spell crit now (red: narrower than before)"
   },
@@ -102,7 +102,7 @@
    "build": "70425",
    "class": "druid",
    "name": "Leader of the Pack",
-   "where": "Feral Combat talent · reworked",
+   "where": "Feral Combat talent, reworked",
    "text": "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the {~melee and ranged Critical Strike~} chance of all party {*or raid*} members within 45 yards by 3%.",
    "why": "raid-wide is new (reworked, not just reworded), and only melee and ranged crit now (red: narrower than before)"
   },
@@ -114,7 +114,7 @@
     "other",
     "Auto Shot",
     "ability_whirlwind",
-    "Spell · reworked",
+    "Spell, reworked",
     "Now requires you to stand still for 0.5 sec before shooting, matching early versions of World of Warcraft. You still fire Auto Shot while casting spells like Aimed Shot or Sniper Shot.*",
     ""
    ],
@@ -128,7 +128,7 @@
     "other",
     "Traps",
     "spell_fire_flameshock",
-    "Spell · reworked",
+    "Spell, reworked",
     "You may now correctly have 1 active Fire Trap and 1 active Ice Trap (was 1 Trap among all types).*",
     ""
    ],
@@ -173,7 +173,7 @@
    "build": "70425",
    "class": "druid",
    "name": "Furor",
-   "where": "Restoration talent · reworked",
+   "where": "Restoration talent, reworked",
    "why": "Bear Form no longer forfeits the stored Energy and it keeps building outside Bear Form too: a rework, not a rewording"
   },
   {
@@ -474,7 +474,7 @@
    "class": "priest",
    "name": "Holy Fire",
    "kind": "other",
-   "where": "Spell · bug fix",
+   "where": "Spell, bug fix",
    "append": "Fixes Rank 5's periodic damage being higher than Rank 6's.*",
    "why": "12.1.5 patch notes: a fix for Rank 5's periodic damage being higher than Rank 6's, not a balance nerf"
   },
@@ -968,7 +968,7 @@
     "other",
     "Strider Kick",
     "ability_hunter_pet_tallstrider",
-    "Survival talent · reworded",
+    "Survival talent, reworded",
     "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec. {*Strider Kick shares its cooldown with Aimed Shot and Multi-Shot.*} Its cooldown is now shared with Aimed Shot, Multi-Shot.†",
     "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec."
    ],
@@ -1366,7 +1366,7 @@
     "other",
     "Boot Knife",
     "inv_sword_32",
-    "Subtlety talent · reworked",
+    "Subtlety talent, reworked",
     "Grants your Shank ability a 100% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
     "Grants your Shank ability a 100% chance to add 2 Combo Points to the target.",
     [
@@ -1407,7 +1407,7 @@
     "other",
     "Death Mark",
     "ability_creature_cursed_02",
-    "Subtlety talent · reworked",
+    "Subtlety talent, reworked",
     "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, {*((*}165 (plus 4% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n2 points: 24% stored, {*((*}267 (plus 8% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n3 points: 36% stored, {*((*}369 (plus 12% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n4 points: 48% stored, {*((*}471 (plus 16% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n5 points: 60% stored, {*((*}573 (plus 20% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap",
     "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, 165 (plus 4% of your Attack Power) damage cap\n2 points: 24% stored, 267 (plus 8% of your Attack Power) damage cap\n3 points: 36% stored, 369 (plus 12% of your Attack Power) damage cap\n4 points: 48% stored, 471 (plus 16% of your Attack Power) damage cap\n5 points: 60% stored, 573 (plus 20% of your Attack Power) damage cap"
    ],
@@ -1661,7 +1661,7 @@
     "other",
     "Call of Thunder",
     "spell_nature_callstorm",
-    "Elemental talent · reworked",
+    "Elemental talent, reworked",
     "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5% {*and reduces their Mana cost by 50%*}.",
     "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5%."
    ],
@@ -1688,7 +1688,7 @@
     "other",
     "Maelstrom Weapon",
     "spell_shaman_maelstromweapon",
-    "Enhancement talent · reworked",
+    "Enhancement talent, reworked",
     "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
     "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec.",
     [

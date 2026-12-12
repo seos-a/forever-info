@@ -40,7 +40,7 @@ def gen(cls):
     elif cls in ('rogue','druid'): arm=[('Leather','inv_chest_leather_09',None)]
     elif cls in ('hunter','shaman'): arm=[('Leather','inv_chest_leather_09',None),('Mail','inv_chest_chain_05',40)]
     else: arm=[('Mail','inv_chest_chain_05',None),('Plate Mail','inv_chest_plate01',40)]
-    for n,ic,lv in arm: a(n,ic,'Armor Proficiency'+(f' · Level {lv}' if lv else ''),f'Allows the wearing of {n.lower()} armor.' if n!='Shield' else 'Allows the use of shields.',lv)
+    for n,ic,lv in arm: a(n,ic,'Armor Proficiency'+(f', Level {lv}' if lv else ''),f'Allows the wearing of {n.lower()} armor.' if n!='Shield' else 'Allows the use of shields.',lv)
     return G
 def norm(t): return re.sub(r'[^a-z#]','',re.sub(r'\d+(?:\.\d+)?','#',t.lower()))
 def ranks(c,name,topdesc):

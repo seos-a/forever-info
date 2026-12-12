@@ -224,7 +224,7 @@ def unworked(a, b):
     return False
 
 def rank_change(pt, nt):
-    """One rank's tooltip, old -> new: (notes, verdicts, previous text or None, ' · reworded' / ' · reworked' / '')"""
+    """One rank's tooltip, old -> new: (notes, verdicts, previous text or None, ', reworded' / ', reworked' / '')"""
     notes, verdicts, was, tag = [], set(), None, ''
     if pt['name'] != nt['name']: notes.append(f"Renamed from {pt['name']}."); verdicts.add('other')
     po, no = plain(pt['text']), plain(nt['text'])
@@ -233,7 +233,7 @@ def rank_change(pt, nt):
         if tc: notes.append(tc[0]); verdicts |= tc[1]
         else:
             same_numbers = sorted(map(float, NUM.findall(po))) == sorted(map(float, NUM.findall(no)))
-            tag = ' · reworded' if same_numbers else ' · reworked'
+            tag = ', reworded' if same_numbers else ', reworked'
             was, now_ = word_diff(po, no) or (po, no)
             notes.append(now_); verdicts.add('other')
     for field, label in (('cost', 'cost'), ('cast', 'cast time'), ('cooldown', 'cooldown'), ('range', 'range')):
@@ -253,7 +253,7 @@ def diff(kind, prev, nxt, hidden_prev, hidden_next):
         where = f"{n['tab']} talent" if talent else 'Spell'
         p = prev.get(key)
         if not p:
-            out.append(['other', nt['name'], n['icon'], where + ' · new', ('New talent: ' if talent else 'New spell: ') + plain(nt['text'])])
+            out.append(['other', nt['name'], n['icon'], where + ', new', ('New talent: ' if talent else 'New spell: ') + plain(nt['text'])])
             continue
         extra, xv = [], set()   # notes about the whole talent or spell, shown with every rank
         if len(p['ranks']) != len(n['ranks']):
@@ -288,7 +288,7 @@ def diff(kind, prev, nxt, hidden_prev, hidden_next):
     for key, p in prev.items():
         if key not in nxt:
             pt = p['ranks'][max(p['ranks'])]
-            out.append(['other', pt['name'], p['icon'], (f"{p['tab']} talent" if talent else 'Spell') + ' · removed',
+            out.append(['other', pt['name'], p['icon'], (f"{p['tab']} talent" if talent else 'Spell') + ', removed',
                         'Removed from the talent tree.' if talent else 'Removed from the spellbook.', plain(pt['text'])])
     return out
 
@@ -448,7 +448,7 @@ def apply_fixes(log):
             for e in [e for e in ch if e[1] == fx['name']]:
                 if fx.get('drop'): ch.remove(e); continue
                 if 'kind' in fx: e[0] = fx['kind']
-                if 'where' in fx: e[3] = fx['where']   # the line under the name: "Balance talent · reworked"
+                if 'where' in fx: e[3] = fx['where']   # the line under the name: "Balance talent, reworked" (a comma, never a · divider: owner, 2026-12-12)
                 if 'text' in fx: e[4] = fx['text']
                 if 'was' in fx: e[5] = fx['was']   # the old text, under "Previous version"
                 if 'ranks' in fx: e[6:] = [fx['ranks']] if fx['ranks'] else []   # [[rank, text, was], ...], highest first; null: no rank rows

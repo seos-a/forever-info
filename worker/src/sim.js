@@ -51,8 +51,8 @@ export function parseShared(body) {
 }
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
-// "Raid DPS 14,696 · Patchwerk, 3 min · 20 players", for the preview's description
-export const describeSim = res => `Raid DPS ${fmt(res.raid)} · ${SCEN[res.scen]}, ${res.secs / 60} min · ${res.n} player${res.n === 1 ? "" : "s"}`;
+// "Raid DPS 14,696, Patchwerk, 3 min, 20 players", for the preview's description (commas, no · divider: owner, 2026-12-12)
+export const describeSim = res => `Raid DPS ${fmt(res.raid)}, ${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`;
 
 // the simmed players, best first: [slot, dps, spec]
 const rowsOf = res => Object.entries(res.dps).map(([i, v]) => [+i, v, SPECS[RC_CODE.indexOf(res.code[+i])]]).filter(r => r[2]).sort((a, b) => b[1] - a[1]);

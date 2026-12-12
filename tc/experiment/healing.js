@@ -230,7 +230,7 @@ function drawRaidBox(sec, f, solo, team) {
     // the healer's name in the breadcrumb opens a menu of the other healers in this encounter, as the DPS tab's spec menu
     const others = CLASS_ORDER.filter((c) => pick.some((r) => r.cls === c && r.enc === vr.enc)).map((c) => [c, HEALER_NAME[c], healerColor(HEALER_NAME[c]), HEALER_NAME[c]]);
     const ctx = { box: chart, note, h2, close: () => setP({ [size + 'View']: '' }), healers: others, pickHealer: (c) => setP({ [size + 'View']: c + ':' + vr.enc }) };
-    drawHealBreakdown({ specTab: P().specTab, role, specFight: String(fight) }, { cls: vr.cls, label: HEALER_NAME[vr.cls], race: 'No racials', crumb: `${e.label} · ${LEVEL[level]} · ${fight / 60} min`, options: opts, ctx, team: n > 1 },
+    drawHealBreakdown({ specTab: P().specTab, role, specFight: String(fight) }, { cls: vr.cls, label: HEALER_NAME[vr.cls], race: 'No racials', crumb: `${e.label}, ${LEVEL[level]}, ${fight / 60} min`, options: opts, ctx, team: n > 1 },
       [{ cls: vr.cls, race: 'No racials', fight, spells: vr.spells }], note.offsetHeight + chart.offsetHeight);
   }
 }
@@ -247,7 +247,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const items = groups.flatMap((g) => g.items);
   const fate = (d) => (d.deaths >= 0.05 ? deathsText(d.deaths) : '');   // in a team: the team's deaths, said in the note
-  const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''))]));
+  const lab = (d) => (d.value == null ? '–' : m.fmt(d.value)), labW = new Map(items.map((d) => [d, textW(lab(d) + (fate(d) && m.name !== 'Raid deaths' ? ' (' + fate(d) + ')' : ''))]));
   probe.attr('class', 'lab rk'); const nameW = Math.max(...items.map((d) => textW(narrow ? SHORT[d.name] : specNames([d.name])[0])));
   probe.style('font-weight', 600).style('font-size', '10px');   // the encounter names a step under the spec names
   const gl = narrow ? 0 : Math.max(...groups.map((g) => textW(g.label))) + 14;
@@ -287,7 +287,7 @@ function drawGroups(box, groups, m, { n, size, fight, line, onPick }) {
   row.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (d) => (d.value == null ? 0 : Math.max(1, x(d.value) - x(0)))).style('fill', (d) => healerColor(d.name));
   const val = row.append('text').attr('class', 'val').attr('x', (d) => x(d.value ?? 0) + 6).attr('y', bh / 2 + 4);
   val.append('tspan').text(lab);
-  val.append('tspan').style('fill', 'var(--ui-chart-status-critical)').text((d) => (fate(d) && m.name !== 'Raid deaths' ? '  ·  ' + fate(d) : ''));
+  val.append('tspan').style('fill', 'var(--ui-chart-status-critical)').text((d) => (fate(d) && m.name !== 'Raid deaths' ? ' (' + fate(d) + ')' : ''));
   if (line) svg.append('line').attr('x1', x(line)).attr('x2', x(line)).attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '4 3');
   row.append('rect').attr('x', gl).attr('y', -gap / 2).attr('width', W - gl).attr('height', bh + gap).attr('fill', 'transparent').style('cursor', onPick ? 'pointer' : null)
     .on('mousemove', (ev, d) => { tip.replaceChildren(...rowTip(d, n, size, fight)); place(ev); })
@@ -447,7 +447,7 @@ function drawHealer(p, cells) {
     gainsH = H;
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-    const savedText = (d) => (Math.abs(d.saved) >= 0.05 ? `  ·  ${d.saved > 0 ? fx(d.saved, d.saved >= 10 ? 0 : 1) + ' saved' : fx(-d.saved, 1) + ' more deaths'}` : '');
+    const savedText = (d) => (Math.abs(d.saved) >= 0.05 ? ` (${d.saved > 0 ? fx(d.saved, d.saved >= 10 ? 0 : 1) + ' saved' : fx(-d.saved, 1) + ' more deaths'})` : '');
     const ml = iz + 8 + Math.max(...list.map((d) => textW(d.race))) + 12, mr = Math.max(...list.map((d) => textW(sign(d.gain, 2) + '%' + savedText(d)))) + 12;
     probe.remove();
     const lo = Math.min(0, ...list.map((d) => d.gain)), hi = Math.max(0.1, ...list.map((d) => d.gain));
@@ -611,7 +611,7 @@ function drawHealSetup(p, view, minH) {
       if (parts && parts.length) {
         row.classList.add('su-hasbd');
         row.addEventListener('mousemove', (ev) => {
-          tip.replaceChildren(el('div', 'h', `${k} · ${v}`), ...parts.map(([a, b]) => tipLine(a, String(b))));
+          tip.replaceChildren(el('div', 'h', `${k}: ${v}`), ...parts.map(([a, b]) => tipLine(a, String(b))));
           tip.hidden = false;
           const bx = box.getBoundingClientRect();
           tipAt(tip, box, ev.clientX - bx.left, ev.clientY - bx.top);
@@ -640,6 +640,9 @@ function drawHealSetup(p, view, minH) {
   box.append(wrap, tip);
 }
 
+// A healer ability's variant in brackets, "Holy Light (Infusion)": the sims name it "Holy Light · Infusion" (the name the
+// icons and links are keyed by), and the site shows no · dividers (owner, 2026-12-12).
+const abName = (n) => String(n).replace(/\s*·\s*(.+)$/, ' ($1)');
 function drawHealBreakdown(p, view, data, fitH) {
   const box = view.ctx.box, [school, c] = HEAL_SCHOOL[view.cls] || ['Holy', '#ffe680'];
   box.replaceChildren();
@@ -700,7 +703,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const valText = (a) => `${num(Math.round(a.hps))} HPS (${fx((a.hps / total) * 100, 1)}%)`;
-  const iz = Math.min(20, Math.max(14, bh)), ml = iz + 6 + Math.max(...list.map((a) => textW(a.name))) + 14, mr = Math.max(...list.map((a) => textW(valText(a)))) + 12;
+  const iz = Math.min(20, Math.max(14, bh)), ml = iz + 6 + Math.max(...list.map((a) => textW(abName(a.name)))) + 14, mr = Math.max(...list.map((a) => textW(valText(a)))) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, Math.max(...list.map((a) => a.hps + a.over))], [ml, W - mr]);
   svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
@@ -713,7 +716,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (a, i) => `translate(0,${i * (bh + gap) + 2})`);
   // The icon from the ability icons, else the spell's own icon file (the healing sim names one for every spell).
   g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || (a.icon ? `images/icons/${a.icon}.jpg` : null)).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 6).attr('y', bh / 2 + 4).text((a) => a.name);
+  g.append('text').attr('class', 'lab').attr('x', iz + 6).attr('y', bh / 2 + 4).text((a) => abName(a.name));
   const direct = (a) => Math.max(0, a.hps - a.hot);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(0, x(direct(a)) - x(0))).style('fill', (a) => (isChannel(a) ? `url(#${pid}-ch)` : c)).attr('fill-opacity', (a) => (isAbsorb(a) ? 0.25 : 0.9)).style('stroke', (a) => (isAbsorb(a) ? c : 'none')).attr('stroke-width', 1.5);
   g.append('rect').attr('x', (a) => x(direct(a))).attr('height', bh).attr('width', (a) => Math.max(0, x(a.hps) - x(direct(a)))).style('fill', `url(#${pid})`);
@@ -723,7 +726,7 @@ function drawHealBreakdown(p, view, data, fitH) {
   g.append('rect').attr('x', 0).attr('y', -gap / 2).attr('width', W).attr('height', bh + gap).attr('fill', 'transparent')
     .on('mousemove', (ev, a) => {
       const secs = p.specFight === 'all' ? null : +p.specFight;
-      tip.replaceChildren(el('div', 'h', a.name), tipLine('Effective healing per second', num(Math.round(a.hps))), tipLine('Share', fx((a.hps / total) * 100, 1) + '%'),
+      tip.replaceChildren(el('div', 'h', abName(a.name)), tipLine('Effective healing per second', num(Math.round(a.hps))), tipLine('Share', fx((a.hps / total) * 100, 1) + '%'),
         ...(a.hot > 0 && a.hot < a.hps - 0.5 ? [tipLine('From the heal over time', fx((a.hot / a.hps) * 100, 0) + '%')] : []),
         tipLine('Overhealing', a.hps + a.over > 0 ? fx((a.over / (a.hps + a.over)) * 100, 1) + '%' : '–'),
         ...(a.casts >= 0.05 ? [tipLine('Casts per fight', fx(a.casts, 1))] : []),

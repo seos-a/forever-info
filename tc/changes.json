@@ -415,7 +415,7 @@
       "other",
       "Death Mark",
       "ability_creature_cursed_02",
-      "Subtlety talent · reworked",
+      "Subtlety talent, reworked",
       "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, {*((*}165 (plus 4% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n2 points: 24% stored, {*((*}267 (plus 8% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n3 points: 36% stored, {*((*}369 (plus 12% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n4 points: 48% stored, {*((*}471 (plus 16% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n5 points: 60% stored, {*((*}573 (plus 20% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap",
       "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, 165 (plus 4% of your Attack Power) damage cap\n2 points: 24% stored, 267 (plus 8% of your Attack Power) damage cap\n3 points: 36% stored, 369 (plus 12% of your Attack Power) damage cap\n4 points: 48% stored, 471 (plus 16% of your Attack Power) damage cap\n5 points: 60% stored, 573 (plus 20% of your Attack Power) damage cap"
      ],
@@ -633,7 +633,7 @@
       "other",
       "Boot Knife",
       "inv_sword_32",
-      "Subtlety talent · reworked",
+      "Subtlety talent, reworked",
       "Grants your Shank ability a 100% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
       "Grants your Shank ability a 100% chance to add 2 Combo Points to the target.",
       [
@@ -670,7 +670,7 @@
       "other",
       "Call of Thunder",
       "spell_nature_callstorm",
-      "Elemental talent · reworked",
+      "Elemental talent, reworked",
       "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5% {*and reduces their Mana cost by 50%*}.",
       "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5%."
      ],
@@ -685,7 +685,7 @@
       "other",
       "Maelstrom Weapon",
       "spell_shaman_maelstromweapon",
-      "Enhancement talent · reworked",
+      "Enhancement talent, reworked",
       "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
       "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec.",
       [
@@ -807,7 +807,7 @@
       "other",
       "Strider Kick",
       "ability_hunter_pet_tallstrider",
-      "Survival talent · reworded",
+      "Survival talent, reworded",
       "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec. {*Strider Kick shares its cooldown with Aimed Shot and Multi-Shot.*} Its cooldown is now shared with Aimed Shot, Multi-Shot.†",
       "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec."
      ],
@@ -929,7 +929,7 @@
       "other",
       "Starlight Wrath",
       "spell_nature_abolishmagic",
-      "Balance talent · reworded",
+      "Balance talent, reworded",
       "Renamed from Improved Wrath. Reduces the cast time of your Wrath {*and Starfire spells*} by 0.5 sec and {*the*} Mana cost {*of your Wrath spell*} by 50%.",
       "Reduces the cast time of your Wrath {~spell~} by 0.5 sec and {~its~} Mana cost by 50%.",
       [
@@ -964,7 +964,7 @@
       "other",
       "Moon and Stars",
       "spell_nature_starfall",
-      "Balance talent · reworked",
+      "Balance talent, reworked",
       "Renamed from Improved Moonfire. Increases the damage and critical strike chance of your Moonfire spell by 10% {*and gives your Starfire spell a 100% chance not to lose casting time from taking damage*}.",
       "Increases the damage and critical strike chance of your Moonfire spell by 10%.",
       [
@@ -984,7 +984,7 @@
       "other",
       "Improved Starfire",
       "spell_arcane_starfire",
-      "Balance talent · reworked",
+      "Balance talent, reworked",
       "{*Your*} Starfire {*spell*} has a 15% chance to stun its target for 3 sec. Now has 2 ranks (was 5).",
       "{~Reduces the cast time of~} Starfire {~by 0.5 sec and Starfire~} has a 15% chance to stun its target for 3 sec."
      ],
@@ -992,7 +992,7 @@
       "other",
       "Eclipse",
       "ability_druid_eclipse",
-      "Balance talent · reworked",
+      "Balance talent, reworked",
       "{*Increases the critical strike chance of your Wrath spell by 20%, and your*} Wrath spell reduces the cast time of your next 2 Starfire spells by 0.50 sec. Stores up to 4 charges. Lasts 15 sec.",
       "{~Your~} Wrath spell reduces the cast time of your next 2 Starfire spells by 0.50 sec. Stores up to 4 charges. Lasts 15 sec.",
       [
@@ -1017,14 +1017,14 @@
       "other",
       "Dreamstate",
       "ability_druid_dreamstate",
-      "Balance talent · new",
+      "Balance talent, new",
       "New talent: When you cast Innervate on a target other than yourself, you gain 100% of the effect as well."
      ],
      [
       "other",
       "Moonkin Form",
       "spell_nature_forceofnature",
-      "Balance talent · reworked",
+      "Balance talent, reworked",
       "Shapeshift into Moonkin Form, increasing {*Arcane and Nature damage done by 10%,*} Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -1032,7 +1032,7 @@
       "other",
       "Moonfury",
       "spell_nature_moonglow",
-      "Balance talent · removed",
+      "Balance talent, removed",
       "Removed from the talent tree.",
       "Increases the damage done by your Arcane and Nature spells by 10%."
      ],
@@ -1040,7 +1040,7 @@
       "other",
       "Hurricane",
       "spell_nature_cyclone",
-      "Spell · reworded",
+      "Spell, reworded",
       "Creates a violent storm in the target area causing 134 Nature damage to enemies every 1 sec, and increasing the time between attacks by 20%. Lasts 10. Druid must channel to maintain the spell.",
       "Creates a violent storm in the target area causing 134 Nature damage to enemies every 1 sec, and increasing the time between attacks by 20%. Lasts 10 {~sec~}. Druid must channel to maintain the spell.",
       [
@@ -1067,7 +1067,7 @@
       "other",
       "Oath of Light",
       "spell_holy_greaterblessingoflight",
-      "Holy talent · reworked",
+      "Holy talent, reworked",
       "Swear an Oath to protect target ally for {*1 hour*}, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time.",
       "Swear an Oath to protect target ally for {~5 min~}, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
      ]
@@ -1170,7 +1170,7 @@
       "other",
       "Vampiric Embrace",
       "spell_shadow_unsummonbuilding",
-      "Shadow talent · reworked",
+      "Shadow talent, reworked",
       "Afflicts your target with Shadow energy that causes all party members to be healed for {*10*}% of any Shadow spell damage you deal for 30 sec. {*You receive 100% increased healing on yourself from this effect.*}",
       "Afflicts your target with Shadow energy that causes all party members to be healed for {~20~}% of any Shadow spell damage you deal for 30 sec."
      ]
@@ -1267,7 +1267,7 @@
       "other",
       "Swiftmend",
       "inv_relics_idolofrejuvenation",
-      "Restoration talent · reworded",
+      "Restoration talent, reworded",
       "Instantly heals a target with your active Rejuvenation or Regrowth effect for an amount equal to the full duration of the periodic effect.",
       "Instantly heals a target with your active Rejuvenation or Regrowth effect for an amount equal to the full duration of the periodic effect {~of the consumed spell~}."
      ]
@@ -1396,7 +1396,7 @@
       "other",
       "Soul Siphon",
       "spell_shadow_lifedrain02",
-      "Affliction talent · reworded",
+      "Affliction talent, reworded",
       "Increases the damage done or health drained by your Drain Life, Drain Soul, and Wrack spells by 12% per each of your {*Corruption, Siphon Life, and Bane of Agony*} effects active on the target, up to a maximum increase of 36%.",
       "Increases the damage done or health drained by your Drain Life, Drain Soul, and Wrack spells by 12% per each of your {~other Affliction~} effects active on the target, up to a maximum increase of 36%.",
       [
@@ -1421,7 +1421,7 @@
       "other",
       "Wrack",
       "ability_deathknight_hemorrhagicfever",
-      "Affliction talent · reworked",
+      "Affliction talent, reworked",
       "Tears the target apart from within {*for 6 sec*}, inflicting {*60*} Shadow damage every 1 sec{*. While channeling, your Siphon Life, Corruption,*} and {*Bane of Agony effects on*} the {*target deal their periodic*} damage {*100*}% {*faster*}.",
       "Tears the target apart from within, inflicting {~86~} Shadow damage every 1 sec and {~increasing~} the {~damage they take from your other Shadow~} damage {~over time effects by 10~}% {~for 6 sec~}."
      ]
@@ -1489,7 +1489,7 @@
       "other",
       "Binding Heal",
       "spell_holy_blindingheal",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "Heal yourself and a friendly target for 778 to 914. This causes low threat."
      ]
@@ -1499,14 +1499,14 @@
       "other",
       "Shank",
       "ability_theblackarrow",
-      "Spell · new",
+      "Spell, new",
       "New spell: Instantly strike with your off-hand weapon, dealing 50% weapon damage [Venom: increasing your Poison damage dealt by 30% and your chance to apply Poisons by 20% for 6 sec / ]and generating 25 Energy. [Boot Knife: 100% Chance to award 2 Combo Points] Shank cannot Miss."
      ],
      [
       "other",
       "Death Mark",
       "ability_creature_cursed_02",
-      "Spell · new",
+      "Spell, new",
       "New spell: Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, [(401 (plus 4% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n2 points: 24% stored, [(646 (plus 8% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n3 points: 36% stored, [(891 (plus 12% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n4 points: 48% stored, [(1136 (plus 16% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n5 points: 60% stored, [(1381 (plus 20% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap"
      ],
      [
@@ -1569,7 +1569,7 @@
       "other",
       "Lava Burst",
       "spell_shaman_lavaburst",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "You hurl molten lava at the target, dealing 203 to 258 Fire damage. If your Flame Shock is on the target, Lava Burst deals 54% increased damage."
      ]
@@ -1579,7 +1579,7 @@
       "other",
       "Gore Drinker",
       "racial_troll_berserk",
-      "Fury talent · reworded",
+      "Fury talent, reworded",
       "Your Enrage, Berserker Rage, Bloodrage, Death Wish{*, Reckless Swings*}, and Bloodthirst abilities cause your next 3 melee attacks to restore 1.0% of your maximum Health.",
       "Your Enrage, Berserker Rage, Bloodrage, Death Wish, and Bloodthirst abilities cause your next 3 melee attacks to restore 1.0% of your maximum Health.",
       [
@@ -1662,7 +1662,7 @@
       "other",
       "Poised",
       "ability_racial_darkflight",
-      "Spell · new",
+      "Spell, new",
       "New spell: While at maximum Energy, and out of combat, reduce the Energy cost of your next ability by 10."
      ],
      [
@@ -1966,7 +1966,7 @@
       "other",
       "Missile Barrage",
       "ability_mage_missilebarrage",
-      "Arcane talent · reworded",
+      "Arcane talent, reworded",
       "Gives your Arcane Blast spell a 40% chance, and your Arcane Wrath, Fireball, Frostbolt, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec.",
       "Gives your Arcane Blast spell a 40% chance, and your Arcane Wrath, Fireball, Frostbolt{~, Frost Blast~}, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec.",
       [
@@ -1986,7 +1986,7 @@
       "other",
       "Improved Frostbolt",
       "spell_frost_frostbolt02",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Reduces the casting time of your Frostbolt {*spell*} by 0.5 sec.",
       "Reduces the casting time of your Frostbolt {~and Frost Blast spells~} by 0.5 sec.",
       [
@@ -2021,7 +2021,7 @@
       "other",
       "Arctic Reach",
       "spell_shadow_darkritual",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Increases the range of your Frostbolt, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%. Now also affects Ice Lance.†",
       "Increases the range of your Frostbolt{~, Frost Blast~}, Ice Lance, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%.",
       [
@@ -2041,7 +2041,7 @@
       "other",
       "Winter's Chill",
       "spell_frost_chillingblast",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
       "Gives your Frostbolt{~, Frost Blast,~} and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
       [
@@ -2086,7 +2086,7 @@
       "other",
       "Two-Handed Weapon Specialization",
       "inv_hammer_04",
-      "Retribution talent · reworded",
+      "Retribution talent, reworded",
       "Increases the {*Physical and Holy*} damage you deal by 6%, and reduces all threat you generate by 20% while a two-handed melee weapon is equipped.",
       "Increases the {~physical~} damage you deal by 6%, and reduces all threat you generate by 20% while a two-handed melee weapon is equipped.",
       [
@@ -2136,7 +2136,7 @@
       "other",
       "Holy Shield",
       "spell_holy_blessingofprotection",
-      "Spell · reworked",
+      "Spell, reworked",
       "Increases chance to block by 30% for {*10 sec*}, and deals 221 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat. Each block expends a charge. 4 charges. Now has a cost: 240 Mana. Now has a cooldown: 10 sec cooldown. New icon.",
       "Increases chance to block by 30% for {~until canceled~}, and deals 221 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat. Each block expends a charge. 4 charges.",
       [
@@ -2177,7 +2177,7 @@
       "other",
       "Blood Splatter",
       "ability_rogue_rupture",
-      "Assassination talent · new",
+      "Assassination talent, new",
       "New talent: Increases the duration of your Rupture ability by 6 sec and your Garrote ability by 9 sec."
      ],
      [
@@ -2198,7 +2198,7 @@
       "other",
       "Venom",
       "inv_sword_31",
-      "Assassination talent · reworked",
+      "Assassination talent, reworked",
       "Causes your Shank ability to increase your Poison damage by 30% and your chance to apply Poisons by 20% for 6 sec. No longer has a cost (was 25 Energy). No longer has a cast time (was Instant). No longer has a range (was 100 yd range).",
       "Finishing move that increases the damage of your Poisons by 30% and your chance to apply Poisons by 10%. Lasts longer per combo point:\n1 point: 9 sec\n2 points: 12 sec\n3 points: 15 sec\n4 points: 18 sec\n5 points: 21 sec"
      ],
@@ -2220,7 +2220,7 @@
       "other",
       "Coup de Grace",
       "ability_rogue_eviscerate",
-      "Combat talent · reworked",
+      "Combat talent, reworked",
       "Renamed from Improved Eviscerate. Increases the damage done by your Eviscerate ability by 20%{*, and the damage and storage rate of your Death Mark ability by 20%*}.",
       "Increases the damage done by your Eviscerate ability by 20%.",
       [
@@ -2245,7 +2245,7 @@
       "other",
       "Efficient Strikes",
       "spell_shadow_ritualofsacrifice",
-      "Combat talent · reworded",
+      "Combat talent, reworded",
       "Renamed from Improved Sinister Strike. Reduces the Energy cost of your Sinister Strike {*and Hemorrhage abilities*} by 5.",
       "Reduces the Energy cost of your Sinister Strike {~ability~} by 5.",
       [
@@ -2265,7 +2265,7 @@
       "other",
       "Composure",
       "ability_rogue_fleetfooted",
-      "Combat talent · new",
+      "Combat talent, new",
       "New talent: Increases the Energy cost reduction of your Poised ability by 10."
      ],
      [
@@ -2279,7 +2279,7 @@
       "other",
       "Aggression",
       "ability_racial_avatar",
-      "Combat talent · reworked",
+      "Combat talent, reworked",
       "Increases the damage of your Sinister Strike and Eviscerate abilities by {*15*}%.",
       "Increases the damage of your Sinister Strike{~, Backstab,~} and Eviscerate abilities by {~6~}%.",
       [
@@ -2311,14 +2311,14 @@
       "other",
       "Flash of Steel",
       "ability_rogue_restlessblades",
-      "Combat talent · new",
+      "Combat talent, new",
       "New talent: Increases the Energy generated by your Shank ability by 15 and reduces its cooldown by 2.0 sec."
      ],
      [
       "other",
       "Setup",
       "spell_nature_mirrorimage",
-      "Subtlety talent · reworked",
+      "Subtlety talent, reworked",
       "Gives you a {*45*}% chance to add a Combo Point to your target after Dodging their {*attack*} or fully resisting one of their spells.",
       "Gives you a {~100~}% chance to add a Combo Point to your target after Dodging {~one of~} their {~attacks~} or fully resisting one of their spells.",
       [
@@ -2357,7 +2357,7 @@
       "other",
       "Ghostly Strike",
       "spell_shadow_curse",
-      "Subtlety talent · reworked",
+      "Subtlety talent, reworked",
       "A strike that deals 125% (180% if a Dagger is equipped in your Main Hand) weapon damage{*,*} increases your chance to dodge by 15% for 7 sec{*, and causes your next Ambush or Garrote cast within 7 sec to not require Stealth*}. Awards 1 combo point.",
       "A strike that deals 125% (180% if a Dagger is equipped in your Main Hand) weapon damage {~and~} increases your chance to dodge by 15% for 7 sec. Awards 1 combo point."
      ],
@@ -2365,7 +2365,7 @@
       "other",
       "Quick Getaway",
       "ability_rogue_blackjack",
-      "Subtlety talent · reworked",
+      "Subtlety talent, reworked",
       "Renamed from Quietus. Increases the maximum number of targets you may have Sapped by 1, and increases your movement speed by 30% for 3 sec after Sapping a target. Now has 2 ranks (was 5).",
       "Your Sinister Strike, Ghostly Strike, and Hemorrhage abilities cause 10% more damage against targets below 35% health."
      ],
@@ -2373,7 +2373,7 @@
       "other",
       "Hemorrhage",
       "spell_shadow_lifedrain",
-      "Subtlety talent · reworded",
+      "Subtlety talent, reworded",
       "An instant strike that deals 100% weapon damage (145% if a Dagger is equipped) and causes the target to take 15% increased Rupture {*and Garrote*} damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point.",
       "An instant strike that deals 100% weapon damage (145% if a Dagger is equipped) and causes the target to take 15% increased Rupture damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point."
      ],
@@ -2381,21 +2381,21 @@
       "other",
       "Boot Knife",
       "inv_sword_32",
-      "Subtlety talent · new",
+      "Subtlety talent, new",
       "New talent: Grants your Shank ability a 100% chance to add 2 Combo Points to the target."
      ],
      [
       "other",
       "Death Mark",
       "ability_creature_cursed_02",
-      "Subtlety talent · new",
+      "Subtlety talent, new",
       "New talent: Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, 165 (plus 4% of your Attack Power) damage cap\n2 points: 24% stored, 267 (plus 8% of your Attack Power) damage cap\n3 points: 36% stored, 369 (plus 12% of your Attack Power) damage cap\n4 points: 48% stored, 471 (plus 16% of your Attack Power) damage cap\n5 points: 60% stored, 573 (plus 20% of your Attack Power) damage cap"
      ],
      [
       "other",
       "Murder",
       "spell_shadow_deathscream",
-      "Assassination talent · removed",
+      "Assassination talent, removed",
       "Removed from the talent tree.",
       "Increases all damage dealt by 4% against Humanoid and Giant targets."
      ],
@@ -2403,7 +2403,7 @@
       "other",
       "Improved Distract",
       "ability_rogue_distract",
-      "Subtlety talent · removed",
+      "Subtlety talent, removed",
       "Removed from the talent tree.",
       "Increases the radius of your Distract ability by 5 yds, and further reduces the Stealth detection of distracted enemies as though they were an additional 2 levels lower."
      ],
@@ -2411,7 +2411,7 @@
       "other",
       "Cutthroat",
       "classicon_rogue",
-      "Subtlety talent · removed",
+      "Subtlety talent, removed",
       "Removed from the talent tree.",
       "Your Backstab has a 15% chance to cause your next Ambush within 10 sec to not require Stealth."
      ],
@@ -2419,7 +2419,7 @@
       "other",
       "Thousand Cuts",
       "ability_rogue_rupture",
-      "Subtlety talent · removed",
+      "Subtlety talent, removed",
       "Removed from the talent tree.",
       "When your Rupture ability deals periodic damage, the Energy cost of your next Hemorrhage or Backstab ability within 10 sec is reduced by 3, stacking up to 5 times."
      ],
@@ -2492,7 +2492,7 @@
       "other",
       "Poised",
       "ability_rogue_fleetfooted",
-      "Spell · new",
+      "Spell, new",
       "New spell: While at maximum Energy, and out of combat, reduce the Energy cost of your next ability by 10."
      ]
     ],
@@ -2501,7 +2501,7 @@
       "other",
       "Convection",
       "spell_nature_wispsplode",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "Reduces the mana cost of your Shock, Lightning Bolt, and Chain Lightning spells by 10%.",
       "Reduces the mana cost of your Shock, Lightning Bolt, {~Lava Burst,~} and Chain Lightning spells by 10%.",
       [
@@ -2536,7 +2536,7 @@
       "other",
       "Elemental Alacrity",
       "spell_lightning_lightningbolt01",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "Reduces the cast time of your Lightning Bolt {*and*} Chain Lightning spells by 0.50 sec.",
       "Reduces the cast time of your Lightning Bolt{~,~} Chain Lightning{~, and Lava Burst~} spells by 0.50 sec.",
       [
@@ -2561,7 +2561,7 @@
       "other",
       "Call of Flame",
       "spell_fire_immolation",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "Increases the damage done by your Fire Totems and by your Flame Shock {*and*} Fire Nova spells by 15%, as well as increases the duration of your Flame Shock spell by 9 sec.",
       "Increases the damage done by your Fire Totems and by your Flame Shock{~,~} Fire Nova{~, and Lava Burst~} spells by 15%, as well as increases the duration of your Flame Shock spell by 9 sec.",
       [
@@ -2586,7 +2586,7 @@
       "other",
       "Eye of the Storm",
       "spell_nature_eyeofthestorm",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "Gives your Lightning Bolt {*and*} Chain Lightning spells a 70% chance to not lose casting time when you take damage.",
       "Gives your Lightning Bolt{~,~} Chain Lightning{~, and Lava Burst~} spells a 70% chance to not lose casting time when you take damage.",
       [
@@ -2611,7 +2611,7 @@
       "other",
       "Elemental Reach",
       "spell_nature_stormreach",
-      "Elemental talent · reworked",
+      "Elemental talent, reworked",
       "Increases the range of your Lightning Bolt, Chain Lightning, {*and*} Fire Nova spells by 6 yards.",
       "Increases the range of your Lightning Bolt, Chain Lightning, Fire Nova{~, and Lava Burst~} spells by 6 yards {~and reduces the cooldown of Totemic Projection by 20 sec~}.",
       [
@@ -2631,7 +2631,7 @@
       "other",
       "Call of Thunder",
       "spell_nature_callstorm",
-      "Elemental talent · new",
+      "Elemental talent, new",
       "New talent: Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5%."
      ],
      [
@@ -2663,7 +2663,7 @@
       "other",
       "Lightning Mastery",
       "spell_nature_unrelentingstorm",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "Renamed from Elemental Mastery. Gain mastery over Lightning, reducing the cast time of {*your*} Lightning Bolt {*spell*} by 0.5 sec, and removing the cooldown from {*your*} Chain Lightning {*spell*}. Lasts 15 sec. New icon.",
       "Gain mastery over {~Fire and~} Lightning, reducing the cast time of Lightning Bolt {~and Lava Burst~} by 0.5 sec, and removing the cooldown from Chain Lightning. Lasts 15 sec."
      ],
@@ -2731,7 +2731,7 @@
       "other",
       "Stormstrike",
       "ability_shaman_stormstrike",
-      "Enhancement talent · reworked",
+      "Enhancement talent, reworked",
       "Instantly strike for {*150%*} weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec. Cooldown reduced from 8 sec cooldown to {+6 sec cooldown}.",
       "Instantly strike for {~normal~} weapon damage and increase the damage you deal to the target with your next Lightning Bolt, Chain Lightning, or Earth Shock spell by 20% for 12 sec."
      ],
@@ -2739,7 +2739,7 @@
       "other",
       "Riptide",
       "spell_nature_riptide",
-      "Restoration talent · reworked",
+      "Restoration talent, reworked",
       "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%. Cost reduced from 245 Mana to {+150 Mana}. Cooldown increased from 6 sec cooldown to {-12 sec cooldown}.",
       "Heals a friendly target for {~486 to 534, an additional~} 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by 25%."
      ],
@@ -2922,7 +2922,7 @@
       "other",
       "Totemic Call",
       "ability_shaman_totemrelocation",
-      "Spell · reworded",
+      "Spell, reworded",
       "Renamed from Totemic Projection. Relocates your active totems to {*your*} location. Cooldown changed from 1 min cooldown to 30 sec cooldown.",
       "Relocates your active totems to {~the specified~} location."
      ],
@@ -3052,7 +3052,7 @@
       "other",
       "Improved Slam",
       "ability_warrior_decisivestrike",
-      "Arms talent · reworked",
+      "Arms talent, reworked",
       "Reduces the cooldown of your Slam ability by {*5.0 sec, the cast time and global cooldown by*} 0.50 sec{*, and*} Slam no longer interrupts or delays your melee swing.",
       "Reduces the {~global~} cooldown {~and cast time~} of your Slam ability by 0.50 sec{~. In addition,~} Slam no longer interrupts or delays your melee swing {~and Slam's cooldown is reduced by 3.0 sec~}.",
       [
@@ -3072,7 +3072,7 @@
       "other",
       "Booming Voice",
       "spell_nature_purge",
-      "Fury talent · reworded",
+      "Fury talent, reworded",
       "Increases the area of effect of your Shouts by 50% and reduces {*the*} Rage cost by {*of your Shouts and Howls by*} 25%.",
       "Increases the area of effect of your Shouts by 50% and reduces {~their~} Rage cost by 25%.",
       [
@@ -3107,14 +3107,14 @@
       "other",
       "Reckless Swings",
       "ability_warrior_bloodfrenzy",
-      "Fury talent · new",
+      "Fury talent, new",
       "New talent: Your next 4 melee attacks generate 5 additional Rage. Lasts 8 sec."
      ],
      [
       "other",
       "Improved Whirlwind",
       "ability_whirlwind",
-      "Fury talent · reworked",
+      "Fury talent, reworked",
       "Renamed from Raging Blows. Reduces the cooldown of your Whirlwind ability by 2 sec and increases the damage it deals to the closest enemy by 30%. Now has 2 ranks (was 1).",
       "Reduces the Rage cost of your Cleave and Whirlwind abilities by 3."
      ],
@@ -3164,7 +3164,7 @@
       "other",
       "Revenge",
       "ability_warrior_revenge",
-      "Spell · reworked",
+      "Spell, reworked",
       "Instantly counterattack an enemy for 137.7 {*(plus 25% of your Attack Power*}) to 168.3 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
       "Instantly counterattack an enemy for {~[~}137.7 {~+ (0.25 * $apm~}){~]~} to {~[~}168.3 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
       [
@@ -3255,7 +3255,7 @@
       "other",
       "Moonkin Form",
       "spell_nature_forceofnature",
-      "Balance talent · reworded",
+      "Balance talent, reworded",
       "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their {~spell~} Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -3263,21 +3263,21 @@
       "other",
       "Lacerate",
       "ability_druid_lacerate",
-      "Feral Combat talent · new",
+      "Feral Combat talent, new",
       "New talent: Lacerates the enemy target, making them bleed for 20 damage over 15 sec plus 10% weapon damage per existing application of Lacerate on the target. Causes a high amount of threat. This effect stacks up to 5 times on the same target."
      ],
      [
       "other",
       "Predatory Discipline",
       "spell_druid_savagery",
-      "Feral Combat talent · new",
+      "Feral Combat talent, new",
       "New talent: Your Ferocious Bite ability no longer converts extra Energy into damage, but still deals extra damage based on your excess Energy."
      ],
      [
       "other",
       "Leader of the Pack",
       "spell_nature_unyeildingstamina",
-      "Feral Combat talent · reworded",
+      "Feral Combat talent, reworded",
       "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the Critical Strike chance of all party or raid members within 45 yards by 3%.",
       "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the {~melee and ranged~} Critical Strike chance of all party or raid members within 45 yards by 3%."
      ],
@@ -3299,7 +3299,7 @@
       "other",
       "Naturalist",
       "spell_nature_healingtouch",
-      "Restoration talent · reworked",
+      "Restoration talent, reworked",
       "Reduces the cast time of your Healing Touch {*and Wild Growth spells*} by 0.5 sec and increases all damage you deal by {*10*}%.",
       "Reduces the cast time of your Healing Touch {~spell~} by 0.5 sec and increases all damage you deal by {~5~}%.",
       [
@@ -3334,14 +3334,14 @@
       "other",
       "Bloom",
       "inv_misc_herb_felblossom",
-      "Restoration talent · new",
+      "Restoration talent, new",
       "New talent: When your Rejuvenation or Regrowth spell expires due to its duration, the target is instantly healed for an amount equal to 100% of your Spirit. If either spell expires due to being dispelled, the target is healed for 50% of your Spirit instead."
      ],
      [
       "other",
       "Swiftmend",
       "inv_relics_idolofrejuvenation",
-      "Restoration talent · reworded",
+      "Restoration talent, reworded",
       "Instantly heals a target with {*your*} active Rejuvenation or Regrowth effect for an amount equal to the full duration of the periodic effect of {*the consumed spell*}.",
       "Instantly heals a target with {~an~} active Rejuvenation or Regrowth effect for an amount equal to the full duration of the periodic effect of {~one of those spells~}."
      ],
@@ -3356,7 +3356,7 @@
       "other",
       "Improved Shifting Power",
       "ability_hunter_aspectmastery",
-      "Feral Combat talent · removed",
+      "Feral Combat talent, removed",
       "Removed from the talent tree.",
       "Reduces the cooldown of your Shifting Power spell by 8 sec."
      ],
@@ -3364,7 +3364,7 @@
       "other",
       "Berserk",
       "ability_druid_berserk",
-      "Feral Combat talent · removed",
+      "Feral Combat talent, removed",
       "Removed from the talent tree.",
       "Requires Cat Form, Bear Form, Dire Bear Form\nCauses your Primal Bite ability to strike up to 3 targets, removes its cooldown, and increases the critical strike chance of your Combo Point-generating abilities by 100%. Clears and grants immunity to Fear effects for the duration. Lasts 15 sec."
      ],
@@ -3372,7 +3372,7 @@
       "other",
       "Gift of the Earthmother",
       "spell_nature_spiritarmor",
-      "Restoration talent · removed",
+      "Restoration talent, removed",
       "Removed from the talent tree.",
       "Reduces the global cooldown by 0.5 seconds on your Rejuvenation, Swiftmend, and Wild Growth spells."
      ]
@@ -3403,7 +3403,7 @@
       "other",
       "Arctic Reach",
       "spell_shadow_darkritual",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Increases the range of your Frostbolt, Frost Blast{*, Ice Lance*}, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%.",
       "Increases the range of your Frostbolt, Frost Blast, and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%.",
       [
@@ -3504,7 +3504,7 @@
       "other",
       "Divine Precision",
       "spell_holy_mindsooth",
-      "Holy talent · reworked",
+      "Holy talent, reworked",
       "Improves your chance to hit with Holy spells by {*8%, and reduces the duration of Silence effects on you by 20*}%. Now has 2 ranks (was 3).",
       "Improves your chance to hit with Holy spells by {~18~}%."
      ],
@@ -3512,21 +3512,21 @@
       "other",
       "Oath of Light",
       "spell_holy_greaterblessingoflight",
-      "Holy talent · new",
+      "Holy talent, new",
       "New talent: Swear an Oath to protect target ally for 5 min, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
      ],
      [
       "other",
       "Boundless Light",
       "ability_paladin_sacredcleansing",
-      "Holy talent · new",
+      "Holy talent, new",
       "New talent: Increases the critical strike chance of your Holy Shock spell by 30% when cast on allies not affected by your Oath of Light."
      ],
      [
       "other",
       "Holy Power",
       "spell_holy_power",
-      "Holy talent · reworked",
+      "Holy talent, reworked",
       "Increases the critical strike {*healing bonus*} of your Holy spells by {*50*}%.",
       "Increases the critical strike {~chance~} of your Holy {~Shock and Holy Strike~} spells by {~15%, and all other spells by 5~}%.",
       [
@@ -3561,7 +3561,7 @@
       "other",
       "Light's Vigil",
       "ability_paladin_judgementofthepure",
-      "Holy talent · reworked",
+      "Holy talent, reworked",
       "Applies Light's Vigil to {*a friendly*} target for 30 sec. {*The caster's*} next Holy Shock on {*the target incurs*} no cooldown and {*heals the target*} and their party for 326 to 344. {*Only one Vigil per Paladin*} may {*be*} active {*in each*} party. Range increased from 20 yd range to {+40 yd range}.",
       "Applies Light's Vigil to {~the~} target for 30 sec. {~Your~} next Holy Shock {~cast~} on {~them triggers~} no cooldown and {~causes enemy targets to suffer 175 to 189 Holy damage~} and {~refund 75% of Light's Vigil's Mana cost, or allied targets to heal~} their party for 326 to 344. {~You~} may {~only have one Light's Vigil~} active {~per~} party."
      ],
@@ -3604,7 +3604,7 @@
       "other",
       "Sacred Duty",
       "spell_holy_divineintervention",
-      "Protection talent · reworked",
+      "Protection talent, reworked",
       "{*Reduces*} the cooldown of your Divine Shield, Divine Protection, and Templar's Bulwark spells by 60 sec{*, and reduces the duration of Forbearance by 10 sec*}.",
       "{~Increases your total Stamina by 4% and reduces~} the cooldown of your Divine Shield, Divine Protection, and Templar's Bulwark spells by 60 sec.",
       [
@@ -3631,7 +3631,7 @@
       "other",
       "Swift Judgement",
       "ability_paladin_judgementred",
-      "Protection talent · reworked",
+      "Protection talent, reworked",
       "Unleash the energy of a Seal spell upon an enemy. Does not consume the Seal. Refer to individual Seals for Judgement effect. Does not share a cooldown with your Judgement ability. Now has a range: 10 yd range.",
       "Finishes the remaining cooldown on your Judgement ability and reduces the Mana cost of your next Judgement by 100%."
      ],
@@ -3664,7 +3664,7 @@
       "other",
       "Stoicism",
       "spell_holy_stoicism",
-      "Protection talent · new",
+      "Protection talent, new",
       "New talent: Reduces the duration of Stun and Charm effects on you by 20%."
      ],
      [
@@ -3685,14 +3685,14 @@
       "other",
       "Shieldsworn",
       "spell_holy_greaterblessingofsanctuary",
-      "Protection talent · new",
+      "Protection talent, new",
       "New talent: Reduces the cooldown of your Holy Strike ability by 4 sec. Additionally, Holy Strike now strikes with your shield, triggering your active Holy Shield and Shield Specialization talents without consuming their charges or triggering their cooldowns, and allowing you to Block spells for 6 sec."
      ],
      [
       "other",
       "Conviction",
       "spell_holy_retributionaura",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Improves your chance to get a critical strike with {*all spells and*} attacks by {*6*}%. Now has 3 ranks (was 5).",
       "Improves your chance to get a critical strike with {~melee~} attacks by {~5~}%."
      ],
@@ -3700,7 +3700,7 @@
       "other",
       "Vindication",
       "spell_holy_vindication",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 6 for 30 sec.",
       "Gives your damaging melee attacks a chance to reduce the target's Attack Power by 6{~, and increase your Attack Power by 3%~} for 30 sec.",
       [
@@ -3725,7 +3725,7 @@
       "other",
       "Two-Handed Weapon Specialization",
       "inv_hammer_04",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Increases the {*physical*} damage you deal {*by 6%, and reduces all threat you generate by 20% while a*} two-handed melee {*weapon is equipped*}.",
       "Increases the damage you deal {~with~} two-handed melee {~weapons by 6%~}.",
       [
@@ -3750,14 +3750,14 @@
       "other",
       "Turn Evil",
       "spell_holy_turnundead",
-      "Retribution talent · new",
+      "Retribution talent, new",
       "New talent: Reduces the cast time of your Turn Undead spell by 1.0 sec, its cooldown by 10 sec, and allows it to affect Demons."
      ],
      [
       "other",
       "Champion of the Light",
       "ability_paladin_enlightenedjudgements",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Increases your spell damage by up to 60% of your Intellect{*, and reduces the cast time of your Hammer of Wrath by 1.0 sec*}. Now has 5 ranks (was 3).",
       "Increases your spell damage by up to 60% of your Intellect."
      ],
@@ -3765,7 +3765,7 @@
       "other",
       "Unsealed Wrath",
       "spell_holy_blessedresillience",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Renamed from Twist of Light. Your melee attacks store a copy of your active Seal for 15 sec, stacking up to 3 times. Landing an attack with a different Seal consumes all stacks, giving the stored Seal its normal chance to activate once per stack.",
       "Reduces the Mana cost of your Seal spells by 20%, and when you replace your Seal of Command, Seal of Righteousness, Seal of Fury, or Seal of Justice with a different Seal, you gain an Echo of that Seal. Your next melee attack applies the replaced Seal's effects, consuming the Echo."
      ],
@@ -3773,7 +3773,7 @@
       "other",
       "Improved Seal of Fury",
       "spell_holy_righteousnessaura",
-      "Protection talent · removed",
+      "Protection talent, removed",
       "Removed from the talent tree.",
       "When Seal of Fury's shield is fully absorbed, restore 0 Mana, increased by 15% per level the attacker is above you, up to 45%."
      ],
@@ -3781,7 +3781,7 @@
       "other",
       "One-Handed Weapon Specialization",
       "inv_sword_20",
-      "Protection talent · removed",
+      "Protection talent, removed",
       "Removed from the talent tree.",
       "Increases the damage you deal with one-handed melee weapons by 10%."
      ],
@@ -3789,7 +3789,7 @@
       "other",
       "Instrument of Law",
       "spell_holy_divinepurpose",
-      "Retribution talent · removed",
+      "Retribution talent, removed",
       "Removed from the talent tree.",
       "Reduces the cast time of your Hammer of Wrath by 1.0 sec, and reduces all threat you generate by 20% while Righteous Fury is not active."
      ],
@@ -3797,7 +3797,7 @@
       "other",
       "Seal of Righteousness",
       "ability_thunderbolt",
-      "Spell · reworked",
+      "Spell, reworked",
       "Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional 24 (plus about 8% of your Spell Power) to 82.72 (plus 12% of your Spell Power) Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy will cause 187 to 203 Holy damage to an enemy.",
       "Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional 24 (plus about 8% of your Spell Power) to 82.72 (plus 12% of your Spell Power) Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy will cause 187 to 203 Holy damage to an enemy.\n{~0~}",
       [
@@ -3812,7 +3812,7 @@
       "other",
       "Righteous Fury",
       "spell_holy_sealoffury",
-      "Spell · reworked",
+      "Spell, reworked",
       "Increases {*all threat generated by 33%, and all*} threat generated by your Holy attacks by {*an additional*} 90%. Lasts 30 min.",
       "Increases {~the~} threat generated by your Holy attacks by 90%. Lasts 30 min."
      ],
@@ -3865,7 +3865,7 @@
       "other",
       "Revoke",
       "spell_holy_prayerofmendingtga",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "Remove target party or raid member's Salvation or Mass Salvation."
      ],
@@ -3873,7 +3873,7 @@
       "other",
       "Salvation",
       "spell_holy_sealofsalvation",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "Reduces all threat generated by target party member by 30% for 1 hour."
      ],
@@ -3881,7 +3881,7 @@
       "other",
       "Blessing of Light",
       "spell_holy_prayerofhealing02",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "Places a Blessing on the friendly target, increasing the effects of Holy Light spells used on the target by up to 400 and the effect Flash of Light spells used on the target by up to 115. Lasts 1 hour. Players may only have one Blessing on them per Paladin at any one time."
      ],
@@ -3889,7 +3889,7 @@
       "other",
       "Greater Blessing of Light",
       "spell_holy_greaterblessingoflight",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "Gives all members of the raid or group that share the same class with the target the Greater Blessing of Light, increasing the effects of Holy Light spells used on the target by up to 400 and the effect Flash of Light spells used on the target by up to 115. Lasts 1 hour. Players may only have one Blessing on them per Paladin at any one time."
      ],
@@ -3897,7 +3897,7 @@
       "other",
       "Mass Salvation",
       "spell_holy_greaterblessingofsalvation",
-      "Spell · removed",
+      "Spell, removed",
       "Removed from the spellbook.",
       "Gives all members of the raid or group that share the same class with the target a reduction to all threat generated by 30% for 1 hour."
      ]
@@ -3907,7 +3907,7 @@
       "other",
       "Renewed Hope",
       "spell_holy_holyprotection",
-      "Discipline talent · reworded",
+      "Discipline talent, reworded",
       "Your heals from Flash Heal, Lesser Heal, Heal, Greater Heal, and Penance gain 10% increased critical strike chance when cast on targets with Weakened Soul, and reduce the remaining duration of Weakened Soul on their target by 5 sec.",
       "Your heals from Flash {~Heal, Binding~} Heal, Lesser Heal, Heal, Greater Heal, and Penance gain 10% increased critical strike chance when cast on targets with Weakened Soul, and reduce the remaining duration of Weakened Soul on their target by 5 sec.",
       [
@@ -3942,7 +3942,7 @@
       "other",
       "Holy Binding",
       "spell_holy_blindingheal",
-      "Holy talent · new",
+      "Holy talent, new",
       "New talent: Each time you heal a target other than yourself with Flash Heal, you are healed for 50% as much. This healing generates no threat."
      ],
      [
@@ -3981,7 +3981,7 @@
       "other",
       "Improved Drains",
       "spell_shadow_haunting",
-      "Affliction talent · reworded",
+      "Affliction talent, reworded",
       "Increases {*Health*} drained{*,*} damage done{*, or Mana drained*} by your Drain Life, Drain Soul, and {*Drain Mana*} spells by 20%.",
       "Increases {~health~} drained {~or~} damage done by your Drain Life, Drain Soul, and {~Wrack~} spells by 20%.",
       [
@@ -4008,7 +4008,7 @@
       "buff",
       "Revenge",
       "ability_warrior_revenge",
-      "Spell · reworked",
+      "Spell, reworked",
       "Instantly counterattack an enemy for 138 to 168 {*(plus 25% of your Attack Power)*} damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
       "Instantly counterattack an enemy for 138 to 168 damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
       [
@@ -4146,7 +4146,7 @@
       "other",
       "Accelerant",
       "spell_fire_flamebolt",
-      "Fire talent · reworded",
+      "Fire talent, reworded",
       "Renamed from Improved Fireball. Reduces the casting time of your Fireball{*,*} Frostfire Bolt{*, and Arcane Wrath*} spells by 0.5 sec.",
       "Reduces the casting time of your Fireball {~and~} Frostfire Bolt spells by 0.5 sec.",
       [
@@ -4188,7 +4188,7 @@
       "other",
       "Precision",
       "spell_ice_magicdamage",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Renamed from Elemental Precision. Improves your chance to hit with {*all*} spells by 6%.",
       "Improves your chance to hit with {~Frost and Fire~} spells by 6%.",
       [
@@ -4220,7 +4220,7 @@
       "other",
       "Arcane Focus",
       "spell_holy_devotion",
-      "Arcane talent · removed",
+      "Arcane talent, removed",
       "Removed from the talent tree.",
       "Improves your chance to hit with Arcane spells by 5%."
      ]
@@ -4309,7 +4309,7 @@
       "other",
       "Nature's Focus",
       "spell_nature_healingwavegreater",
-      "Restoration talent · reworded",
+      "Restoration talent, reworded",
       "Gives {*your Arcane and Nature spells*} a 70% chance to {*not lose*} casting {*time when you take damage*}.",
       "Gives {~you~} a 70% chance to {~avoid interruption caused by damage while~} casting {~Arcane and Nature spells~}.",
       [
@@ -4346,7 +4346,7 @@
       "other",
       "Improved Channeling",
       "spell_nature_starfall",
-      "Arcane talent · reworded",
+      "Arcane talent, reworded",
       "Gives {*your Arcane Missiles spell*} a 100% chance {*and your*} Arcane {*Blast*} and {*Arcane Wrath spells*} a 70% chance {*to not lose*} casting {*time when you take damage*}.",
       "Gives {~you~} a 100% chance {~to avoid interruption caused by damage while channeling~} Arcane {~Missiles~} and a 70% chance {~while~} casting {~Arcane Blast or Arcane Wrath~}.",
       [
@@ -4381,7 +4381,7 @@
       "other",
       "Missile Barrage",
       "ability_mage_missilebarrage",
-      "Arcane talent · reworked",
+      "Arcane talent, reworked",
       "Gives your Arcane Blast spell a 40% chance, and your Arcane Wrath, Fireball, Frostbolt{*, Frost Blast*}, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec.",
       "Gives your Arcane Blast spell a 40% chance, {~your Arcane Missile hits a 10% chance,~} and your Arcane Wrath, Fireball, Frostbolt, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec.",
       [
@@ -4416,7 +4416,7 @@
       "other",
       "Frost Warding",
       "spell_frost_frostward",
-      "Frost talent · reworked",
+      "Frost talent, reworked",
       "Increases the Armor and {*resistances granted*} by your Frost Armor and Ice Armor spells by 30%, gives your Frost Ward a 20% chance to {*negate the warded damage spell, and increases the amount absorbed by your Ice Barrier and*} Frost {*Ward by 20%*}.",
       "Increases the Armor and {~resistance given~} by your Frost Armor and Ice Armor spells by 30%{~. In addition~}, gives your Frost Ward a 20% chance to {~reflect~} Frost {~spells and effects while active~}.",
       [
@@ -4443,7 +4443,7 @@
       "other",
       "Winter's Chill",
       "spell_frost_chillingblast",
-      "Frost talent · reworked",
+      "Frost talent, reworked",
       "Gives your {*Frostbolt,*} Frost {*Blast, and Fingers of Frost empowered Ice Lance*} spells a 100% chance to apply Winter's Chill, {*increasing*} the {*target's*} damage {*taken from*} your {*next*} Cone of Cold {*by 5% and it gains an additional 7% of your*} spell {*damage*}, stacking up to 5 times.",
       "Gives your Frost {~damage~} spells a 100% chance to apply {~the~} Winter's Chill {~effect~}, {~which increases~} the damage {~done by~} your Cone of Cold spell {~to the target by 40%~}, stacking up to 5 times.",
       [
@@ -4478,7 +4478,7 @@
       "other",
       "Ice Barrier",
       "spell_ice_lament",
-      "Frost talent · reworked",
+      "Frost talent, reworked",
       "Shield yourself, absorbing 448 (plus 10% of your Frost spell power) damage and increasing your Frost damage by 3% for 1 min. While shielded, your Frost damage is increased by an additional 3% and you do not lose casting time when you take damage.",
       "Instantly shields you, absorbing 448 damage. Lasts 1 min. While the shield holds, your spellcasts will not be interrupted or delayed from taking damage."
      ],
@@ -4486,7 +4486,7 @@
       "other",
       "Piercing Ice",
       "spell_frost_frostbolt",
-      "Frost talent · removed",
+      "Frost talent, removed",
       "Removed from the talent tree.",
       "Increases the damage done by your Frost spells by 6%."
      ],
@@ -4494,7 +4494,7 @@
       "other",
       "Frost Ward",
       "spell_frost_frostward",
-      "Spell · reworked",
+      "Spell, reworked",
       "Absorbs 913 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
       "Absorbs 913 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec.",
       [
@@ -4573,7 +4573,7 @@
       "other",
       "Twilight Focus",
       "spell_holy_healingfocus",
-      "Holy talent · reworded",
+      "Holy talent, reworded",
       "Gives {*your spells*} a 70% chance to {*not lose*} casting {*time when you take damage*}.",
       "Gives {~you~} a 70% chance to {~avoid interruption caused by damage while~} casting {~any spell~}.",
       [
@@ -4615,7 +4615,7 @@
       "other",
       "Eye of the Storm",
       "spell_nature_eyeofthestorm",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "{*Gives your*} Lightning Bolt, Chain Lightning, and Lava Burst {*spells a*} 70% {*chance to not lose casting time when you take damage*}.",
       "{~Reduces the pushback suffered from damaging attacks while casting~} Lightning Bolt, Chain Lightning, and Lava Burst {~by~} 70%.",
       [
@@ -4640,7 +4640,7 @@
       "other",
       "Healing Focus",
       "spell_nature_healingwavelesser",
-      "Restoration talent · reworded",
+      "Restoration talent, reworded",
       "Gives {*your healing spells*} a 70% chance to {*not lose*} casting {*time when you take damage*}.",
       "Gives {~you~} a 70% chance to {~avoid interruption caused by damage while~} casting {~any healing spell~}.",
       [
@@ -4667,7 +4667,7 @@
       "other",
       "Fel Concentration",
       "spell_shadow_fingerofdeath",
-      "Affliction talent · reworded",
+      "Affliction talent, reworded",
       "Gives your Drain Life, Drain Mana, Drain Soul, and Wrack spells a 70% chance to not lose casting time when you take damage.",
       "Gives you a 70% chance to avoid interruption caused by damage while channeling or casting your Drain Life, Drain Mana, Drain Soul, or Wrack spells.",
       [
@@ -4699,7 +4699,7 @@
       "other",
       "Intensity",
       "spell_fire_lavaspawn",
-      "Destruction talent · reworded",
+      "Destruction talent, reworded",
       "Gives {*your Destruction spells*} a 70% chance to {*not lose*} casting {*time when you take damage*}.",
       "Gives {~you~} a 70% chance to {~resist interruption caused by damage while~} casting {~or channeling any Destruction spell~}.",
       [
@@ -4733,7 +4733,7 @@
       "other",
       "Moonkin Form",
       "spell_nature_forceofnature",
-      "Balance talent · reworked",
+      "Balance talent, reworked",
       "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party {*or raid*} members within 45 yards have their {~spell~} Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party members within 45 yards have their Critical Strike chance increased by 3%{~, exclusive with Leader of the Pack~}. Also protects the caster from Polymorph effects and prevents the use of healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -4741,7 +4741,7 @@
       "other",
       "Leader of the Pack",
       "spell_nature_unyeildingstamina",
-      "Feral Combat talent · reworked",
+      "Feral Combat talent, reworked",
       "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the {~melee and ranged Critical Strike~} chance of all party {*or raid*} members within 45 yards by 3%.",
       "While in Cat Form, Bear Form, or Dire Bear Form, the Leader of the Pack increases the {~critical strike~} chance of all party members within 45 yards by 3%{~, exclusive with Moonkin Aura~}."
      ],
@@ -4749,7 +4749,7 @@
       "other",
       "Furor",
       "spell_holy_blessingofstamina",
-      "Restoration talent · reworked",
+      "Restoration talent, reworked",
       "Gives you a 100% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 100% of the Energy you had when last in Cat Form, plus 10 Energy per {*second*} spent outside {*Bear Form or Dire Bear*} Form, up to 100 Energy.",
       "Gives you a 100% chance to gain 10 Rage when shapeshifting into Bear Form or Dire Bear Form. Shapeshifting into Cat Form restores 100% of the Energy you had when last in Cat Form, plus 10 Energy per {~sec~} spent outside {~Cat~} Form, up to 100 Energy.\n{~Bear Form and Dire Bear Form forfeit this Energy and halt its restoration while active.~}",
       [
@@ -4784,7 +4784,7 @@
       "other",
       "Shred",
       "spell_shadow_vampiricaura",
-      "Spell · corrected tooltip",
+      "Spell, corrected tooltip",
       "Shred the target, causing 155% damage plus {-80} (down from 180) to the target. Must be behind the target. Awards 1 combo point. Now learned at level {+20} (was 22).",
       "",
       [
@@ -4829,7 +4829,7 @@
       "buff",
       "Trueshot Aura",
       "ability_trueshot",
-      "Marksmanship talent · reworded",
+      "Marksmanship talent, reworded",
       "Increases the Ranged Attack Power of party {*or raid*} members within 45 yds by 30.",
       "Increases the Ranged Attack Power of party members within 45 yds by 30."
      ],
@@ -4837,7 +4837,7 @@
       "other",
       "Rapid Recuperation",
       "ability_hunter_rapidregeneration",
-      "Marksmanship talent · reworded",
+      "Marksmanship talent, reworded",
       "{*Afflicting*} a target with Serpent Sting {*allows 50% of your Mana Regeneration to continue while casting for 15 sec, increased to 100% when Rapid Killing is consumed.*}",
       "{~Hitting~} a target with {~your~} Serpent Sting {~ability grants you 50% and consuming Rapid Killing grants you 100% of your Mana regeneration while casting for the next 15 sec.~}",
       [
@@ -4857,7 +4857,7 @@
       "other",
       "Predator's Edge",
       "ability_dualwield",
-      "Survival talent · reworded",
+      "Survival talent, reworded",
       "Increases your melee {*ability*} critical strike damage by 30% and your Off Hand weapon damage by 50%.",
       "Increases your melee critical strike damage by 30% and your Off Hand weapon damage by 50%.",
       [
@@ -4892,7 +4892,7 @@
       "buff",
       "Resourcefulness",
       "ability_hunter_resourcefulness",
-      "Survival talent · reworked",
+      "Survival talent, reworked",
       "Reduces the {*Mana*} cost of your Trap and melee abilities by 60%{*, and grants*} your {*melee and ranged ability Critical Strikes*} a {*100*}% chance to allow 50% of your Mana {*Regeneration*} to continue while casting for 30 sec. Now also reduces the Mana cost of Strider Kick.*",
       "Reduces the {~mana~} cost of your Trap {~abilities~} and melee abilities by 60%{~. In addition,~} your {~critical strikes have~} a {~60~}% chance to allow 50% of your Mana {~regeneration~} to continue while casting for 30 sec.",
       [
@@ -4912,7 +4912,7 @@
       "other",
       "Expose Prey",
       "ability_hunter_swiftstrike",
-      "Survival talent · reworded",
+      "Survival talent, reworded",
       "{*Grants your melee and ranged*} attacks against {*enemies afflicted by*} Hunter's Mark a 10% chance to {*allow an activation of*} Mongoose Bite{*. Lasts*} 10 sec.",
       "{~Your~} attacks against {~targets with~} Hunter's Mark {~have~} a 10% chance to {~activate your~} Mongoose Bite {~for~} 10 sec.",
       [
@@ -5044,7 +5044,7 @@
       "other",
       "Auto Shot",
       "ability_whirlwind",
-      "Spell · reworked",
+      "Spell, reworked",
       "Now requires you to stand still for 0.5 sec before shooting, matching early versions of World of Warcraft. You still fire Auto Shot while casting spells like Aimed Shot or Sniper Shot.*",
       ""
      ],
@@ -5052,7 +5052,7 @@
       "other",
       "Traps",
       "spell_fire_flameshock",
-      "Spell · reworked",
+      "Spell, reworked",
       "You may now correctly have 1 active Fire Trap and 1 active Ice Trap (was 1 Trap among all types).*",
       ""
      ],
@@ -5078,7 +5078,7 @@
       "buff",
       "Improved Channeling",
       "spell_nature_starfall",
-      "Arcane talent · reworded",
+      "Arcane talent, reworded",
       "Gives you a 100% chance to avoid interruption caused by damage while channeling Arcane Missiles and a 70% chance while casting Arcane Blast {*or Arcane Wrath*}.",
       "Gives you a 100% chance to avoid interruption caused by damage while channeling Arcane Missiles and a 70% chance while casting Arcane Blast.",
       [
@@ -5113,7 +5113,7 @@
       "other",
       "Missile Barrage",
       "ability_mage_missilebarrage",
-      "Arcane talent · reworked",
+      "Arcane talent, reworked",
       "Gives your Arcane Blast spell a 40% chance, {*your Arcane Missile hits a 10% chance,*} and your {*Arcane Wrath,*} Fireball, Frostbolt, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec. Now has 2 ranks (was 1).",
       "Gives your Arcane Blast spell a 40% chance, and your Fireball, Frostbolt, and Frostfire Bolt spells a 20% chance to reduce the channeled duration of your next Arcane Missiles spell by 50%, reduce the Mana cost by 100%, and missiles fire every 0.5 sec."
      ],
@@ -5121,7 +5121,7 @@
       "other",
       "Arcane Blast",
       "spell_arcane_blast",
-      "Arcane talent · reworked",
+      "Arcane talent, reworked",
       "Blasts the target with energy, dealing {*34*} to {*38*} Arcane damage. Each time you cast Arcane Blast, {*you gain 15%*} of your {*Intellect as Spell Damage*} and the mana cost of Arcane Blast is increased by 175%. Effect stacks up to 4 times and lasts {*15*} sec {*from time of initial application*}. Cast time reduced from 2.5 sec cast to {+1.5 sec cast}.",
       "Blasts the target with energy, dealing {~57~} to {~65~} Arcane damage. Each time you cast Arcane Blast, {~the damage~} of {~all~} your {~other spells is increased by 10%~} and the mana cost of Arcane Blast is increased by 175%. Effect stacks up to 4 times and lasts {~8~} sec {~or until any other damage spell is cast~}."
      ],
@@ -5129,14 +5129,14 @@
       "other",
       "Arcane Wrath",
       "ability_mage_netherwindpresence",
-      "Arcane talent · new",
+      "Arcane talent, new",
       "New talent: Launches a projectile of pure Arcane energy at the enemy target, causing 122 to 146 Arcane damage. This spell gains additional Spell Damage equal to 5% of your maximum Mana."
      ],
      [
       "other",
       "Improved Fire Blast",
       "spell_fire_lavaspawn",
-      "Fire talent · reworked",
+      "Fire talent, reworked",
       "Renamed from Wake of Fire. Reduces the cooldown of your Fire Blast spell by 2 sec {*and*} increases {*its range*} by {*15 yards*}.",
       "Reduces the cooldown of your Fire Blast spell by 2 sec{~. Killing a non-trivial target~} increases {~the critical strike chance of your next Fire Blast cast within 30 sec~} by {~50%~}.",
       [
@@ -5156,7 +5156,7 @@
       "buff",
       "Heating Up",
       "spell_fire_firebolt",
-      "Fire talent · reworded",
+      "Fire talent, reworded",
       "Non-periodic critical strikes with Fireball, Frostfire Bolt, Fire Blast, and Scorch reduce the cast time of your next Pyroblast cast within 20 sec by 25%, stacking up to 3 times. {*Fire Blast grants an additional stack every time it deals damage.*}",
       "Non-periodic critical strikes with Fireball, Frostfire Bolt, Fire Blast, and Scorch reduce the cast time of your next Pyroblast cast within 20 sec by 25%, stacking up to 3 times."
      ],
@@ -5171,7 +5171,7 @@
       "other",
       "Fire Power",
       "spell_fire_immolation",
-      "Fire talent · reworked",
+      "Fire talent, reworked",
       "Increases the damage done by your Fire spells by 3% per your Fire effects on the target, up to a maximum increase of 12%. Effects which mix multiple schools of magic do not qualify. Now has 3 ranks (was 5).",
       "Increases the damage done by your Fire spells by 10%."
      ],
@@ -5179,7 +5179,7 @@
       "other",
       "Improved Frostbolt",
       "spell_frost_frostbolt02",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Reduces the casting time of your Frostbolt {*and Frost Blast spells*} by 0.5 sec.",
       "Reduces the casting time of your Frostbolt {~spell~} by 0.5 sec.",
       [
@@ -5221,7 +5221,7 @@
       "other",
       "Arctic Reach",
       "spell_shadow_darkritual",
-      "Frost talent · reworded",
+      "Frost talent, reworded",
       "Increases the range of your Frostbolt{*, Frost Blast,*} and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%.",
       "Increases the range of your Frostbolt and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%.",
       [
@@ -5241,7 +5241,7 @@
       "other",
       "Winter's Chill",
       "spell_frost_chillingblast",
-      "Frost talent · reworked",
+      "Frost talent, reworked",
       "Gives your Frost damage spells a 100% chance to apply the Winter's Chill effect, which increases the {*damage done by*} your {*Cone of Cold spell to*} the target by {*40*}%{*, stacking*} up to 5 times.",
       "Gives your Frost damage spells a 100% chance to apply the Winter's Chill effect, which increases the {~chance~} your {~Ice Lance and Frostbolt spells will critically hit~} the target by {~2~}% {~for 15 sec. Stacks~} up to 5 times.",
       [
@@ -5276,14 +5276,14 @@
       "other",
       "Frost Blast",
       "spell_frost_frostbolt",
-      "Spell · new",
+      "Spell, new",
       "New spell: Quickly launch a weak blast of frost at the enemy, causing 80 to 88 Frost damage and slowing movement speed by 40% for 9 sec."
      ],
      [
       "buff",
       "Cone of Cold",
       "spell_frost_glacier",
-      "Spell · reworked",
+      "Spell, reworked",
       "Targets in a cone in front of the caster take 333 to 362 Frost damage and are slowed by 40% for 6 sec. {*The first 4 targets hit by this cone are slowed by an additional 10% for an additional 3 sec.*}",
       "Targets in a cone in front of the caster take 333 to 362 Frost damage and are slowed by 40% for 6 sec.",
       [
@@ -5345,7 +5345,7 @@
       "other",
       "Reckoning",
       "spell_holy_blessingofstrength",
-      "Protection talent · reworked",
+      "Protection talent, reworked",
       "Gives you a 40% chance after Blocking and a 100% chance after {*receiving*} a non-periodic critical strike {*to gain an extra attack. Stores up to 4 extra attacks*}. Cannot occur {*from Blocks*} more than once every 1.5 sec.",
       "Gives you a 40% chance {~to gain an extra attack~} after Blocking {~a melee attack~} and a 100% chance {~to gain an extra attack~} after {~being the victim of~} a non-periodic critical strike. Cannot occur more {~often~} than once every 1.5 sec.",
       [
@@ -5405,7 +5405,7 @@
       "nerf",
       "Seal of Righteousness",
       "ability_thunderbolt",
-      "Spell · reworked",
+      "Spell, reworked",
       "Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional 24 {*(plus about 8% of your Spell Power)*} to {*82.72 (plus 12% of your Spell Power)*} Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy will cause 187 to 203 Holy damage to an enemy. Fixed it gaining almost twice as much benefit from Spell Damage as intended.*",
       "Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional 24 to {~83~} Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy will cause 187 to 203 Holy damage to an enemy.",
       [
@@ -5455,7 +5455,7 @@
       "other",
       "Seal of Fury",
       "spell_holy_retributionaura",
-      "Spell · reworded",
+      "Spell, reworded",
       "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional 35 Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to 50% of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy {*inflicts*} 168 to 182 Holy damage to an enemy and taunts the target to attack you for 4 sec.",
       "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional 35 Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to 50% of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy {~causes~} 168 to 182 Holy damage to an enemy and taunts the target to attack you for 4 sec.",
       [
@@ -5502,14 +5502,14 @@
       "buff",
       "Revoke",
       "spell_holy_prayerofmendingtga",
-      "Spell · new",
+      "Spell, new",
       "New spell: Remove target party or raid member's Salvation or Mass Salvation."
      ],
      [
       "buff",
       "Salvation",
       "spell_holy_sealofsalvation",
-      "Spell · reworded",
+      "Spell, reworded",
       "Renamed from Blessing of Salvation. Reduces all threat generated by target party member by 30% for 1 hour. {*Not exclusive with Blessings.*}*",
       "Places a Blessing on the party member, reducing the amount of all threat generated by 30% for 1 hour. Players may only have one Blessing on them per Paladin at any one time."
      ],
@@ -5517,7 +5517,7 @@
       "buff",
       "Mass Salvation",
       "spell_holy_greaterblessingofsalvation",
-      "Spell · reworded",
+      "Spell, reworded",
       "Renamed from Greater Blessing of Salvation. Gives all members of the raid or group that share the same class with the target {*a reduction to*} all threat generated by 30% for 1 hour. {*Not exclusive with Blessings.*}*",
       "Gives all members of the raid or group that share the same class with the target {~the Greater Blessing of Salvation, reducing the amount of~} all threat generated by 30% for 1 hour. {~Players may only have one Blessing on them per Paladin at any one time.~}"
      ],
@@ -5543,7 +5543,7 @@
       "buff",
       "Power in Light",
       "spell_holy_searinglight",
-      "Discipline talent · reworded",
+      "Discipline talent, reworded",
       "Your Smite and Penance spells deal 10% increased damage to targets afflicted with your Holy Fire {*or Shadow Word: Pain*}.",
       "Your Smite and Penance spells deal 10% increased damage to targets afflicted with your Holy Fire.",
       [
@@ -5578,7 +5578,7 @@
       "buff",
       "Silent Resolve",
       "spell_nature_manaregentotem",
-      "Discipline talent · reworded",
+      "Discipline talent, reworded",
       "Reduces the threat generated by your spells by 30% and reduces the duration of Stun, Fear, and Silence effects inflicted on you by 15%.",
       "Reduces the threat generated by your {~Holy~} spells by 30% and reduces the duration of Stun, Fear, and Silence effects inflicted on you by 15%.",
       [
@@ -5638,7 +5638,7 @@
       "other",
       "Divine Aegis",
       "spell_holy_devineaegis",
-      "Discipline talent · reworked",
+      "Discipline talent, reworked",
       "Your {*non-periodic*} critical heals create a protective shield on the target, absorbing 15% of the amount healed. {*Shields up to 1200 damage and lasts*} 12 sec.",
       "Your critical heals create a protective shield on the target, absorbing 15% of the amount healed. {~Lasts~} 12 sec.",
       [
@@ -5663,7 +5663,7 @@
       "other",
       "Improved Mind Flay",
       "spell_shadow_soulleech_2",
-      "Shadow talent · reworked",
+      "Shadow talent, reworked",
       "Each instance of damage of Mind Flay deals 20% more damage than its previous instance of damage.",
       "Your Mind Flay now deals 20% more damage, gains 10 yards increased range, but slows the target's movement speed by 20%.",
       [
@@ -5683,7 +5683,7 @@
       "other",
       "Dark Inspiration",
       "spell_warlock_demonsoul",
-      "Shadow talent · new",
+      "Shadow talent, new",
       "New talent: Your Mind Blast and fully channeled Mind Flay causes Dark Inspiration, increasing yours and your party's Spirit by 15% for 10 sec."
      ],
      [
@@ -5697,7 +5697,7 @@
       "other",
       "Shadow Weaving",
       "spell_shadow_blackplague",
-      "Shadow talent · reworded",
+      "Shadow talent, reworded",
       "Your Shadow damage spells have a 100% chance to increase the Shadow damage {*the target takes from*} you by 2% for 15 sec, stacking up to 5 times.",
       "Your Shadow damage spells have a 100% chance to increase the Shadow damage you {~deal~} by 2% for 15 sec, stacking up to 5 times.",
       [
@@ -5722,7 +5722,7 @@
       "buff",
       "Devouring Contagion",
       "spell_shadow_devouringplague",
-      "Shadow talent · reworked",
+      "Shadow talent, reworked",
       "Reduces the mana cost of your Devouring Plague by 50%.\nTargets that die while Devouring Plague is active spreads it, jumping to {*2*} nearby {*enemies*} within 10 yds for the remaining duration.",
       "Reduces the mana cost of your Devouring Plague by 50%.\nTargets that die while Devouring Plague is active spreads it, jumping to {~a~} nearby {~enemy~} within 10 yds for the remaining duration.",
       [
@@ -5742,7 +5742,7 @@
       "other",
       "Shadow Affinity",
       "spell_shadow_shadowward",
-      "Shadow talent · removed",
+      "Shadow talent, removed",
       "Removed from the talent tree.",
       "Reduces the threat generated by your Shadow spells by 30%."
      ],
@@ -5750,7 +5750,7 @@
       "other",
       "Improved Fade",
       "spell_magic_lesserinvisibilty",
-      "Shadow talent · removed",
+      "Shadow talent, removed",
       "Removed from the talent tree.",
       "Decreases the cooldown of your Fade ability by 6 sec."
      ],
@@ -5798,7 +5798,7 @@
       "other",
       "Holy Fire",
       "spell_holy_searinglight",
-      "Spell · bug fix",
+      "Spell, bug fix",
       "Consumes the enemy in holy flames that cause 103 to 127 Holy damage and an additional {-45} (down from 65) Holy damage over 10 sec. Fixes Rank 5's periodic damage being higher than Rank 6's.*",
       "",
       [
@@ -5845,7 +5845,7 @@
       "other",
       "Elemental Devastation",
       "spell_fire_elementaldevastation",
-      "Elemental talent · reworded",
+      "Elemental talent, reworded",
       "Your {*Critical Strikes with direct damage spells*} increase your chance to get a {*Critical Strike*} with melee attacks by 9% for 10 sec.",
       "Your {~offensive spell critical strikes will~} increase your chance to get a {~critical strike~} with melee attacks by 9% for 10 sec.",
       [
@@ -5870,7 +5870,7 @@
       "buff",
       "Call of Flame",
       "spell_fire_immolation",
-      "Elemental talent · reworked",
+      "Elemental talent, reworked",
       "Increases the damage done by your Fire Totems and by your Flame Shock, Fire Nova, and Lava Burst spells by 15%{*, as well as increases the duration of your Flame Shock spell by 9 sec*}.",
       "Increases the damage done by your Fire Totems and by your Flame Shock, Fire Nova, and Lava Burst spells by 15%.",
       [
@@ -5895,7 +5895,7 @@
       "other",
       "Trial by Fire",
       "spell_fire_sealoffire",
-      "Elemental talent · reworked",
+      "Elemental talent, reworked",
       "Renamed from Improved Fire Nova. Increases the damage done by your Fire Nova spell by 20% and reduces its cooldown by 4 sec{*, and increases the duration of your Magma Totem by 20 sec*}.",
       "Increases the damage done by your Fire Nova spell by 20% and reduces its cooldown by 4 sec.",
       [
@@ -5915,7 +5915,7 @@
       "other",
       "Elemental Reach",
       "spell_nature_stormreach",
-      "Elemental talent · reworked",
+      "Elemental talent, reworked",
       "Increases the range of your Lightning Bolt, Chain Lightning, Fire Nova, and Lava Burst spells by 6 yards and {*reduces*} the {*cooldown*} of {*Totemic Projection*} by {*20 sec*}.",
       "Increases the range of your Lightning Bolt, Chain Lightning, Fire Nova, and Lava Burst spells by 6 yards{~,~} and {~increases~} the {~range~} of {~your Flame Shock spell~} by {~15 yards~}.",
       [
@@ -5942,7 +5942,7 @@
       "other",
       "Elemental Mastery",
       "spell_nature_wispheal",
-      "Elemental talent · new",
+      "Elemental talent, new",
       "New talent: Gain mastery over Fire and Lightning, reducing the cast time of Lightning Bolt and Lava Burst by 0.5 sec, and removing the cooldown from Chain Lightning. Lasts 15 sec."
      ],
      [
@@ -5964,7 +5964,7 @@
       "other",
       "Call of Thunder",
       "spell_nature_callstorm",
-      "Elemental talent · removed",
+      "Elemental talent, removed",
       "Removed from the talent tree.",
       "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 3%."
      ],
@@ -5972,7 +5972,7 @@
       "buff",
       "Strength of Earth Totem",
       "spell_nature_earthbindtotem",
-      "Spell · reworded",
+      "Spell, reworded",
       "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party {*or raid*} members within 30 yards by 53. Lasts 5 min.",
       "Summons a Strength of Earth Totem with 5 health at the feet of the caster. The totem increases the strength of party members within 30 yards by 53. Lasts 5 min.",
       [
@@ -6042,7 +6042,7 @@
       "other",
       "Fire Resistance Totem",
       "spell_fireresistancetotem_01",
-      "Spell · reworded",
+      "Spell, reworded",
       "Summons a Fire Resistance Totem with 5 health at the feet of the caster for 5 min that increases the fire resistance of party {*or*} raid members within 30 yards by 60.",
       "Summons a Fire Resistance Totem with 5 health at the feet of the caster for 5 min that increases the fire resistance of party {~and~} raid members within 30 yards by 60.",
       [
@@ -6067,7 +6067,7 @@
       "buff",
       "Flametongue Totem",
       "spell_nature_guardianward",
-      "Spell · reworded",
+      "Spell, reworded",
       "Summons a Flametongue Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party {*or raid*} members within 30 yards. Each main hand hit causes 17 to 54.52 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 min.",
       "Summons a Flametongue Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party members within 30 yards. Each main hand hit causes 17 to 54.52 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 min.",
       [
@@ -6127,7 +6127,7 @@
       "buff",
       "Windfury Totem",
       "spell_nature_windfury",
-      "Spell · reworded",
+      "Spell, reworded",
       "Summons a Windfury Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party {*or raid*} members within 30 yards. Each main hand hit has a 20% chance of granting the attacker 1 extra attack with 246 extra melee attack power. Lasts 5 min.",
       "Summons a Windfury Totem with 5 health at the feet of the caster. The totem enhances the melee attacks of all party members within 30 yards. Each main hand hit has a 20% chance of granting the attacker 1 extra attack with 246 extra melee attack power. Lasts 5 min.",
       [
@@ -6152,7 +6152,7 @@
       "other",
       "Sentry Totem",
       "spell_nature_removecurse",
-      "Spell · reworded",
+      "Spell, reworded",
       "Summons an immobile Sentry Totem with 100 health at your feet for 5 min that allows vision of nearby area and warns of enemies that attack it. Right-Click on buff to switch back and forth between totem sight and {*Shaman*} sight.",
       "Summons an immobile Sentry Totem with 100 health at your feet for 5 min that allows vision of nearby area and warns of enemies that attack it. Right-Click on buff to switch back and forth between totem sight and {~shaman~} sight."
      ],
@@ -6168,7 +6168,7 @@
       "buff",
       "Grace of Air Totem",
       "spell_nature_invisibilitytotem",
-      "Spell · reworded",
+      "Spell, reworded",
       "Summons a Grace of Air Totem with 5 health at the feet of the caster. The totem increases the agility of party {*or raid*} members within 30 yards by 89. Lasts 5 min. No longer exclusive with Windfury Totem and Flametongue Totem.*",
       "Summons a Grace of Air Totem with 5 health at the feet of the caster. The totem increases the agility of party members within 30 yards by 89. Lasts 5 min.",
       [
@@ -6195,7 +6195,7 @@
       "other",
       "Grim Reach",
       "spell_shadow_callofbone",
-      "Affliction talent · new",
+      "Affliction talent, new",
       "New talent: Increases the range of your Affliction spells by 20%."
      ],
      [
@@ -6244,7 +6244,7 @@
       "other",
       "Destructive Reach",
       "spell_shadow_corpseexplode",
-      "Destruction talent · reworded",
+      "Destruction talent, reworded",
       "Increases the range of your {*Destruction*} spells by 20%.",
       "Increases the range of your {~damaging~} spells by 20%.",
       [
@@ -6264,7 +6264,7 @@
       "other",
       "Malediction",
       "spell_shadow_curseofachimonde",
-      "Affliction talent · removed",
+      "Affliction talent, removed",
       "Removed from the talent tree.",
       "Increases all periodic damage done by your Warlock spells by 5%."
      ]
@@ -6274,7 +6274,7 @@
       "other",
       "Bloodthrill",
       "inv_sword_01",
-      "Arms talent · reworked",
+      "Arms talent, reworked",
       "{*Grants your*} Main Hand melee attacks against enemies afflicted by your Rend a 20% chance to allow {*an activation*} of Overpower.",
       "{~Your~} Main Hand melee attacks against enemies afflicted by your Rend {~have~} a 20% chance to allow {~the use~} of {~your~} Overpower {~ability on the target~}. {~Lasts 6 sec.~}",
       [
@@ -6309,7 +6309,7 @@
       "buff",
       "Battle Shout",
       "ability_warrior_battleshout",
-      "Spell · reworded",
+      "Spell, reworded",
       "The warrior shouts, increasing the melee attack power of all party {*or raid*} members within 20 yards by 140. Lasts 3 min.",
       "The warrior shouts, increasing the melee attack power of all party members within 20 yards by 140. Lasts 3 min.",
       [
@@ -6363,7 +6363,7 @@
       "other",
       "Natural Instinct",
       "ability_druid_predatoryinstincts",
-      "Feral Combat talent · reworked",
+      "Feral Combat talent, reworked",
       "Renamed from Predatory Instincts. Increases the critical strike damage bonus of your melee abilities by 20% {*and increases your spell healing by 25% of your Intellect*}.",
       "Increases the critical strike damage bonus of your melee abilities by 20%.",
       [
@@ -6383,7 +6383,7 @@
       "other",
       "Furor",
       "spell_holy_blessingofstamina",
-      "Restoration talent · reworded",
+      "Restoration talent, reworded",
       "Gives you a 100% chance to gain 10 Rage when {*shapeshifting*} into Bear Form or Dire Bear Form. {*Shapeshifting*} into Cat Form {*restores*} 100% of the Energy you had when last in Cat Form, plus 10 Energy {*per sec*} spent {*outside*} Cat Form, up to 100 Energy.\n{*Bear Form and Dire Bear Form forfeit this Energy and halt its restoration while active.*}",
       "Gives you a 100% chance to gain 10 Rage when {~you shapeshift~} into Bear Form or Dire Bear Form. {~When you shift~} into Cat Form{~, you will regain~} 100% of the Energy you had when {~you were~} last in Cat Form, plus 10 Energy {~for each second you~} spent {~not in Bear Form,~} Cat {~Form, or Dire Bear~} Form, up to {~a maximum of~} 100 Energy.",
       [
@@ -6515,7 +6515,7 @@
       "other",
       "Aspect of the Beast",
       "ability_mount_pinktiger",
-      "Spell · reworded",
+      "Spell, reworded",
       "{*You take*} on the aspects of a beast, becoming untrackable and increasing Melee Attack Power by 110. Only one Aspect can be active at a time.",
       "{~The hunter takes~} on the aspects of a beast, becoming untrackable and increasing Melee Attack Power by 110. Only one Aspect can be active at a time.",
       [
@@ -6654,7 +6654,7 @@
       "other",
       "Reckoning",
       "spell_holy_blessingofstrength",
-      "Protection talent · reworked",
+      "Protection talent, reworked",
       "Gives you a 40% chance to gain an extra attack after Blocking a melee attack and a 100% chance to gain an extra attack after being the victim of a non-periodic critical strike. {*Cannot occur more often than once every 1.5 sec.*}",
       "Gives you a 40% chance to gain an extra attack after Blocking a melee attack and a 100% chance to gain an extra attack after being the victim of a non-periodic critical strike.",
       [
@@ -6818,7 +6818,7 @@
       "other",
       "Contingency Plan",
       "ability_priest_soulwarding",
-      "Spell · reworded",
+      "Spell, reworded",
       "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage {*that drops*} their Health below 35%, they will gain a shield absorbing 596 damage and begin healing for 510 Health over 15 sec. A target may be affected by only one Contingency Plan.",
       "Place a Holy ward on an ally for 30 sec. The next time this ally takes damage {~dropping~} their Health below 35%, they will gain a shield absorbing 596 damage and begin healing for 510 Health over 15 sec. A target may be affected by only one Contingency Plan.",
       [
@@ -6899,7 +6899,7 @@
       "other",
       "Demonic Brand",
       "ability_demonhunter_chaoticimprint_fire",
-      "Demonology talent · reworded",
+      "Demonology talent, reworded",
       "Your Searing Pain generates 50% less threat and brands the target for 10 sec. Your pet's next 6 attacks against the target deal 65 (plus about 8% of your Shadow spell power) to 68 (plus about 8% of your Shadow spell power) Fire or Shadow damage based on the pet. {*If Shadow damage is dealt, it has high threat.*}",
       "Your Searing Pain generates 50% less threat and brands the target for 10 sec. Your pet's next 6 attacks against the target {~generate high threat and~} deal 65 (plus about 8% of your Shadow spell power) to 68 (plus about 8% of your Shadow spell power) Fire or Shadow damage based on the pet.",
       [
@@ -6961,7 +6961,7 @@
       "other",
       "Spearing Strike",
       "inv_spear_01",
-      "Arms talent · reworded",
+      "Arms talent, reworded",
       "A brutal attack that deals 40% weapon damage{*. Deals*} an additional 80% weapon damage against Giants, Dragonkin, and mounted targets. {*Mounted targets are dismounted.*}",
       "A brutal attack that deals 40% weapon damage{~, plus~} an additional 80% weapon damage against Giants, Dragonkin, and mounted targets."
      ],
@@ -6969,7 +6969,7 @@
       "other",
       "Piercing Howl",
       "spell_shadow_deathscream",
-      "Fury talent · reworked",
+      "Fury talent, reworked",
       "Causes all {*enemies within 10 yds*} to be Dazed, reducing movement speed by 50% for 6 sec.",
       "Causes all {~nearby enemies~} to be Dazed, reducing movement speed by 50% for 6 sec."
      ],
@@ -6977,7 +6977,7 @@
       "other",
       "Raging Blows",
       "ability_whirlwind",
-      "Fury talent · reworked",
+      "Fury talent, reworked",
       "Reduces the Rage cost of your Cleave and Whirlwind abilities by 3.",
       "Causes your Whirlwind to also strike with your Off Hand weapon, and reduces the Rage cost of your Cleave ability by 2."
      ],
@@ -6992,7 +6992,7 @@
       "other",
       "Intimidating Shout",
       "ability_golemthunderclap",
-      "Spell · reworked",
+      "Spell, reworked",
       "The warrior shouts, causing the targeted enemy to cower in fear. Up to 5 {*enemies within 8 yds*} will flee in fear. Lasts 8 sec.",
       "The warrior shouts, causing the targeted enemy to cower in fear. Up to 5 {~total nearby enemies~} will flee in fear. Lasts 8 sec."
      ],
@@ -7007,7 +7007,7 @@
       "other",
       "Whirlwind",
       "ability_whirlwind",
-      "Spell · reworded",
+      "Spell, reworded",
       "In a whirlwind of steel you attack up to 4 enemies within 8 yards, causing weapon damage {*from both melee weapons*} to each enemy.",
       "In a whirlwind of steel you attack up to 4 enemies within 8 yards, causing weapon damage to each enemy."
      ]
@@ -7024,7 +7024,7 @@
       "other",
       "Moonkin Form",
       "spell_nature_forceofnature",
-      "Balance talent · reworded",
+      "Balance talent, reworded",
       "{*Shapeshift*} into Moonkin Form, {*increasing Omen of Clarity's chance to trigger by 100%, Armor*} contribution from items by 360%, and all party members within 45 yards have their {*Critical Strike*} chance increased by 3%, exclusive with Leader of the Pack. {*Also protects the caster from Polymorph effects and prevents the use of*} healing spells.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "{~Transforms the Druid~} into Moonkin Form{~. While in this form~}, {~the armor~} contribution from items {~is increased~} by 360%{~, Omen of Clarity gains 100% increased chance to trigger~}, and all party members within 45 yards have their {~critical strike~} chance increased by 3%, exclusive with Leader of the Pack. {~The Moonkin cannot cast~} healing spells {~while shapeshifted~}.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -7032,14 +7032,14 @@
       "other",
       "Shifting Power",
       "spell_druid_displacement",
-      "Feral Combat talent · new",
+      "Feral Combat talent, new",
       "New talent: Instantly convert 0 Mana into 40 Energy. Shifting Power's cost is reduced by effects that reduce the cost of Shapeshifting."
      ],
      [
       "other",
       "Primal Bite",
       "ability_racial_cannibalize",
-      "Feral Combat talent · reworded",
+      "Feral Combat talent, reworded",
       "Bite the target{*, dealing*} 100% normal damage plus 26 {*and generating a high amount of threat*}.",
       "Bite the target {~for~} 100% normal damage plus 26."
      ],
@@ -7047,14 +7047,14 @@
       "other",
       "Improved Shifting Power",
       "ability_hunter_aspectmastery",
-      "Feral Combat talent · new",
+      "Feral Combat talent, new",
       "New talent: Reduces the cooldown of your Shifting Power spell by 8 sec."
      ],
      [
       "other",
       "King of the Jungle",
       "ability_druid_kingofthejungle",
-      "Feral Combat talent · removed",
+      "Feral Combat talent, removed",
       "Removed from the talent tree.",
       "Tiger's Fury now instantly grants you 60 Energy."
      ],
@@ -7062,7 +7062,7 @@
       "other",
       "Bear Form",
       "ability_racial_bearform",
-      "Spell · reworded",
+      "Spell, reworded",
       "Shapeshift into {*Bear Form*}, increasing {*Attack Power*} by 120, {*Armor*} contribution from items by 180%, and {*Health*} by 180. Also protects the caster from Polymorph effects and allows the use of various bear abilities.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into {~a bear~}, increasing {~melee attack power~} by 120, {~armor~} contribution from items by 180%, and {~health~} by 180. Also protects the caster from Polymorph effects and allows the use of various bear abilities.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -7070,7 +7070,7 @@
       "other",
       "Aquatic Form",
       "ability_druid_aquaticform",
-      "Spell · reworded",
+      "Spell, reworded",
       "Shapeshift into {*Aquatic Form*}, increasing swim speed by 50% and allowing the druid to breathe underwater. Also protects the caster from Polymorph effects.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into {~aquatic form~}, increasing swim speed by 50% and allowing the druid to breathe underwater. Also protects the caster from Polymorph effects.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -7078,7 +7078,7 @@
       "other",
       "Cat Form",
       "ability_druid_catform",
-      "Spell · reworded",
+      "Spell, reworded",
       "Shapeshift into {*Cat Form*}, increasing {*Attack Power*} by 12 plus Agility. Also protects the caster from Polymorph effects and allows the use of various cat abilities.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into {~cat form~}, increasing {~melee attack power~} by 12 plus Agility. Also protects the caster from Polymorph effects and allows the use of various cat abilities.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -7086,7 +7086,7 @@
       "other",
       "Travel Form",
       "ability_druid_travelform",
-      "Spell · reworded",
+      "Spell, reworded",
       "{*Shapeshift*} into {*Travel Form*}, increasing movement speed by 40%. Also protects the caster from Polymorph effects. Only useable outdoors.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "{~Transforms the druid~} into {~a travel form~}, increasing movement speed by 40%. Also protects the caster from Polymorph effects. Only useable outdoors.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -7094,7 +7094,7 @@
       "other",
       "Dire Bear Form",
       "ability_racial_bearform",
-      "Spell · reworded",
+      "Spell, reworded",
       "Shapeshift into {*Dire Bear Form*}, increasing {*Attack Power*} by 210, {*Armor*} contribution from items by 360%, and {*Health*} by 1560. Also protects the caster from Polymorph effects and allows the use of various bear abilities.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects.",
       "Shapeshift into {~a dire bear~}, increasing {~melee attack power~} by 210, {~armor~} contribution from items by 360%, and {~health~} by 1560. Also protects the caster from Polymorph effects and allows the use of various bear abilities.\nThe act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
      ],
@@ -7102,7 +7102,7 @@
       "other",
       "Wild Growth",
       "ability_druid_flourish",
-      "Spell · reworded",
+      "Spell, reworded",
       "Heals the target and their party for 769 over 7 sec. Party members must be within 43.5 {*yds*} of target. The amount healed is applied quickly at first, and slows down as Wild Growth reaches its full duration.",
       "Heals the target and their party for 769 over 7 sec. Party members must be within 43.5 {~yards~} of target. The amount healed is applied quickly at first, and slows down as Wild Growth reaches its full duration.",
       [
@@ -7124,7 +7124,7 @@
       "other",
       "Improved Stings",
       "ability_hunter_quickshot",
-      "Marksmanship talent · reworded",
+      "Marksmanship talent, reworded",
       "{*Increases*} the damage of your Serpent Sting ability by 20%, reduces the cooldown of your Viper Sting ability by 6 sec, and increases the duration of your Scorpid Sting ability by 45 sec. New icon.",
       "{~Increased~} the damage of your Serpent Sting ability by 20%, reduces the cooldown of your Viper Sting ability by 6 sec, and increases the duration of your Scorpid Sting ability by 45 sec.",
       [
@@ -7149,7 +7149,7 @@
       "other",
       "Trueshot Aura",
       "ability_trueshot",
-      "Marksmanship talent · reworked",
+      "Marksmanship talent, reworked",
       "Increases the Ranged Attack Power of party members within 45 {*yds*} by 30.",
       "Increases the Ranged Attack Power of party members within 45 {~yards~} by 30. {~Lasts 30 min.~}"
      ],
@@ -7157,7 +7157,7 @@
       "other",
       "Sniper Shot",
       "hunter_pvp_snipershot",
-      "Marksmanship talent · reworked",
+      "Marksmanship talent, reworked",
       "A long-range shot that deals ranged damage plus 160 and increases the range of your next 3 Shots by 10 yards for 10 sec. Range increased from 35 yd range to {+45 yd range}.",
       "A steady snipe that increases ranged damage by 160."
      ],
@@ -7200,7 +7200,7 @@
       "other",
       "Predator's Edge",
       "ability_dualwield",
-      "Survival talent · reworded",
+      "Survival talent, reworded",
       "Increases your melee critical strike damage by 30% and your {*Off Hand*} weapon damage by 50%. New icon.",
       "Increases your melee critical strike damage by 30% and your {~offhand~} weapon damage by 50%.",
       [
@@ -7235,7 +7235,7 @@
       "other",
       "Lacerating Strikes",
       "ability_gouge",
-      "Survival talent · reworded",
+      "Survival talent, reworded",
       "Your Mongoose Bite also causes the target to Bleed for damage equal to 40% of the damage done by Mongoose Bite {*over 21 sec*}",
       "Your Mongoose Bite also causes the target to Bleed for damage {~over 21 sec~} equal to 40% of the damage done by Mongoose Bite{~.~}"
      ],
@@ -7260,7 +7260,7 @@
       "other",
       "Heating Up",
       "spell_fire_firebolt",
-      "Fire talent · reworded",
+      "Fire talent, reworded",
       "Renamed from Hot Streak. {*Non*}-periodic critical strikes with Fireball, Frostfire Bolt, Fire Blast, and Scorch {*reduce*} the cast time of {*your next*} Pyroblast {*cast within 20 sec*} by 25%, stacking up to 3 times. New icon.",
       "{~Your non~}-periodic critical strikes with Fireball, Frostfire Bolt, Fire Blast, and Scorch {~grant Hot Streak for 20 sec. Hot Streak reduces~} the cast time of Pyroblast by 25%, stacking up to 3 times."
      ],
@@ -7277,7 +7277,7 @@
       "other",
       "Voice of Truth",
       "inv_misc_horn_03",
-      "Holy talent · reworded",
+      "Holy talent, reworded",
       "Grants you immunity to Silence and Interrupt effects {*for*} 6 sec.",
       "Grants you immunity to Silence and Interrupt effects{~. Lasts~} 6 sec."
      ],
@@ -7285,7 +7285,7 @@
       "other",
       "Light's Vigil",
       "ability_paladin_judgementofthepure",
-      "Holy talent · reworded",
+      "Holy talent, reworded",
       "Applies Light's Vigil to the target for 30 sec. Your next Holy Shock cast on them triggers no cooldown and causes enemy targets to suffer 175 to 189 Holy damage and refund 75% of Light's Vigil's Mana cost, or allied targets to heal their party for 326 to 344. {*You*} may only have one Light's Vigil active per party.",
       "Applies Light's Vigil to the target for 30 sec. Your next Holy Shock cast on them triggers no cooldown and causes enemy targets to suffer 175 to 189 Holy damage and refund 75% of Light's Vigil's Mana cost, or allied targets to heal their party for 326 to 344. {~The Paladin~} may only have one Light's Vigil active per party."
      ],
@@ -7328,7 +7328,7 @@
       "other",
       "Iron Creed",
       "spell_holy_improvedresistanceauras",
-      "Protection talent · reworded",
+      "Protection talent, reworded",
       "Increases the threat generated by your Holy Strike ability {*by*} 25%. While Righteous Fury is active, Holy Strike also reduces your damage taken by 10% for 6 sec.",
       "Increases the threat generated by your Holy Strike ability 25%. While Righteous Fury is active, Holy Strike also reduces your damage taken by 10% for 6 sec.",
       [
@@ -7370,7 +7370,7 @@
       "other",
       "Champion of the Light",
       "ability_paladin_enlightenedjudgements",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Increases your spell damage by up to {*60*}% of your Intellect.",
       "Increases your spell damage {~and healing~} by up to {~100~}% of your Intellect.",
       [
@@ -7395,7 +7395,7 @@
       "other",
       "Twist of Light",
       "spell_holy_blessedresillience",
-      "Retribution talent · reworded",
+      "Retribution talent, reworded",
       "Reduces the Mana cost of your Seal spells by 20%, and when you replace your Seal of Command, Seal of Righteousness, Seal of Fury, or Seal of Justice with a different Seal, {*you*} gain an Echo of that Seal. Your next melee attack applies the replaced Seal's effects, consuming the Echo.",
       "Reduces the Mana cost of your Seal spells by 20%, and when you replace your Seal of Command, Seal of Righteousness, Seal of Fury, or Seal of Justice with a different Seal, gain an Echo of that Seal. Your next melee attack applies the replaced Seal's effects, consuming the Echo."
      ],
@@ -7403,7 +7403,7 @@
       "other",
       "Seal of Fury",
       "spell_holy_retributionaura",
-      "Spell · reworded",
+      "Spell, reworded",
       "Fills {*you*} with divine fury for 30 sec, causing melee attacks to {*inflict*} an additional 9 Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to 50% of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy {*inflicts*} 48 to 52 Holy damage to an enemy and taunts the target to attack you for 4 sec.",
       "Fills {~the Paladin~} with divine fury for 30 sec, causing melee attacks to {~deal~} an additional 9 Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to 50% of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy {~causes~} 48 to 52 Holy damage to an enemy and taunts the target to attack you for 4 sec.",
       [
@@ -7423,7 +7423,7 @@
       "other",
       "Consecration",
       "spell_holy_innerfire",
-      "Spell · reworded",
+      "Spell, reworded",
       "Consecrates the land beneath the Paladin, doing 96 Holy damage over 8 sec to enemies who enter the area{*.*} The first 4 enemies who enter the area will take an additional 216 damage over 8 sec.",
       "Consecrates the land beneath the Paladin, doing 96 Holy damage over 8 sec to enemies who enter the area The first 4 enemies who enter the area will take an additional 216 damage over 8 sec.",
       [
@@ -7460,7 +7460,7 @@
       "other",
       "Inner Focus",
       "spell_frost_windwalkon",
-      "Discipline talent · reworded",
+      "Discipline talent, reworded",
       "When activated, reduces the Mana cost of your next spell by 100% and increases its critical effect chance by 25% if it is {*a non-periodic spell and*} capable of a critical effect.",
       "When activated, reduces the Mana cost of your next spell by 100% and increases its critical effect chance by 25% if it is capable of a critical effect."
      ],
@@ -7468,7 +7468,7 @@
       "other",
       "Spirit Tap",
       "spell_shadow_requiem",
-      "Shadow talent · reworded",
+      "Shadow talent, reworded",
       "Gives you a 100% chance to {*increase*} your Spirit {*by 100%*} for 15 sec after killing a non-trivial target {*or when an enemy afflicted by your Vampiric Embrace dies*}. For the duration, 50% of {*your Mana regeneration will continue*} while casting.",
       "Gives you a 100% chance to {~gain a 100% bonus to~} your Spirit for 15 sec after killing a non-trivial target. For the duration, {~your Mana will regenerate at a~} 50% of {~normal rate~} while casting.",
       [
@@ -7503,7 +7503,7 @@
       "other",
       "Vampiric Embrace",
       "spell_shadow_unsummonbuilding",
-      "Shadow talent · reworded",
+      "Shadow talent, reworded",
       "Afflicts your target with Shadow energy that causes all party members to be healed for 20% of any Shadow spell damage you deal for 30 sec.",
       "Afflicts your target with Shadow energy that causes all party members to be healed for 20% of any Shadow spell damage you deal for 30 sec. {~Vampiric Embrace also grants a chance for your Spirit Tap talent to trigger when enemies afflicted by it die.~}"
      ],
@@ -7511,7 +7511,7 @@
       "other",
       "Devouring Contagion",
       "spell_shadow_devouringplague",
-      "Shadow talent · reworded",
+      "Shadow talent, reworded",
       "Reduces the mana cost of your Devouring Plague by 50%.\nTargets that die while Devouring Plague is active spreads it, jumping to a nearby enemy within 10 {*yds*} for the remaining duration.",
       "Reduces the mana cost of your Devouring Plague by 50%.\nTargets that die while Devouring Plague is active spreads it, jumping to a nearby enemy within 10 {~yards~} for the remaining duration.",
       [
@@ -7531,7 +7531,7 @@
       "other",
       "Chastise",
       "spell_holy_chastise",
-      "Spell · reworded",
+      "Spell, reworded",
       "Chastise the target, causing 272 to 306 Holy damage and Immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat{*.*}",
       "Chastise the target, causing 272 to 306 Holy damage and Immobilizing them for up to 2 sec. Only works against Humanoids. This spell causes very low threat",
       [
@@ -7566,7 +7566,7 @@
       "other",
       "Binding Heal",
       "spell_holy_blindingheal",
-      "Spell · reworded",
+      "Spell, reworded",
       "{*Heal yourself and*} a friendly target for 778 to 914. {*This causes low*} threat.",
       "{~Heals~} a friendly target {~and the caster~} for 778 to 914. {~Low~} threat.",
       [
@@ -7601,7 +7601,7 @@
       "other",
       "Prayer of Mending",
       "spell_holy_prayerofmendingtga",
-      "Spell · reworded",
+      "Spell, reworded",
       "Places a spell on the target that heals them for 413 (plus about 43% of your bonus healing) the next time they take damage or receive non-periodic healing. When the heal occurs, Prayer of Mending jumps to a party or raid member within 20 {*yds*}. Jumps up to 5 times and lasts 30 sec after each jump. This spell can only be placed on one target at a time per caster.",
       "Places a spell on the target that heals them for 413 (plus about 43% of your bonus healing) the next time they take damage or receive non-periodic healing. When the heal occurs, Prayer of Mending jumps to a party or raid member within 20 {~yards~}. Jumps up to 5 times and lasts 30 sec after each jump. This spell can only be placed on one target at a time per caster.",
       [
@@ -7623,7 +7623,7 @@
       "other",
       "Venom",
       "inv_sword_31",
-      "Assassination talent · reworded",
+      "Assassination talent, reworded",
       "Finishing move that increases the damage of your Poisons by 30% and your chance to apply Poisons by 10%. Lasts longer per combo point:\n1 point: 9 {*sec*}\n2 points: 12 {*sec*}\n3 points: 15 {*sec*}\n4 points: 18 {*sec*}\n5 points: 21 {*sec*}",
       "Finishing move that increases the damage of your Poisons by 30% and your chance to apply Poisons by 10%. Lasts longer per combo point:\n1 point: 9 {~seconds~}\n2 points: 12 {~seconds~}\n3 points: 15 {~seconds~}\n4 points: 18 {~seconds~}\n5 points: 21 {~seconds~}"
      ],
@@ -7631,7 +7631,7 @@
       "other",
       "Setup",
       "spell_nature_mirrorimage",
-      "Subtlety talent · reworded",
+      "Subtlety talent, reworded",
       "Gives you a 100% chance to add a Combo Point to your target after Dodging {*one of their attacks*} or fully resisting {*one of their spells*}.",
       "Gives you a 100% chance to add a Combo Point to your target after Dodging {~an attack~} or fully resisting {~a spell~}.",
       [
@@ -7656,7 +7656,7 @@
       "other",
       "Expose Armor",
       "ability_warrior_riposte",
-      "Spell · reworded",
+      "Spell, reworded",
       "Finishing move that exposes the target for 30 sec, reducing {*Armor*} per combo point:\n1 point: 450 {*Armor*}\n2 points: 900 {*Armor*}\n3 points: 1350 {*Armor*}\n4 points: 1800 {*Armor*}\n5 points: 2250 {*Armor*}",
       "Finishing move that exposes the target for 30 sec, reducing {~armor~} per combo point:\n1 point: 450 {~armor~}\n2 points: 900 {~armor~}\n3 points: 1350 {~armor~}\n4 points: 1800 {~armor~}\n5 points: 2250 {~armor~}",
       [
@@ -7702,7 +7702,7 @@
       "other",
       "Soul Harvest",
       "inv_elemental_primal_shadow",
-      "Affliction talent · reworded",
+      "Affliction talent, reworded",
       "Renamed from Soul Harvesting. Killing a non-trivial target afflicted by your Drain Soul increases your Mana regeneration by 100% for 10 sec and allows 100% of normal Mana regeneration to continue while casting.",
       "You gain Soul Harvest for 10 sec if a victim is killed while afflicted with your Drain Soul. Soul Harvest allows your Mana to regenerate at 100% of normal speed while you are casting spells, and grants a 100% increase to your Mana regeneration.",
       [
@@ -7722,7 +7722,7 @@
       "other",
       "Wrack",
       "ability_deathknight_hemorrhagicfever",
-      "Affliction talent · reworded",
+      "Affliction talent, reworded",
       "Tears the target apart from within, {*inflicting*} 36 Shadow damage every 1 sec and increasing the damage they take from your other Shadow damage over time effects by 10% {*for*} 6 sec.",
       "Tears the target apart from within, {~dealing~} 36 Shadow damage every 1 sec and increasing the damage they take from your other Shadow damage over time effects by 10%{~. Lasts~} 6 sec."
      ],
@@ -7730,7 +7730,7 @@
       "other",
       "Curse of the Elements",
       "warlock_curse_shadow",
-      "Spell · reworded",
+      "Spell, reworded",
       "Curses the target for 5 min, reducing Magic resistances by 75 and {*increasing*} Magic damage taken by 10%. Only one Curse per Warlock can be active on any one target.",
       "Curses the target for 5 min, reducing Magic resistances by 75 and {~increases~} Magic damage taken by 10%. Only one Curse per Warlock can be active on any one target.",
       [
@@ -7757,7 +7757,7 @@
       "other",
       "Spearing Strike",
       "inv_spear_01",
-      "Arms talent · reworded",
+      "Arms talent, reworded",
       "A brutal attack that deals 40% weapon damage{*, plus*} an additional 80% weapon damage against Giants, Dragonkin, and mounted targets.",
       "A brutal attack that deals 40% weapon damage{~. Deals~} an additional 80% weapon damage against Giants, Dragonkin, and mounted targets. {~Mounted targets are dismounted.~}"
      ],
@@ -7780,7 +7780,7 @@
       "other",
       "Booming Voice",
       "spell_nature_purge",
-      "Fury talent · reworked",
+      "Fury talent, reworked",
       "Increases the area of effect of your Shouts by 50% and reduces their Rage cost by 25%.",
       "Increases the radius of your Battle Shout and Demoralizing Shout abilities by 50%.",
       [
@@ -7815,14 +7815,14 @@
       "other",
       "Lingering Rage",
       "ability_warrior_secondwind",
-      "Fury talent · new",
+      "Fury talent, new",
       "New talent: Increases the time before your Rage begins to decay after leaving combat by 10 sec."
      ],
      [
       "other",
       "Unbridled Wrath",
       "spell_nature_stoneclawtotem",
-      "Fury talent · reworked",
+      "Fury talent, reworked",
       "Gives you a 60% chance to generate 1 additional Rage when you deal melee damage with a weapon.",
       "Gives you a 60% chance to generate 1 additional Rage when you deal melee damage with a weapon. {~This effect is increased to 2 Rage for two-handed weapons.~}",
       [
@@ -7857,14 +7857,14 @@
       "other",
       "Furious Precision",
       "ability_warrior_incite",
-      "Fury talent · new",
+      "Fury talent, new",
       "New talent: Increases your chance to hit with off-hand attacks by 10%."
      ],
      [
       "other",
       "Blood Craze",
       "spell_shadow_summonimp",
-      "Fury talent · reworded",
+      "Fury talent, reworded",
       "Regenerates 3% of your total Health over 6 sec after being the victim of a critical strike or suffering more than 20% of your maximum Health from a single attack.",
       "Regenerates 3% of your total Health over 6 sec after being the victim of a critical strike{~, dealing damage with Bloodthirst,~} or suffering more than 20% of your maximum Health from a single attack.",
       [
@@ -7889,7 +7889,7 @@
       "other",
       "Dual Wield Specialization",
       "ability_dualwield",
-      "Fury talent · reworked",
+      "Fury talent, reworked",
       "Increases {*the damage done by*} your off-hand weapon by 25% {*and the*} Rage {*generated*} by {*your*} off-hand attacks by {*50*}%.",
       "Increases your off-hand weapon {~damage~} by 25%{~, off-hand~} Rage {~generation~} by {~100%, and chance to hit with~} off-hand attacks by {~10~}%.",
       [
@@ -7924,7 +7924,7 @@
       "other",
       "Raging Blows",
       "ability_whirlwind",
-      "Fury talent · reworded",
+      "Fury talent, reworded",
       "Causes your Whirlwind to also strike with your {*Off Hand*} weapon, and reduces the Rage cost of your Cleave ability by 2.",
       "Causes your Whirlwind to also strike with your {~off-hand~} weapon, and reduces the Rage cost of your Cleave ability by 2."
      ],
@@ -7932,14 +7932,14 @@
       "other",
       "Gore Drinker",
       "racial_troll_berserk",
-      "Fury talent · new",
+      "Fury talent, new",
       "New talent: Your Enrage, Berserker Rage, Bloodrage, Death Wish, and Bloodthirst abilities cause your next 3 melee attacks to restore 1.0% of your maximum Health."
      ],
      [
       "other",
       "Improved Cleave",
       "ability_warrior_cleave",
-      "Fury talent · removed",
+      "Fury talent, removed",
       "Removed from the talent tree.",
       "Reduces the Rage cost of your Cleave ability by 3."
      ],
@@ -7947,7 +7947,7 @@
       "other",
       "Boundless Rage",
       "ability_warrior_intensifyrage",
-      "Fury talent · removed",
+      "Fury talent, removed",
       "Removed from the talent tree.",
       "Increases your maximum Rage by 30."
      ],
@@ -7955,7 +7955,7 @@
       "other",
       "Precision",
       "ability_marksmanship",
-      "Fury talent · removed",
+      "Fury talent, removed",
       "Removed from the talent tree.",
       "Improves your chance to hit by 3%."
      ],
@@ -7963,7 +7963,7 @@
       "other",
       "Toughness",
       "spell_holy_devotion",
-      "Protection talent · removed",
+      "Protection talent, removed",
       "Removed from the talent tree.",
       "Increases your Armor value from items by 10%."
      ],
@@ -7971,7 +7971,7 @@
       "other",
       "Bloodrage",
       "ability_racial_bloodrage",
-      "Spell · reworded",
+      "Spell, reworded",
       "Generates 10 rage at the cost of health, and then generates an additional 10 rage over 10 sec.",
       "Generates 10 rage at the cost of health, and then generates an additional 10 rage over 10 sec. {~The warrior is considered in combat for the duration.~}"
      ]
@@ -7988,7 +7988,7 @@
       "other",
       "Ferocity",
       "ability_hunter_pet_hyena",
-      "Feral Combat talent · reworded",
+      "Feral Combat talent, reworded",
       "Reduces the cost of your Maul, {*Primal Bite*}, Swipe, Claw, and Rake abilities by 5 Rage or Energy.",
       "Reduces the cost of your Maul, {~Mangle~}, Swipe, Claw, and Rake abilities by 5 Rage or Energy.",
       [
@@ -8023,7 +8023,7 @@
       "other",
       "Primal Bite",
       "ability_racial_cannibalize",
-      "Feral Combat talent · reworded",
+      "Feral Combat talent, reworded",
       "Renamed from Mangle. {*Bite*} the target for 100% normal damage plus 26.",
       "{~Mangle~} the target for 100% normal damage plus 26."
      ],
@@ -8051,7 +8051,7 @@
       "other",
       "Berserk",
       "ability_druid_berserk",
-      "Feral Combat talent · reworded",
+      "Feral Combat talent, reworded",
       "Requires Cat Form, Bear Form, Dire Bear Form\nCauses your {*Primal Bite*} ability to strike up to 3 targets, removes its cooldown, and increases the critical strike chance of your Combo Point-generating abilities by 100%. Clears and grants immunity to Fear effects for the duration. Lasts 15 sec.",
       "Requires Cat Form, Bear Form, Dire Bear Form\nCauses your {~Mangle~} ability to strike up to 3 targets, removes its cooldown, and increases the critical strike chance of your Combo Point-generating abilities by 100%. Clears and grants immunity to Fear effects for the duration. Lasts 15 sec."
      ],
@@ -8111,7 +8111,7 @@
       "other",
       "Strider Kick",
       "ability_hunter_pet_tallstrider",
-      "Survival talent · reworked",
+      "Survival talent, reworked",
       "A powerful kick that deals 100% melee weapon damage {*and increases movement speed by 30% for 3 sec*}.",
       "A powerful kick that deals 100% melee weapon damage."
      ]
@@ -8150,7 +8150,7 @@
       "other",
       "Holy Power",
       "spell_holy_power",
-      "Holy talent · reworded",
+      "Holy talent, reworded",
       "Increases the critical strike chance of your Holy Shock {*and Holy Strike spells*} by 15%, and all other spells by 5%.",
       "Increases the critical strike chance of your Holy Shock {~spell~} by 15%, and all other spells by 5%.",
       [
@@ -8185,7 +8185,7 @@
       "other",
       "Light's Vigil",
       "ability_paladin_judgementofthepure",
-      "Holy talent · reworked",
+      "Holy talent, reworked",
       "Applies Light's Vigil to the target for 30 sec. Your next Holy Shock cast on them triggers no cooldown and causes enemy targets to suffer 175 to 189 Holy damage and refund 75% of Light's Vigil's Mana cost{*, or allied targets to heal their party for 326 to 344*}. {*The Paladin*} may only have {*one*} Light's Vigil active per party.",
       "Applies Light's Vigil to the target for 30 sec. Your next Holy Shock cast on them triggers no cooldown and causes {~friendly targets to heal their party for 326 to 344, or~} enemy targets to suffer 175 to 189 Holy damage and refund 75% of Light's Vigil's Mana cost. {~You~} may only have {~1~} Light's Vigil active per {~Paladin, per~} party."
      ],
@@ -8225,7 +8225,7 @@
       "other",
       "Vengeance",
       "ability_racial_avatar",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "Increases your Physical and Holy damage dealt by 3% for 30 sec after landing a {*non-periodic*} critical strike. Stacks up to {*3*} times.",
       "Increases your Physical and Holy damage dealt by 3% for 30 sec after landing a critical strike. Stacks up to {~5~} times.",
       [
@@ -8250,7 +8250,7 @@
       "other",
       "Twist of Light",
       "spell_holy_blessedresillience",
-      "Retribution talent · reworked",
+      "Retribution talent, reworked",
       "{*Reduces the Mana cost of your Seal spells by 20%, and when*} you replace your Seal of Command, Seal of Righteousness, Seal of Fury, or Seal of Justice with a different Seal, gain an Echo {*of that Seal*}. Your next melee attack applies the replaced Seal's effects, consuming the Echo.",
       "{~When~} you replace your Seal of Command, Seal of Righteousness, Seal of Fury, or Seal of Justice with a different Seal, gain an Echo. Your next melee attack applies the replaced Seal's effects, consuming the Echo."
      ],
@@ -8317,7 +8317,7 @@
       "other",
       "Devouring Contagion",
       "spell_shadow_devouringplague",
-      "Shadow talent · reworded",
+      "Shadow talent, reworded",
       "Reduces the mana cost of your Devouring Plague by 50%.\nTargets that die while Devouring Plague is active spreads it, jumping to a nearby enemy within 10 yards for the remaining duration.",
       "Reduces the mana cost of your Devouring Plague by 50%.\nTargets that die while Devouring Plague {~it~} is active spreads it, jumping to a nearby enemy within 10 yards for the remaining duration.",
       [
@@ -8337,7 +8337,7 @@
       "other",
       "Dark Sacrifice",
       "spell_holy_powerinfusion_shadow",
-      "Spell · reworded",
+      "Spell, reworded",
       "Cannibalize 1640 of your own Health over 15 sec to gain 1640 {*(plus your Spirit)*} Mana.",
       "Cannibalize 1640 of your own Health over 15 sec to gain 1640 Mana.",
       [
@@ -8381,7 +8381,7 @@
       "other",
       "Rage of the Farseer",
       "spell_nature_bloodlust",
-      "Enhancement talent · reworded",
+      "Enhancement talent, reworded",
       "Increases your attack speed by 30% for 25 sec.",
       "Increases your {~melee~} attack {~speed and spell casting~} speed by 30% for 25 sec."
      ],
@@ -8436,7 +8436,7 @@
       "other",
       "Life Tap",
       "spell_shadow_burningspirit",
-      "Spell · reworded",
+      "Spell, reworded",
       "Converts 430 {*(plus your Spirit) Health*} into 430 (plus your Spirit) Mana for you. Spirit increases the amount converted.",
       "Converts 430 {~health~} into 430 (plus your Spirit) Mana for you. Spirit increases the amount {~of Mana~} converted. {~Mana gained is increased by your Spirit.~}",
       [
@@ -8476,7 +8476,7 @@
       "other",
       "Create Firestone",
       "inv_misc_gem_bloodstone_02",
-      "Spell · reworked",
+      "Spell, reworked",
       "Creates a Major Firestone which can be used to enchant your weapon with Fire, increasing your spell critical strike chance by 2% and the damage done by your Fire spells by up to 21.\n{*Conjured items disappear if logged out for more than 15 minutes.*}",
       "Creates a Major Firestone which can be used to enchant your weapon with Fire, increasing your spell critical strike chance by 2% and the damage done by your Fire spells by up to 21.",
       [
@@ -8498,7 +8498,7 @@
       "other",
       "Bloodthrill",
       "inv_sword_01",
-      "Arms talent · reworked",
+      "Arms talent, reworked",
       "Your {*Main Hand*} melee attacks against {*enemies*} afflicted by your Rend have a {*20*}% chance to {*allow the use of*} your Overpower ability on {*the*} target. Lasts 6 sec.",
       "Your melee attacks against {~targets~} afflicted by your Rend have a {~10~}% chance to {~activate~} your Overpower ability {~for 1 attack~} on {~your current~} target. Lasts 6 sec.",
       [
@@ -8533,7 +8533,7 @@
       "other",
       "Improved Slam",
       "ability_warrior_decisivestrike",
-      "Arms talent · reworked",
+      "Arms talent, reworked",
       "Reduces the global cooldown and cast time of your Slam ability by 0.50 sec. In addition, Slam no longer interrupts {*or delays*} your melee swing {*and Slam's cooldown is reduced by 3.0 sec*}.",
       "Reduces the global cooldown and cast time of your Slam ability by 0.50 sec. In addition, Slam no longer interrupts your melee swing {~time~}.",
       [

@@ -2330,7 +2330,7 @@ function drawSetup(p, item, race, minH, headTo) {
       if (parts && parts.length) {
         row.classList.add('su-hasbd');
         row.addEventListener('mousemove', (ev) => {
-          tip.replaceChildren(el('div', 'h', `${k} · ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
+          tip.replaceChildren(el('div', 'h', `${k}: ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
           tip.hidden = false;
           const bx = box.getBoundingClientRect(), tw = tip.offsetWidth, mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
           tipAt(tip, box, mx, my);
@@ -2513,7 +2513,7 @@ function drawDetail(p, rows, trows) {
       if (!r) { td.classList.add('na'); return td; }
       if (r.status === 'Best') td.classList.add('best', 'top');
       else if (r.status === 'Tie') td.classList.add('tie');
-      td.dataset.name = `${multi ? row.build : row.race} · ${len(f)}`;
+      td.dataset.name = `${multi ? row.build : row.race}, ${len(f)}`;
       td.dataset.about = [`${fx(r[DETAIL_VAL], dec)} ± ${fx(r.se, dec + 1)} ${unit}`,
         ...(multi ? (r.vsOne == null ? [] : [`${sign(r.vsOne, 2)}% (${sign(r.addOne, dec)} ${unit}) over 1 target`])
           : [`${fx(r.pct, 2)}% of best`, `${sign(r.gain, 2)}% (${sign(r.gainDps, dec)} ${unit}) over no racials`]),
@@ -3874,7 +3874,7 @@ function drawSetup(p, item, race, minH, headTo) {
       if (parts && parts.length) {
         row.classList.add('su-hasbd');
         row.addEventListener('mousemove', (ev) => {
-          tip.replaceChildren(el('div', 'h', `${k} · ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
+          tip.replaceChildren(el('div', 'h', `${k}: ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
           tip.hidden = false;
           const bx = box.getBoundingClientRect(), tw = tip.offsetWidth, mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
           tipAt(tip, box, mx, my);
@@ -4057,7 +4057,7 @@ function drawDetail(p, rows, trows) {
       if (!r) { td.classList.add('na'); return td; }
       if (r.status === 'Best') td.classList.add('best', 'top');
       else if (r.status === 'Tie') td.classList.add('tie');
-      td.dataset.name = `${multi ? row.build : row.race} · ${len(f)}`;
+      td.dataset.name = `${multi ? row.build : row.race}, ${len(f)}`;
       td.dataset.about = [`${fx(r[DETAIL_VAL], dec)} ± ${fx(r.se, dec + 1)} ${unit}`,
         ...(multi ? (r.vsOne == null ? [] : [`${sign(r.vsOne, 2)}% (${sign(r.addOne, dec)} ${unit}) over 1 target`])
           : [`${fx(r.pct, 2)}% of best`, `${sign(r.gain, 2)}% (${sign(r.gainDps, dec)} ${unit}) over no racials`]),

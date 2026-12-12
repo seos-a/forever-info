@@ -718,11 +718,11 @@ function draw() {
   // what follows a box's title: the picks, "(NA-PvP-Alliance)"; an open breakdown (one class or race) adds its own count,
   // and "small sample" when under 1,000, where shares jump around. The picks' total is at the top right, by the switch.
   const count = (n, num) => {
-    const w = sel.join('-'), small = n && n < 1000 ? ' · <span class="cz-small">small sample</span>' : '';
+    const w = sel.join('-'), small = n && n < 1000 ? ' <span class="cz-small">(small sample)</span>' : '';   // in brackets, no · divider (owner, 2026-12-12)
     return num ? `<span class="cz-count">${fmt(n)}${small}</span>` : `<span class="cz-count">${w ? `(${w})` : ''}</span>`;
   };
   { const t = view(S.level.cls).total;
-    $('czTotal').innerHTML = `<b>${fmt(t)}</b><span class="cz-count">characters${t && t < 1000 ? ' · <span class="cz-small">small sample</span>' : ''}</span>`; }
+    $('czTotal').innerHTML = `<b>${fmt(t)}</b><span class="cz-count">characters${t && t < 1000 ? ' <span class="cz-small">(small sample)</span>' : ''}</span>`; }
 
   // the classes box: every class, or one class's races (drawn once both boxes are worked out, see below)
   let cBox, rBox;
