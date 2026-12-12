@@ -631,8 +631,8 @@
   .lx-matrix td.lx-raceface img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; }
   /* the race x spec grid: the races as portraits only (the name on hover), centred, so the numbers (no unit; it heads
      this column) can be larger */
-  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 12px; padding-right: 3px; }   /* the portrait close to its row's first number */
-  .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: center; padding-left: 12px; padding-right: 3px; }   /* the unit over the portraits' centre */
+  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 4px; padding-right: 4px; }   /* the portrait near the table's left edge (owner, 2026-12-11: 12px sat too far right) */
+  .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: center; padding-left: 4px; padding-right: 4px; }   /* Race over the portraits' centre */
   .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }   /* (the Sims skin sets them 24px: experiment.py) */
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
   /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
@@ -1549,9 +1549,9 @@ function drawMatrix(p, rows, specs, overall) {
   const list = rows.filter((r) => r.scope === p.faction && r.fight === p.fight && r.metric === p.metric && atTargets(r)).sort((a, b) => rank.get(b.race) - rank.get(a.race));
   // A picked race orders the columns by its own results, best first; columns it can't play go last.
   const by = list.find((r) => r.race === colRace), order = by ? [...specs].sort((a, b) => (by[a] == null) - (by[b] == null) || (m.high ? by[b] - by[a] : by[a] - by[b])) : specs;
-  // the races as their portraits only (the name on hover); the grid's numbers without their unit, which heads the Race column
-  const unit = m.unit || (typeof UNIT === 'function' ? UNIT(p) : '');
-  const cols = [{ field: 'race', label: unit, title: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.cell || m.fmt, color: specColor(s) })));
+  // the races as their portraits only (the name on hover); the grid's numbers with their unit (owner, 2026-12-11: the
+  // spec icons left room for it, and the Race column is headed Race again)
+  const cols = [{ field: 'race', label: 'Race', title: 'Race' }].concat(order.map((s) => ({ field: s, label: SHORT[s] || s, title: s, num: true, fmt: m.fmt, color: specColor(s) })));
   const best = {}, ext = {};
   for (const s of specs) {
     const v = list.map((r) => r[s]).filter((x) => x != null);
