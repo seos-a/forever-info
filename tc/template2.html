@@ -345,7 +345,7 @@ ol.order li span{color:#7a6a52;font-size:11px}
 .arrow.dim{opacity:.22}
 .tal.hit{outline:2px solid var(--gold-hi);outline-offset:3px;box-shadow:0 0 14px #ffe08acc,inset 0 0 0 1px #ffffff80}
 .tal.nyi .ic{filter:grayscale(1) brightness(.5)}
-.tree.legacy{background:linear-gradient(180deg,#0b0c1240,#0b0c12a0),var(--art,none) center/cover no-repeat,linear-gradient(180deg,#24262c,#121316)}
+.tree.legacy{padding-bottom:7px;background:linear-gradient(180deg,#0b0c1240,#0b0c12a0),var(--art,none) center/cover no-repeat,linear-gradient(180deg,#24262c,#121316)}
 .tree .blurb{order:99;position:absolute;left:12px;right:12px;bottom:9px;margin:0;font-family:var(--font);font-weight:700;font-size:12.5px;line-height:1.3;color:#f1e6c8;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #000}
 .tree:has(.blurb){padding-bottom:44px}
 /* same frame as the sidebar panels (.sgrp): thin black border, faint gold inner line, dark edge, drop shadow */
@@ -476,7 +476,7 @@ body.touch .tip .hint{display:none}
 #app[data-mode="changes"] .status,#app[data-mode="changes"] .trees,#app[data-mode="changes"] .orderbox,#app[data-mode="racials"] .status,#app[data-mode="racials"] .trees,#app[data-mode="racials"] .orderbox,#app[data-mode="spellbook"] .status,#app[data-mode="spellbook"] .trees,#app[data-mode="spellbook"] .orderbox{display:none}
 .racials{display:grid;gap:12px}
 .race-bar{display:flex;flex-wrap:wrap;gap:12px 0;padding:20px 16px;justify-content:center}
-.race-group:has(#raceHorde){margin-left:18px;padding-left:18px;border-left:1px solid #00000080;box-shadow:inset 1px 0 0 #ffffff1c}
+.race-group:has(#raceHorde){margin-left:18px;padding-left:18px}
 /* racials: no faction titles; the faint line between the two race groups separates Alliance from Horde */
 #racials .rg-label.ally,#racials .rg-label.horde{display:none}
 /* racials race picker: square portraits on faction banners, like WoW character creation */
@@ -1477,8 +1477,8 @@ for(const [key,cls] of Object.entries(DATA)){
   });
   const all=trees.flatMap(t=>t.talents);
   all.forEach(t=>{ if(t.prereq){ t.pre=trees[t.tree].talents.find(x=>x.name===t.prereq[0]); t.preNeed=t.prereq[1]; if(!t.pre) t.prereq=null; } });
-  const rows=Math.max(...all.map(t=>t.r))+1;
-  MODEL[key]={key,name:cls.name,color:key==="shaman"?"#3190ee":cls.color,legacy,max:cls.max||51,rows,trees,all,order:[]};
+  const rows=Math.max(...all.map(t=>t.r))+1, rowsMin=legacy?7:0;   // Legacy trees are as tall as the class trees (7 rows)
+  MODEL[key]={key,name:cls.name,color:key==="shaman"?"#3190ee":cls.color,legacy,max:cls.max||51,rows:Math.max(rows,rowsMin),trees,all,order:[]};
   all.forEach(t=>t.m=MODEL[key]);
 }
 let cur=null, tipFor=null, lastClass=null, copiedCode=null;   // copiedCode: the build code Copy just copied (the button says "Copied")
