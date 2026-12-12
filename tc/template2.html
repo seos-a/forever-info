@@ -1284,6 +1284,8 @@ body.hallow #app .status .stat b{color:#9be84a}
    and Sims are the links under the class icons */
 body:has(#landing:not([hidden])) :is(.of-top,.of-iron,.of-sw,.xp-link){display:none}
 body:has(#landing:not([hidden])) .site-banner{display:block!important}
+/* the home page has nothing in its bottom corners (owner, Dec 11, 2026): no theme buttons, version stamp or murloc (the murloc's files stay) */
+body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur){display:none!important}
 .of-drop{position:absolute;left:16px;top:31px;width:300px;z-index:42}   /* the sidebar search's results, under the top box */
 .of-drop .srch-info{zoom:.684;top:0;left:0;right:0}
 @media (min-width:821px){
@@ -1296,7 +1298,7 @@ body:has(#landing:not([hidden])) .site-banner{display:block!important}
   .landing{box-sizing:border-box;min-height:calc(100vh / .684);padding:calc((337px + var(--hd,0px)) / .684) 16px calc(103px / .684)}
   body:has(#landing:not([hidden])) .site-banner{--bw:min(680px,calc(100vw - 440px));top:calc((222px + var(--hd)) / .684)}   /* its tagline about 25px above the icons */
   .landing .pick{zoom:.82;column-gap:10px}   /* the group a little smaller and tighter (owner, Dec 7, 2026), then a hair larger again (later that day) */
-  .lp-ql{zoom:.8;margin-top:12px;column-gap:18px}
+  .lp-ql{zoom:1;margin-top:14px;column-gap:24px}   /* a bit larger than the .8 before (owner, Dec 11, 2026) */
   .landing>.build-stamp,#buildStamp{display:none!important}
   body .home-stamp{display:block!important;position:absolute;left:10px;bottom:8px}
   .xp-link{position:absolute}
@@ -2174,7 +2176,7 @@ if($("ofSearch")){ raidBtn.hidden=true; raidBtn.style.display="none"; }
 // the home page's links: the site's own pages Raid, Census and Sims (owner, Dec 7, 2026; before, the Quick Info pages).
 // The offline files open the website's.
 const ZI="https://wow.zamimg.com/images/wow/icons/large/";
-for(const [h,name,ic,hw] of [["raid","Raid Composition","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["census","Population Census","inv_scroll_03"],["sims","Simulations","trade_engineering"]]){
+for(const [h,name,ic,hw] of [["sims","Sims","trade_engineering"],["raid","Raid Comp","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["census","Census","inv_scroll_03"]]){
   const a=document.createElement("a"); a.className="lp-a"; a.dataset.h=h; a.href=(pathLinks()?"/":"https://foreverinfo.io/")+h;
   a.innerHTML=`<span class="lp-i"><img src="${ZI+ic}.jpg"${hw?` data-hw="${ZI+hw}.jpg"`:""} alt="" onerror="this.remove()"></span><span>${name}</span>`;
   $("lpLinks").appendChild(a); }
