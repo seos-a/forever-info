@@ -108,7 +108,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       (new seeds, the buffs it already found; averages and ± over all of them, "400 fights"). Changes (green / red) show only between comparable sims: the same scenario,
       fight length and number of players; beside the raid's change ("over previous raid comp") a Revert changes button (WoWSims' swap arrows, white, gold on hover)
       (since Dec 6, 2026) brings back the previous sim's roster, names and result, the current one becoming the previous
-      (so it toggles). The scenario and fight-length buttons have the page's own tooltips (what each fights). Click a bar (Enter on it, or tap on a phone) for that player's breakdown in its own box under the sim's (Player Breakdown, with Close; faded with the result once the raid changes): their abilities as the Sims
+      (so it toggles). The scenario and fight-length buttons have the page's own tooltips (what each fights). Click a bar (Enter on it, or tap on a phone) for that player's breakdown in the chart's place (since Dec 11, 2026 headed as the Sims page's breakdown: a breadcrumb "Raid DPS › player ▾ › build › race", Raid DPS going back to the chart and the player a menu of every simmed player, best first, then "Total DPS" and the group): their abilities as the Sims
       page's breakdown (DPS, %, casts, average hit, crit, counted as WoWSims' own results page counts them; pets' abilities
       too), and beside them the Sims page's DPS for the same build, race and fight length (`builds.json` `pageDps`) and the
       buffs each has that the other hasn't, compared by the engine's buff slots (Moonkin Aura and Leader of the Pack are one
