@@ -248,7 +248,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-stalenote::before { content: "!"; flex: none; width: 13px; height: 13px; border-radius: 50%; background: #ffd100; color: #000; font: 700 10px/13px Verdana, Tahoma, sans-serif; text-align: center; text-shadow: none; }
   /* the results, as the Sims page's DPS chart: a row per player (icon in its rings, name in the class colour, a bar in it,
      the number after), gridlines and an axis under; beside it the raid's total, the buffs used and what changed */
-  .rc-resgrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 10px 26px; align-items: stretch; }   /* the chart as tall as the column beside it */
+  .rc-resgrid { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 10px 22px; align-items: stretch; }   /* the chart as tall as the column beside it */
   @media (max-width: 900px) {   /* one column: the total, then the chart, then the buffs used and what changed */
     .rc-resgrid { display: flex; flex-direction: column; gap: 0; }
     .rc-side { display: contents; }
