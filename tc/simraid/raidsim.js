@@ -61,10 +61,16 @@
   // Ret (1,000 fights): its own Crusader 4% ahead at 1 min, 1.5% at 3, even at 5; a 20-player raid with one Ret (400
   // fights): even at 1 min, Wisdom 2.7% of the raid's DPS ahead at 3 and 5.5% at 5
   const SEAL = { judgementOfTheCrusader: '{"spellId":20308,"rank":6}', judgementOfWisdom: '{"spellId":20357,"rank":3}' };
+  // A Greater Blessing covers a whole class, so each class's usual pick follows the specs of its players who are simmed:
+  // Might first when it has at least as many physical players (tanks included) as casters, else Wisdom. Healers aren't
+  // simmed, so they count only in a class of healers alone. Until Dec 12, 2026 the class's first player in the roster
+  // decided: a Resto Druid listed before a Feral Bear gave the Bear Kings and Wisdom
+  const HEALER = /^(Holy|Discipline|Restoration) /;
   function defaultAssign(members) {
-    const pals = count(members, "paladin"), bless = {};
-    members.forEach(m => { const order = PHYS.test(m.spec) ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"];
-      bless[m.k] = bless[m.k] || order.slice(0, pals); });
+    const pals = count(members, "paladin"), bless = {}, vote = {};
+    members.forEach(m => { const v = vote[m.k] = vote[m.k] || [0, 0]; if (!HEALER.test(m.spec)) v[PHYS.test(m.spec) ? 0 : 1]++; });
+    Object.entries(vote).forEach(([k, [phys, cast]]) => { bless[k] = (phys && phys >= cast
+      ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"]).slice(0, pals); });
     return { curses: CURSES.map(c => c[0]).slice(0, Math.min(count(members, "warlock"), count(members, "druid") ? 1 : 2)), judges: judgeOrder(members).slice(0, pals), bless };
   }
   // the assignment in words, for the results line (Blessings only for the classes in classNames: those with a simmed player)
