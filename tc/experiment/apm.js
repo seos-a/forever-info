@@ -114,7 +114,10 @@ function setup(b) {
     if (!t) return;
     card.classList.toggle('apm-on', t.dataset.v === 'apm');
     // A spec open in one view stays open in the other (DPS and Tanks: its ability breakdown and what it presses).
+    // Only on a real change of view: the menu clicks this switch after a Tanks measure too, and DPS -> DPS would copy the
+    // APM view's empty spec over the open one.
     const q = dash.params(), apm = t.dataset.v === 'apm';
+    if (apm === (q[b.mode] === 'apm')) return;
     dash.setParams({ [b.mode]: t.dataset.v, ...(b.spec && (apm ? { [b.view]: q[b.spec] || '' } : { [b.spec]: q[b.view] || '' })) });
   });
   // The APM view's own drag handle: the chart's height (0: its natural height), kept per box.
@@ -124,9 +127,10 @@ function setup(b) {
     const q = dash.params(), on = q[b.mode] === 'apm', open = on && !!q[b.view];
     // A spec's press breakdown shows one fight length, as the damage breakdown's Timeline: no All button (All: 3 minutes).
     let fight = String(q[b.fight] || 'all');
-    const fseg = card.querySelector(`.lx-fight[data-p="${b.fight}"]`), fall = fseg && fseg.querySelector('[data-v="all"]');
+    // (the box's one fight-length switch: the Tanks tab's buttons say specFight, not tSpecFight)
+    const fseg = card.querySelector('.lx-fight'), fall = fseg && fseg.querySelector('[data-v="all"]');
     if (on && fall) fall.style.display = open ? 'none' : '';
-    if (open && fight === 'all') { fight = '180'; fseg.querySelectorAll('button').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === '180'))); }
+    if (open && fight === 'all') { fight = '180'; if (fseg) fseg.querySelectorAll('button').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === '180'))); }
     let targets = +q[b.targets] || 1;
     seg.querySelectorAll('button').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === (on ? 'apm' : 'rank'))));
     card.classList.toggle('apm-on', on);
