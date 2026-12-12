@@ -576,6 +576,1176 @@
    "name": "Rupture",
    "drop": true,
    "why": "Wowhead's text became an unrounded formula (158.92 damage, was 159); the numbers didn't change"
+  },
+  {
+   "build": "71091",
+   "class": "druid",
+   "name": "Thick Hide",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "druid",
+   "name": "Lacerate",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "druid",
+   "name": "Natural Reaction",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Summon Hawk",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71346",
+   "class": "hunter",
+   "name": "Lone Wolf",
+   "drop": true,
+   "why": "moved to the Dec 5 update with the rest of the Dec 4 Hunter hotfix"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Lone Wolf",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Trueshot Aura",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71346",
+   "class": "hunter",
+   "name": "Strider Kick",
+   "drop": true,
+   "why": "moved to the Dec 5 update with the rest of the Dec 4 Hunter hotfix"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Strider Kick",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Arcane Shot",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Hunter's Mark",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "hunter",
+   "name": "Volley",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "paladin",
+   "name": "Holy Shock",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "paladin",
+   "name": "Improved Righteous Fury",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Holy Shield",
+   "drop": true,
+   "why": "replaced by the entry from Wowhead's late data, with this client-file sentence in it"
+  },
+  {
+   "build": "71091",
+   "class": "paladin",
+   "name": "Holy Shield",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "paladin",
+   "name": "Righteous Fury",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Seal of Fury",
+   "drop": true,
+   "why": "replaced by the entry from Wowhead's late data, with this client-file sentence in it"
+  },
+  {
+   "build": "71091",
+   "class": "paladin",
+   "name": "Seal of Fury",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "priest",
+   "name": "Improved Mind Flay",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "priest",
+   "name": "Shadow Weaving",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Mutilate",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Aggression",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Dual Wield Specialization",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Hemorrhage",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Boot Knife",
+   "drop": true,
+   "why": "replaced by the entry from Wowhead's late data, with this client-file sentence in it"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Boot Knife",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Death Mark",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Eviscerate",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Garrote",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Instant Poison VI",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Rupture",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "rogue",
+   "name": "Deadly Poison V",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "shaman",
+   "name": "Call of Thunder",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "shaman",
+   "name": "Lightning Mastery",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "shaman",
+   "name": "Maelstrom Weapon",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71091",
+   "class": "shaman",
+   "name": "Frostbrand Weapon",
+   "drop": true,
+   "why": "a later hotfix Wowhead wrote into its build 71091 data: a rebuild would list it here, where it doesn't belong"
+  },
+  {
+   "build": "71346",
+   "class": "druid",
+   "name": "Thick Hide",
+   "add": [
+    "buff",
+    "Thick Hide",
+    "inv_misc_pelt_bear_03",
+    "Feral Combat talent",
+    "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 3 additional base Armor per level and another {+3.00} (up from 2.00) base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms.",
+    "",
+    [
+     [
+      3,
+      "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 3 additional base Armor per level and another {+3.00} (up from 2.00) base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms.",
+      ""
+     ],
+     [
+      2,
+      "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 2 additional base Armor per level and another {+2.00} (up from 1.33) base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms.",
+      ""
+     ],
+     [
+      1,
+      "While in Bear Form, Cat Form, Dire Bear Form, or Moonkin Form, you gain 1 additional base Armor per level and another {+1.00} (up from 0.67) base Armor for each point of defense skill beyond five times your level. This amount can be further increased by multipliers from those forms.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "druid",
+   "name": "Lacerate",
+   "add": [
+    "buff",
+    "Lacerate",
+    "ability_druid_lacerate",
+    "Feral Combat talent",
+    "Lacerates the enemy target, making them bleed for 20 damage over 15 sec plus {+20%} (up from 10%) weapon damage per existing application of Lacerate on the target. Causes a high amount of threat. This effect stacks up to 5 times on the same target."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "druid",
+   "name": "Natural Reaction",
+   "add": [
+    "buff",
+    "Natural Reaction",
+    "ability_bullrush",
+    "Feral Combat talent",
+    "Increases your dodge chance by {+10%} (up from 5%), and gives you a 100% chance to gain 5 Rage each time you dodge.",
+    "",
+    [
+     [
+      5,
+      "Increases your dodge chance by {+10%} (up from 5%), and gives you a 100% chance to gain 5 Rage each time you dodge.",
+      ""
+     ],
+     [
+      4,
+      "Increases your dodge chance by {+8%} (up from 4%), and gives you a 80% chance to gain 5 Rage each time you dodge.",
+      ""
+     ],
+     [
+      3,
+      "Increases your dodge chance by {+6%} (up from 3%), and gives you a 60% chance to gain 5 Rage each time you dodge.",
+      ""
+     ],
+     [
+      2,
+      "Increases your dodge chance by {+4%} (up from 2%), and gives you a 40% chance to gain 5 Rage each time you dodge.",
+      ""
+     ],
+     [
+      1,
+      "Increases your dodge chance by {+2%} (up from 1%), and gives you a 20% chance to gain 5 Rage each time you dodge.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Summon Hawk",
+   "add": [
+    "nerf",
+    "Summon Hawk",
+    "ability_hunter_animalhandler",
+    "Beast Mastery talent",
+    "Command a hawk to dive-bomb your targeted enemy, dealing {-24} (down from 32) (plus {-4%} (down from 5%) of your Ranged Attack Power) Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot."
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Lone Wolf",
+   "add": [
+    "nerf",
+    "Lone Wolf",
+    "ability_mount_whitedirewolf",
+    "Marksmanship talent",
+    "You deal {-15%} (down from 20%) increased damage with all attacks while you do not have an active pet. Damage bonus reduced from 20 to 15.†"
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Trueshot Aura",
+   "add": [
+    "nerf",
+    "Trueshot Aura",
+    "ability_trueshot",
+    "Marksmanship talent",
+    "Increases the Ranged Attack Power of party or raid members within 45 yds by {-15} (down from 20)."
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Strider Kick",
+   "add": [
+    "other",
+    "Strider Kick",
+    "ability_hunter_pet_tallstrider",
+    "Survival talent · reworded",
+    "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec. {*Strider Kick shares its cooldown with Aimed Shot and Multi-Shot.*} Its cooldown is now shared with Aimed Shot, Multi-Shot.†",
+    "A powerful kick that deals 100% melee weapon damage and increases movement speed by 30% for 3 sec."
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Arcane Shot",
+   "add": [
+    "nerf",
+    "Arcane Shot",
+    "ability_impalingbolt",
+    "Spell",
+    "An instant shot that causes {-196} (down from 280) Arcane damage.",
+    "",
+    [
+     [
+      8,
+      "An instant shot that causes {-196} (down from 280) Arcane damage.",
+      ""
+     ],
+     [
+      7,
+      "An instant shot that causes {-154} (down from 220) Arcane damage.",
+      ""
+     ],
+     [
+      6,
+      "An instant shot that causes {-122} (down from 175) Arcane damage.",
+      ""
+     ],
+     [
+      5,
+      "An instant shot that causes {-84} (down from 120) Arcane damage.",
+      ""
+     ],
+     [
+      4,
+      "An instant shot that causes {-60} (down from 85) Arcane damage.",
+      ""
+     ],
+     [
+      3,
+      "An instant shot that causes {-35} (down from 50) Arcane damage.",
+      ""
+     ],
+     [
+      2,
+      "An instant shot that causes {-25} (down from 35) Arcane damage.",
+      ""
+     ],
+     [
+      1,
+      "An instant shot that causes {-18} (down from 25) Arcane damage.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Hunter's Mark",
+   "add": [
+    "nerf",
+    "Hunter's Mark",
+    "ability_hunter_snipershot",
+    "Spell",
+    "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by {-90} (down from 143). In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+    "",
+    [
+     [
+      4,
+      "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by {-90} (down from 143). In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+      ""
+     ],
+     [
+      3,
+      "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by {-60} (down from 98). In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+      ""
+     ],
+     [
+      2,
+      "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by {-35} (down from 59). In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+      ""
+     ],
+     [
+      1,
+      "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by {-15} (down from 26). In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71309",
+   "class": "hunter",
+   "name": "Volley",
+   "add": [
+    "other",
+    "Volley",
+    "ability_marksmanship",
+    "Spell",
+    "Now has a cooldown: 30 sec cooldown.",
+    "",
+    [
+     [
+      3,
+      "Now has a cooldown: 30 sec cooldown.",
+      ""
+     ],
+     [
+      2,
+      "Now has a cooldown: 30 sec cooldown.",
+      ""
+     ],
+     [
+      1,
+      "Now has a cooldown: 30 sec cooldown.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 4 hotfix (Hunter damage reduced); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Holy Shock",
+   "add": [
+    "buff",
+    "Holy Shock",
+    "spell_holy_searinglight",
+    "Holy talent",
+    "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or {+132} (up from 110) to {+142} (up from 118) healing to an ally."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Improved Righteous Fury",
+   "add": [
+    "buff",
+    "Improved Righteous Fury",
+    "spell_holy_sealoffury",
+    "Protection talent",
+    "While Righteous Fury is active, all damage taken is reduced by {+12%} (up from 9%).",
+    "",
+    [
+     [
+      3,
+      "While Righteous Fury is active, all damage taken is reduced by {+12%} (up from 9%).",
+      ""
+     ],
+     [
+      2,
+      "While Righteous Fury is active, all damage taken is reduced by {+8%} (up from 6%).",
+      ""
+     ],
+     [
+      1,
+      "While Righteous Fury is active, all damage taken is reduced by {+4%} (up from 3%).",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Holy Shield",
+   "add": [
+    "nerf",
+    "Holy Shield",
+    "spell_holy_blessingofprotection",
+    "Protection talent",
+    "Increases chance to block by 30% for 10 sec, and deals {-62} (down from 75) Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat. Each block expends a charge. 4 charges. Spell power coefficient reduced from 8% to {-6.5%}.†"
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Righteous Fury",
+   "add": [
+    "buff",
+    "Righteous Fury",
+    "spell_holy_sealoffury",
+    "Spell",
+    "Increases all threat generated by {+80%} (up from 33%), and all threat generated by your Holy attacks by an additional 90%. Lasts 30 min."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Seal of Fury",
+   "add": [
+    "other",
+    "Seal of Fury",
+    "spell_holy_retributionaura",
+    "Spell",
+    "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional {-29} (down from 35) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-138} (down from 168) to {-149} (down from 182) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+    "",
+    [
+     [
+      7,
+      "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional {-29} (down from 35) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-138} (down from 168) to {-149} (down from 182) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ],
+     [
+      6,
+      "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional {-26} (down from 32) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-115} (down from 140) to {-124} (down from 151) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ],
+     [
+      5,
+      "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional {-21} (down from 25) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-92} (down from 112) to {-100} (down from 121) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ],
+     [
+      4,
+      "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional {-16} (down from 19) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-72} (down from 87) to {-78} (down from 94) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ],
+     [
+      3,
+      "Fills the Paladin with divine fury for 30 sec, causing melee attacks to deal an additional {-11} (down from 14) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-54} (down from 66) to {-59} (down from 72) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ],
+     [
+      2,
+      "Fills you with divine fury for 30 sec, causing melee attacks to inflict an additional {-7} (down from 9) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-39} (down from 48) to {-42} (down from 52) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ],
+     [
+      1,
+      "Fills you with divine fury for 30 sec, causing melee attacks to deal an additional {-5} (down from 6) Holy damage. While a shield is equipped, each attack also grants an absorb shield equal to {+100%} (up from 50%) of the Holy damage dealt. Only one Seal can be active on the Paladin at any one time.\nUnleashing this Seal's energy inflicts {-26} (down from 32) to {-28} (down from 34) Holy damage to an enemy and taunts the target to attack you for 3 sec.\nIts triggered effect Seal of Fury: spell power coefficient reduced from 10% to {-8.2%}.†",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "priest",
+   "name": "Improved Mind Flay",
+   "add": [
+    "buff",
+    "Improved Mind Flay",
+    "spell_shadow_soulleech_2",
+    "Shadow talent",
+    "Each instance of damage of Mind Flay deals {+35%} (up from 20%) more damage than its previous instance of damage.",
+    "",
+    [
+     [
+      2,
+      "Each instance of damage of Mind Flay deals {+35%} (up from 20%) more damage than its previous instance of damage.",
+      ""
+     ],
+     [
+      1,
+      "Each instance of damage of Mind Flay deals {+18%} (up from 10%) more damage than its previous instance of damage.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "priest",
+   "name": "Shadow Weaving",
+   "add": [
+    "buff",
+    "Shadow Weaving",
+    "spell_shadow_blackplague",
+    "Shadow talent",
+    "Your Shadow damage spells have a 100% chance to increase the Shadow damage the target takes from you by {+3%} (up from 2%) for 15 sec, stacking up to 5 times.",
+    "",
+    [
+     [
+      3,
+      "Your Shadow damage spells have a 100% chance to increase the Shadow damage the target takes from you by {+3%} (up from 2%) for 15 sec, stacking up to 5 times.",
+      ""
+     ],
+     [
+      2,
+      "Your Shadow damage spells have a 67% chance to increase the Shadow damage the target takes from you by {+3%} (up from 2%) for 15 sec, stacking up to 5 times.",
+      ""
+     ],
+     [
+      1,
+      "Your Shadow damage spells have a 33% chance to increase the Shadow damage the target takes from you by {+3%} (up from 2%) for 15 sec, stacking up to 5 times.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Mutilate",
+   "add": [
+    "buff",
+    "Mutilate",
+    "ability_rogue_deadlybrew",
+    "Assassination talent",
+    "Instantly attacks with both weapons for {+100%} (up from 90%) weapon damage plus an additional {+44} (up from 40) with each weapon. Damage increased by {+50%} (up from 20%) against Poisoned targets. Awards 2 Combo Points."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Aggression",
+   "add": [
+    "buff",
+    "Aggression",
+    "ability_racial_avatar",
+    "Combat talent",
+    "Increases the damage of your Sinister Strike and Eviscerate abilities by {+30%} (up from 15%).",
+    "",
+    [
+     [
+      3,
+      "Increases the damage of your Sinister Strike and Eviscerate abilities by {+30%} (up from 15%).",
+      ""
+     ],
+     [
+      2,
+      "Increases the damage of your Sinister Strike and Eviscerate abilities by {+20%} (up from 10%).",
+      ""
+     ],
+     [
+      1,
+      "Increases the damage of your Sinister Strike and Eviscerate abilities by {+10%} (up from 5%).",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Dual Wield Specialization",
+   "add": [
+    "buff",
+    "Dual Wield Specialization",
+    "ability_dualwield",
+    "Combat talent",
+    "Increases the damage done by your off-hand weapon by {+100%} (up from 50%).",
+    "",
+    [
+     [
+      2,
+      "Increases the damage done by your off-hand weapon by {+100%} (up from 50%).",
+      ""
+     ],
+     [
+      1,
+      "Increases the damage done by your off-hand weapon by {+50%} (up from 25%).",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Hemorrhage",
+   "add": [
+    "buff",
+    "Hemorrhage",
+    "spell_shadow_lifedrain",
+    "Subtlety talent",
+    "An instant strike that deals {+145%} (up from 100%) weapon damage ({+210%} (up from 145%) if a Dagger is equipped) and causes the target to take {+40%} (up from 15%) increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Boot Knife",
+   "add": [
+    "other",
+    "Boot Knife",
+    "inv_sword_32",
+    "Subtlety talent · reworked",
+    "Grants your Shank ability a 100% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+    "Grants your Shank ability a 100% chance to add 2 Combo Points to the target.",
+    [
+     [
+      5,
+      "Grants your Shank ability a 100% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+      "Grants your Shank ability a 100% chance to add 2 Combo Points to the target."
+     ],
+     [
+      4,
+      "Grants your Shank ability a 80% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+      "Grants your Shank ability a 80% chance to add 2 Combo Points to the target."
+     ],
+     [
+      3,
+      "Grants your Shank ability a 60% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+      "Grants your Shank ability a 60% chance to add 2 Combo Points to the target."
+     ],
+     [
+      2,
+      "Grants your Shank ability a 40% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+      "Grants your Shank ability a 40% chance to add 2 Combo Points to the target."
+     ],
+     [
+      1,
+      "Grants your Shank ability a 20% chance to add 2 Combo Points to the target {*and cause your next Finishing Move to cost 10 less Energy*}. Its triggered effect Boot Knife: duration increased from none to 10 sec.†",
+      "Grants your Shank ability a 20% chance to add 2 Combo Points to the target."
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Death Mark",
+   "add": [
+    "other",
+    "Death Mark",
+    "ability_creature_cursed_02",
+    "Subtlety talent · reworked",
+    "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, {*((*}165 (plus 4% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n2 points: 24% stored, {*((*}267 (plus 8% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n3 points: 36% stored, {*((*}369 (plus 12% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n4 points: 48% stored, {*((*}471 (plus 16% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n5 points: 60% stored, {*((*}573 (plus 20% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap",
+    "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, 165 (plus 4% of your Attack Power) damage cap\n2 points: 24% stored, 267 (plus 8% of your Attack Power) damage cap\n3 points: 36% stored, 369 (plus 12% of your Attack Power) damage cap\n4 points: 48% stored, 471 (plus 16% of your Attack Power) damage cap\n5 points: 60% stored, 573 (plus 20% of your Attack Power) damage cap"
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Eviscerate",
+   "add": [
+    "buff",
+    "Eviscerate",
+    "ability_rogue_eviscerate",
+    "Spell",
+    "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+249} (up from 224)-{+369} (up from 332) damage\n2 points: {+438} (up from 394)-{+558} (up from 502) damage\n3 points: {+627} (up from 564)-{+747} (up from 672) damage\n4 points: {+816} (up from 734)-{+936} (up from 842) damage\n5 points: {+1005} (up from 904)-{+1125} (up from 1012) damage",
+    "",
+    [
+     [
+      9,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+249} (up from 224)-{+369} (up from 332) damage\n2 points: {+438} (up from 394)-{+558} (up from 502) damage\n3 points: {+627} (up from 564)-{+747} (up from 672) damage\n4 points: {+816} (up from 734)-{+936} (up from 842) damage\n5 points: {+1005} (up from 904)-{+1125} (up from 1012) damage",
+      ""
+     ],
+     [
+      8,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+221.5} (up from 199)-{+328.5} (up from 295) damage\n2 points: {+389.5} (up from 350)-{+496.5} (up from 446) damage\n3 points: {+557.5} (up from 501)-{+664.5} (up from 597) damage\n4 points: {+725.5} (up from 652)-{+832.5} (up from 748) damage\n5 points: {+893.5} (up from 803)-{+1000.5} (up from 899) damage",
+      ""
+     ],
+     [
+      7,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+159.5} (up from 144)-{+234.5} (up from 212) damage\n2 points: {+281.5} (up from 254)-{+356.5} (up from 322) damage\n3 points: {+403.5} (up from 364)-{+478.5} (up from 432) damage\n4 points: {+525.5} (up from 474)-{+600.5} (up from 542) damage\n5 points: {+647.5} (up from 584)-{+722.5} (up from 652) damage",
+      ""
+     ],
+     [
+      6,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+103.5} (up from 93)-{+152.5} (up from 137) damage\n2 points: {+182.5} (up from 164)-{+231.5} (up from 208) damage\n3 points: {+261.5} (up from 235)-{+310.5} (up from 279) damage\n4 points: {+340.5} (up from 306)-{+389.5} (up from 350) damage\n5 points: {+419.5} (up from 377)-{+468.5} (up from 421) damage",
+      ""
+     ],
+     [
+      5,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+66.5} (up from 60)-{+99.5} (up from 90) damage\n2 points: {+116.5} (up from 105)-{+149.5} (up from 135) damage\n3 points: {+166.5} (up from 150)-{+199.5} (up from 180) damage\n4 points: {+216.5} (up from 195)-{+249.5} (up from 225) damage\n5 points: {+266.5} (up from 240)-{+299.5} (up from 270) damage",
+      ""
+     ],
+     [
+      4,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+45} (up from 41)-{+67} (up from 61) damage\n2 points: {+79} (up from 72)-{+101} (up from 92) damage\n3 points: {+113} (up from 103)-{+135} (up from 123) damage\n4 points: {+147} (up from 134)-{+169} (up from 154) damage\n5 points: {+181} (up from 165)-{+203} (up from 185) damage",
+      ""
+     ],
+     [
+      3,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+27} (up from 25)-{+43} (up from 39) damage\n2 points: {+48} (up from 44)-{+64} (up from 58) damage\n3 points: {+69} (up from 63)-{+85} (up from 77) damage\n4 points: {+90} (up from 82)-{+106} (up from 96) damage\n5 points: {+111} (up from 101)-{+127} (up from 115) damage",
+      ""
+     ],
+     [
+      2,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+15} (up from 14)-{+25} (up from 22) damage\n2 points: {+27} (up from 25)-{+37} (up from 33) damage\n3 points: {+39} (up from 36)-{+49} (up from 44) damage\n4 points: {+51} (up from 47)-{+61} (up from 55) damage\n5 points: {+63} (up from 58)-{+73} (up from 66) damage",
+      ""
+     ],
+     [
+      1,
+      "Finishing move that causes damage per combo point, increased by Attack Power:\n1 point: {+7} (up from 6)-{+11} (up from 10) damage\n2 points: {+13} (up from 11)-{+17} (up from 15) damage\n3 points: {+19} (up from 16)-{+23} (up from 20) damage\n4 points: {+25} (up from 21)-{+29} (up from 25) damage\n5 points: {+31} (up from 26)-{+35} (up from 30) damage",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Garrote",
+   "add": [
+    "buff",
+    "Garrote",
+    "ability_rogue_garrote",
+    "Spell",
+    "Garrote the enemy, causing {+654} (up from 552) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+    "",
+    [
+     [
+      6,
+      "Garrote the enemy, causing {+654} (up from 552) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+      ""
+     ],
+     [
+      5,
+      "Garrote the enemy, causing {+522} (up from 444) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+      ""
+     ],
+     [
+      4,
+      "Garrote the enemy, causing {+420} (up from 354) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+      ""
+     ],
+     [
+      3,
+      "Garrote the enemy, causing {+330} (up from 282) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+      ""
+     ],
+     [
+      2,
+      "Garrote the enemy, causing {+240} (up from 204) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+      ""
+     ],
+     [
+      1,
+      "Garrote the enemy, causing {+168} (up from 144) damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Instant Poison VI",
+   "add": [
+    "buff",
+    "Instant Poison VI",
+    "ability_poisons",
+    "Spell",
+    "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+91} (up from 76) to {+121} (up from 100) Nature damage. 250 charges.",
+    "",
+    [
+     [
+      6,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+91} (up from 76) to {+121} (up from 100) Nature damage. 250 charges.",
+      ""
+     ],
+     [
+      5,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+74} (up from 62) to {+96} (up from 80) Nature damage. 150 charges.",
+      ""
+     ],
+     [
+      4,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+54} (up from 45) to {+68} (up from 57) Nature damage. 1800 charges.",
+      ""
+     ],
+     [
+      3,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+35} (up from 29) to {+45} (up from 37) Nature damage. 105 charges.",
+      ""
+     ],
+     [
+      2,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+25} (up from 20) to {+31} (up from 26) Nature damage. 85 charges.",
+      ""
+     ],
+     [
+      1,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 20% chance of poisoning the enemy which instantly inflicts {+16} (up from 13) to {+20} (up from 17) Nature damage. 60 charges.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Rupture",
+   "add": [
+    "buff",
+    "Rupture",
+    "ability_rogue_rupture",
+    "Spell",
+    "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+186.32} (up from 158.92) damage over 8 secs\n2 points: {+260.8} (up from 222.3) damage over 10 secs\n3 points: {+346.44} (up from 295.14) damage over 12 secs\n4 points: {+443.24} (up from 377.44) damage over 14 secs\n5 points: {+551.2} (up from 469.2) damage over 16 secs",
+    "",
+    [
+     [
+      6,
+      "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+186.32} (up from 158.92) damage over 8 secs\n2 points: {+260.8} (up from 222.3) damage over 10 secs\n3 points: {+346.44} (up from 295.14) damage over 12 secs\n4 points: {+443.24} (up from 377.44) damage over 14 secs\n5 points: {+551.2} (up from 469.2) damage over 16 secs",
+      ""
+     ],
+     [
+      5,
+      "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+123.56} (up from 104.56) damage over 8 secs\n2 points: {+178.9} (up from 151.4) damage over 10 secs\n3 points: {+244.02} (up from 206.52) damage over 12 secs\n4 points: {+318.92} (up from 269.92) damage over 14 secs\n5 points: {+403.6} (up from 341.6) damage over 16 secs",
+      ""
+     ],
+     [
+      4,
+      "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+89.96} (up from 75.84) damage over 8 secs\n2 points: {+129.9} (up from 109.6) damage over 10 secs\n3 points: {+176.82} (up from 149.28) damage over 12 secs\n4 points: {+230.72} (up from 194.88) damage over 14 secs\n5 points: {+291.6} (up from 246.4) damage over 16 secs",
+      ""
+     ],
+     [
+      3,
+      "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+63.2} (up from 53.48) damage over 8 secs\n2 points: {+93} (up from 78.7) damage over 10 secs\n3 points: {+128.4} (up from 108.66) damage over 12 secs\n4 points: {+169.4} (up from 143.36) damage over 14 secs\n5 points: {+216} (up from 182.8) damage over 16 secs",
+      ""
+     ],
+     [
+      2,
+      "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+40.4} (up from 35.12) damage over 8 secs\n2 points: {+61} (up from 52.8) damage over 10 secs\n3 points: {+85.8} (up from 74.04) damage over 12 secs\n4 points: {+114.8} (up from 98.84) damage over 14 secs\n5 points: {+148} (up from 127.2) damage over 16 secs",
+      ""
+     ],
+     [
+      1,
+      "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n1 point: {+29.56} (up from 24.72) damage over 8 secs\n2 points: {+43.9} (up from 36.8) damage over 10 secs\n3 points: {+61.02} (up from 51.24) damage over 12 secs\n4 points: {+80.92} (up from 68.04) damage over 14 secs\n5 points: {+103.6} (up from 87.2) damage over 16 secs",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "rogue",
+   "name": "Deadly Poison V",
+   "add": [
+    "buff",
+    "Deadly Poison V",
+    "ability_rogue_dualweild",
+    "Spell",
+    "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 30% chance of poisoning the enemy for {+124} (up from 92) Nature damage over 12 sec. Stacks up to 5 times on a single target. 240 charges.",
+    "",
+    [
+     [
+      5,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 30% chance of poisoning the enemy for {+124} (up from 92) Nature damage over 12 sec. Stacks up to 5 times on a single target. 240 charges.",
+      ""
+     ],
+     [
+      4,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 30% chance of poisoning the enemy for {+96} (up from 72) Nature damage over 12 sec. Stacks up to 5 times on a single target. 240 charges.",
+      ""
+     ],
+     [
+      3,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 30% chance of poisoning the enemy for {+76} (up from 56) Nature damage over 12 sec. Stacks up to 5 times on a single target. 135 charges.",
+      ""
+     ],
+     [
+      2,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 30% chance of poisoning the enemy for {+48} (up from 36) Nature damage over 12 sec. Stacks up to 5 times on a single target. 115 charges.",
+      ""
+     ],
+     [
+      1,
+      "Coats a weapon with poison that lasts for 30 minutes.\nEach strike has a 30% chance of poisoning the enemy for {+32} (up from 24) Nature damage over 12 sec. Stacks up to 5 times on a single target. 90 charges.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "shaman",
+   "name": "Call of Thunder",
+   "add": [
+    "other",
+    "Call of Thunder",
+    "spell_nature_callstorm",
+    "Elemental talent · reworked",
+    "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5% {*and reduces their Mana cost by 50%*}.",
+    "Increases the critical strike chance of your Lightning Bolt and Chain Lightning spells by 5%."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "shaman",
+   "name": "Lightning Mastery",
+   "add": [
+    "buff",
+    "Lightning Mastery",
+    "spell_nature_unrelentingstorm",
+    "Elemental talent",
+    "Cooldown reduced from 3 min cooldown to {+2 min cooldown}."
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "shaman",
+   "name": "Maelstrom Weapon",
+   "add": [
+    "other",
+    "Maelstrom Weapon",
+    "spell_shaman_maelstromweapon",
+    "Enhancement talent · reworked",
+    "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
+    "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec.",
+    [
+     [
+      5,
+      "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
+      "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+     ],
+     [
+      4,
+      "{*Increases your chance to hit with spells by 7% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 9 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 12%*}. Stacks up to 5 times. Lasts 30 sec.",
+      "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 9 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+     ],
+     [
+      3,
+      "{*Increases your chance to hit with spells by 5% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 8 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 9%*}. Stacks up to 5 times. Lasts 30 sec.",
+      "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 8 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+     ],
+     [
+      2,
+      "{*Increases your chance to hit with spells by 3% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 7 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 6%*}. Stacks up to 5 times. Lasts 30 sec.",
+      "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 7 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+     ],
+     [
+      1,
+      "{*Increases your chance to hit with spells by 1% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 6 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 3%*}. Stacks up to 5 times. Lasts 30 sec.",
+      "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 6 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
+  },
+  {
+   "build": "71346",
+   "class": "shaman",
+   "name": "Frostbrand Weapon",
+   "add": [
+    "buff",
+    "Frostbrand Weapon",
+    "spell_frost_frostbrand",
+    "Spell",
+    "Imbue the Shaman's weapon with frost. Each hit has a chance of causing {+117} (up from 77) additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+    "",
+    [
+     [
+      3,
+      "Imbue the Shaman's weapon with frost. Each hit has a chance of causing {+117} (up from 77) additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+      ""
+     ],
+     [
+      1,
+      "Imbue the Shaman's weapon with frost. Each hit has a chance of causing {+45} (up from 32) additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+      ""
+     ]
+    ]
+   ],
+   "why": "Blizzard's Dec 7 hotfix (Druid, Paladin, Priest, Rogue and Shaman tuning); Wowhead wrote it into its build 71091 data after that build was recorded on Nov 26, so no update listed it"
   }
  ]
 }
