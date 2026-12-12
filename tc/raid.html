@@ -649,7 +649,7 @@ function rcTipEl(el) {
   if (el.closest("#rcFight")) return rcFightTip(+el.dataset.v);
   if (el.dataset.i != null && el.dataset.si != null && rcSimOn() && rcSimRes.dps[+el.dataset.i] != null) {   // a simmed member: their DPS first
     const i = +el.dataset.i, b = rcBuilds && rcBuilds[rcSimSpec(+el.dataset.si)];
-    return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}${rcDelta(i) ? ` <span class="${rcDelta(i) > 0 ? "ok" : "rm"}">(${rcDelta(i) > 0 ? "+" : ""}${rcFmt(rcDelta(i))} since the last sim)</span>` : ""}</div>${b ? `<div class="k">Build: ${esc(b.build)}</div>` : ""}`); }
+    return rcSpecTip(+el.dataset.si).replace(/^(<div class="h"[^>]*>.*?<\/div>)/, `$1<div class="d">Simmed: ${rcFmt(rcSimRes.dps[i])} DPS${rcSimRes.tank[i] ? " (tank)" : ""}${rcDelta(i) ? ` <span class="${rcDelta(i) > 0 ? "ok" : "rm"}">(${rcDelta(i) > 0 ? "+" : ""}${rcFmt(rcDelta(i))} since the last sim)</span>` : ""}</div>${b ? `<div class="k">Build: ${esc(rcBuildName(b, +el.dataset.si))}</div>` : ""}`); }
   if (el.dataset.cat != null) return rcCatTip(+el.dataset.cat);
   if (el.dataset.sp != null) return rcSpellTip(+el.dataset.sp, el.dataset.grp != null ? +el.dataset.grp : null);
   if (el.dataset.si != null) return rcSpecTip(+el.dataset.si);
@@ -842,7 +842,7 @@ function rcBdHtml(i) {
   const race = b ? b.player.race.replace(/^Race/, "").replace(/([a-z])([A-Z])/g, "$1 $2") : "";
   const head = `<div class="rc-bdh" style="--c:${rcCol(s.k)}"><div class="rc-crumbs"><button type="button" class="rr-crumb rc-bdx" title="Back to the raid">Raid DPS</button><span class="rr-crumbsep">›</span>`
     + `<button type="button" class="rr-pick rc-bdp" title="Choose a player" aria-haspopup="menu" aria-expanded="false"><img src="${IMG(s.icon)}" alt="">${esc(nm || s.name + " " + s.cls)}${nm ? ` <small>${esc(s.name + " " + s.cls)}</small>` : ""}</button>`
-    + (b ? `<span class="rr-crumbsep">›</span><span class="bd">${esc(b.build)}</span>` : "") + (race ? `<span class="rr-crumbsep">›</span><span class="rc">${esc(race)}</span>` : "") + `</div>`
+    + (b ? `<span class="rr-crumbsep">›</span><span class="bd">${esc(rcBuildName(b, si))}</span>` : "") + (race ? `<span class="rr-crumbsep">›</span><span class="rc">${esc(race)}</span>` : "") + `</div>`
     + `<div class="rc-bdsum"><b>Total DPS: ${rcFmt(v)}</b><span>Group ${Math.floor(i / 5) + 1}</span></div></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
     : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr><th>Ability</th><th class="wide"></th><th>DPS</th><th>%</th><th class="wide">Casts</th><th class="wide">Avg Hit</th><th>Crit</th></tr></thead><tbody>`
@@ -855,6 +855,10 @@ function rcBdHtml(i) {
     + `</tbody><tfoot><tr><td class="ab">Total</td><td class="wide"></td><td>${rcFmt(v)}</td><td class="k">100%</td><td class="wide"></td><td class="wide"></td><td></td></tr></tfoot></table>`;
   return `<div class="rc-bd" id="rcBd">${head}${table}</div>`;
 }
+// a build's name in the breadcrumb: the Sims page's preset names, less the gear tags (every build is simmed in pre-raid
+// gear) and the tanks' "Default", so each reads as a build (owner, 2026-12-11)
+const RC_BUILDN = { "Fury (Pre-BiS)": "Fury DW", "Arms (Pre-BiS)": "Arms", "Moonkin Pre-BiS": "Moonkin", "Pre-BiS (Balanced)": "Balanced" };
+const rcBuildName = (b, si) => b.build === "Default" ? (RC_SPECS[si].name === "Feral (Bear)" ? "Bear" : RC_SPECS[si].name) : RC_BUILDN[b.build] || b.build;
 // the breadcrumb's player menu: every simmed player, best first, as the chart lists them
 let rcMenu = null;
 const rcMenuClose = () => { if (!rcMenu) return; rcMenu.btn.setAttribute("aria-expanded", "false"); rcMenu.el.remove(); rcMenu = null; };
@@ -931,7 +935,7 @@ function rcRowTip(i) {
     + `<div class="d">${rcFmt(v)} DPS</div>`
     + (cmp ? (was == null ? `<div class="l2" style="color:#69ccf0">New since the last sim</div>`
       : Math.abs(dl) < 0.5 ? `<div class="l2">Since the last sim: no change</div>` : `<div class="l2">Since the last sim: <span class="${dl >= 0 ? "ok" : "rm"}">${dl >= 0 ? "+" : "−"}${rcFmt(Math.abs(dl))} (${dl >= 0 ? "+" : "−"}${Math.abs(dl / was * 100).toFixed(1)}%)</span></div>`) : "")
-    + (b ? `<div class="note k">Build: ${esc(b.build)}</div>` : "");
+    + (b ? `<div class="note k">Build: ${esc(rcBuildName(b, RC_CODE.indexOf(r.code[i])))}</div>` : "");
 }
 // the buffs a sim used, a heading each (Curse / Curses, Judgement / Judgements, Blessings; "Best" when the sim
 // picked them)
