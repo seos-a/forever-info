@@ -232,10 +232,13 @@ ol.order li span{color:#7a6a52;font-size:11px}
 .foot{color:#8f8a7c;font-size:11px;margin:0;padding:0 4px;text-align:center}
 
 /* Tooltip: dark, like the game */
-.tip{position:fixed;z-index:50;max-width:320px;background:#0b0c12f5;color:#fff;border:1px solid #6b6f86;border-radius:6px;padding:9px 11px;box-shadow:0 8px 24px #000a;pointer-events:none;font-family:var(--font);font-size:12px;line-height:1.45;text-shadow:1px 1px 0 #000}
+.tip{position:fixed;z-index:50;max-width:320px;background:#070818eb;color:#fff;border:2px solid #9c9ca6;border-radius:5px;padding:5px 8px 6px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 6px 18px #000a;pointer-events:none;font-family:var(--font);font-size:12px;line-height:1.45;text-shadow:1px 1px 0 #000}
 .tip .tn{font-size:14px;font-weight:700;color:#fff}
 /* desktop: tooltips sit outside the scaled page, so shrink them to match it */
-@media (min-width:821px){.tip{transform:scale(.85);transform-origin:0 0}}
+/* desktop: the Sims / Census / Raid tooltip (.rr-tip, .cz-tip, .rc-tip) on screen: 10px text, an 11px name, a 2px frame
+   between 1px black rings, 4px 7px 5px in; drawn at 12px and scaled by 10/12 (owner, 2026-12-12: one tooltip look everywhere) */
+@media (min-width:821px){.tip{transform:scale(.8333);transform-origin:0 0;max-width:348px;border:0;border-radius:6px;padding:7.2px 10.8px 8.4px;
+  box-shadow:0 0 0 1.2px #000,inset 0 0 0 2.4px #9c9ca6,inset 0 0 0 3.6px #000,0 7px 22px #000a}.tip .tn{font-size:13.2px}}   /* the frame as shadows: a 2.4px border is rounded down to 2px */
 .tip .tr{color:#e4e5ee}
 .tip .tx{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#fff}
 .tip .tk{color:#9d9d9d;font-size:12px}
@@ -1440,7 +1443,7 @@ body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur,.site-b
       <div class="stat">Points left <b id="left">51</b></div>
       <div class="stat">Split <b id="split">0/0/0</b></div>
       <div class="grow"></div>
-      <div class="ctrls"><label class="cls-only" for="talented" title="Legacy perk: each rank starts your talent points one level earlier, still capped at 51"><img class="perk" src="https://wow.zamimg.com/images/wow/icons/large/ability_marksmanship.jpg" alt="" onerror="this.remove()">Talented
+      <div class="ctrls"><label class="cls-only" for="talented"><img class="perk" src="https://wow.zamimg.com/images/wow/icons/large/ability_marksmanship.jpg" alt="" onerror="this.remove()">Talented
         <select id="talented"><option value="0">0/5</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select><span class="tal-step"><button type="button" data-d="-1" aria-label="One rank less">&minus;</button><b id="talShow">0/5</b><button type="button" data-d="1" aria-label="One rank more">+</button></span>
       </label>
       <span class="of-only cl-msg" id="copyMsg" aria-live="polite"></span><button class="of-only" id="copyLink" type="button">Copy Link</button><button id="resetAll" type="button">Reset All</button></div>
@@ -2273,6 +2276,17 @@ function route(){
   tb.forEach(b=>b.addEventListener("click",e=>{ e.preventDefault(); const i=ts.selectedIndex+(+b.dataset.d);
     if(i<0||i>=ts.options.length) return; ts.selectedIndex=i; showTal(); ts.dispatchEvent(new Event("change",{bubbles:true})); }));
   ts.addEventListener("change",showTal); showTal();
+  /* Talented's tooltip: the Legacy talent's own (the tree's look), at the rank the dropdown holds, following the pointer as the
+     Quick Info rows' do; the tree's "Requires" and "Click to learn" lines left out, − / + ignoring them */
+  const tlab=ts.closest("label"); let tlOn=false;
+  const talTip=e=>{ const L=MODEL.legacy, t=L&&L.all.find(x=>x.name==="Talented"); if(!t||!canHover) return;
+    const v=+ts.value, nx=v>0&&v<t.max?`<div class="nr">Next rank:</div><div class="td">${esc(textAt(t,v+1))}</div>`:"";
+    $("tip").innerHTML=`<div class="tn">Talented</div><div class="tr">Rank ${v}/${t.max}</div><div class="tk">Legacy talent (${esc(L.trees[t.tree].name)})</div><div class="td">${esc(textAt(t,v||1))}</div>${nx}`;
+    tipFor=null; tlOn=true; if(e) placeTipAt(e.clientX,e.clientY,tlab); };
+  tlab.addEventListener("mouseenter",talTip);
+  tlab.addEventListener("mousemove",e=>{ if(tlOn&&!$("tip").hidden) placeTipAt(e.clientX,e.clientY,tlab); else talTip(e); });
+  tlab.addEventListener("mouseleave",()=>{ tlOn=false; hideTip(); });
+  tb.forEach(b=>b.addEventListener("click",e=>{ if(tlOn) talTip(e); }));   // the new rank's text at once
   const head=()=>{ $("infoHead").textContent=$("app").dataset.mode==="legacy"?"Legacy Info":"Talent Info"; };
   new MutationObserver(head).observe($("app"),{attributes:true,attributeFilter:["data-mode"]}); head();
   /* the statue (as on Raid / Sims / Census) under the sidebar, standing on the bottom iron, where the window has room
