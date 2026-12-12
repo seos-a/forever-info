@@ -24,7 +24,7 @@
   --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#ffffff;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
   --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
   --font-sans:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;--font-serif:ui-serif,Georgia,"Times New Roman",serif;
-  --ui-border:#6b6f86;--ui-chart-grid:#ffd1001a;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
+  --ui-border:#6b6f86;--ui-chart-grid:#ffd1001a;--ui-chart-axis:#ffd1008c;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
   --ui-dur-slow:.45s;--ui-font-size-body:.875rem;--ui-font-size-caption:.75rem;--ui-font-size-heading:.9375rem;--ui-font-size-title:1.375rem;
   --ui-font-weight-medium:500;--ui-gap-xs:.375rem;--ui-gap-sm:.5rem;--ui-gap-md:1rem;--ui-gap-lg:1.75rem;
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
@@ -290,7 +290,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
   .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
   .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
-  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--color-fg-muted); }
+  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
   .rr-chart .lab { fill: var(--color-fg); }
   .rr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
   .rr-chart .fade { opacity: .15; }
@@ -431,7 +431,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .tl-zbtns .rr-reset { padding: 0 6px; font-size: 10px; line-height: 15px; }
   .tl-zbtns .rr-reset:disabled, .tl-zbtns .rr-reset:disabled:hover { opacity: .45; cursor: default; background: var(--btn-red); color: var(--gold-text); }
   .rr-tip .row.tl-ticks b { white-space: normal; max-width: 220px; text-align: right; }
-  .tl-svg text { fill: var(--color-fg-muted); font-size: 11px; }
+  .tl-svg text { fill: var(--ui-chart-axis); font-size: 11px; }
   .tl-svg .lab { fill: var(--color-fg); font-size: 12px; }
   .tl-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px var(--ui-gap-md); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .tl-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -573,7 +573,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .hr-chart.lx-lines svg { touch-action: pan-y; cursor: grab; }
   .hr-chart.lx-lines svg:active { cursor: grabbing; }
   .hr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
-  .hr-chart text { font-size: var(--ui-font-size-caption); fill: var(--color-fg-muted); }
+  .hr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
   .hr-chart .lab { fill: var(--color-fg); }
   .hr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
   .hr-chart .fade { opacity: .15; }
@@ -721,7 +721,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
   .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
   .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
-  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--color-fg-muted); }
+  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
   .rr-chart .lab { fill: var(--color-fg); }
   .rr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
   .rr-chart .fade { opacity: .15; }

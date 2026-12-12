@@ -126,7 +126,7 @@
   .cz-rank.cz-hastop { --lab: 17rem; }   /* the classes' bars also carry the most played race */
   .cz-grid { position: absolute; top: 0; bottom: 0; left: var(--name); right: 0; pointer-events: none; }
   .cz-grid i { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--ui-chart-grid); }
-  .cz-grid span { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; line-height: 14px; }
+  .cz-grid span { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--ui-chart-axis); font-variant-numeric: tabular-nums; line-height: 14px; }
   .cz-row { font: inherit; position: relative; display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; height: 20px; padding: 0; border: 0;
     background: none; color: var(--color-fg); text-align: left; white-space: nowrap; }
   button.cz-row { cursor: pointer; }
@@ -293,7 +293,7 @@
   .cz-graph { position: relative; height: 260px; }
   .cz-graph svg { display: block; width: 100%; height: 100%; overflow: visible; font-size: 11px; }
   .cz-graph .gl { stroke: var(--ui-chart-grid); stroke-width: 1; }
-  .cz-graph text { fill: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .cz-graph text { fill: var(--ui-chart-axis); font-variant-numeric: tabular-nums; }
   .cz-graph .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .cz-graph { touch-action: pan-y; user-select: none; }   /* sideways drags and pinches are the graph's, vertical swipes the page's */
   .cz-graph.zoomed { cursor: grab; }
