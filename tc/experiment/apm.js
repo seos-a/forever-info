@@ -363,7 +363,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab').style('font-size', fs);
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
-  const valText = (a) => (narrowChart(W) ? `${a.v.toFixed(a.v < 1 ? 2 : 1)}` : `${a.v.toFixed(a.v < 1 ? 2 : 1)} / min · ${((a.v / total) * 100).toFixed(1)}%`);
+  const valText = (a) => (narrowChart(W) ? `${a.v.toFixed(a.v < 1 ? 2 : 1)}` : `${a.v.toFixed(a.v < 1 ? 2 : 1)} / min (${((a.v / total) * 100).toFixed(1)}%)`);   // "9.3 / min (15.0%)" (owner, 2026-12-12; a · before the share until then)
   for (const a of rows) a.vw = textW(valText(a));
   const ml = iz + 8 + Math.max(...rows.map((a) => textW(a.name))) + 14;
   probe.remove();
