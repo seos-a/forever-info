@@ -390,6 +390,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .su-pair > div { min-width: 0; }
   .su-pair > div + div { flex: 1 1 200px; border-left: 1px solid #ffffff12; padding-left: var(--ui-gap-lg); }
   .su-pair .su-opts { flex-direction: column; }
+  /* Setup without its thin dividers: between gear and stats, the columns, the stat rows and headings, buffs and debuffs (owner, 2026-12-11) */
+  .su > div + div, .su-col > div + div, .su-cols > div + div, .su-pair > div + div, .su-statgh, .su-stat, .su-cols .su-stat { border: 0 !important; }
   .su-note { margin-top: var(--ui-gap-xs); color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }
   /* Casts (a table and a timeline of one run) and Timeline (damage over time), like Warcraft Logs' cast and damage views. */
   .tl { display: grid; gap: var(--ui-gap-md); font-size: .8125rem; }
