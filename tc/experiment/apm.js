@@ -62,7 +62,7 @@ function setup(b) {
   const panel = document.querySelector(`[data-tab-panel="${b.tab}"]`), card = panel && panel.querySelector('#' + b.id);
   if (!card) return;
   const title = b.titleEl = card.querySelector('.lx-cmptitle');
-  const seg = card.querySelector('.lx-cmpmode'), box = card.querySelector('.lx-apm'), note = card.querySelector('.lx-apmnote'), noteText = note.textContent;
+  const seg = card.querySelector('.lx-cmpmode'), box = card.querySelector('.lx-apm'), note = card.querySelector('.lx-apmnote');
   // Show the chosen chart before the page redraws, so the ranking is measured (and drawn) at its real width.
   card.classList.toggle('apm-on', dash.params()[b.mode] === 'apm');
   // The title picks what the box shows: a gold arrow after it opens a menu of the ranking ("Damage Per Second") and
@@ -120,7 +120,7 @@ function setup(b) {
     const crumb = !on && title.querySelector('.rr-crumb');
     if (crumb) crumb.textContent = title.dataset.base; else title.textContent = on ? 'Actions Per Minute' : title.dataset.base;
     box.replaceChildren();
-    note.textContent = noteText;
+    note.textContent = ''; note.hidden = true;   // no note over the ranking (owner, 2026-12-12); the breakdown fills it
     if (!on) return;
     const res = dash.data(b.source);
     if (res.status !== 'ok') { box.textContent = '—'; return; }
@@ -293,6 +293,7 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   const total = rows.reduce((t, a) => t + a.v, 0);
   // What was simmed and the total: the build, the race and the fight length, then every press per minute added up.
   const pinRace = b.race && q[b.race] && b.pin && q[b.pin] === item.spec + '|' + item.build ? q[b.race] : '';
+  note.hidden = false;
   note.replaceChildren(`${b.role ? `${item.build} · ${raceName(item.race)} · ` : ''}${fight === 'all' ? `averaged over ${b.lens}` : `${fight / 60} minute fight${b.role ? '' : 's'}`}${targets > 1 ? ` · ${targets} targets` : ''} · `,
     el('b', null, `${total.toFixed(1)} actions per minute`),
     ...(pinRace && pinRace !== item.race ? [` · Presses were counted only with each build's best race, so this is ${raceName(item.race)}'s, not ${raceName(pinRace)}'s.`] : []));
@@ -315,13 +316,17 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
     ...Object.keys(KIND_LABEL).filter((k) => present.has(k)).map((k) => key(sw(c0, k), KIND_LABEL[k])));
   // DPS and Tanks: Setup opens the build's gear, talents and consumables in the damage view.
   if (b.role) {
-    const bar = el('div', 'rr-bdbar'), seg = el('div', 'rr-seg'), su = el('button', null, 'Setup');
-    su.type = 'button'; su.title = 'The gear, talents, consumables and buffs this build was simmed with';
+    // As the damage breakdown's view switch (Abilities / Casts / Timeline / Setup), on the left of the legend's row:
+    // a lone unpressed Setup read as greyed out (owner, 2026-12-12).
+    const bar = el('div', 'rr-bdbar'), seg = el('div', 'rr-seg'), pr = el('button', null, 'Presses'), su = el('button', null, 'Setup');
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Show');
+    pr.type = 'button'; pr.setAttribute('aria-pressed', 'true'); pr.title = 'What this build presses, per minute';
+    su.type = 'button'; su.setAttribute('aria-pressed', 'false'); su.title = 'The gear, talents, consumables and buffs this build was simmed with';
     su.addEventListener('click', () => {
       b.titleEl.closest('section').classList.remove('apm-on');
       dash.setParams({ [b.mode]: 'rank', [b.spec]: item.spec, [b.specTab]: 'setup', ...(q[b.pin] === item.spec + '|' + item.build ? {} : { [b.pin]: item.spec + '|' + item.build, [b.race]: item.race }) });
     });
-    seg.append(su); bar.append(legend, seg); box.append(bar);
+    seg.append(pr, su); bar.append(seg, legend); box.append(bar);
   } else box.append(legend);
   const slot = b.userH ? Math.max(16, (b.userH - 22) / rows.length) : 26, bh = Math.min(64, slot * 0.78), gap = slot - bh;
   const W = Math.max(280, box.clientWidth), H = rows.length * slot + 22, iz = Math.min(28, Math.max(14, bh));
@@ -330,9 +335,10 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const valText = (a) => (narrowChart(W) ? `${a.v.toFixed(a.v < 1 ? 2 : 1)}` : `${a.v.toFixed(a.v < 1 ? 2 : 1)} / min · ${((a.v / total) * 100).toFixed(1)}%`);
   for (const a of rows) a.vw = textW(valText(a));
-  const ml = iz + 6 + Math.max(...rows.map((a) => textW(a.name))) + 14, mr = Math.max(...rows.map((a) => a.vw)) + 12;
+  const ml = iz + 6 + Math.max(...rows.map((a) => textW(a.name))) + 14;
   probe.remove();
-  const x = d3.scaleLinear([0, rows[0].v], [ml, W - mr]);
+  // The rankings' scale: it ends on a labelled gridline (10 for a top bar of 9.7), the values still fitting after the bars.
+  const x = rankScale(rows, (a) => a.v, ml, W, (a) => 6 + a.vw, 5);
   svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => t);
   // Stripes for damage and heals over time (diagonal), segments for channels, one pattern per colour shown.
