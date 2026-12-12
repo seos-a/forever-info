@@ -319,6 +319,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr-bdbar .rr-seg { margin-left: 0; }
   .rr-bdbar .rr-bdlegend.rr-bdrow { flex-basis: 100%; }
   .rr-bdtot { margin-left: auto; white-space: nowrap; font-size: .8125rem; }
+  .rr-bdtot span { color: var(--gold-text, #ffd100); }   /* "Total DPS:" in the site's gold, the number white (owner, 2026-12-11) */
   /* a phone: the view switch (Abilities / Timeline / Casts / Setup) first, across the box, above the legend */
   @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
   .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
@@ -2705,7 +2706,7 @@ function drawBreakdown(p, item, data, fitH) {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
       const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
-    }), el('b', 'lx-bdsum rr-bdtot', `Total ${unit}: ${fx(sum, 1)}`));
+    }), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
   legend.classList.add('rr-bdrow');   // a row of its own under the view switch
   // As tall as the spec ranking it replaces (fitH: its note and chart), so the page doesn't move: the bars grow
   // to fill it, or shrink to no less than 16 px a row when there are more abilities than specs.
@@ -5488,7 +5489,7 @@ function drawBreakdown(p, item, data, fitH) {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
       const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
-    }), el('b', 'lx-bdsum rr-bdtot', `Total ${unit}: ${fx(sum, 1)}`));
+    }), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
   legend.classList.add('rr-bdrow');   // a row of its own under the view switch
   // As tall as the spec ranking it replaces (fitH: its note and chart), so the page doesn't move: the bars grow
   // to fill it, or shrink to no less than 16 px a row when there are more abilities than specs.
