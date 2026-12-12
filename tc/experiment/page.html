@@ -1961,8 +1961,9 @@ function drawBreakdown(p, item, data, fitH) {
   };
   const key2 = (sw, text) => { const k = el('span', 'rr-bdkey'); k.append(sw, text); return k; };
   const schools = [...new Set(list.filter((a) => a.kind !== 'resource').map((a) => a.school))], kinds = new Set(list.map((a) => a.kind));
-  legend.replaceChildren(...schools.map((sc) => key2(swatch(sc, 'direct'), sc)), el('span', 'rr-bdsep'),
-    ...Object.keys(KIND_LABEL).filter((k) => kinds.has(k)).flatMap((k) => {
+  // No divider between the schools and the kinds, and no Direct key: a solid bar is direct (owner, 2026-12-12).
+  legend.replaceChildren(...schools.map((sc) => key2(swatch(sc, 'direct'), sc)),
+    ...Object.keys(KIND_LABEL).filter((k) => k !== 'direct' && kinds.has(k)).flatMap((k) => {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
       const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
@@ -3503,8 +3504,9 @@ function drawBreakdown(p, item, data, fitH) {
   };
   const key2 = (sw, text) => { const k = el('span', 'rr-bdkey'); k.append(sw, text); return k; };
   const schools = [...new Set(list.filter((a) => a.kind !== 'resource').map((a) => a.school))], kinds = new Set(list.map((a) => a.kind));
-  legend.replaceChildren(...schools.map((sc) => key2(swatch(sc, 'direct'), sc)), el('span', 'rr-bdsep'),
-    ...Object.keys(KIND_LABEL).filter((k) => kinds.has(k)).flatMap((k) => {
+  // No divider between the schools and the kinds, and no Direct key: a solid bar is direct (owner, 2026-12-12).
+  legend.replaceChildren(...schools.map((sc) => key2(swatch(sc, 'direct'), sc)),
+    ...Object.keys(KIND_LABEL).filter((k) => k !== 'direct' && kinds.has(k)).flatMap((k) => {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
       const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
