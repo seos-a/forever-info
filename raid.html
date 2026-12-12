@@ -225,6 +225,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      in and out read */
   .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
+  .rc-dl .sg.wd { width: auto; font: 700 10px Verdana, Tahoma, sans-serif; text-shadow: 0 1px 0 #000; }
   .rc-dmv.pl { display: flex; flex-direction: column; align-items: flex-start; }
   .rc-dmv.pl > .rc-dl { display: flex; align-items: center; gap: 7px; min-height: 20px; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
   .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
@@ -1056,7 +1057,7 @@ function rcDiff() {
   // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
   // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
   const pl = (sis, c) => [...new Set(sis)].map(si => { const s = RC_SPECS[si], n = sis.filter(v => v === si).length;
-    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg ${c}">${c === "in" ? "+" : "−"}</b>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
+    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}">${c === "in" ? "added" : "removed"}</b>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
   if (add.length || rem.length) out.push(["Players", [`<div class="rc-dmv pl">${[...pl(add, "in"), ...pl(rem, "out")].join("")}</div>`]]);
   const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
   if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
