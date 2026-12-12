@@ -261,14 +261,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-ballab b:not([style]), .cz-ballab em { font-size: 11px; }
   .cz-ballab span { display: flex; gap: .45em; align-items: baseline; color: #fff; }   /* the faction's name in its colour, its share and count in white */
   .cz-ballab em { font-style: normal; }
-  /* both factions shown: each side (crest, bar, label) opens that faction's classes, hovered as the class and race rows */
-  .cz-bal [data-fac] { cursor: pointer; }
-  /* hovering any part of a side (crest, bar, label) lights all of it: the bar brighter in a white frame, the crest
-     brighter with a gold rim, the name underlined */
-  .cz-bal:has([data-fac="Alliance"]:hover) i[data-fac="Alliance"], .cz-bal:has([data-fac="Horde"]:hover) i[data-fac="Horde"],
+  /* a class's slice (one faction picked) lights on hover, as the class and race rows; the faction picked only by the crests at the top */
   .cz-balbar i.seg:hover { filter: brightness(1.35); box-shadow: inset 0 0 0 1px #ffffffb0; }
-  .cz-bal:has([data-fac="Alliance"]:hover) img[data-fac="Alliance"], .cz-bal:has([data-fac="Horde"]:hover) img[data-fac="Horde"] { filter: brightness(1.3); box-shadow: 0 0 0 1px #ffd100; }
-  .cz-bal:has([data-fac="Alliance"]:hover) span[data-fac="Alliance"] b[style], .cz-bal:has([data-fac="Horde"]:hover) span[data-fac="Horde"] b[style] { text-decoration: underline; text-underline-offset: 2px; filter: brightness(1.25); }
   /* on a phone the two counts would run together in the middle: each side's count goes under its name and share, muted */
   @media (max-width: 600px) {
     .cz-ballab span { display: grid; grid-auto-flow: column; justify-content: start; column-gap: .45em; }
@@ -864,14 +858,9 @@ function draw() {
   const all = counts(S.level.bal), fa = [0, 0];
   all.forEach((row) => row.forEach((n, i) => { fa[i < 5 ? 0 : 1] += n; }));
   const ft = fa[0] + fa[1], fp = fa.map((n) => pct(n, ft));
-  // a faction picked (here or by its crest at the top): "Factions › Alliance ▾", as the Classes and Races boxes' breadcrumbs;
-  // "Factions" goes back to both, the menu switches faction
-  if (S.faction) {
-    const FN = ['Alliance', 'Horde'], fi = FN.indexOf(S.faction);
-    crumbs($('czBalHead'), 'fac', 'Factions', FN.map((f, k) => ({ idx: k, img: `<img src="images/icons/faction_${f.toLowerCase()}.jpg" alt="">`, name: f, color: FAC_TEXT[f] })), fi,
-      `<span class="cz-count">${sel.length > 1 ? `(${sel.slice(0, -1).join('-')})` : ''}</span>`, count(fa[fi], 'num'), {   // the picks, less the faction the crumb names
-        back: () => { S.faction = ''; draw(); }, pick: (k) => { S.faction = FN[k]; draw(); } });
-  } else title($('czBalHead'), 'Factions', count(ft));
+  // the faction is picked only by the crests at the top (owner, 2026-12-12: the box picking it too was confusing), so the
+  // title is plain, its picks naming the faction as the Classes and Races boxes' do
+  title($('czBalHead'), 'Factions', count(ft));
   // the graph's title: its count is today's, at the graph's own levels (the latest point)
   const ga = [0, 0]; counts(S.level.graph).forEach((row) => row.forEach((n, i) => { ga[i < 5 ? 0 : 1] += n; }));
   // its first word picks the lines (as the Sims page's spec picker): "Class / Race / Faction Population Over Time"
@@ -897,9 +886,9 @@ function draw() {
       + order.map((j) => { const p = pct(cn[j], tot); return `<span data-tip="b${j}" style="width:${p}%">${pctTxt(p)}</span>`; }).join('')
       + `</div>`;   // no faction line under it: the title already names the faction and its count
     fitSegs();
-  } else $('czBal').innerHTML = `<img src="images/icons/faction_alliance.jpg" alt="Alliance" data-fac="Alliance"><div class="cz-balwrap"><div class="cz-balgrid">${[0, 25, 50, 75, 100].map((t) => `<i class="${t === 50 ? 'mid' : ''}" style="left:${t}%"></i>`).join('')}</div><div class="cz-balbar"><i data-fac="Alliance" style="width:${fp[0]}%;background:${soft('var(--al)')}"></i><i data-fac="Horde" style="width:${fp[1]}%;background:${soft('var(--ho)')}"></i><b style="left:${fp[0]}%"></b></div><div class="cz-balmid"></div></div>`
-    + `<img src="images/icons/faction_horde.jpg" alt="Horde" data-fac="Horde"><div class="cz-ballab"><span data-fac="Alliance"><b style="color:${FAC_TEXT.Alliance}">Alliance</b><b>${fp[0].toFixed(1)}%</b><em>(${fmt(fa[0])})</em></span>`
-    + `<span data-fac="Horde"><em>(${fmt(fa[1])})</em><b>${fp[1].toFixed(1)}%</b><b style="color:${FAC_TEXT.Horde}">Horde</b></span></div>`;
+  } else $('czBal').innerHTML = `<img src="images/icons/faction_alliance.jpg" alt="Alliance"><div class="cz-balwrap"><div class="cz-balgrid">${[0, 25, 50, 75, 100].map((t) => `<i class="${t === 50 ? 'mid' : ''}" style="left:${t}%"></i>`).join('')}</div><div class="cz-balbar"><i style="width:${fp[0]}%;background:${soft('var(--al)')}"></i><i style="width:${fp[1]}%;background:${soft('var(--ho)')}"></i><b style="left:${fp[0]}%"></b></div><div class="cz-balmid"></div></div>`
+    + `<img src="images/icons/faction_horde.jpg" alt="Horde"><div class="cz-ballab"><span><b style="color:${FAC_TEXT.Alliance}">Alliance</b><b>${fp[0].toFixed(1)}%</b><em>(${fmt(fa[0])})</em></span>`
+    + `<span><em>(${fmt(fa[1])})</em><b>${fp[1].toFixed(1)}%</b><b style="color:${FAC_TEXT.Horde}">Horde</b></span></div>`;
 
   ({ g, raceTot, classTot, total } = view(S.level.table));
   table(g, raceTot, classTot, total);
@@ -1218,8 +1207,6 @@ document.querySelectorAll('.cz-fold').forEach((b) => {
 document.addEventListener('click', (e) => {
   // the crests, the flags and the ruleset icons: pick one to show only it, pick it again for all
   const f = e.target.closest('#czFaction button'); if (f) { S.faction = S.faction === f.dataset.v ? '' : f.dataset.v; draw(); return; }
-  // the Factions box: a side of the bar, its crest or its label shows that faction's classes, as picking its crest at the top
-  const fb = e.target.closest('#czBal [data-fac]'); if (fb) { S.faction = fb.dataset.fac; draw(); return; }
   const r = e.target.closest('#czRegion button'); if (r) { const v = r.dataset.v, k = S.regions.indexOf(v); if (k >= 0) S.regions.splice(k, 1); else S.regions.push(v); S.regions.sort((a, b) => REGIONS.findIndex(([x]) => x === a) - REGIONS.findIndex(([x]) => x === b)); draw(); return; }
   const u = e.target.closest('#czRules button'); if (u && !u.disabled) { const v = u.dataset.v, k = S.rules.indexOf(v); if (k >= 0) S.rules.splice(k, 1); else S.rules.push(v); S.rules.sort((a, b) => RULES.findIndex((r) => r[0] === a) - RULES.findIndex((r) => r[0] === b)); draw(); }
 });
