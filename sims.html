@@ -3012,6 +3012,7 @@ const SETTING_TIPS = {
   Professions: "The character's professions, which decide the profession-only items and enchants the build can use.",
   'Incoming healing': 'Healing per second the sim gives the tank, standing in for its healers.',
 };
+const PROF_ICONS = { Alchemy: 'trade_alchemy', Blacksmithing: 'trade_blacksmithing', Enchanting: 'trade_engraving', Engineering: 'trade_engineering', Leatherworking: 'trade_leatherworking', Tailoring: 'trade_tailoring' };
 const STAT_TIPS = {
   'Miss chance to cover': "The boss's base chance to make this character's attacks miss: hit past it does nothing (dual wielding's white-hit penalty aside).",
   Hit: 'Chance to hit added by talents, gear and racials. The rating is the part from gear.',
@@ -3092,16 +3093,21 @@ function drawSetup(p, item, race, minH, headTo) {
   // Consumables used before the pull (flask, elixirs, food, weapon oils, scrolls) apart from those used during the fight.
   const cons = suJson(s.consumables), when = [['pull', 'Before the pull'], ['fight', 'During the fight']].filter(([u]) => cons.some((c) => (c.use || 'pull') === u));
   const conSec = section('Consumables', ...when.map(([u, label]) => { const d = el('div', 'su-congrp'); d.append(el('div', 'su-statgh', label), chips(cons.filter((c) => (c.use || 'pull') === u))); return d; }));
-  const buffSec = section('Buffs', chips(suJson(s.buffs)));
-  const debSec = section('Debuffs on the target', chips(suJson(s.debuffs)));
+  // Buffs, debuffs and professions headed as Before the pull / During the fight, each profession a chip with its icon (owner, 2026-12-11)
+  const group = (label, kids) => { const d = el('div', 'su-congrp'); d.append(el('div', 'su-statgh', label), kids); return d; };
+  const buffSec = section('Buffs', group('Buffs', chips(suJson(s.buffs))));
+  const debSec = section('Debuffs on the target', group('Debuffs', chips(suJson(s.debuffs))));
+  const options = suJson(s.options), prof = options.find(([k]) => k === 'Professions');
   const opts = el('div', 'su-opts');
-  for (const [k, v] of suJson(s.options)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
-  const setSec = section('Settings', opts);
+  for (const [k, v] of options.filter((o) => o !== prof)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
+  const setSec = opts.childElementCount ? section('Settings', opts) : null;
+  const profSec = prof ? section('Professions', group('Professions', chips(prof[1].split(' / ').map((n) => ({ name: n, icon: PROF_ICONS[n] }))))) : null;
+  if (profSec) profSec.title = SETTING_TIPS.Professions;
   // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
   const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
   if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
   if (statSec && statSec.dataset.groups > 2) cols.style.gridTemplateColumns = 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)';   // a tank's three stat groups (general, melee, defense) need more room
-  c1.append(...(statSec ? [statSec] : []), setSec); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
+  c1.append(...[statSec, setSec, profSec].filter(Boolean)); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
   box.append(wrap);
 }
 
@@ -5789,6 +5795,7 @@ const SETTING_TIPS = {
   Professions: "The character's professions, which decide the profession-only items and enchants the build can use.",
   'Incoming healing': 'Healing per second the sim gives the tank, standing in for its healers.',
 };
+const PROF_ICONS = { Alchemy: 'trade_alchemy', Blacksmithing: 'trade_blacksmithing', Enchanting: 'trade_engraving', Engineering: 'trade_engineering', Leatherworking: 'trade_leatherworking', Tailoring: 'trade_tailoring' };
 const STAT_TIPS = {
   'Miss chance to cover': "The boss's base chance to make this character's attacks miss: hit past it does nothing (dual wielding's white-hit penalty aside).",
   Hit: 'Chance to hit added by talents, gear and racials. The rating is the part from gear.',
@@ -5867,16 +5874,21 @@ function drawSetup(p, item, race, minH, headTo) {
   // Consumables used before the pull (flask, elixirs, food, weapon oils, scrolls) apart from those used during the fight.
   const cons = suJson(s.consumables), when = [['pull', 'Before the pull'], ['fight', 'During the fight']].filter(([u]) => cons.some((c) => (c.use || 'pull') === u));
   const conSec = section('Consumables', ...when.map(([u, label]) => { const d = el('div', 'su-congrp'); d.append(el('div', 'su-statgh', label), chips(cons.filter((c) => (c.use || 'pull') === u))); return d; }));
-  const buffSec = section('Buffs', chips(suJson(s.buffs)));
-  const debSec = section('Debuffs on the target', chips(suJson(s.debuffs)));
+  // Buffs, debuffs and professions headed as Before the pull / During the fight, each profession a chip with its icon (owner, 2026-12-11)
+  const group = (label, kids) => { const d = el('div', 'su-congrp'); d.append(el('div', 'su-statgh', label), kids); return d; };
+  const buffSec = section('Buffs', group('Buffs', chips(suJson(s.buffs))));
+  const debSec = section('Debuffs on the target', group('Debuffs', chips(suJson(s.debuffs))));
+  const options = suJson(s.options), prof = options.find(([k]) => k === 'Professions');
   const opts = el('div', 'su-opts');
-  for (const [k, v] of suJson(s.options)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
-  const setSec = section('Settings', opts);
+  for (const [k, v] of options.filter((o) => o !== prof)) { const o = el('div', 'su-stat su-opt'); o.append(el('span', null, k), el('b', null, v)); if (SETTING_TIPS[k]) o.title = SETTING_TIPS[k]; opts.append(o); }
+  const setSec = opts.childElementCount ? section('Settings', opts) : null;
+  const profSec = prof ? section('Professions', group('Professions', chips(prof[1].split(' / ').map((n) => ({ name: n, icon: PROF_ICONS[n] }))))) : null;
+  if (profSec) profSec.title = SETTING_TIPS.Professions;
   // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
   const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
   if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
   if (statSec && statSec.dataset.groups > 2) cols.style.gridTemplateColumns = 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)';   // a tank's three stat groups (general, melee, defense) need more room
-  c1.append(...(statSec ? [statSec] : []), setSec); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
+  c1.append(...[statSec, setSec, profSec].filter(Boolean)); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
   box.append(wrap);
 }
 
