@@ -3520,7 +3520,9 @@ function drawBreakdown(p, item, data, fitH) {
   // to fill it, or shrink to no less than 16 px a row when there are more abilities than specs.
   const W = Math.max(280, box.clientWidth), outer = (e) => e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom || 0), barH = outer(bar) + outer(legend);
   // Rows are at most 30 px apart (22 px bars) unless the box has been dragged taller, so a short list leaves the box shorter.
-  const slot = Math.max(16, Math.min(cmpUserH ? Infinity : 30, (fitH - $('.lx-specnote').offsetHeight - barH - 22) / list.length)), bh = Math.min(cmpUserH ? 56 : 22, slot * 0.75), gap = slot - bh, H = list.length * slot + 22;
+  // Tanks: rows no shorter than 26 px (the APM breakdown's), the box growing to fit: the three-tank ranking it replaces is only
+  // about 140 px tall, which squeezed every row to 16 px (owner, 2026-12-12).
+  const slot = Math.max(26, Math.min(cmpUserH ? Infinity : 30, (fitH - $('.lx-specnote').offsetHeight - barH - 22) / list.length)), bh = Math.min(cmpUserH ? 56 : 22, slot * 0.75), gap = slot - bh, H = list.length * slot + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
