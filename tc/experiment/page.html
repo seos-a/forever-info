@@ -1981,7 +1981,7 @@ function drawBreakdown(p, item, data, fitH) {
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const narrow = narrowChart(W);  // a phone: the share only (the hover has the rest)
-  const label = (a) => (a.pet ? `${a.name} (${a.pet})` : a.name), valText = (a) => (narrow ? `${fx((a.v / total) * 100, 1)}%` : `${fx(a.v, 1)} ${unit} · ${fx((a.v / total) * 100, 1)}%`);
+  const label = (a) => (a.pet ? `${a.name} (${a.pet})` : a.name), valText = (a) => (narrow ? `${fx((a.v / total) * 100, 1)}%` : `${fx(a.v, 1)} ${unit} (${fx((a.v / total) * 100, 1)}%)`);
   // Names, values and icons grow with the bars (11 to 14 px text, icons up to 28 px; 11 px and 20 px at the usual 22 px bars).
   const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   probe.style('font-size', fs);
@@ -3527,7 +3527,7 @@ function drawBreakdown(p, item, data, fitH) {
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const narrow = narrowChart(W);  // a phone: the share only (the hover has the rest)
-  const label = (a) => (a.pet ? `${a.name} (${a.pet})` : a.name), valText = (a) => (narrow ? `${fx((a.v / total) * 100, 1)}%` : `${fx(a.v, 1)} ${unit} · ${fx((a.v / total) * 100, 1)}%`);
+  const label = (a) => (a.pet ? `${a.name} (${a.pet})` : a.name), valText = (a) => (narrow ? `${fx((a.v / total) * 100, 1)}%` : `${fx(a.v, 1)} ${unit} (${fx((a.v / total) * 100, 1)}%)`);
   // Names, values and icons grow with the bars (11 to 14 px text, icons up to 28 px; 11 px and 20 px at the usual 22 px bars).
   const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   probe.style('font-size', fs);
