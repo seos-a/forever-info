@@ -280,8 +280,7 @@ SKIN = """
 .lx-matrix td.lx-raceface,.lx-legend button{color:#fff}
 .lx-gains svg text.lab{fill:#fff}
 .rr svg text.lab.rk,.hr svg text.lab.rk{stroke-width:1px}   /* the ranking charts' spec names in their class colour, regular weight with a thinner outline (bold read too chunky) */
-.rr .lx-speccmp svg text.lab.rk{font:600 10.5px Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;stroke:none}   /* DPS / Tanks ranking: the spec names as the Top Race cards' (owner, 2026-12-11) */
-.hr .lx-boxchart svg text.lab.rk{font-size:10px}   /* the Healing chart's spec names the size of its encounter names and numbers beside them (owner, 2026-12-06) */
+.rr .lx-speccmp svg text.lab.rk,.hr svg text.lab.rk{font:600 10.5px Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;stroke:none}   /* DPS / Healing / Tanks rankings: the spec names as the Top Race cards' (owner, 2026-12-11) */
 /* phones, alike on Sims (DPS, Healing, Tanks) and Census: a box's switches span the box, two to a row, each half its
    width (a lone one too); a switch with many or long choices (measures, damage levels, encounters) takes the whole
    width. Their buttons share that width, taller and in a larger type so they're easy to tap. */

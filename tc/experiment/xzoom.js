@@ -81,12 +81,9 @@ window.rankNames = (names) => {
   const short = names.map(shortSpec), bare = short.map((n) => n.replace(CLASS_WORD, ''));
   return new Set(bare).size === bare.length ? bare : short;
 };
-// The same on wider screens, unshortened: "Beast Mastery", or every name whole when two would read the same (the Tanks
-// tab's two Protections) (owner, 2026-12-11).
-window.specNames = (names) => {
-  const bare = names.map((n) => n.replace(CLASS_WORD, ''));
-  return new Set(bare).size === bare.length ? bare : names;
-};
+// The same on wider screens, unshortened ("Beast Mastery"), even where two read the same (the Tanks tab's two
+// Protections, the Healing tab's two Holys): the icon and class colour tell them apart (owner, 2026-12-11).
+window.specNames = (names) => names.map((n) => n.replace(CLASS_WORD, ''));
 // A ranking chart's scale: it ends on a labelled gridline (the longest bar inside it) and is as wide as it can be while
 // each bar's value and portrait (tail(d) px after the bar) still fit, so the top bars' values may pass the last line.
 // The last gridline stays far enough in for its label ("1,500", centred on it) to fit too.
