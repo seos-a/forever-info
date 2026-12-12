@@ -3289,7 +3289,8 @@ function draw() {
   // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
   {
     const g = ROOT.querySelector('.lx-fight[data-p="specFight"]'), card = $('.lx-speccmp').closest('section');
-    const one = !!p.specView && !card.classList.contains('apm-on') && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
+    // The APM view's press breakdown too (owner, 2026-12-12; apm.js does the same): a spec open there shows one fight length.
+    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().apmView : !!p.specView && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
@@ -4438,7 +4439,12 @@ function setup(b) {
   const grip = card.querySelector('.lx-apmgrip');
   b.userH = 0;
   const render = () => {
-    const q = dash.params(), on = q[b.mode] === 'apm', fight = String(q[b.fight] || 'all');
+    const q = dash.params(), on = q[b.mode] === 'apm', open = on && !!q[b.view];
+    // A spec's press breakdown shows one fight length, as the damage breakdown's Timeline: no All button (All: 3 minutes).
+    let fight = String(q[b.fight] || 'all');
+    const fseg = card.querySelector(`.lx-fight[data-p="${b.fight}"]`), fall = fseg && fseg.querySelector('[data-v="all"]');
+    if (on && fall) fall.style.display = open ? 'none' : '';
+    if (open && fight === 'all') { fight = '180'; fseg.querySelectorAll('button').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === '180'))); }
     let targets = +q[b.targets] || 1;
     seg.querySelectorAll('button').forEach((e) => e.setAttribute('aria-pressed', String(e.dataset.v === (on ? 'apm' : 'rank'))));
     card.classList.toggle('apm-on', on);
@@ -4619,20 +4625,23 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
     return { ...p, school: k.school, kind: k.kind === 'auto' || k.kind === 'proc' ? 'direct' : k.kind };
   });
   const total = rows.reduce((t, a) => t + a.v, 0);
-  // What was simmed and the total: the build, the race and the fight length, then every press per minute added up.
+  // As the damage breakdown: the build and race in the breadcrumb, the fight length and targets the buttons', the total at
+  // the legend's right end; the note only says when the race shown isn't the one picked (owner, 2026-12-12).
   const pinRace = b.race && q[b.race] && b.pin && q[b.pin] === item.spec + '|' + item.build ? q[b.race] : '';
-  note.hidden = false;
-  note.replaceChildren(`${b.role ? `${item.build} · ${raceName(item.race)} · ` : ''}${fight === 'all' ? `averaged over ${b.lens}` : `${fight / 60} minute fight${b.role ? '' : 's'}`}${targets > 1 ? ` · ${targets} targets` : ''} · `,
-    el('b', null, `${total.toFixed(1)} actions per minute`),
-    ...(pinRace && pinRace !== item.race ? [` · Presses were counted only with each build's best race, so this is ${raceName(item.race)}'s, not ${raceName(pinRace)}'s.`] : []));
+  const cav = pinRace && pinRace !== item.race;
+  note.hidden = !cav;
+  note.replaceChildren(...(cav ? [`Presses were counted only with each build's best race, so this is ${raceName(item.race)}'s, not ${raceName(pinRace)}'s.`] : []));
   // The box's title becomes a breadcrumb, as in the damage breakdown: its name goes back to all specs, then the spec
   // and (DPS and Tanks) the build, each a menu of the others; picking a build here picks it in the DPS view too.
   const back = el('button', 'rr-crumb', 'Actions Per Minute');
+  // then the race it was simmed with, in its faction's colour (no menu), as the damage breakdown's
+  const race = el('span', null, raceName(item.race));
+  race.style.color = item.faction === 'Horde' ? 'color-mix(in srgb, var(--rr-horde) 80%, #fff)' : 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)';
   back.type = 'button'; back.title = 'Back to all specs';
   back.addEventListener('click', () => dash.setParams({ [b.view]: '' }));
   const sep = () => el('span', 'rr-crumbsep', '›');
   b.titleEl.replaceChildren(back, sep(), apmPicker(b, item.spec, specs),
-    ...(b.role ? [sep(), apmPicker(b, item.build, null, { items: item.buildList, title: 'Choose a build', pick: (bd) => dash.setParams({ [b.pin]: item.spec + '|' + bd, [b.race]: '' }) })] : []));
+    ...(b.role ? [sep(), apmPicker(b, item.build, null, { items: item.buildList, title: 'Choose a build', pick: (bd) => dash.setParams({ [b.pin]: item.spec + '|' + bd, [b.race]: '' }) }), sep(), race] : []));
   const col = (a) => (healer ? cls : SCHOOL_COLOR[a.school] || 'var(--color-fg-muted)');
   // Legend swatches reuse the damage breakdown's styles: over time as its stripes, utility as its grey, absorbs outlined.
   const sw = (c, kind) => { const e = el('span', 'rr-bdsw'); e.dataset.kind = kind === 'hot' ? 'dot' : kind === 'utility' ? 'resource' : kind === 'absorb' ? 'proc' : kind; e.style.setProperty('--c', c); return e; };
@@ -4640,13 +4649,16 @@ function drawBreakdown(b, box, note, item, fight, specs, q, targets) {
   const schools = healer ? [] : [...new Set(rows.filter((a) => a.school && a.kind !== 'utility').map((a) => a.school))];
   const present = new Set(rows.map((a) => a.kind)), c0 = healer ? cls : SCHOOL_COLOR[schools[0]] || SCHOOL_COLOR.Physical;
   const legend = el('div', 'rr-bdlegend');
-  legend.append(...schools.map((sc) => key(sw(SCHOOL_COLOR[sc], 'direct'), sc)), ...(schools.length ? [el('span', 'rr-bdsep')] : []),
-    ...Object.keys(KIND_LABEL).filter((k) => present.has(k)).map((k) => key(sw(c0, k), KIND_LABEL[k])));
+  // No divider between the schools and the kinds, and no Direct key: a solid bar is direct (owner, 2026-12-12).
+  const tot = el('b', 'lx-bdsum rr-bdtot'); tot.append(el('span', null, 'Total APM:'), ` ${total.toFixed(1)}`);
+  legend.append(...schools.map((sc) => key(sw(SCHOOL_COLOR[sc], 'direct'), sc)),
+    ...Object.keys(KIND_LABEL).filter((k) => k !== 'direct' && present.has(k)).map((k) => key(sw(c0, k), KIND_LABEL[k])), tot);
   // DPS and Tanks: Setup opens the build's gear, talents and consumables in the damage view.
   if (b.role) {
-    // As the damage breakdown's view switch (Abilities / Casts / Timeline / Setup), on the left of the legend's row:
-    // a lone unpressed Setup read as greyed out (owner, 2026-12-12).
-    const bar = el('div', 'rr-bdbar'), seg = el('div', 'rr-seg'), pr = el('button', null, 'Presses'), su = el('button', null, 'Setup');
+    // As the damage breakdown's view switch (Abilities / Casts / Timeline / Setup), with the legend on a row of its own
+    // under it: a lone unpressed Setup read as greyed out (owner, 2026-12-12).
+    const bar = el('div', 'rr-bdbar'), seg = el('div', 'rr-seg'), pr = el('button', null, 'Actions'), su = el('button', null, 'Setup');
+    legend.classList.add('rr-bdrow');
     seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Show');
     pr.type = 'button'; pr.setAttribute('aria-pressed', 'true'); pr.title = 'What this build presses, per minute';
     su.type = 'button'; su.setAttribute('aria-pressed', 'false'); su.title = 'The gear, talents, consumables and buffs this build was simmed with';
@@ -6092,7 +6104,8 @@ function draw() {
   // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
   {
     const g = ROOT.querySelector('.lx-fight[data-p="specFight"]'), card = $('.lx-speccmp').closest('section');
-    const one = !!p.specView && !card.classList.contains('apm-on') && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
+    // The APM view's press breakdown too (owner, 2026-12-12; apm.js does the same): a spec open there shows one fight length.
+    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().tApmView : !!p.specView && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }

@@ -2540,7 +2540,8 @@ function draw() {
   // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
   {
     const g = ROOT.querySelector('.lx-fight[data-p="specFight"]'), card = $('.lx-speccmp').closest('section');
-    const one = !!p.specView && !card.classList.contains('apm-on') && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
+    // The APM view's press breakdown too (owner, 2026-12-12; apm.js does the same): a spec open there shows one fight length.
+    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().apmView : !!p.specView && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
@@ -4080,7 +4081,8 @@ function draw() {
   // Timeline and Casts show a single fight (All: the 3 minute one), so the ranking box drops its "All" button there.
   {
     const g = ROOT.querySelector('.lx-fight[data-p="specFight"]'), card = $('.lx-speccmp').closest('section');
-    const one = !!p.specView && !card.classList.contains('apm-on') && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
+    // The APM view's press breakdown too (owner, 2026-12-12; apm.js does the same): a spec open there shows one fight length.
+    const apm = card.classList.contains('apm-on'), one = apm ? !!dash.params().tApmView : !!p.specView && (p.specTab === 'dot' || p.specTab === 'casts'), all = g && g.querySelector('[data-v="all"]');
     if (all) all.style.display = one ? 'none' : '';
     if (one && p.specFight === 'all') g.querySelector('[data-v="180"]').setAttribute('aria-pressed', 'true');
   }
