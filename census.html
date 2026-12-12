@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Population Census – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/census">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=6">
@@ -1284,7 +1284,6 @@ draw();
 .rr-spec,.hr-spec{min-height:3.4rem;padding-top:7px;padding-bottom:7px;padding-left:9px;column-gap:1rem}
 .rr-spec .pic,.hr-spec .pic{width:2.3rem;height:2.3rem;margin-bottom:5px}
 .rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon{width:1.3rem;height:1.3rem;right:-9px;bottom:-7px}
-@media (min-width:701px){#h-best .hr-spec{padding:7px 12px 7px 9px;column-gap:1rem}#h-best .hr-spec .pic{width:2.5rem;height:2.5rem}#h-best .hr-spec .pic .hr-ricon{width:1.4rem;height:1.4rem;right:-9px;bottom:-7px}}
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
@@ -1310,8 +1309,6 @@ draw();
 .lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
 .rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
-.lx-wide .rr-spec .s,.lx-wide .hr-spec .s,.lx-wide .rr-spec .r,.lx-wide .hr-spec .r{font-size:12px}
-.lx-wide .rr-spec .l,.lx-wide .hr-spec .l{font-size:11px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
 .rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:11px;font-weight:400}
 .rr-menu button,.hr-menu button,.cz-menu button{border-radius:2px;color:#ffd100;text-shadow:0 1px 0 #000;font-size:11px}
@@ -1388,16 +1385,25 @@ draw();
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
 .cz .cz-rank{font-size:11px}
-:root{--of-w:1000px}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */
-.of-top{position:absolute;left:0;right:0;top:0;z-index:40;height:25px;background:#072540 url("/images/oldsite/topnav-bg.gif") 50% 0;border-bottom:1px solid #000}
-.of-top::before{content:"";position:absolute;inset:0;background:url("/images/oldsite/topnav-topbg.gif") no-repeat 50% 0;pointer-events:none}
+:root{--of-w:1000px;--sat:env(safe-area-inset-top,0px)}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */
+/* iPhone (viewport-fit=cover, 2026-12-12): Safari runs the page up under the status bar and blurs what is there, which
+   smeared the blue bar's links. The status bar's strip is black (--sat tall, 0 everywhere else), the bar's own black top
+   band running up into it (its 2px light top line left out, so there is no seam), the links below the clock; the strip
+   stays black while the page scrolls (html::before), so nothing scrolls blurred under the clock. The page's sides clear
+   the notch in landscape */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.of-top{position:absolute;left:0;right:0;top:0;z-index:40;box-sizing:content-box;height:25px;padding-top:var(--sat);border-bottom:1px solid #000;
+  background:linear-gradient(#000,#000) 0 0/100% var(--sat) no-repeat,url("/images/oldsite/topnav-bg.gif") 50% calc(var(--sat) - min(var(--sat),2px)) repeat-x,#072540}
+.of-top::before{content:"";position:absolute;inset:var(--sat) 0 0;background:url("/images/oldsite/topnav-topbg.gif") no-repeat 50% calc(0px - min(var(--sat),2px));pointer-events:none}
+html::before{content:"";position:fixed;left:0;right:0;top:0;z-index:100;height:var(--sat);background:#000;pointer-events:none}   /* the status bar's strip stays black as the page scrolls under it */
+html:has(#landing:not([hidden]))::before{content:none}   /* the home page: its forest runs up under the clock */
 .of-in{position:relative;max-width:var(--of-w);height:100%;margin:0 auto;padding:0 16px;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end}
 .of-links{display:flex;align-items:center}
 .of-links a{font:bold 11px Tahoma,Verdana,sans-serif;color:#d0a803;text-decoration:none;padding:2px;margin:0 13px}
 .of-links a:hover{color:#fff}
 .of-links img{width:5px;height:9px}
 .of-iron{position:absolute;left:0;right:0;z-index:39;height:15px;background:#000 url("/images/oldsite/ironframe-bg.jpg") repeat-x 0 0}
-.of-iron.t{top:26px;height:58px;background:#000 url("/images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
+.of-iron.t{top:calc(26px + var(--sat));height:58px;background:#000 url("/images/oldsite/page-bg-top.jpg") repeat-x 0 0}   /* the image's top 58px: trim, spikes, studded iron */
 /* the gryphons at the iron's two ends (owner, 2026-12-07): the old forums' account-creation frame's gryph-left.gif /
    gryph-right.gif (68x80, Wayback Machine 3 Jul 2006), their feet level with the iron's bottom edge, their heads over the blue bar
    (the iron drawn over it, z-index 40, later in the page); only on a window wide enough to keep them clear of the top search */
@@ -1406,7 +1412,7 @@ draw();
 .of-iron.t::before{left:0;background:url("/images/oldsite/gryph-left.gif")}
 .of-iron.t::after{right:0;background:url("/images/oldsite/gryph-right.gif")}
 @media (min-width:1160px){.of-iron.t::before,.of-iron.t::after{display:block}}
-.of-search{position:absolute;top:29px;right:16px;z-index:41;display:flex;height:34px}   /* on the spikes, as the old site's (3px under the blue bar) */
+.of-search{position:absolute;top:calc(29px + var(--sat));right:16px;z-index:41;display:flex;height:34px}   /* on the spikes, as the old site's (3px under the blue bar) */
 .of-sw{position:absolute;left:0;right:0;top:0;z-index:41;pointer-events:none}
 .of-sw .of-in{display:block;height:0;pointer-events:none}
 .of-search{pointer-events:auto}
@@ -1421,7 +1427,7 @@ draw();
   background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);border:1px solid #000;box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;   /* the gold frame of the pages' red buttons (.rr-reset: Sim Raid, Copy Link; owner, 2026-12-07) */
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
 .of-search .go:hover{color:#ffe14d;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
-#dash-root{max-width:var(--of-w);padding-top:84px}   /* the content right under the iron */
+#dash-root{max-width:var(--of-w);padding-top:calc(84px + var(--sat))}   /* the content right under the iron */
 .of-iron.b{bottom:88px}
 #dash-root{padding-bottom:103px}   /* the last box ends on the iron (88 + its 15px) */
 #dash-root>:last-child,#dash-root>:last-child>:last-child{margin-bottom:0}
@@ -1432,7 +1438,7 @@ draw();
    at the first box's top-left corner, as the old site's logo, and the first box starts on the iron; on the iron itself, clear of
    the box's title, in the search box's frame (its three images, mirrored, 48px tall so the 30px icons and the picked one's glow sit well inside, its foot level with the search box's (63px), its top over the blue bar's lower part), its left end on the box's left border as the search
    box's right end is on the right one (owner, 2026-12-06) */
-@media (min-width:761px){.rr-top{position:absolute;z-index:41;top:15px;height:48px;left:max(27px,calc(50% - var(--of-w)/2 + 27px));width:auto;margin:0;padding:6px 10px 0;box-sizing:border-box;
+@media (min-width:761px){.rr-top{position:absolute;z-index:41;top:calc(15px + var(--sat));height:48px;left:max(27px,calc(50% - var(--of-w)/2 + 27px));width:auto;margin:0;padding:6px 10px 0;box-sizing:border-box;
     align-items:center;gap:8px;background:url("/images/oldsite/search-bg.gif") 0 0/auto 48px repeat-x;border:0;border-radius:0;box-shadow:none}
   .rr-top::before,.rr-top::after{content:"";position:absolute;top:0;height:48px;transform:scaleX(-1);background-size:100% 100%!important}   /* the search box's caps, mirrored: square end outside, the slant facing the page as the search box's does */
   .rr-top::before{left:-11px;width:11px;background:url("/images/oldsite/search-right.gif")}
@@ -1469,7 +1475,7 @@ body{isolation:isolate}
 .of-res .none{padding:5px 7px;font:italic 10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
 .of-res .more{padding:3px 7px 2px;font:9px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
-@media (max-width:600px){#dash-root{padding-top:36px;padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
+@media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 </style>
 <div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site"><a href="/">ForeverInfo.io</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/raid">Raid</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/sims">Sims</a></nav></div></div><div class="of-iron t"></div><div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search" data-here="" data-own=""><span class="l"></span><span class="m"><input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off"><select id="ofWhere" aria-label="Where to search"><option value="talents" data-href="/">Talents</option><option value="spellbook" data-href="/spellbook">Spellbook</option><option value="racials" data-href="/racials">Racials</option></select><button type="submit" class="go">Search</button></span><span class="r"></span><div class="of-res" id="ofRes" role="listbox" hidden></div></form></div></div><div class="of-iron b"></div><div class="of-statue"></div><div class="of-foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a><br>&copy;2026 Forever Info Entertainment. All rights reserved.</div>
 <script>(() => {

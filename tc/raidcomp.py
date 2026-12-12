@@ -96,7 +96,7 @@ def page(data, rcd, head_extra='', stamp=''):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raid Composition – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/raid">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
