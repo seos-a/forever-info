@@ -225,6 +225,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      in and out read */
   .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
+  .rc-dmv.pl { grid-template-columns: max-content max-content max-content; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
   .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
   .rc-gt { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; white-space: nowrap; }
   .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
@@ -252,9 +253,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     .rc-side > .rc-tot { order: -3; margin-bottom: 8px; }
     .rc-side > .rc-chg { order: -2; margin: -4px 0 8px; }
     .rc-chart { order: -1; margin-bottom: 4px; } }
-  .rc-chart { position: relative; --lab: 126px; --tail: 140px; display: flex; flex-direction: column; }
+  .rc-chart { position: relative; --lab: 126px; --tail: 118px; display: flex; flex-direction: column; }
   .rc-rows { flex: 1; display: flex; flex-direction: column; }
-  @media (max-width: 600px) { .rc-chart { --lab: 132px; --tail: 112px; } }
+  @media (max-width: 600px) { .rc-chart { --lab: 132px; --tail: 108px; } }
   .rc-grid { position: absolute; top: 0; bottom: 18px; left: var(--lab); right: var(--tail); pointer-events: none; }
   .rc-grid > i { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff14; }
   .rc-grid > b { position: absolute; bottom: -17px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #a39a84; white-space: nowrap; }
@@ -1054,11 +1055,11 @@ function rcDiff() {
   // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
   // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
   const pl = (sis, c) => [...new Set(sis)].map(si => { const s = RC_SPECS[si], n = sis.filter(v => v === si).length;
-    return `<span class="rc-dl ${c}"><b class="sg">${c === "in" ? "+" : "−"}</b><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt=""></span><span class="pn" style="color:${rcCol(s.k)}">${esc(s.name + " " + s.cls)}</span>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
-  if (add.length || rem.length) out.push(["Players", [...pl(add, "in"), ...pl(rem, "out")]]);
+    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="images/icons/classicon_${s.k}.jpg" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg ${c}">${c === "in" ? "+" : "−"}</b>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
+  if (add.length || rem.length) out.push(["Players", [`<div class="rc-dmv pl">${[...pl(add, "in"), ...pl(rem, "out")].join("")}</div>`]]);
   const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
   if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
-    return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
+    return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="images/icons/classicon_${s.k}.jpg" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
   // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times): what went and
   // what came, as icons ringed red (gone) and green (new): "[Might] → [Wisdom]", "+ [Kings]", "− [Might]"; hover one for its name
   const x = a.assign, y = b.assign, same = (p, q) => [...p].sort().join() === [...q].sort().join();
@@ -1097,7 +1098,7 @@ function rcRenderRes(status, p) {
   box.classList.toggle("stale", !on);
   const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min, ${r.n} player${r.n > 1 ? "s" : ""}, ${rcFmt(r.fights)} iterations${r.best ? " after trying each buff pick" : r.kept ? ", the optimized buffs" : ""}${r.shared ? `, shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ""}`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
-  const step = rcNiceStep(top), axis = Math.ceil(top / step) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);
+  const step = rcNiceStep(top), axis = top * 1.02, ticks = Array.from({ length: Math.floor(axis / step + 1e-9) + 1 }, (_, k) => k * step);   // the longest bar nearly fills the track; the last gridline is the last whole step under it
   const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r), [...r.code].some(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "druid"),
     (pals => pals.length === 1 && /Retribution|Protection/.test(pals[0].name))([...r.code].map(ch => RC_SPECS[RC_CODE.indexOf(ch)]).filter(s => s && s.k === "paladin"))), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
   // a player by their first name only (the whole name in the bar's tooltip); the label column as wide as the longest
