@@ -236,6 +236,11 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     race and class, ranked by characters, searchable and sortable, with % of all / class / race and the 7-day change in % of all. Framed like the Sims page (`experiment.CSS`, then `experiment.SKIN` after each page's own styles: the main site's look, Verdana, near-black boxes with a thin gold trim, gold titles, red / iron switches; keep both pages free of the Claude dashboard's warm greys, white pills and token names); `build.py` writes
     `web/census.html`. Links pick filters: `/census?mage,eu,pvp,horde,60` (a class, a race slug such as `nightelf`, one or more regions (`us,eu`: their counts are added up),
     one or more rulesets (`pvp,rppvp`, the same), a faction, `60` for level 60 only; the older per-box `classes60` / `races60` / `factions60` / `table60` / `list60` / `graph60` turn it on too)
+  - Legacy tree art (Dec 11, 2026): the in-game Legacy window has none, so each tree wears a crop of an original loading
+    screen (Professions: Deeprun Tram's gnome; Adventure: the "Dungeon" torch-bearer; Resourcefulness: Blackrock Spire's
+    orc), made by `art/legacy_bg.py` from the game files on wago.tools: `images/backgrounds/legacy-<tree>.jpg` (tall: side
+    by side from 1181px and on phones, the subject below the icons) and `legacy-<tree>-wide.jpg` (stacked, 821-1180px).
+    `build.py`'s `LEGACY_ART` names them; `template2.html` sets `--art` / `--art-w` and picks one by width (`--art-x`)
   - `bg.jpg`: page background, embedded as base64 (`bg.orig.jpg` and `bg_source.png` are originals)
   - `art/`: logo/banner, fonts, cursors and favicon source files. `build.py` does
     not read these; they are already inlined in `template2.html` as data URIs.

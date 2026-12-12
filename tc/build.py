@@ -96,6 +96,7 @@ for key, name, color in CLASSES:
 
 # Legacy tree (account-wide): gates are points spent in that tree, 16 points total
 L = json.load(open('legacy_raw.json', encoding='utf-8'))
+LEGACY_ART = {'Professions': 'professions', 'Adventure': 'adventure', 'Resourcefulness': 'resourcefulness'}
 ids = {}
 for tr in L['trees']:
     for n in tr['nodes']: ids[n[0]] = n[1]
@@ -107,7 +108,10 @@ for tr in L['trees']:
         if nid in L['need']:
             src, k = L['need'][nid]; pre = [ids[src], k]
         t.append([(y - 14) // 92, (x - 14) // 92, mx, name, icon, texts[-1], pre, None, gate, texts, nyi])
-    ltrees.append({'n': tr['name'], 's': 0, 'i': tr['icon'], 'd': tr['blurb'], 't': t})
+    lt = {'n': tr['name'], 's': 0, 'i': tr['icon'], 'd': tr['blurb'], 't': t}
+    if tr['name'] in LEGACY_ART:  # tall art (side by side, phones) and wide art (stacked, 821-1180px): art/legacy_bg.py
+        lt['art'] = f"images/backgrounds/legacy-{LEGACY_ART[tr['name']]}.jpg"; lt['aw'] = lt['art'][:-4] + '-wide.jpg'
+    ltrees.append(lt)
 data['legacy'] = {'name': 'Legacy', 'color': '#f2c14e', 'legacy': True, 'max': 16, 'trees': ltrees}
 print('problems:', problems)
 import os, base64

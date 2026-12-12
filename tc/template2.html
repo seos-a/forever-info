@@ -345,7 +345,8 @@ ol.order li span{color:#7a6a52;font-size:11px}
 .arrow.dim{opacity:.22}
 .tal.hit{outline:2px solid var(--gold-hi);outline-offset:3px;box-shadow:0 0 14px #ffe08acc,inset 0 0 0 1px #ffffff80}
 .tal.nyi .ic{filter:grayscale(1) brightness(.5)}
-.tree.legacy{padding-bottom:7px;background:linear-gradient(180deg,#0b0c1240,#0b0c12a0),var(--art,none) center/cover no-repeat,linear-gradient(180deg,#24262c,#121316)}
+.tree.legacy{--art-x:var(--art,none);padding-bottom:7px;background:linear-gradient(180deg,#0b0c1240,#0b0c12a0),var(--art-x) center/cover no-repeat,linear-gradient(180deg,#24262c,#121316)}
+@media (min-width:821px) and (max-width:1180px){.tree.legacy{--art-x:var(--art-w,var(--art,none))}}   /* stacked wide: the Legacy trees' wide art */
 .tree .blurb{order:99;position:absolute;left:12px;right:12px;bottom:9px;margin:0;font-family:var(--font);font-weight:700;font-size:12.5px;line-height:1.3;color:#f1e6c8;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #000}
 .tree:has(.blurb){padding-bottom:44px}
 /* same frame as the sidebar panels (.sgrp): thin black border, faint gold inner line, dark edge, drop shadow */
@@ -1473,7 +1474,7 @@ for(const [key,cls] of Object.entries(DATA)){
     const talents=tr.t.map(a=>({tree:ti,r:a[0],c:a[1],max:a[2],name:a[3],icon:a[4],desc:a[5],prereq:a[6],vals:a[7],
       gate:legacy?(a[8]||0):a[0]*5, texts:a[9]||null, nyi:!!a[10], meta:(cls.tm||{})[a[3]]||null, pts:0}));
     talents.sort((a,b)=>a.r-b.r||a.c-b.c);
-    return {name:tr.n,spec:tr.s,icon:tr.i,art:tr.art||null,blurb:tr.d||"",talents};
+    return {name:tr.n,spec:tr.s,icon:tr.i,art:tr.art||null,artw:tr.aw||null,blurb:tr.d||"",talents};
   });
   const all=trees.flatMap(t=>t.talents);
   all.forEach(t=>{ if(t.prereq){ t.pre=trees[t.tree].talents.find(x=>x.name===t.prereq[0]); t.preNeed=t.prereq[1]; if(!t.pre) t.prereq=null; } });
@@ -1548,7 +1549,7 @@ function buildTrees(m=cur,host=$("trees")){
   m.trees.forEach((tr,ti)=>{
     const sec=document.createElement("section"); sec.className="tree"+(m.legacy?" legacy":"");
     if(!m.legacy) sec.style.setProperty("--art",`url("https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/${tr.spec}.jpg")`);
-    else if(tr.art) sec.style.setProperty("--art",`url("${tr.art}")`);
+    else{ if(tr.art) sec.style.setProperty("--art",`url("${tr.art}")`); if(tr.artw) sec.style.setProperty("--art-w",`url("${tr.artw}")`); }   // Legacy: tall art, and wide art for the stacked layout
     sec.innerHTML=`<div class="tree-h"><span class="ti"><img src="${IMG(tr.icon)}" alt="" onerror="this.remove()"></span><h2>${tr.name}</h2><span class="pts" data-tp="${ti}">0</span><button type="button" class="undo" data-undo="${ti}" title="Reset ${tr.name}" aria-label="Reset ${tr.name}"></button></div>${tr.blurb?`<p class="blurb">${esc(tr.blurb)}</p>`:""}<div class="grid"></div>`;
     host.appendChild(sec);
     const g=sec.querySelector(".grid"), NS="http://www.w3.org/2000/svg";
@@ -2466,7 +2467,7 @@ const GOBLIN_LINES=["GoblinMaleGruffNPCGreeting01","GoblinMaleGruffNPCGreeting02
   const urls=new Set();
   const art=s=>`https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/${s}.jpg`;
   const go=()=>{ for(const m of Object.values(MODEL)) if(!m.legacy) for(const tr of m.trees){ urls.add(art(tr.spec)); }     // backgrounds first: biggest
-    for(const m of Object.values(MODEL)) if(m.legacy) for(const tr of m.trees) if(tr.art&&!/^data:/.test(tr.art)) urls.add(tr.art);   // Legacy tree art, if any
+    for(const m of Object.values(MODEL)) if(m.legacy) for(const tr of m.trees) for(const a of [tr.art,tr.artw]) if(a&&!/^data:/.test(a)) urls.add(a);   // Legacy tree art, if any
     for(const m of Object.values(MODEL)) for(const tr of m.trees){ urls.add(IMG(tr.icon)); tr.talents.forEach(t=>urls.add(IMG(t.icon))); }   // icons, Legacy included
     for(const r of RACIALS){ urls.add(IMG(r.icon)); (r.traits||[]).forEach(t=>urls.add(IMG(t[1]))); (r.priest||[]).forEach(p=>urls.add(IMG(p[1]))); }   // Racial Abilities
     GOBLIN_LINES.forEach(n=>urls.add("sounds/goblin/"+n+".ogg"));   // the merchant goblin's voice, so his first line plays at once
