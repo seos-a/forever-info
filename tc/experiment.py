@@ -210,7 +210,7 @@ SKIN = """
 .rr .lx-detail th,.hr .lx-detail th{vertical-align:bottom}
 .rr .lx-detail th button,.hr .lx-detail th button{white-space:normal;padding:3px 5px;min-width:5.5em}   /* two lines at most */
 .rr-card select,.hr-card select,.rr-card input[type=search],.hr-card input[type=search]{font-size:11px;padding:3px 6px}}
-.rr-spec .s,.hr-spec .s{font-size:10.5px}
+.rr-spec .s,.hr-spec .s{font-size:10px}   /* 10.5px until 2026-12-11 (owner: a touch smaller, as the rankings' names) */
 .rr-spec .r,.hr-spec .r{font-size:10px}
 .rr-spec,.hr-spec{height:auto}   /* min-height and padding: the roomier cards above */
 .lx-matrix td:not(:first-child):not(.na){cursor:pointer}
@@ -282,7 +282,7 @@ SKIN = """
 .lx-matrix td.lx-raceface,.lx-legend button{color:#fff}
 .lx-gains svg text.lab{fill:#fff}
 .rr svg text.lab.rk,.hr svg text.lab.rk{stroke-width:1px}   /* the ranking charts' spec names in their class colour, regular weight with a thinner outline (bold read too chunky) */
-.rr .lx-speccmp svg text.lab.rk,.hr svg text.lab.rk{font:600 10.5px Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;stroke:none}   /* DPS / Healing / Tanks rankings: the spec names as the Top Race cards' (owner, 2026-12-11) */
+.rr .lx-speccmp svg text.lab.rk,.hr svg text.lab.rk{font:600 10px Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;stroke:none}   /* DPS / Healing / Tanks rankings: the spec names as the Top Race cards' (owner, 2026-12-11; 10.5px until later that day), the size of the DPS values after the bars */
 .hr svg text.lab.rk{font-size:9.5px}   /* the Healing chart's a step smaller, under its 10px encounter names (owner, 2026-12-11) */
 /* phones, alike on Sims (DPS, Healing, Tanks) and Census: a box's switches span the box, two to a row, each half its
    width (a lone one too); a switch with many or long choices (measures, damage levels, encounters) takes the whole
