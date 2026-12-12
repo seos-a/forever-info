@@ -95,6 +95,17 @@ function setup(b) {
   };
   const ddToggle = (e) => { e.stopPropagation(); if (ddMenu) ddClose(); else ddOpen(); };
   dd.addEventListener('click', ddToggle);
+  // A breadcrumb's first part ("Damage Per Second", "Actions Per Minute") gets the same menu as a small arrow after it, as
+  // the build's: picking the other view keeps the spec open (owner, 2026-12-12). Its name still goes back to all specs.
+  // Both breadcrumbs are redrawn by their own views (page.html's, drawBreakdown's), so the arrow is put back each time.
+  new MutationObserver(() => {
+    const crumb = title.querySelector('.rr-crumb');
+    if (!crumb || (crumb.nextElementSibling && crumb.nextElementSibling.classList.contains('lx-crumbdd'))) return;
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'rr-pick lx-crumbdd';
+    a.setAttribute('aria-haspopup', 'menu'); a.setAttribute('aria-label', 'Show'); a.title = 'Show';
+    a.addEventListener('click', ddToggle);
+    crumb.after(a);
+  }).observe(title, { childList: true });
   title.addEventListener('click', (e) => { if (!title.querySelector('.rr-crumb') && !e.target.closest('button')) ddToggle(e); });   // the plain title opens it too; a breadcrumb (a spec open) never does, not even its race name or its › marks
   document.addEventListener('pointerdown', (e) => { if (ddMenu && !ttl.contains(e.target)) ddClose(); });
   document.addEventListener('keydown', (e) => { if (ddMenu && e.key === 'Escape') { ddClose(); dd.focus(); } });

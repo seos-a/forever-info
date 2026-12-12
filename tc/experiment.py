@@ -264,6 +264,7 @@ SKIN = """
 .lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:-2px;filter:drop-shadow(0 1px 0 #000)}
 .lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
+.lx-crumbdd{margin:0 0 0 .15em;padding:0 .2em;gap:0}   /* the breadcrumb's first part's arrow (the DPS / APM menu): apart from its name, as the build menu's arrow is from its */
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */

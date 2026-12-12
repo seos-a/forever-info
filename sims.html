@@ -1334,6 +1334,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .lx-modedd::before{content:"";border:5px solid transparent;border-top:6px solid #ffd100;border-bottom:0;margin-top:-2px;filter:drop-shadow(0 1px 0 #000)}
 .lx-modedd:hover,.lx-modedd[aria-expanded="true"]{background:#ffffff14}
 .lx-ttl:has(.rr-crumb) .lx-modedd{display:none}
+.lx-crumbdd{margin:0 0 0 .15em;padding:0 .2em;gap:0}   /* the breadcrumb's first part's arrow (the DPS / APM menu): apart from its name, as the build menu's arrow is from its */
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
 .rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
@@ -4424,6 +4425,17 @@ function setup(b) {
   };
   const ddToggle = (e) => { e.stopPropagation(); if (ddMenu) ddClose(); else ddOpen(); };
   dd.addEventListener('click', ddToggle);
+  // A breadcrumb's first part ("Damage Per Second", "Actions Per Minute") gets the same menu as a small arrow after it, as
+  // the build's: picking the other view keeps the spec open (owner, 2026-12-12). Its name still goes back to all specs.
+  // Both breadcrumbs are redrawn by their own views (page.html's, drawBreakdown's), so the arrow is put back each time.
+  new MutationObserver(() => {
+    const crumb = title.querySelector('.rr-crumb');
+    if (!crumb || (crumb.nextElementSibling && crumb.nextElementSibling.classList.contains('lx-crumbdd'))) return;
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'rr-pick lx-crumbdd';
+    a.setAttribute('aria-haspopup', 'menu'); a.setAttribute('aria-label', 'Show'); a.title = 'Show';
+    a.addEventListener('click', ddToggle);
+    crumb.after(a);
+  }).observe(title, { childList: true });
   title.addEventListener('click', (e) => { if (!title.querySelector('.rr-crumb') && !e.target.closest('button')) ddToggle(e); });   // the plain title opens it too; a breadcrumb (a spec open) never does, not even its race name or its › marks
   document.addEventListener('pointerdown', (e) => { if (ddMenu && !ttl.contains(e.target)) ddClose(); });
   document.addEventListener('keydown', (e) => { if (ddMenu && e.key === 'Escape') { ddClose(); dd.focus(); } });
