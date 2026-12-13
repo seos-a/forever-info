@@ -1216,7 +1216,18 @@ body{position:relative}
 html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid page: a short page (Spellbook, Changes) otherwise kept its
    empty scrollbar gutter (scrollbar-gutter:stable) as a black column down the right, past the bars and the background */
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
-.site-banner,.critter.top-mur,.critter.top-mur2,.critter.top-gob{display:none!important}
+.site-banner,.critter.top-gob{display:none!important}
+/* the logo's two murlocs (Alliance / Horde: the green and red one, the blue one; Hallow's End: the dark ones with a spear and a
+   scimitar) stand on the Classes box's title, over the top iron (owner, 2026-12-12); the script moves them there, the
+   sidebar lowered to make room (the talent trees still start on the iron) */
+.frame>.critter.top-mur,.frame>.critter.top-mur2{display:none!important}
+@media (min-width:821px){
+  #app .side{margin-top:94px}   /* 64px on screen (the frame's .684 zoom) */
+  .side .sgrp.of-murs{position:relative}
+  .side .critter.top-mur,.side .critter.top-mur2{top:auto;bottom:100%;margin-bottom:-7px}
+  .side .critter.top-mur{left:-44px;width:156px}
+  .side .critter.top-mur2{left:auto;right:-6px;width:128px}
+}
 .of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
 body.of-stat .of-statue{display:block!important}
 body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it never slides down over the statue */
@@ -2198,10 +2209,11 @@ raidBtn.addEventListener("click",e=>{ e.stopImmediatePropagation(); openRaid("",
 // the website reaches Raid from the frame's blue bar and red buttons: no Quick Info button or home page link (owner, 2026-12-06)
 if($("ofSearch")){ raidBtn.hidden=true; raidBtn.style.display="none"; }
 
-// the home page's links: the site's own pages Raid, Census and Sims (owner, Dec 7, 2026; before, the Quick Info pages).
+// the home page's links: the site's own pages Census, Raid and Sims, in the top blue bar's (alphabetical) order since Dec 12, 2026
+// (owner, Dec 7, 2026; before, the Quick Info pages).
 // The offline files open the website's.
 const ZI="https://wow.zamimg.com/images/wow/icons/large/";
-for(const [h,name,ic,hw] of [["sims","Sims","trade_engineering"],["raid","Raid","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["census","Census","inv_scroll_03"]]){
+for(const [h,name,ic,hw] of [["census","Census","inv_scroll_03"],["raid","Raid","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["sims","Sims","trade_engineering"]]){
   const a=document.createElement("a"); a.className="lp-a"; a.dataset.h=h; a.href=(pathLinks()?"/":"https://foreverinfo.io/")+h;
   a.innerHTML=`<span class="lp-i"><img src="${ZI+ic}.jpg"${hw?` data-hw="${ZI+hw}.jpg"`:""} alt="" onerror="this.remove()"></span><span>${name}</span>`;
   $("lpLinks").appendChild(a); }
@@ -2272,6 +2284,8 @@ function route(){
   const st=document.querySelector(".main>.status"), ig=$("infoGrp"), tr=$("trees");
   const placeSt=()=>{ if(mq.matches){ ig.appendChild(st); ig.hidden=false; } else { tr.before(st); ig.hidden=true; } };
   placeSt(); mq.addEventListener("change",placeSt);
+  /* the logo's two murlocs on the Classes box's title (their style is in the frame's block) */
+  const cg=document.querySelector(".side .sgrp"); if(cg){ cg.classList.add("of-murs"); cg.prepend(...document.querySelectorAll(".frame>.critter.top-mur2,.frame>.critter.top-mur")); }
   /* Talented's − / + : step the hidden dropdown and tell the page it changed; its value set by the page shows too */
   const ts=$("talented"), tv=$("talShow"), tb=[...document.querySelectorAll(".tal-step button")];
   const showTal=()=>{ tv.textContent=ts.options[ts.selectedIndex].text; tb[0].disabled=ts.selectedIndex<=0; tb[1].disabled=ts.selectedIndex>=ts.options.length-1; };
