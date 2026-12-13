@@ -2194,6 +2194,20 @@ const closeMenu = () => { if (menu) { menu.btn.setAttribute('aria-expanded', 'fa
 const SPEC_SYNC = (s) => ({ specView: s, lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' });
 function openMenu(btn, param, current, opts) {
   closeMenu();
+  // A breadcrumb menu on a folded box (Sim Results by Build): the box unfolds first, then the menu opens on the
+  // redrawn breadcrumb (owner, 2026-12-12).
+  const fc = btn.closest('.rr-card.collapsed');
+  if (fc) {
+    const i = [...fc.querySelectorAll('.lx-dethead button')].indexOf(btn);
+    fc.querySelector('.rr-cardhead .rr-fold').click();
+    // the redraw replaces the breadcrumb: wait for it (up to half a second), then open the new button's menu
+    const t0 = performance.now(), again = () => {
+      if (btn.isConnected && performance.now() - t0 < 500) return setTimeout(again, 30);
+      const b = fc.querySelectorAll('.lx-dethead button')[i]; if (b) b.click();
+    };
+    setTimeout(again, 30);
+    return;
+  }
   const root = ROOT, list = el('div', 'rr-menu');
   list.setAttribute('role', 'menu');
   list.style.maxHeight = 'none';   // whole; cut only below if it can't fit between the irons
@@ -5081,6 +5095,20 @@ const closeMenu = () => { if (menu) { menu.btn.setAttribute('aria-expanded', 'fa
 const SPEC_SYNC = (s) => ({ specView: s, lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' });
 function openMenu(btn, param, current, opts) {
   closeMenu();
+  // A breadcrumb menu on a folded box (Sim Results by Build): the box unfolds first, then the menu opens on the
+  // redrawn breadcrumb (owner, 2026-12-12).
+  const fc = btn.closest('.rr-card.collapsed');
+  if (fc) {
+    const i = [...fc.querySelectorAll('.lx-dethead button')].indexOf(btn);
+    fc.querySelector('.rr-cardhead .rr-fold').click();
+    // the redraw replaces the breadcrumb: wait for it (up to half a second), then open the new button's menu
+    const t0 = performance.now(), again = () => {
+      if (btn.isConnected && performance.now() - t0 < 500) return setTimeout(again, 30);
+      const b = fc.querySelectorAll('.lx-dethead button')[i]; if (b) b.click();
+    };
+    setTimeout(again, 30);
+    return;
+  }
   const root = ROOT, list = el('div', 'rr-menu');
   list.setAttribute('role', 'menu');
   list.style.maxHeight = 'none';   // whole; cut only below if it can't fit between the irons
