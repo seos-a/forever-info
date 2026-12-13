@@ -334,7 +334,7 @@
   .rc-it.zero .n { color: #6e6b64; }
   .rc-it.zero img.si { filter: grayscale(1) brightness(.6); }
   .rc-it img.si { width: 16px; height: 16px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; margin: 0 2px; }
-  .rc-it.dim, .rc-spec.dim { opacity: .2; }
+  .rc-it.dim { opacity: .2; }
   .rc-it.hit { background: #ffd1001f; box-shadow: inset 0 0 0 1px #b8913f; }   /* rows 24px tall: the 22px framed icon clears this 1px outline */
   .rc-ic.may { opacity: .45; }
   /* a set a caster runs one of (a Paladin's aura, a Shaman's totem of each element): its icons in one frame, the count of
@@ -1350,16 +1350,14 @@ $("rcCopy").onclick = async () => { setLink(); const long = location.href, got =
     else { const r = await got; await navigator.clipboard.writeText(r[0]); done(r); }
   } catch (e) { const [u] = await got; try { await navigator.clipboard.writeText(u); rcMsg("Link copied"); } catch (e2) { rcMsg(u); } } };
 
-// the search box: categories and spells that match a spell's name or text stay lit, the rest fade; the specs that bring
-// a match stay lit too
+// the search box: categories and spells that match a spell's name or text stay lit, the rest fade (the spec picker is
+// left alone: owner, 2026-12-12, its specs faded and looked unclickable)
 function rcSearch() {
   const q = $("rcQ").value.trim().toLowerCase();
   document.querySelectorAll("#rc .rc-it").forEach(el => { let on = !q;
     if (q) { if (el.dataset.cat != null) { const c = RAIDCOMP.cats[+el.dataset.cat]; on = c.n.toLowerCase().includes(q) || c.s.some(i => rcHit(RC_SP[i], q)); }
       else on = rcHit(RC_SP[+el.dataset.sp], q); }
     el.classList.toggle("dim", !on); el.classList.toggle("hit", !!q && on); });
-  const hits = q ? RC_SP.map((e, i) => i).filter(i => rcHit(RC_SP[i], q) || RAIDCOMP.cats.some(c => c.s.includes(i) && c.n.toLowerCase().includes(q))) : [];
-  document.querySelectorAll("#rcBar .rc-spec").forEach(b => b.classList.toggle("dim", !!q && !hits.some(i => rcHas(+b.dataset.si, RC_SP[i]) || rcMay(+b.dataset.si, RC_SP[i]))));
 }
 $("rcQ").addEventListener("input", rcSearch);
 $("rcQx").onclick = () => { $("rcQ").value = ""; rcSearch(); $("rcQ").focus(); };
