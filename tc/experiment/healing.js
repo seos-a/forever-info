@@ -787,8 +787,8 @@ for (const card of ROOT.querySelectorAll('.hr-card')) {
     fold.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
     if (open) queueDraw();
   });
-  // Only the cards that start folded (data-collapsed) can fold; the others always stay open, with no arrow.
-  const foldable = card.hasAttribute('data-collapsed');
+  // Only the cards that start folded (data-collapsed) or are marked data-fold can fold; the others always stay open, with no arrow.
+  const foldable = card.hasAttribute('data-collapsed') || card.hasAttribute('data-fold');   // data-fold: foldable, open at first
   if (h2) { h2.replaceWith(title); title.append(fold, h2); } else if (foldable) { title.append(fold); card.querySelector('.hr-cardhead').prepend(title); }
   if (!foldable) fold.remove();
   // Cards marked data-collapsed start folded (the fights table and the notes).

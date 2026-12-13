@@ -627,6 +627,11 @@
   .rr .lx-detail td:not(.t), .hr .lx-detail td:not(.t) { font-size: calc(1em - .5px); }   /* the values half a pixel under the race names and headers (10.5px at 11px), as the Census tables' */
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
   .rr .lx-detail th:not(.t), .rr .lx-detail td:not(.t) { text-align: center; }   /* Sim Results by Build: a race x fight length grid */
+  /* Sims vs Logs (logs.js): a spec x sims / logs grid, as Sim Results by Build; few parses greyed */
+  .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; font-size: calc(1em - .5px); }
+  .lg-table td.t { display: flex; align-items: center; gap: 6px; }
+  .lg-table td.t img { width: 18px; height: 18px; flex: none; }
+  .lg-table tr.lg-few td:not(:last-child) { opacity: .55; }
   .rr .lx-detail td.tie { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--rr-gold) 45%, transparent); }
   .rr a.lx-dtal { color: var(--color-fg); font-size: var(--ui-font-size-caption); text-underline-offset: 2px; white-space: nowrap; align-self: center; }   /* the build's talents, linked to the calculator */
   /* touch screens draw the scrollbar over a table's last row, where the pinned first column (above the cells) hid it as it
@@ -843,7 +848,7 @@ rrTitleSet();
     <div class="rr-scroll"><table class="lx-matrix" data-source="matrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
   </section>
 
-  <section class="rr-card" id="detail" data-collapsed>
+  <section class="rr-card" id="detail" data-fold>
     <div class="rr-cardhead"><h2 class="lx-dethead"><span id="lx-build" class="lx-build" hidden></span> Sim Results by Build</h2>
       <div class="rr-filters">
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
@@ -852,6 +857,14 @@ rrTitleSet();
       </div>
     </div>
     <div class="rr-scroll tall"><table class="lx-detail" data-source="scoped" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="rr-card" id="logs" data-fold data-logs="dps" data-label="Sims vs Logs">
+    <div class="rr-cardhead"><h2>Sims vs Logs</h2>
+      <div class="rr-tools lg-tools"></div>
+    </div>
+    <p class="rr-note lg-note"></p>
+    <div class="rr-scroll tall"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="notes" data-collapsed>
@@ -923,6 +936,14 @@ rrTitleSet();
     </div>
     <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceCells"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-racenote"></p>
+  </section>
+
+  <section class="hr-card" id="h-logs" data-fold data-logs="heal" data-label="Sims vs Logs">
+    <div class="hr-cardhead"><h2>Sims vs Logs</h2>
+      <div class="hr-tools lg-tools"></div>
+    </div>
+    <p class="hr-note lg-note"></p>
+    <div class="hr-scroll tall"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="hr-card" id="h-notes" data-collapsed>
@@ -1025,7 +1046,7 @@ rrTitleSet();
     <div class="rr-scroll"><table class="lx-matrix" data-source="tankMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
   </section>
 
-  <section class="rr-card" id="t-detail" data-collapsed>
+  <section class="rr-card" id="t-detail" data-fold>
     <div class="rr-cardhead"><h2 class="lx-dethead"><span id="t-lx-build" class="lx-build" hidden></span> Sim Results by Build</h2>
       <div class="rr-filters">
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
@@ -1034,6 +1055,14 @@ rrTitleSet();
       </div>
     </div>
     <div class="rr-scroll tall"><table class="lx-detail" data-source="tankScoped" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="rr-card" id="t-logs" data-fold data-logs="tank" data-label="Sims vs Logs">
+    <div class="rr-cardhead"><h2>Sims vs Logs</h2>
+      <div class="rr-tools lg-tools"></div>
+    </div>
+    <p class="rr-note lg-note"></p>
+    <div class="rr-scroll tall"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="t-notes" data-collapsed>
@@ -2683,8 +2712,8 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
     fold.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
     if (open) queueDraw();
   });
-  // Only the cards that start folded (data-collapsed) can fold; the others always stay open, with no arrow.
-  const foldable = card.hasAttribute('data-collapsed');
+  // Only the cards that start folded (data-collapsed) or are marked data-fold can fold; the others always stay open, with no arrow.
+  const foldable = card.hasAttribute('data-collapsed') || card.hasAttribute('data-fold');   // data-fold: foldable, open at first
   if (h2) { h2.replaceWith(title); title.append(fold, h2); } else if (foldable) { title.append(fold); card.querySelector('.rr-cardhead').prepend(title); }
   if (!foldable) fold.remove();
   // Cards marked data-collapsed start folded (the builds table and the notes).
@@ -4270,8 +4299,8 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
     fold.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
     if (open) queueDraw();
   });
-  // Only the cards that start folded (data-collapsed) can fold; the others always stay open, with no arrow.
-  const foldable = card.hasAttribute('data-collapsed');
+  // Only the cards that start folded (data-collapsed) or are marked data-fold can fold; the others always stay open, with no arrow.
+  const foldable = card.hasAttribute('data-collapsed') || card.hasAttribute('data-fold');   // data-fold: foldable, open at first
   if (h2) { h2.replaceWith(title); title.append(fold, h2); } else if (foldable) { title.append(fold); card.querySelector('.rr-cardhead').prepend(title); }
   if (!foldable) fold.remove();
   // Cards marked data-collapsed start folded (the builds table and the notes).
@@ -4319,3 +4348,4 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
 const named = document.getElementById(location.hash.slice(1));
 if (named) setTimeout(() => named.scrollIntoView(), 0);
 </script>
+<script src="logs.js"></script>

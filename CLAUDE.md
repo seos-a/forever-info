@@ -219,6 +219,20 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     `scripts/shape_timeline.py` (README "Casts and damage over time"). The Racial Bonus boxes' target switch (1 to 5 targets) reads `data/simsTargets.json` and
     `tankRunsTargets.json`: every race and the no-racials baseline at 2 to 5 targets, from the harness's
     `scripts/shape_race_targets.py` (README "Every race at 2 to 5 targets")
+  - Sims vs Logs (Dec 13, 2026): a box on each Sims tab (under Sim Results by Build on DPS and Tanks, which is now open at
+    first too: `data-fold` makes a box foldable but open; over About the Data on Healing), drawn by `experiment/logs.js` from
+    `experiment/data/logs.json`: each spec's rank in the sims beside its rank in Warcraft Logs Forever's parses, and a
+    colour-graded +/− of the places it moved. Both sides are shares of each boss's best spec (100%), averaged over the bosses
+    picked (logs are raid gear and real fights: never compared as raw numbers). Buttons: raid (Hyjal Summit 20 / Barrow
+    Deeps 10), bosses (All / Single target / Cleave / AoE), 95th / 99th percentile, sim fight length (3 min at first).
+    Each boss is matched to the sims at 1 / 2 / 3 targets by its profile; healers against the healing sim's solo HPS at
+    the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
+    picked is greyed. Refreshed by hand like the census: paste `tc/logs_snippet.js` into the console on
+    forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
+    Downloads/wcl-forever.json) and rebuild. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
+    median damage to the boss (1.0 single target, to 1.12 still single, to 1.5 cleave, above AoE; a council set by hand in
+    `PROFILE_FIX`) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
+    browser gets Warcraft Logs' bot check; their API needs a client key the owner would make, for a scheduled refresh
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census
     (https://forever.raiderio.com/population: the characters Raider.IO tracks, levels 10-60). `census.json` is a hand-saved snapshot (`date`,
