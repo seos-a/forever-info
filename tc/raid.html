@@ -1201,9 +1201,21 @@ function rcRenderRes(status, p) {
   if (rcOpen != null && r.dps[rcOpen] == null) rcOpen = null;
   rcMenuClose();
   if (rcOpen != null) body.innerHTML = rcBdHtml(rcOpen);   // a player's breakdown in the chart's place, as on the Sims page
-  else { body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>${rcTlHtml(rows.map(([i]) => i))}<div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`; rcTlWire(); }
+  else { body.innerHTML = `<div class="rc-resgrid">${chart}${side}</div>${rcTlHtml(rows.map(([i]) => i))}<div class="rc-footrow"><p class="rc-foot">${foot}</p></div>`; rcTlWire(); rcFitTail(); }
   const cp = $("rcSimCopy"); cp.hidden = false; $("rcStale").hidden = on;   // a result the roster has changed since stays as it is, and still shares (with the raid it simmed)
 }
+// the bars' track as wide as it can be with every value still in the box: the value furthest right (the DPS, its share
+// and change, past its bar's end) ends 4px from the chart's right edge, next to the Raid DPS column; at least room for
+// half the last axis number past the track's end
+function rcFitTail() {
+  const ch = document.querySelector("#rcResBody .rc-chart"); if (!ch) return;
+  const C = ch.clientWidth, lab = parseFloat(getComputedStyle(ch).getPropertyValue("--lab")) || 144;
+  let T = C - lab - 14;
+  ch.querySelectorAll(".rc-row .vl").forEach(vl => { const f = parseFloat(vl.style.left) / 100;
+    if (f > 0) T = Math.min(T, (C - 4 - lab - vl.offsetWidth) / f); });
+  ch.style.setProperty("--tail", Math.max(14, Math.floor(C - lab - T)) + "px");
+}
+addEventListener("resize", rcFitTail);
 function rcSegs() {
   document.querySelectorAll("#rcFight button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === rcSecs)));
   document.querySelectorAll("#rcScen button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === rcScen))); }
