@@ -138,7 +138,7 @@
   .rc-dv { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .rc-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; min-height: 20px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }   /* 20px lines + 4px gaps leave room for the icons' 3px rings */
   .rc-dl .sg { font: 700 12px/1 Arial, Helvetica, sans-serif; width: 8px; text-align: center; flex: none; }   /* Verdana's + and − sit low this small */
-  .rc-dl.in .sg, .rc-dl .sg.in { color: #1eff00; } .rc-dl.out .sg, .rc-dl .sg.out { color: #ff6b5e; } .rc-dl .sg.ar { color: var(--color-fg-muted); width: auto; }
+  .rc-dl.in .sg, .rc-dl .sg.in { color: #1eff00; } .rc-dl.out .sg, .rc-dl .sg.out { color: #ff6b5e; } .rc-dl .sg.ar { color: #fff; width: auto; }
   /* a move: the spec's icon (hover for the spec), the old group in red, an arrow, the new one in green, as the players
      in and out read */
   .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
@@ -146,7 +146,7 @@
   .rc-dl .sg.wd { width: auto; font: 700 10px Verdana, Tahoma, sans-serif; text-shadow: 0 1px 0 #000; }
   .rc-dmv.pl { display: grid; grid-template-columns: repeat(var(--n), max-content); gap: 4px 14px; }   /* out left, in right, a swap a row */
   .rc-dmv.pl > .rc-dl { display: flex; align-items: center; gap: 7px; min-height: 20px; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
-  .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
+  .rc-dmv .sg { color: #fff; font: 700 12px/1 Arial, Helvetica, sans-serif; }
   .rc-gt { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; white-space: nowrap; }
   .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1076,7 +1076,7 @@ function rcDiff() {
   // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
   // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
   const pl = (sis, c) => sis.map(si => { const s = RC_SPECS[si];   // one line a player (two of a spec: two lines), so the swaps pair up
-    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}">${c === "in" ? "Added" : "Removed"}</b></span>`; });
+    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}">${c === "in" ? "+ Added" : "− Removed"}</b></span>`; });
   // a row per swap, the player out on the left and the one in beside them, to save room (owner, 2026-12-13); a side with
   // fewer players leaves its cells empty, and with nobody out (or in) there's one column
   const po = pl(rem, "out"), pi = pl(add, "in"), cols = (po.length ? 1 : 0) + (pi.length ? 1 : 0);
