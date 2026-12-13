@@ -805,9 +805,18 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
      until 2026-12-06 made the cells look cramped), and its best value marked by its gold edge and a gold tint, not bold */
   .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; }
-  /* the Healing and Tanks tables have few columns: larger text (it still steps down to fit, matrix_fit.js) and, with room
-     enough, every spec's column the same width (the first column as wide as its own content) */
-  #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 13px; }
+  /* the Healing and Tanks tables have few columns: with room enough, every spec's column the same width (the first column
+     as wide as its own content); their text as the Census page's race x class table (owner, 2026-12-12; 13px until then
+     looked too large): headings and race names in Verdana, the numbers in the tables' Tahoma, 12px on phones, on a desktop
+     the numbers 11.5px and the names and headings 11px (the tables half a pixel over the numbers' size: the cells are
+     1em - .5px, above) */
+  #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 12.5px; }
+  #t-matrix .lx-matrix td.lx-raceface, #h-matrix .lx-matrix td.lx-raceface, #t-matrix .lx-matrix th, #h-matrix .lx-matrix th { font-size: 12px; }
+  #t-matrix .lx-matrix td.lx-raceface, #h-matrix .lx-matrix td.lx-raceface, #t-matrix .lx-matrix th, #h-matrix .lx-matrix th { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; }
+  @media (min-width: 900px) {
+    #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 12px; }
+    #t-matrix .lx-matrix td.lx-raceface, #h-matrix .lx-matrix td.lx-raceface, #t-matrix .lx-matrix th, #h-matrix .lx-matrix th { font-size: 11px; }
+  }
   @media (min-width: 701px) {
     #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
     #t-matrix .lx-matrix th:first-child { width: 150px; }
