@@ -78,11 +78,8 @@ const spans = (x, y, size, parts) =>
   `<text x="${x}" y="${y}" font-size="${size}" font-family="Roboto Condensed" font-weight="800" ${STROKE(size)}>${parts.map(([t, c, sz]) => `<tspan fill="${c}"${sz ? ` font-size="${sz}"` : ""}>${esc(t)}</tspan>`).join("")}</text>`;
 const icon = (x, y, size, href) => `<rect x="${x - 1}" y="${y - 1}" width="${size + 2}" height="${size + 2}" rx="2" fill="#000"/>` +
   (href ? `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#2a2a2a"/>`);
-// the axis's step, as the page's chart picks it (tc/raid.html: rcNiceStep): about five gridlines
-const niceStep = max => { const raw = max / 5, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
-
 // The page's result, as it looks in the sim box: on the left a row per simmed player, best first (the spec icon, the
-// player's name or the spec alone in its class colour, a bar in that colour, the DPS), over gridlines; on the
+// player's name or the spec alone in its class colour, a bar in that colour, the DPS), no gridlines; on the
 // right the fight (scenario, length, players) in grey over "Raid DPS: 7,557 (±5)".
 // icons: { iconName: "data:image/jpeg;base64,..." }
 export function simSvg(res, icons = {}) {
@@ -93,11 +90,9 @@ export function simSvg(res, icons = {}) {
   const label = ([i, , sp]) => res.names[i] || sp.name;
   const lw = Math.min(250, Math.max(...rows.map(r => wid(label(r), fs)), 60));
   const bx = M + isz + 14 + lw + 14, vw = wid(fmt(top), fs) + 12, ax = cr - vw;   // bars from bx; the axis ends where the top value still fits
-  // no axis numbers here, so the top bar runs the whole axis (not to the next round number); gridlines up to it
-  const step = niceStep(top), end = top, X = v => bx + (v / end) * (ax - bx);
-  const ticks = Array.from({ length: Math.floor(top / step) + 1 }, (_, k) => k * step);
-  const rowsH = rows.length * rh;
-  let body = ticks.map(t => `<rect x="${(X(t) - 1).toFixed(1)}" y="${y0}" width="2" height="${rowsH.toFixed(1)}" fill="#262626"/>`).join("");   // gridlines, no numbers
+  // no axis numbers here, so the top bar runs the whole axis (not to the next round number); no gridlines
+  const X = v => bx + (v / top) * (ax - bx);
+  let body = "";
   rows.forEach((r, k) => {
     const [, v, sp] = r, y = y0 + k * rh + (rh - bh) / 2, w = Math.max(2, X(v) - bx);
     body += icon(M, y, isz, icons[sp.icon]);
