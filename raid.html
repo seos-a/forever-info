@@ -283,7 +283,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-row .vl i.nw { color: var(--color-fg-muted); }   /* swapped in since the last sim: "(new)", plain grey like "since the last sim" */
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
-  .rc-foot { margin: 8px 0 0 !important; text-align: left; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time */
+  .rc-foot { margin: 8px 0 0 -1px !important; text-align: left; font-size: 10px; color: var(--color-fg-muted); }   /* scenario, length, players, fights, time; 1px left, in line with the outlined title above it by eye */
   .rc-footrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px; }   /* the foot, and Copy Link for the result */
   .rc-footrow .rc-foot { flex: 1 1 220px; }
   .rc-footrow .rc-tools { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -293,12 +293,12 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-tl { margin-top: 18px; }
   .rc-tlhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 6px; }
   .rc-tlhead h3 { margin: 0; font-size: 10px; font-weight: 700; color: #ffd100; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
-  .rc-tlleg { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-bottom: 8px; }
+  .rc-tlleg { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 12px; margin-bottom: 8px; }
   .rc-tlleg button { all: unset; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 10px; font-weight: 700; color: var(--c); text-shadow: 0 1px 0 #000; white-space: nowrap; }
-  .rc-tlleg button.off { opacity: .35; }
+  .rc-tlleg button.off { opacity: .35; } .rc-tlleg button.off.pk { opacity: 1; }
   .rc-tlleg button:hover span, .rc-tlleg button:focus-visible span { text-decoration: underline; }
   .rc-tlleg svg { flex: none; overflow: visible; }
-  .rc-tlplot { --h: 230px; position: relative; height: var(--h); margin: 0 38px 20px; touch-action: pan-y; }
+  .rc-tlplot { --h: 230px; position: relative; height: var(--h); margin: 0 38px 24px; touch-action: pan-y; }
   @media (max-width: 600px) { .rc-tlplot { --h: 180px; } }
   .rc-tlplot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .rc-tlplot path { fill: none; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: opacity .1s; }
@@ -307,8 +307,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-tlgy, .rc-tlgx { position: absolute; pointer-events: none; }
   .rc-tlgy { left: 0; right: 0; height: 1px; background: #ffffff14; }
   .rc-tlgy b { position: absolute; left: 100%; margin-left: 6px; top: -6px; font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #ffffff; white-space: nowrap; }
-  .rc-tlgx { top: 100%; margin-top: 5px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #ffffff; white-space: nowrap; }
-  .rc-tlgx::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 5px); height: var(--h); width: 1px; background: #ffffff0a; }
+  .rc-tlgx { top: 100%; margin-top: 9px; transform: translateX(-50%); font: 400 11px/1 Tahoma, Verdana, sans-serif; color: #ffffff; white-space: nowrap; }
+  .rc-tlgx::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 9px); height: var(--h); width: 1px; background: #ffffff0a; }
   .rc-tlcur { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff59; pointer-events: none; }
   .rc-tlcur[hidden] { display: none; }
   .rc-tip .rc-tlrow { display: flex; align-items: center; gap: 6px; font-size: 10px; line-height: 1.5; }
@@ -1194,7 +1194,7 @@ const rcNiceStep = max => { const raw = max / (innerWidth < 600 ? 2.5 : 5), p = 
 // average, RC_TL_SIGMA seconds either side; 5-second rolling averages looked jagged, Dec 11, 2026) and drawn as curves. order: the slots, best
 // first. A player of a class already drawn gets the next dash pattern
 const RC_TL_SIGMA = 5, RC_TL_DASH = ["", "7 4", "2 3", "9 3 2 3", "4 2", "1 5"], RC_TL_TOTAL = "#cfd6e6";
-let rcTlOff = new Set(["t"]), rcTlHl = null;   // the lines turned off in the legend ("t": the raid's total, off at first); the line hovered there
+let rcTlOff = new Set(["t"]), rcTlHl = null, rcTlPeek = null;   // the lines turned off in the legend ("t": the raid's total, off at first); the line hovered there; a line turned off but hovered in the legend, drawn while hovered
 document.addEventListener("pointerdown", e => { const c = $("rcTlCur"); if (c && !c.hidden && !e.target.closest(".rc-tlplot")) { c.hidden = true; hideTip(); } });   // a tapped crosshair, closed by a tap elsewhere
 function rcTlLines(order) {
   const r = rcSimRes; if (!r || !r.tl || !r.cover) return null;
@@ -1212,7 +1212,7 @@ function rcTlLines(order) {
 const rcTlTime = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 function rcTlHtml(order) {
   const L = rcTlLines(order); if (!L) return "";
-  const on = L.lines.filter(l => !rcTlOff.has(l.id)), top = Math.max(1, ...on.flatMap(l => l.v));
+  const on = L.lines.filter(l => !rcTlOff.has(l.id) || l.id === rcTlPeek), top = Math.max(1, ...on.flatMap(l => l.v));
   const raw = top / 4, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p, step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p, ymax = Math.ceil(top * 1.06 / step) * step;
   const xstep = L.n <= 60 ? 10 : L.n <= 180 ? 15 : 30, W = 1000, H = 1000, X = s => (s + 0.5) / L.n * W, Y = v => H - v / ymax * H;
   // a curve through every second's point (Catmull-Rom as cubic Béziers)
@@ -1222,7 +1222,7 @@ function rcTlHtml(order) {
   const sample = l => `<svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="${l.c}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/></svg>`;
   const ys = Array.from({ length: Math.round(ymax / step) + 1 }, (_, k) => k * step), xs = Array.from({ length: Math.floor(L.n / xstep) + 1 }, (_, k) => k * xstep);
   return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3></div>`
-    + `<div class="rc-tlleg" role="group" aria-label="Lines to show">${L.lines.map(l => `<button type="button" class="${rcTlOff.has(l.id) ? "off" : ""}" data-tl="${l.id}" style="--c:${l.c}" aria-pressed="${!rcTlOff.has(l.id)}" title="${esc(l.full)}">${sample(l)}<span>${esc(l.name)}</span></button>`).join("")}</div>`
+    + `<div class="rc-tlleg" role="group" aria-label="Lines to show">${[...L.lines.slice(1), L.lines[0]].map(l => `<button type="button" class="${rcTlOff.has(l.id) ? "off" : ""}${l.id === rcTlPeek ? " pk" : ""}" data-tl="${l.id}" style="--c:${l.c}" aria-pressed="${!rcTlOff.has(l.id)}" title="${esc(l.full)}">${sample(l)}<span>${esc(l.name)}</span></button>`).join("")}</div>`
     + `<div class="rc-tlplot" id="rcTlPlot" data-n="${L.n}">${ys.map(y => `<div class="rc-tlgy" style="top:${(100 - y / ymax * 100).toFixed(2)}%"><b>${y >= 1000 ? +(y / 1000).toFixed(1) + "k" : rcFmt(y)}</b></div>`).join("")}`
     + xs.map(x => `<div class="rc-tlgx" style="left:${(x / L.n * 100).toFixed(2)}%">${rcTlTime(x)}</div>`).join("")
     + `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="DPS over time">${on.slice().reverse().map(l => `<path class="${rcTlHl === l.id ? "hl" : ""}" data-tl="${l.id}" d="${path(l)}" stroke="${l.c}"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/>`).join("")}</svg>`
@@ -1234,10 +1234,13 @@ function rcTlWire() {
   const box = plot.closest(".rc-tl"), order = Object.entries(rcSimRes.dps).sort((x, y) => y[1] - x[1]).map(([i]) => +i);
   const redraw = () => { const old = box; old.outerHTML = rcTlHtml(order); rcTlWire(); };
   box.querySelector(".rc-tlleg").addEventListener("click", e => { const b = e.target.closest("button[data-tl]"); if (!b) return;
-    const id = b.dataset.tl; if (rcTlOff.has(id)) rcTlOff.delete(id); else rcTlOff.add(id); rcTlHl = null; redraw(); });
+    const id = b.dataset.tl; if (rcTlOff.has(id)) rcTlOff.delete(id); else rcTlOff.add(id); rcTlHl = null; rcTlPeek = null; redraw(); });
   const hl = id => { rcTlHl = id; plot.classList.toggle("hl", !!id); plot.querySelectorAll("path").forEach(p => p.classList.toggle("hl", p.dataset.tl === id)); };
-  box.querySelector(".rc-tlleg").addEventListener("mouseover", e => { const b = canHover && e.target.closest("button[data-tl]"); if (b && !rcTlOff.has(b.dataset.tl)) hl(b.dataset.tl); });
-  box.querySelector(".rc-tlleg").addEventListener("mouseleave", () => hl(null));
+  // hovering a line turned off (the Total at first) draws it while hovered, the axis rescaled to fit it
+  box.querySelector(".rc-tlleg").addEventListener("mouseover", e => { const b = canHover && e.target.closest("button[data-tl]"); if (!b) return;
+    const id = b.dataset.tl, pk = rcTlOff.has(id) ? id : null;
+    if (pk !== rcTlPeek) { rcTlPeek = pk; rcTlHl = id; redraw(); } else hl(id); });
+  box.querySelector(".rc-tlleg").addEventListener("mouseleave", () => { if (rcTlPeek) { rcTlPeek = null; rcTlHl = null; redraw(); } else hl(null); });
   const cur = $("rcTlCur"), n = +plot.dataset.n;
   const at = e => { const L = rcTlLines(order); if (!L) return;
     const rc = plot.getBoundingClientRect(), s = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - rc.left) / rc.width * n)));
