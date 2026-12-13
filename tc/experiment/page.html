@@ -157,6 +157,8 @@
   .rr-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .rr-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .rr-notes p { margin: 0; }
+  .rr-notes a.rr-jump { color: inherit; text-decoration: underline; }
+  .rr-notes a.rr-jump:hover { color: var(--color-fg); }
   .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--ui-dur-slow); }
   .rr-chart.lx-speccmp, .rr-chart.lx-gains { min-height: 0; }
   .rr-chart.lx-speccmp svg { cursor: default; }
@@ -590,6 +592,8 @@
   .rr-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .rr-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .rr-notes p { margin: 0; }
+  .rr-notes a.rr-jump { color: inherit; text-decoration: underline; }
+  .rr-notes a.rr-jump:hover { color: var(--color-fg); }
   .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--ui-dur-slow); }
   .rr-chart.lx-speccmp, .rr-chart.lx-gains { min-height: 0; }
   .rr-chart.lx-speccmp svg { cursor: default; }
@@ -873,7 +877,7 @@ rrTitleSet();
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever d52dd5a (12 Dec), game build 71346 with hotfixes to 12 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
       <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock).</p></div>
-      <div><b>Builds</b><p>The Damage Per Second chart and Sims vs Logs show each spec with its best build on 1 target (for the fight length picked) and keep that build at 2 to 5 targets, even where another of its builds does better on packs. Sim Results by Build shows every build at any target count.</p></div>
+      <div><b>Builds</b><p>The <a class="rr-jump" href="#speccmp">Damage Per Second</a> chart and <a class="rr-jump" href="#logs">Sims vs Logs</a> table use each spec's best single-target build at every target count, to keep them consistent. Some specs (Arcane, Demonology) have AoE builds that do better on packs. <a class="rr-jump" href="#detail">Sim Results by Build</a> shows every build at any target count.</p></div>
     </div>
   </section>
 </div>
@@ -1073,7 +1077,7 @@ rrTitleSet();
       <div><b>Sim</b><p>WoWSims Forever d52dd5a (12 Dec), game build 71346 with hotfixes to 12 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
       <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; on the Racial Bonus chart, Dwarf trades its hit past the cap for crit.</p></div>
       <div><b>Measures</b><p>Threat and DPS: higher is better. Damage taken and spikes (the worst bursts against the tank's health): lower is better.</p></div>
-      <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match. Each tank keeps its best 1-target build at every target count; Sim Results by Build shows both Protection Warrior builds at any count.</p></div>
+      <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match. Each tank keeps its best 1-target build at every target count; <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows both Protection Warrior builds at any count.</p></div>
     </div>
   </section>
 </div>
@@ -1937,6 +1941,8 @@ const targetScale = (p, one, rows, spec, build, race) => [1, 2, 3, 4, 5].map((n)
 });
 // Picking a spec opens its two charts if they were folded.
 const unfold = (sel) => $(sel).querySelectorAll('.collapsed > .rr-cardhead .rr-fold').forEach((f) => f.click());
+// About the Data's links to other boxes (owner, 2026-12-13): unfold the box if folded, then scroll to it; the address keeps no #
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a.rr-jump'); if (!a) return; e.preventDefault(); const box = document.getElementById(a.getAttribute('href').slice(1)); if (!box) return; if (box.classList.contains('collapsed')) box.querySelector('.rr-fold, .hr-fold')?.click(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 // About the Data (every tab) and Sim Results by Build: the title folds the box too, as its arrow (owner, 2026-12-12; the
 // breadcrumb's menus excepted); added once, in the DPS tab's script
 document.addEventListener('click', (e) => { const h = e.target.closest && !e.target.closest('button, a') && e.target.closest('#notes h2, #t-notes h2, #h-notes h2, #detail h2, #t-detail h2'); if (h) h.closest('section').querySelector('.rr-fold, .hr-fold').click(); });

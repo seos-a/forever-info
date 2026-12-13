@@ -91,7 +91,6 @@
     const a = Math.min(Math.abs(d) / 8, 1);
     td.style.background = `rgba(${d > 0 ? '46, 160, 67' : '214, 52, 52'}, ${(0.18 + a * 0.62).toFixed(2)})`;
     td.style.color = '#fff';
-    td.style.fontWeight = '600';
   };
 
   function setup(card) {
