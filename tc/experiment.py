@@ -207,10 +207,10 @@ SKIN = """
 .rr .lx-matrix td,.hr .lx-matrix td{padding:3px 5px}.rr .lx-matrix th button,.hr .lx-matrix th button{padding:3px 5px}#h-matrix .lx-racenote{padding-left:6px}}   /* the portraits are 1.5em, so they shrink too */
 /* phones: the Sim Results by Build table the same (its long headers, "Gain over no racials", may wrap), and the filters
    above the tables a step smaller */
-@media (max-width:600px){.rr .lx-detail,.hr .lx-detail{font-size:9.5px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
-.rr .lx-detail td,.hr .lx-detail td{padding:3px 5px}
-.rr .lx-detail th,.hr .lx-detail th{vertical-align:bottom}
-.rr .lx-detail th button,.hr .lx-detail th button{white-space:normal;padding:3px 5px;min-width:5.5em}   /* two lines at most */
+@media (max-width:600px){.rr .lx-detail,.hr .lx-detail,.rr .lg-table,.hr .lg-table{font-size:9.5px;font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+.rr .lx-detail td,.hr .lx-detail td,.rr .lg-table td,.hr .lg-table td{padding:3px 5px}
+.rr .lx-detail th,.hr .lx-detail th,.rr .lg-table th,.hr .lg-table th{vertical-align:bottom}
+.rr .lx-detail th button,.hr .lx-detail th button,.rr .lg-table th button,.hr .lg-table th button{white-space:normal;padding:3px 5px;min-width:5.5em}   /* two lines at most */
 .rr-card select,.hr-card select,.rr-card input[type=search],.hr-card input[type=search]{font-size:11px;padding:3px 6px}}
 .rr-spec .s,.hr-spec .s{font-size:10px}   /* 10.5px until 2026-12-11 (owner: a touch smaller, as the rankings' names) */
 .rr-spec .r,.hr-spec .r{font-size:10px}
@@ -218,7 +218,8 @@ SKIN = """
 .lx-matrix td:not(:first-child):not(.na){cursor:pointer}
 .lx-hlab{background-image:linear-gradient(#ffffff14,#ffffff14)!important}td.lx-hcell{background-image:linear-gradient(#ffffff2e,#ffffff2e)!important;outline:1px solid #ffffffb0;outline-offset:-1px}td.lx-hlab,th.lx-hlab button{color:#fff!important}th.lx-hlab button{text-decoration:underline;text-underline-offset:2px}.lx-hbar{filter:brightness(1.4)}.lx-htxt{filter:brightness(1.4);text-decoration:underline}
 .lx-matrix td.lx-mark{outline:2px solid #fff;outline-offset:-2px}
-.rr .lx-detail,.hr .lx-detail{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
+/* Sims vs Logs (lg-table) the same as Sim Results by Build above it (owner, 2026-12-13) */
+.rr .lx-detail,.hr .lx-detail,.rr .lg-table,.hr .lg-table{font-size:11px;line-height:1.3}.rr .lx-detail td,.hr .lx-detail td,.rr .lg-table td,.hr .lg-table td{padding-top:3px;padding-bottom:3px}.rr .lx-detail th button,.hr .lx-detail th button,.rr .lg-table th button,.hr .lg-table th button{padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"]{font-size:11px;padding:2px 6px}
 /* dropdown menus as the main site's (its class / race pickers): near-black, a bronze edge, gold entries, red under the pointer */
 .rr-menu,.hr-menu,.cz-menu{background:#0c0d0f;border:1px solid #8a6a2a;border-radius:3px;box-shadow:0 0 0 1px #000,0 8px 18px #000c;padding:3px;font-size:11px;font-weight:400}
@@ -305,8 +306,8 @@ SKIN = """
 .rr-card a.lx-dtal b{color:inherit;font-weight:700}
 .rr-card a.lx-dtal:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 /* its column headings in the site's gold (owner, 2026-12-12), the sorted one brighter */
-.rr .lx-detail th button,.rr .lx-detail th button:hover{color:var(--gold-text)}
-.rr .lx-detail th[aria-sort] button{color:var(--gold-hi)}
+.rr .lx-detail th button,.rr .lx-detail th button:hover,.rr .lg-table th button,.rr .lg-table th button:hover,.hr .lg-table th button,.hr .lg-table th button:hover{color:var(--gold-text)}
+.rr .lx-detail th[aria-sort] button,.rr .lg-table th[aria-sort] button,.hr .lg-table th[aria-sort] button{color:var(--gold-hi)}
 /* the fold arrows before a box's title (Sims, Census, Raid): gold, as the titles, a little dimmer until hovered, and
    thicker than the grey chevron they replace (owner, 2026-12-12; a +/- badge as the main site's sidebar was tried first) */
 .rr-fold,.hr-fold,.cz-fold,.rc-fold{color:var(--gold-text);opacity:.8}
@@ -326,7 +327,7 @@ SKIN = """
 # - a chart bar (any SVG shape with a hover or click handler, not a chart-wide hit area): the bar brighter, and the
 #   labels and icons on its line (the spec name, the value, the race portrait) brighter, the text underlined.
 HOVER_JS = """<script>(() => {
-  const TABLES = '.lx-matrix, .lx-detail, #czTable, #czList';
+  const TABLES = '.lx-matrix, .lx-detail, .lg-table, #czTable, #czList';
   let lit = [];
   const light = (el, c) => { el.classList.add(c); lit.push([el, c]); };
   const clear = () => { for (const [el, c] of lit) el.classList.remove(c); lit = []; };

@@ -872,6 +872,7 @@ rrTitleSet();
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever d52dd5a (12 Dec), game build 71346 with hotfixes to 12 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
       <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock).</p></div>
+      <div><b>Builds</b><p>The Damage Per Second chart and Sims vs Logs show each spec with its best build on 1 target (for the fight length picked) and keep that build at 2 to 5 targets, even where another of its builds does better on packs. Sim Results by Build shows every build at any target count.</p></div>
     </div>
   </section>
 </div>
@@ -1071,7 +1072,7 @@ rrTitleSet();
       <div><b>Sim</b><p>WoWSims Forever d52dd5a (12 Dec), game build 71346 with hotfixes to 12 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
       <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; on the Racial Bonus chart, Dwarf trades its hit past the cap for crit.</p></div>
       <div><b>Measures</b><p>Threat and DPS: higher is better. Damage taken and spikes (the worst bursts against the tank's health): lower is better.</p></div>
-      <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match.</p></div>
+      <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match. Each tank keeps its best 1-target build at every target count; Sim Results by Build shows both Protection Warrior builds at any count.</p></div>
     </div>
   </section>
 </div>
@@ -1916,9 +1917,16 @@ const specItems = (p, rows) => {
   }
   return [...specs.values()];
 };
-// At 2 to 5 targets: the same as at one target (each spec's best race on its best build, with its weakest race on that
-// build), from every race's runs at that many targets (`rows`: simsTargets / tankRunsTargets) within the faction picked.
-const targetItems = (p, rows) => specItems(p, rows.filter((r) => +r.targets === +p.targets && (p.faction === 'All' || r.faction === p.faction)).map((r) => ({ ...r, scope: p.faction })));
+// At 2 to 5 targets: each spec keeps the build it is shown with at one target (`one`: specItems' items there), so the
+// bar and the tooltip's "1 / 2 / 3 / 4 / 5 targets" row are the same build (owner, 2026-12-13: until then each target
+// count took its own best build, Arcane Fire's 1704 at 5 targets on the tooltip beside Arcane's 1951 on the bar); its
+// best race on that build at that many targets, from every race's runs (`rows`: simsTargets / tankRunsTargets) within
+// the faction picked.
+const targetItems = (p, rows, one) => {
+  const pin = new Map(one.map((it) => [it.key, it]));
+  return specItems(p, rows.filter((r) => +r.targets === +p.targets && (p.faction === 'All' || r.faction === p.faction) && pin.get(r.spec)?.build === r.build).map((r) => ({ ...r, scope: p.faction })))
+    .map((it) => ({ ...it, builds: pin.get(it.key).builds }));
+};
 // The shown race's value on its build at 1 to 5 targets (averaged over the fight lengths for "All"): one target from
 // `one` (the scoped rows), more from `rows`.
 const targetScale = (p, one, rows, spec, build, race) => [1, 2, 3, 4, 5].map((n) => {
@@ -2636,7 +2644,7 @@ function draw() {
     // Spec comparison: every race at the target count picked (1 to 5), within the faction picked.
     SCOPED = d.scoped.data;
     const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? rrData(dash.data('simsTargets')) : null;
-    const tOk = ST && ST.status === 'ok', items = sp.targets === 1 ? specItems(sp, d.scoped.data) : tOk ? targetItems(sp, ST.data) : [];
+    const tOk = ST && ST.status === 'ok', one = specItems(sp, d.scoped.data), items = sp.targets === 1 ? one : tOk ? targetItems(sp, ST.data, one) : [];
     if (tOk) for (const it of items) it.scale = targetScale(sp, d.scoped.data, ST.data, it.key, it.build, it.best);
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
     const B = rrData(dash.data('breakdown'));
@@ -3483,9 +3491,16 @@ const specItems = (p, rows) => {
   }
   return [...specs.values()];
 };
-// At 2 to 5 targets: the same as at one target (each spec's best race on its best build, with its weakest race on that
-// build), from every race's runs at that many targets (`rows`: simsTargets / tankRunsTargets) within the faction picked.
-const targetItems = (p, rows) => specItems(p, rows.filter((r) => +r.targets === +p.targets && (p.faction === 'All' || r.faction === p.faction)).map((r) => ({ ...r, scope: p.faction })));
+// At 2 to 5 targets: each spec keeps the build it is shown with at one target (`one`: specItems' items there), so the
+// bar and the tooltip's "1 / 2 / 3 / 4 / 5 targets" row are the same build (owner, 2026-12-13: until then each target
+// count took its own best build, Arcane Fire's 1704 at 5 targets on the tooltip beside Arcane's 1951 on the bar); its
+// best race on that build at that many targets, from every race's runs (`rows`: simsTargets / tankRunsTargets) within
+// the faction picked.
+const targetItems = (p, rows, one) => {
+  const pin = new Map(one.map((it) => [it.key, it]));
+  return specItems(p, rows.filter((r) => +r.targets === +p.targets && (p.faction === 'All' || r.faction === p.faction) && pin.get(r.spec)?.build === r.build).map((r) => ({ ...r, scope: p.faction })))
+    .map((it) => ({ ...it, builds: pin.get(it.key).builds }));
+};
 // The shown race's value on its build at 1 to 5 targets (averaged over the fight lengths for "All"): one target from
 // `one` (the scoped rows), more from `rows`.
 const targetScale = (p, one, rows, spec, build, race) => [1, 2, 3, 4, 5].map((n) => {
@@ -4223,7 +4238,7 @@ function draw() {
     // Spec comparison: every race at the target count picked (1 to 5), within the faction picked.
     SCOPED = d.scoped.data;
     const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? rrData(dash.data('tankRunsTargets')) : null;
-    const tOk = ST && ST.status === 'ok', items = sp.targets === 1 ? specItems(sp, M(d.scoped.data)) : tOk ? targetItems(sp, M(ST.data)) : [];
+    const tOk = ST && ST.status === 'ok', one = specItems(sp, M(d.scoped.data)), items = sp.targets === 1 ? one : tOk ? targetItems(sp, M(ST.data), one) : [];
     if (tOk) for (const it of items) it.scale = targetScale(sp, M(d.scoped.data), M(ST.data), it.key, it.build, it.best);
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
     const B = rrData(dash.data('tankBreakdown'));

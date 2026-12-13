@@ -7,7 +7,8 @@
 // whose adds take about a third), blended between the whole numbers either side (1.4: the 1-target sim plus 40% of the
 // spec's gain at 2 targets), at the fight length picked. A whole extra target all fight (owner's report, Dec 13:
 // Assassination "+6" while it sims 2nd on one target) over-rewarded the cleave specs on bosses whose adds are a sideshow.
-// The boss buttons (single target, cleave, AoE: sync_logs.py's sort) only pick the bosses; Single target first.
+// The boss buttons (single target, cleave, AoE: sync_logs.py's sort) only pick the bosses; Single target first. Each one's
+// tooltip lists its bosses with the target count the sims use for them.
 // Healers: HPS against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged.
 (() => {
   const L = (window.__DATA || {}).logs, D = window.__DATA || {};
@@ -26,14 +27,25 @@
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const fx = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  const short = (n) => n.split(',')[0].split(' the ')[0].replace(/^The /, '');   // "Bandalar", "Gharalis", "Wild King": the note's boss list
   const date = new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-  // The sims' value per spec at a fight length and target count (healers: raid size), their best build's average over races.
+  // The sims' value per spec at a fight length and target count (healers: raid size): its build's average over races,
+  // the build being the spec's best at one target at that fight length, kept at every target count as on the Sims page's
+  // DPS chart (owner, 2026-12-13).
   const simCache = new Map();
   function sims(role, fight, t, size) {
     const k = [role, fight, t, size].join('|');
     if (simCache.has(k)) return simCache.get(k);
+    const one = t === 1 ? null : builds(role, fight, 1, size), at = builds(role, fight, t, size), best = new Map();
+    for (const [spec, bs] of at) {
+      const pick = one && one.get(spec) ? [...one.get(spec)].reduce((a, b) => (b[1] > a[1] ? b : a))[0] : null;
+      best.set(spec, pick != null && bs.has(pick) ? bs.get(pick) : Math.max(...bs.values()));
+    }
+    simCache.set(k, best);
+    return best;
+  }
+  // spec -> build -> its average over races
+  function builds(role, fight, t, size) {
     const acc = new Map(), add = (spec, build, v) => { const key = spec + '|' + build; if (!acc.has(key)) acc.set(key, { spec, v: [] }); acc.get(key).v.push(v); };
     if (role === 'dps') {
       for (const r of t === 1 ? D.sims || [] : D.simsTargets || []) if (r.fight === fight && (t === 1 || r.targets === t)) add(r.spec, r.build, r.dps);
@@ -42,10 +54,9 @@
     } else {
       for (const r of D.healSolo || []) if (r.fight === fight && r.size === size && HEALER[r.cls]) add(HEALER[r.cls], '', r.eff / r.fight);
     }
-    const best = new Map();
-    for (const { spec, v } of acc.values()) best.set(spec, Math.max(best.get(spec) || 0, mean(v)));
-    simCache.set(k, best);
-    return best;
+    const out = new Map();
+    for (const [key, { spec, v }] of acc) { if (!out.has(spec)) out.set(spec, new Map()); out.get(spec).set(key.slice(spec.length + 1), mean(v)); }
+    return out;
   }
 
   // the sims at an effective target count: blended between the whole numbers either side
@@ -101,7 +112,7 @@
   function setup(card) {
     const role = card.dataset.logs, pre = card.classList.contains('hr-card') ? 'hr' : 'rr';
     const unit = role === 'heal' ? 'HPS' : 'DPS';
-    const st = { zone: L.zones[0].id, profile: 'single', pct: '95', fight: 180, sort: { field: 'logPct', dir: 'desc' } };
+    const st = { zone: L.zones[0].id, profile: 'single', pct: '99', fight: 180, sort: { field: 'logPct', dir: 'desc' } };
     const tools = card.querySelector('.lg-tools'), note = card.querySelector('.lg-note'), tbl = card.querySelector('.lg-table');
     const seg = (label, opts, get, set) => {
       const g = el('div', pre + '-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
@@ -111,32 +122,64 @@
       tools.append(g);
       return g;
     };
+    // The title is a breadcrumb, "Sims vs Logs › 20-man ▾", its last part a menu of the raids (owner, 2026-12-13: the
+    // Hyjal Summit / Barrow Deeps switch until then). 99th percentile only (owner, same day: the sims are a perfect
+    // player, so the logs' best players are the fair match; a 95th switch was one option too many).
+    const h2 = card.querySelector('h2'), zoneName = (z) => `${z.size}-man`;
+    const pick = el('button', pre + '-pick rr-pick2');
+    pick.type = 'button'; pick.setAttribute('aria-haspopup', 'menu'); pick.setAttribute('aria-expanded', 'false');
+    h2.append(el('span', 'rr-crumbsep', '›'), pick);
+    let menu = null;
+    const closeMenu = () => { if (menu) { menu.remove(); menu = null; pick.setAttribute('aria-expanded', 'false'); } };
+    pick.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menu) return closeMenu();
+      menu = el('div', pre + '-menu'); menu.setAttribute('role', 'menu');
+      for (const z of L.zones) {
+        const item = el('button', null, `${zoneName(z)} (${z.name})`);
+        item.type = 'button'; item.setAttribute('role', 'menuitemradio'); item.setAttribute('aria-checked', String(z.id === st.zone));
+        if (z.id === st.zone) item.style.background = 'color-mix(in srgb, var(--color-fg) 10%, transparent)';
+        item.addEventListener('click', () => { closeMenu(); st.zone = z.id; draw(); pick.focus(); });
+        menu.append(item);
+      }
+      card.closest('[data-tab-panel]').append(menu);
+      const bb = pick.getBoundingClientRect(), ob = menu.offsetParent.getBoundingClientRect();
+      menu.style.left = bb.left - ob.left + 'px'; menu.style.top = bb.bottom + 4 - ob.top + 'px';
+      pick.setAttribute('aria-expanded', 'true');
+      menu.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
+    });
+    document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !pick.contains(e.target)) closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { closeMenu(); pick.focus(); } });
     const segs = [
-      seg('Raid', L.zones.map((z) => [z.id, z.name, `${z.name} (${z.size}-player)`]), () => st.zone, (v) => { st.zone = +v; }),
-      seg('Bosses', Object.entries(PROFILE).map(([v, t]) => [v, t, PROFILE_ABOUT[v]]), () => st.profile, (v) => { st.profile = v; }),
-      seg('Percentile', [['95', '95th', 'Each spec’s 95th percentile parse: better than 95% of its players'], ['99', '99th', 'Each spec’s 99th percentile parse: its best players']], () => st.pct, (v) => { st.pct = v; }),
+      seg('Bosses', Object.entries(PROFILE).map(([v, t]) => [v, t]), () => st.profile, (v) => { st.profile = v; }),
       seg('Fight length', [[60, '1 min'], [120, '2'], [180, '3'], [300, '5']].map(([v, t]) => [v, t, `Sims of ${v / 60} minute fights`]), () => st.fight, (v) => { st.fight = +v; }),
     ];
     const cols = [
       { field: 'spec', label: 'Spec' },
       { field: 'simVal', label: 'Sim ' + unit, num: true },
-      { field: 'simPct', label: 'Sim % of best', num: true },
-      { field: 'simRank', label: 'Sim rank', num: true, asc: true },
+      { field: 'simPct', label: 'Sim % of Best', num: true },
+      { field: 'simRank', label: 'Sim Rank', num: true, asc: true },
       { field: 'logVal', label: 'Logs ' + unit, num: true },
-      { field: 'logPct', label: 'Logs % of best', num: true },
-      { field: 'logRank', label: 'Logs rank', num: true, asc: true },
-      { field: 'parses', label: 'Parses', num: true },
-      { field: 'move', label: '+/− vs Sims', num: true, title: 'Places the spec moves from its sim rank to its rank in the logs: + higher in the logs, − lower' },
+      { field: 'logPct', label: 'Logs % of Best', num: true },
+      { field: 'logRank', label: 'Logs Rank', num: true, asc: true },
+      { field: 'parses', label: 'Parses', num: true, title: `Warcraft Logs Forever parses on these bosses, the two weeks to ${date}` },
+      { field: 'move', label: '+/−', num: true, title: 'Places the spec moves from its sim rank to its rank in the logs: + higher in the logs, − lower' },
     ];
+    // a boss button's tooltip: what the group is, then its bosses in this raid, with the target count the sims use for each
+    const bossTip = (zone) => tools.querySelectorAll('[aria-label="Bosses"] button').forEach((b) => {
+      const list = zone.bosses.filter((x) => (b.dataset.v === 'all' || x.profile === b.dataset.v) && Object.keys(x[role === 'heal' ? 'heal' : role === 'tank' ? 'tank' : 'dps'][st.pct] || {}).length);
+      b.dataset.name = PROFILE[b.dataset.v];
+      b.dataset.about = [PROFILE_ABOUT[b.dataset.v], ...(list.length ? list.map((x) => role === 'heal' ? x.name : `${x.name}: ${fx(tgt(x), tgt(x) % 1 ? 2 : 0)} ${tgt(x) === 1 ? 'target' : 'targets'}`) : ['No bosses with statistics yet'])].join('\n');
+    });
     function draw() {
       segs.forEach((g) => g.sync());
       const { zone, bosses, rows } = rowsFor(role, st);
-      const tg = bosses.map(tgt), lo = Math.min(...tg), hi = Math.max(...tg), n2 = (v) => fx(v, v % 1 ? 1 : 0);
-      const vs = role === 'heal' ? `the healing sim alone at ${zone.size}-player, every encounter averaged`
-        : hi === 1 ? 'the sims at 1 target' : `the sims at each boss’s share of damage on adds (${lo === hi ? n2(lo) : n2(lo) + ' to ' + n2(hi)} targets: 1.4 is the 1-target sim plus 40% of the spec’s gain at 2)`;
-      note.textContent = bosses.length
-        ? `Warcraft Logs, ${zone.name}, the two weeks to ${date}: each spec’s ${st.pct}th percentile on ${bosses.length === 1 ? '1 boss' : bosses.length + ' bosses'} (${bosses.map((b) => short(b.name)).join(', ')}), against ${vs}, ${st.fight / 60} minute fights. % of best: each boss’s best spec is 100%, averaged over the bosses by their parses. Logs are raid gear and real fights, so their numbers run lower than the sims’; compare the ranks.`
-        : `Warcraft Logs has no statistics for these bosses yet.`;
+      pick.textContent = zoneName(zone); pick.title = zone.name;
+      bossTip(zone);
+      const adds = role !== 'heal' && st.profile !== 'single' && bosses.some((b) => tgt(b) > 1);   // single target's 1.08 at most needs no words
+      note.textContent = !bosses.length ? 'Warcraft Logs has no statistics for these bosses yet.'
+        : `Each ${role === 'heal' ? 'healer' : 'spec'}’s 99th percentile parse beside ${role === 'heal' ? `the healing sim at ${zone.size}-man` : 'its sims'}, both as % of the best ${role === 'heal' ? 'healer' : 'spec'} on each boss. Logs are raid gear and real fights, so compare ranks, not numbers.`
+          + (adds ? ' Bosses with adds count as more than 1 target: if the adds take 40% as much damage as the boss, the sims count 1.4 targets (hover the boss buttons).' : '');
       const s = st.sort, m = s.dir === 'asc' ? 1 : -1;
       const sorted = rows.slice().sort((a, b) => (s.field === 'spec' ? a.spec.localeCompare(b.spec) : a[s.field] - b[s.field]) * m);
       const tr = el('tr');

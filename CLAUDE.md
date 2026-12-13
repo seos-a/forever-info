@@ -218,18 +218,21 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     "Casts" views (10 single runs per build and fight length, read from the sim's combat log), written by the harness's
     `scripts/shape_timeline.py` (README "Casts and damage over time"). The Racial Bonus boxes' target switch (1 to 5 targets) reads `data/simsTargets.json` and
     `tankRunsTargets.json`: every race and the no-racials baseline at 2 to 5 targets, from the harness's
-    `scripts/shape_race_targets.py` (README "Every race at 2 to 5 targets")
+    `scripts/shape_race_targets.py` (README "Every race at 2 to 5 targets"). The DPS / Tanks ranking chart keeps each spec's 1-target build (its best at 1 target for the fight length picked) at 2 to 5 targets too (`targetItems` in `page.html`, since Dec 13, 2026), so the bar and its tooltip's "1 / 2 / 3 / 4 / 5 targets" row are the same build; until then each target count took its own best build (Arcane at 5 targets showed Arcane's 1951 on the bar beside Arcane Fire's 1704 in the tooltip)
   - Sims vs Logs (Dec 13, 2026): a box on each Sims tab (under Sim Results by Build on DPS and Tanks, which is now open at
     first too: `data-fold` makes a box foldable but open; over About the Data on Healing), drawn by `experiment/logs.js` from
     `experiment/data/logs.json`: each spec's rank in the sims beside its rank in Warcraft Logs Forever's parses, and a
     colour-graded +/− of the places it moved. Both sides are shares of each boss's best spec (100%), averaged over the bosses
-    picked, each weighted by its parses (logs are raid gear and real fights: never compared as raw numbers). Buttons: raid
-    (Hyjal Summit 20 / Barrow Deeps 10), bosses (Single target, the default and fairest test / Cleave / AoE / Whole raid;
-    they only pick the bosses), 95th / 99th percentile, sim fight length (3 min at first). Each boss is compared with the
+    picked, each weighted by its parses (logs are raid gear and real fights: never compared as raw numbers). The title is a
+    breadcrumb, "Sims vs Logs › 20-man ▾", a menu of the raids (Hyjal Summit 20 / Barrow Deeps 10); buttons: bosses (Single
+    target, the default and fairest test / Cleave / AoE / Whole raid; they only pick the bosses, and each one's tooltip lists
+    its bosses with the target count the sims use) and sim fight length (3 min at first). 99th percentile only (owner,
+    Dec 13, 2026: the sims play perfectly, so the logs' best players are the match; the data still holds the 95th). The
+    table is styled as Sim Results by Build (gold headings, 11px), the note two sentences. Each boss is compared with the
     sims at its effective target count (`targets` in logs.json: its damage ratio below, 1.4 = the 1-target sim plus 40% of
     the spec's gain at 2), blended between the whole numbers either side; until the same day a cleave boss got the 2-target
     sim whole, which over-rewarded cleave specs (Assassination showed +6 while 2nd in both on single-target bosses).
-    Healers against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
+    Each spec's sims value is its best build at one target at that fight length, kept at every target count (since Dec 13, 2026, as on the DPS chart). Healers against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
     picked is greyed. Refreshed by hand like the census: paste `tc/logs_snippet.js` into the console on
     forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
     Downloads/wcl-forever.json) and rebuild. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
