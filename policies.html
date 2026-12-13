@@ -6,7 +6,7 @@
 <script>/* iPhone Safari zooms into a text field under 16px when tapped and never zooms back; maximum-scale stops that (pinch-zoom still works on iOS). Apple devices only: on Android it would block pinch-zoom (as template2.html) */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
 <title>Policies – Forever Info</title>
-<meta name="description" content="The Forever Info Code of Conduct, which you agreed to by scrolling this far.">
+<meta name="description" content="The Forever Info In-Game Policies: penalties, Game Masters, naming, scams and more, which you agreed to by scrolling this far.">
 <link rel="canonical" href="https://foreverinfo.io/policies">
 <meta name="theme-color" content="#1a0d04">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=6">
@@ -168,41 +168,49 @@ li{margin:0 0 5px}
   <section class="panel">
     <h1 class="bar" style="margin:0">Policies</h1>
     <div class="parch">
-      <p class="upd">Last updated December 6, 2026. Effective immediately, retroactively, and in all realms.</p>
-      <p>By opening this page you have agreed to the Forever Info Code of Conduct. Failure to comply may result in a
-        warning, a temporary suspension, or a stern look from a peon. (The real stuff is under
-        <a href="/legal">Legal Documents</a> and the <a href="/privacy">Online Privacy Policy</a>.)</p>
-      <h2>1. Talent Calculator Conduct</h2>
-      <ul>
-        <li>Spending all 51 points in one tree and calling it a "hybrid" is prohibited.</li>
-        <li>Players may not ninja-loot another player's talent build. Copy Link exists for a reason.</li>
-        <li>Pressing Reset All in anger does not refund your respec gold. It never did.</li>
+<!-- laid out as the old worldofwarcraft.com In-Game Policies page: a centred title and pager, a bold heading, then each
+     policy's link with a line under it. The policies don't exist: every link opens the 404 page (/policies/<name>). -->
+      <style>
+        .pol-head{margin:0 0 4px;text-align:center;font-weight:bold}
+        .pol-pager{text-align:center;color:#000}
+        .pol-pager .arw{color:#8a7350;font-size:10px;padding:0 3px}
+        .pol-sub{margin:14px 0 8px;font-weight:bold}
+        .pol li{margin:0 0 12px}
+        .pol a{font-weight:normal;color:#00c;text-decoration:underline}
+        .pol a:hover,.pol a:focus-visible{color:#C60000}
+      </style>
+      <p class="pol-head">In-Game Policies</p>
+      <p class="pol-pager"><span class="arw" aria-hidden="true">&#9664;</span> Page <b>1</b> of <b>1</b> <span class="arw" aria-hidden="true">&#9654;</span></p>
+      <p class="pol-sub">In-Game Support Policies</p>
+      <ul class="pol">
+        <li><a href="/policies/account-penalties">Account Penalties</a><br>
+          Our penalty system is as fair as we could make it before lunch. This document lists each penalty, from a polite
+          warning to a stern look from a peon, and what each would do to your talent points.</li>
+        <li><a href="/policies/game-master-interaction">Game Master Interaction Policy</a><br>
+          Who are those mysterious robed figures, and why do they keep pressing Reset All? Read on to learn what to expect
+          from our in-game support representatives, and how long you will wait for one.</li>
+        <li><a href="/policies/pvp-server">PvP Server Policy</a><br>
+          The PvP servers allow open combat between the Horde and the Alliance, and the Census counts both sides. GMs take
+          a more hands-off approach on these servers, mostly because their hands are full.</li>
+        <li><a href="/policies/role-play-server">Role-Play Server Policy</a><br>
+          The goal of a role play server is an immersive world, which we can't build alone. Please stay in character when
+          filing a ticket. These rules are in addition to every other policy listed here.</li>
+        <li><a href="/policies/naming">Naming Policy</a><br>
+          Choosing a character name is an important first step. Names over raid slots are limited to two words of twelve
+          letters each, and anything with more than three of the letter z may be reviewed by a very tired GM.</li>
+        <li><a href="/policies/harassment">Harassment Policy</a><br>
+          To keep your time here safe and enjoyable, we have listed the language and behavior that is not welcome, such as
+          calling a 51-point build a "hybrid," and the penalty for each.</li>
+        <li><a href="/policies/exploitation">Exploitation and Client/Server Manipulation Policy</a><br>
+          Our stance on third-party programs, pressing Sim Raid repeatedly until your Warrior wins, and rerolling to a
+          rarer race to make the Census arrows go up. (That last one is allowed.)</li>
+        <li><a href="/policies/scam">Scam Policy</a><br>
+          What is a scam? Will a ninja-looted talent build be returned? Can a Paladin sell you a Blessing? The answers can
+          be found here.</li>
+        <li><a href="/policies/character-item-restoration">Character &amp; Item Restoration Policy</a><br>
+          Mistakes happen, and talent points get spent in the wrong tree. When possible, our support staff may help you
+          recover them. Estimated wait time: 3 to 4 business expansions.</li>
       </ul>
-      <h2>2. Simulation Policy</h2>
-      <ul>
-        <li>Pressing Sim Raid repeatedly will not make your Warrior do more damage. We checked. 200 fights at a time.</li>
-        <li>The ± is the sim's margin of error, not a measure of your skill. Probably.</li>
-        <li>Any DPS lost to standing in fire is the responsibility of the player, not the simulator.</li>
-      </ul>
-      <h2>3. Raid Composition Policy</h2>
-      <ul>
-        <li>A raid of 40 Hunters is permitted but strongly discouraged. Pets must be on passive in town.</li>
-        <li>All complaints about totems must be filed in triplicate with the nearest Shaman.</li>
-        <li>Paladins are reminded that a Blessing is not a personality.</li>
-      </ul>
-      <h2>4. Naming Policy</h2>
-      <ul>
-        <li>Player names over slots are limited to two words of twelve letters each, as the Titans intended.</li>
-        <li>Names such as "Healzplz", "Ineedmana" and anything with more than three of the letter z may be reviewed by a
-          Game Master who is very tired.</li>
-      </ul>
-      <h2>5. Population Census Policy</h2>
-      <ul>
-        <li>The Census counts characters, not alts' feelings.</li>
-        <li>Rerolling to a rarer race to make the arrows go up is allowed and frankly encouraged.</li>
-      </ul>
-      <h2>6. Reporting Violations</h2>
-      <p>To report a violation of this Code of Conduct, please open a ticket. Estimated wait time: 3 to 4 business expansions.</p>
       <p class="home"><a href="/">Return to main</a></p>
     </div>
   </section>
