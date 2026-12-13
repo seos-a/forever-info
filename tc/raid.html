@@ -607,8 +607,8 @@ document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.a
   const k = e.key.toLowerCase();
   if (k === "z" && !e.shiftKey) { e.preventDefault(); rcHistGo(rcUndo, rcRedo); }
   else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); rcHistGo(rcRedo, rcUndo); } });
-// a box with nothing in it: "None in this raid", or with no one in the raid yet, how to fill it (owner, 2026-12-12)
-const rcEmpty = () => `<p class="rc-empty">${rcFilled().length ? "None in this raid" : "Add players to the raid to see what they bring"}</p>`;
+// a box with nothing in it: "None in this raid", or with no one in the raid yet, nothing (the box's height kept; owner, 2026-12-12)
+const rcEmpty = () => `<p class="rc-empty">${rcFilled().length ? "None in this raid" : "&nbsp;"}</p>`;
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
 const rcItem = (i, cnt) => { const e = RC_SP[i];
   return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcMark(e)}${rcCould(cnt)}</div>`; };
@@ -626,8 +626,9 @@ function rcRenderSum() {
   }
   $("rcSum").innerHTML = h;
 }
-// the lists under the board fold to their titles, all folded at first (owner, 2026-12-07); which are open is remembered on this browser
-const rcUnfold = new Set((() => { try { return JSON.parse(localStorage.getItem("rcUnfold") || "[]"); } catch (e) { return []; } })());
+// the lists under the board fold to their titles, all folded on every visit (owner, 2026-12-07; which were open was
+// remembered on the browser until 2026-12-12)
+const rcUnfold = new Set();
 const rcFold = { has: n => !rcUnfold.has(n) };
 function rcRenderSecs() {
   $("rcSecs").innerHTML = RAIDCOMP.secs.map(s => { const list = s.s.map(i => [i, rcCountSpell(i)]).filter(x => x[1][0] || x[1][1]);
@@ -735,7 +736,7 @@ root.addEventListener("click", e => {
   const nh = e.target.closest("#rcNotesCard h2, .rc-sec h2"); if (nh) { nh.closest(".rc-card").querySelector(".rc-fold").click(); return; }   // About the Data and the category boxes: the title folds the box too (owner, 2026-12-12)
   const fd = e.target.closest(".rc-fold"); if (fd) { const card = fd.closest(".rc-card"), shut = !card.classList.contains("collapsed"), n = card.dataset.sec, t = card.querySelector("h2").textContent;
     card.classList.toggle("collapsed", shut); fd.setAttribute("aria-expanded", String(!shut)); fd.setAttribute("aria-label", (shut ? "Expand " : "Collapse ") + t);
-    if (n) { if (shut) rcUnfold.delete(n); else rcUnfold.add(n); try { localStorage.setItem("rcUnfold", JSON.stringify([...rcUnfold])); } catch (err) {} }
+    if (n) { if (shut) rcUnfold.delete(n); else rcUnfold.add(n); }
     hideTip(); return; }
   const tb = e.target.closest("#rcTabs button"); if (tb) { rcTab = tb.dataset.t; hideTip(); rcRenderSum(); rcSearch(); return; }
   if (e.target.closest(".rc-sn.edit")) return;
