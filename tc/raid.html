@@ -350,7 +350,7 @@
   /* the lists under the board (utility, cooldowns, crowd control): each folds to its title, as the Census page's boxes */
   .rc-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
   .rc-title .rc-sub { font-size: 10px; color: #fff; text-shadow: 0 1px 0 #000; white-space: nowrap; }   /* white, as the game writes a count beside a gold title */
-  #rcNotesCard h2 { cursor: pointer; user-select: none; }   /* the title folds it, as its arrow */
+  #rcNotesCard h2, .rc-sec h2 { cursor: pointer; user-select: none; }   /* the title folds it, as its arrow */
   .rc-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
   .rc-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
   .rc-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
@@ -730,7 +730,7 @@ root.addEventListener("click", e => {
   if (!canHover && Date.now() - rcLP < 1000) { e.stopPropagation(); return; }   // the tap ending a long press: tooltip only
   const x = e.target.closest(".rc-x"); if (x) { rcSlots[+x.closest(".rc-slot").dataset.i] = -1; hideTip(); rcRender(); return; }
   const sp = e.target.closest(".rc-spec"); if (sp) { rcAdd(+sp.dataset.si); if (canHover) rcShowTip(sp, e); return; }
-  const nh = e.target.closest("#rcNotesCard h2"); if (nh) { nh.closest(".rc-card").querySelector(".rc-fold").click(); return; }   // About the Data's title folds it too (owner, 2026-12-12)
+  const nh = e.target.closest("#rcNotesCard h2, .rc-sec h2"); if (nh) { nh.closest(".rc-card").querySelector(".rc-fold").click(); return; }   // About the Data and the category boxes: the title folds the box too (owner, 2026-12-12)
   const fd = e.target.closest(".rc-fold"); if (fd) { const card = fd.closest(".rc-card"), shut = !card.classList.contains("collapsed"), n = card.dataset.sec, t = card.querySelector("h2").textContent;
     card.classList.toggle("collapsed", shut); fd.setAttribute("aria-expanded", String(!shut)); fd.setAttribute("aria-label", (shut ? "Expand " : "Collapse ") + t);
     if (n) { if (shut) rcUnfold.delete(n); else rcUnfold.add(n); try { localStorage.setItem("rcUnfold", JSON.stringify([...rcUnfold])); } catch (err) {} }

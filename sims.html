@@ -884,7 +884,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* the Racial Bonus "Below zero" note: each race's explanation on its own line */
   .lx-gnext { display: block; margin-top: 2px; }
   .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }
-  #notes h2, #t-notes h2, #h-notes h2 { cursor: pointer; user-select: none; }   /* the title folds the box, as its arrow */
+  #notes h2, #t-notes h2, #h-notes h2, #detail h2, #t-detail h2 { cursor: pointer; user-select: none; }   /* the title folds the box, as its arrow */
   /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
   .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }
   .rr-notes, .hr-notes { font-size: 10px; }   /* the text no larger than its headings (owner, 2026-12-07) */   /* the notes kept close: they sit under the chart, one after another */
@@ -2682,8 +2682,9 @@ const targetScale = (p, one, rows, spec, build, race) => [1, 2, 3, 4, 5].map((n)
 });
 // Picking a spec opens its two charts if they were folded.
 const unfold = (sel) => $(sel).querySelectorAll('.collapsed > .rr-cardhead .rr-fold').forEach((f) => f.click());
-// About the Data (every tab): its title folds it too, as its arrow (owner, 2026-12-12); added once, in the DPS tab's script
-document.addEventListener('click', (e) => { const h = e.target.closest && e.target.closest('#notes h2, #t-notes h2, #h-notes h2'); if (h) h.closest('section').querySelector('.rr-fold, .hr-fold').click(); });
+// About the Data (every tab) and Sim Results by Build: the title folds the box too, as its arrow (owner, 2026-12-12; the
+// breadcrumb's menus excepted); added once, in the DPS tab's script
+document.addEventListener('click', (e) => { const h = e.target.closest && !e.target.closest('button, a') && e.target.closest('#notes h2, #t-notes h2, #h-notes h2, #detail h2, #t-detail h2'); if (h) h.closest('section').querySelector('.rr-fold, .hr-fold').click(); });
 const pickSpec = (s, scroll = true) => { unfold('#spec'); dash.setParams({ lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' }); if (scroll) $('#spec').scrollIntoView({ behavior: 'smooth', block: 'start' }); dash.setLink('spec'); };
 
 // Spec comparison: every spec at its best race, ranked. The bar is solid up to the spec's weakest race and
