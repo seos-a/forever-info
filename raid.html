@@ -200,7 +200,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-ab.sm { width: 16px; height: 16px; }
   .rc-ab:hover { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ffd100, 0 0 0 3px #000; }
   .rc-abn { margin-top: 3px; font-size: 10px; color: var(--color-fg-muted); }
-  .rc-picktop { display: flex; flex-wrap: wrap; gap: 0 28px; }   /* Curse and Judgements side by side, Missing Buffs under them */
+  .rc-picktop { display: flex; flex-wrap: wrap; gap: 0 28px; }   /* Curse and Judgements side by side, under Missing Buffs */
   .rc-side .rc-missrow { flex-wrap: wrap; row-gap: 8px; }
   .rc-bgrid { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px 16px; }   /* each column as wide as its longest class name: Shaman and Warlock in full */
   .rc-brow { display: flex; align-items: center; gap: 5px; min-width: 0; }
@@ -218,7 +218,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* Since the Last Sim: a line per change, the kinds (players in and out, players moved) a little apart; players by
      name, buffs as icons ringed red (gone) and green (new) */
   .rc-side .rc-since .rc-rh { margin-top: 14px; }
-  .rc-dtab { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .rc-dtab { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
   .rc-dv { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .rc-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; min-height: 20px; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 #000; }   /* 20px lines + 4px gaps leave room for the icons' 3px rings */
   .rc-dl .sg { font: 700 12px/1 Arial, Helvetica, sans-serif; width: 8px; text-align: center; flex: none; }   /* Verdana's + and − sit low this small */
@@ -228,14 +228,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
   .rc-dl .sg.wd { width: auto; font: 700 10px Verdana, Tahoma, sans-serif; text-shadow: 0 1px 0 #000; }
-  .rc-dmv.pl { display: flex; flex-direction: column; align-items: flex-start; }
+  .rc-dmv.pl { display: grid; grid-template-columns: repeat(var(--n), max-content); gap: 4px 14px; }   /* out left, in right, a swap a row */
   .rc-dmv.pl > .rc-dl { display: flex; align-items: center; gap: 7px; min-height: 20px; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
   .rc-dmv .sg { color: var(--color-fg-muted); font: 700 12px/1 Arial, Helvetica, sans-serif; }
   .rc-gt { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; min-height: 20px; display: flex; align-items: center; white-space: nowrap; }
   .rc-gt.out { color: #ff6b5e; } .rc-gt.in { color: #1eff00; }
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
-  .rc-dx { font-weight: 400; color: var(--color-fg-muted); }
   .rc-dl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
   .rc-dl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
   .rc-side .rc-empty { font-size: 10.5px; text-shadow: 0 1px 0 #000; margin-top: 6px; }
@@ -1148,7 +1147,7 @@ function rcPicksSecs(a, ks, best, miss, curseSet, judgeChoice) {
   const cls = RC_CLS.filter(k => ks.includes(k) && (a.bless[k] || []).length);
   const cu = a.curses.length ? `<div>${head("Curse", a.curses.length > 1, a.curses.length < 2 && !curseSet) + row(a.curses)}</div>` : "",
     ju = a.judges.length ? `<div>${head("Judgement", a.judges.length > 1, judgeChoice) + row(RC_JUDGE_ORDER(a.judges))}</div>` : "";
-  return `<div class="rc-picktop">${cu}${ju}</div>${miss ? `<div class="rc-miss-sec">${miss}</div>` : ""}`
+  return `${miss ? `<div class="rc-miss-sec">${miss}</div>` : ""}<div class="rc-picktop">${cu}${ju}</div>`   // Missing Buffs first (owner, 2026-12-13)
     + (cls.length ? head("Blessing", true, nb < 2) + `<div class="rc-bgrid${nb >= 3 ? " one" : ""}">${cls.map(k => `<div class="rc-brow"><img class="ci" src="images/icons/classicon_${k}.jpg" alt=""><span class="cn" style="color:${rcCol(k)}">${esc(CLS[k].name)}</span><span class="bi">${RC_BLESS.filter(f => a.bless[k].includes(f)).map(f => rcAb(f, true)).join("")}</span></div>`).join("")}</div>` : "");
 }
 // what changed between the last sim and this one (comparable ones: the same fight and raid size): players in and out,
@@ -1160,9 +1159,13 @@ function rcDiff() {
   new Set([...ta.keys(), ...tb.keys()]).forEach(si => { const d = (tb.get(si) || 0) - (ta.get(si) || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(si); });
   // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
   // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
-  const pl = (sis, c) => [...new Set(sis)].map(si => { const s = RC_SPECS[si], n = sis.filter(v => v === si).length;
-    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}">${c === "in" ? "Added" : "Removed"}</b>${n > 1 ? `<span class="rc-dx">×${n}</span>` : ""}</span>`; });
-  if (add.length || rem.length) out.push(["Players", [`<div class="rc-dmv pl">${[...pl(add, "in"), ...pl(rem, "out")].join("")}</div>`]]);
+  const pl = (sis, c) => sis.map(si => { const s = RC_SPECS[si];   // one line a player (two of a spec: two lines), so the swaps pair up
+    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}">${c === "in" ? "Added" : "Removed"}</b></span>`; });
+  // a row per swap, the player out on the left and the one in beside them, to save room (owner, 2026-12-13); a side with
+  // fewer players leaves its cells empty, and with nobody out (or in) there's one column
+  const po = pl(rem, "out"), pi = pl(add, "in"), cols = (po.length ? 1 : 0) + (pi.length ? 1 : 0);
+  if (cols) out.push(["Players", [`<div class="rc-dmv pl" style="--n:${cols}">${Array.from({ length: Math.max(po.length, pi.length) }, (_, k) =>
+    (po.length ? po[k] || "<span></span>" : "") + (pi.length ? pi[k] || "<span></span>" : "")).join("")}</div>`]]);
   const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
   if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
     return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
