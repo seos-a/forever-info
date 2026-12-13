@@ -827,6 +827,10 @@ root.addEventListener("click", e => {
   const fd = e.target.closest(".rc-fold"); if (fd) { const card = fd.closest(".rc-card"), shut = !card.classList.contains("collapsed"), n = card.dataset.sec, t = card.querySelector("h2").textContent;
     card.classList.toggle("collapsed", shut); fd.setAttribute("aria-expanded", String(!shut)); fd.setAttribute("aria-label", (shut ? "Expand " : "Collapse ") + t);
     if (n) { if (shut) rcUnfold.delete(n); else rcUnfold.add(n); }
+    // a category box shares its row with another (two columns): they open and close together, so an open box never
+    // sits beside a shut one stretched to its height (owner, 2026-12-13); one column (phones): no partner
+    if (n && !e.rcPair) { const top = card.offsetTop, mate = [...document.querySelectorAll(".rc-sec")].find(c => c !== card && c.offsetTop === top);
+      if (mate && mate.classList.contains("collapsed") !== shut) mate.querySelector(".rc-fold").dispatchEvent(Object.assign(new MouseEvent("click", { bubbles: true }), { rcPair: true })); }
     hideTip(); return; }
   const tb = e.target.closest("#rcTabs button"); if (tb) { rcTab = tb.dataset.t; hideTip(); rcRenderSum(); rcSearch(); return; }
   if (e.target.closest(".rc-sn.edit")) return;
