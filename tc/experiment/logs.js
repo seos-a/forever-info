@@ -168,7 +168,7 @@
       else {
         const b = el('span', 'lg-bosses', `${bosses.length} single-target ${bosses.length === 1 ? 'boss' : 'bosses'}`);
         b.dataset.name = `${zone.name}, single-target bosses`; b.dataset.about = bosses.map((x) => `${x.name}: ${mmss(x.kill || 180)} kills${(x.kill || 180) > 300 ? ', simmed at 5:00 (the longest sim)' : ''}`).join('\n');
-        note.replaceChildren('99th percentile parses on ', b, `, as % of the best ${role === 'heal' ? 'healer' : 'spec'} on each boss, against sims as long as its kills. Compare ranks, not raw numbers.`);
+        note.replaceChildren('99th percentile parses on ', b, ` vs ${role === 'heal' ? 'healing' : 'Patchwerk-style'} sims of comparable fight length. The last column shows how many places each ${role === 'heal' ? 'healer' : 'spec'} ranks higher (+) or lower (−) in the logs than in its sims.`);
       }
       const s = st.sort, m = s.dir === 'asc' ? 1 : -1;
       const sorted = rows.slice().sort((a, b) => (s.field === 'spec' ? a.spec.localeCompare(b.spec) : a[s.field] - b[s.field]) * m);
