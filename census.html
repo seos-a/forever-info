@@ -1396,7 +1396,7 @@ draw();
    the notch in landscape */
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .of-top{position:absolute;left:0;right:0;top:0;z-index:40;box-sizing:content-box;height:25px;padding-top:var(--sat);border-bottom:1px solid #000;
-  background:linear-gradient(#000,#000) 0 0/100% var(--sat) no-repeat,url("/images/oldsite/topnav-bg.gif") 50% calc(var(--sat) - min(var(--sat),2px)) repeat-x,#072540}
+  background:linear-gradient(#000,#000) 0 0/100% var(--sat) no-repeat,url("/images/oldsite/topnav-bg.gif") 50% calc(var(--sat) - min(var(--sat),2px)) repeat-x,linear-gradient(#082a49,#082a49) 0 100%/100% 2px no-repeat,#000}   /* black under the images: iOS 26 Safari paints the status bar in a fixed header's background colour (blue until 2026-12-12), so it is black there and the bar fades from it into blue (owner); the bar's bottom 2px, under the image raised 2px on an iPhone, its last rows' blue */
 .of-top::before{content:"";position:absolute;inset:var(--sat) 0 0;background:url("/images/oldsite/topnav-topbg.gif") no-repeat 50% calc(0px - min(var(--sat),2px));pointer-events:none}
 html::before{content:"";position:fixed;left:0;right:0;top:0;z-index:100;height:var(--sat);background:#000;pointer-events:none}   /* the status bar's strip stays black as the page scrolls under it */
 html:has(#landing:not([hidden]))::before{content:none}   /* the home page: its forest runs up under the clock */
