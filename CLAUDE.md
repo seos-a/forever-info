@@ -223,15 +223,18 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     first too: `data-fold` makes a box foldable but open; over About the Data on Healing), drawn by `experiment/logs.js` from
     `experiment/data/logs.json`: each spec's rank in the sims beside its rank in Warcraft Logs Forever's parses, and a
     colour-graded +/− of the places it moved. Both sides are shares of each boss's best spec (100%), averaged over the bosses
-    picked (logs are raid gear and real fights: never compared as raw numbers). Buttons: raid (Hyjal Summit 20 / Barrow
-    Deeps 10), bosses (All / Single target / Cleave / AoE), 95th / 99th percentile, sim fight length (3 min at first).
-    Each boss is matched to the sims at 1 / 2 / 3 targets by its profile; healers against the healing sim's solo HPS at
-    the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
+    picked, each weighted by its parses (logs are raid gear and real fights: never compared as raw numbers). Buttons: raid
+    (Hyjal Summit 20 / Barrow Deeps 10), bosses (Single target, the default and fairest test / Cleave / AoE / Whole raid;
+    they only pick the bosses), 95th / 99th percentile, sim fight length (3 min at first). Each boss is compared with the
+    sims at its effective target count (`targets` in logs.json: its damage ratio below, 1.4 = the 1-target sim plus 40% of
+    the spec's gain at 2), blended between the whole numbers either side; until the same day a cleave boss got the 2-target
+    sim whole, which over-rewarded cleave specs (Assassination showed +6 while 2nd in both on single-target bosses).
+    Healers against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
     picked is greyed. Refreshed by hand like the census: paste `tc/logs_snippet.js` into the console on
     forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
     Downloads/wcl-forever.json) and rebuild. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
     median damage to the boss (1.0 single target, to 1.12 still single, to 1.5 cleave, above AoE; a council set by hand in
-    `PROFILE_FIX`) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
+    `PROFILE_FIX`, its target count in `TARGETS_FIX`: Council of Thorns, a guess of 2) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
     browser gets Warcraft Logs' bot check; their API needs a client key the owner would make, for a scheduled refresh
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census

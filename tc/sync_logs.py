@@ -19,13 +19,17 @@ waits for 50 public kills) is left out.
 `ratio` is the DPS specs' median damage over their median damage to the boss itself, weighted by parses: 1.0 is a pure
 single-target fight; above it, the share of the damage that went to adds. `profile` sorts the bosses for the page's boss
 filter (single target, cleave, AoE) by it; a council (several bosses at once: their damage all counts as boss damage, so
-the ratio can't see it) is set by hand in PROFILE_FIX. The page compares each profile with the sims at TARGETS targets.
+the ratio can't see it) is set by hand in PROFILE_FIX. `targets` is the boss's effective target count for the page, which
+blends the sims at the whole numbers either side of it (1.4: the 1-target sim plus 40% of the spec's gain at 2 targets):
+the ratio itself, kept between 1 and 5, or TARGETS_FIX for a council. A 2-target sim has a second full-health target all
+fight, which overstates a boss whose adds take a third of the damage; the blend follows how much really goes to adds.
 """
 import json, os, sys
 
 D = 'experiment/data/logs.json'
 SINGLE_MAX, CLEAVE_MAX = 1.12, 1.5          # ratio up to 1.12: single target; to 1.5: cleave; above: AoE
 PROFILE_FIX = {'Council of Thorns': 'cleave'}   # several bosses fought at once
+TARGETS_FIX = {'Council of Thorns': 2}   # its ratio can't see the other bosses: a guess of two at once
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
 
@@ -71,9 +75,10 @@ def main():
                 continue
             r = ratio_of(b, specs)
             row['ratio'], row['profile'] = r, profile(b['name'], r or 1)
+            row['targets'] = TARGETS_FIX.get(b['name'], round(min(5, max(1, r or 1)), 2))
             zone['bosses'].append(row)
             n = sum(x[1] for x in row['dps'].get('95', {}).values())
-            print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  {n} DPS parses")
+            print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  {row['targets']} targets  {n} DPS parses")
         out['zones'].append(zone)
     if dry:
         print('--dry: logs.json not written')

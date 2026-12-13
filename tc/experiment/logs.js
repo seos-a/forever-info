@@ -2,18 +2,22 @@
 // the sims beside its rank in Warcraft Logs Forever's parses (data/logs.json, from sync_logs.py), and how far it moved.
 // Logs come from raid gear and real fights, the sims from pre-raid gear on a dummy, so the box compares shares of the best
 // spec, never raw numbers: on each boss its best spec is 100%, the others a share of it; a spec's figure is its average
-// over the bosses picked. The sims are matched to each boss's damage profile (sync_logs.py sorts the bosses: single
-// target, cleave or AoE, by how much of the damage goes to adds): 1, 2 or 3 targets, at the fight length picked.
+// over the bosses picked, each boss weighted by its parses (so a boss with a handful of kills can't swing it). The sims
+// are matched to each boss's effective target count (sync_logs.py: its damage over its damage to the boss, 1.4 for a boss
+// whose adds take about a third), blended between the whole numbers either side (1.4: the 1-target sim plus 40% of the
+// spec's gain at 2 targets), at the fight length picked. A whole extra target all fight (owner's report, Dec 13:
+// Assassination "+6" while it sims 2nd on one target) over-rewarded the cleave specs on bosses whose adds are a sideshow.
+// The boss buttons (single target, cleave, AoE: sync_logs.py's sort) only pick the bosses; Single target first.
 // Healers: HPS against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged.
 (() => {
   const L = (window.__DATA || {}).logs, D = window.__DATA || {};
   if (!L || !L.zones) return;
-  const TARGETS = { single: 1, cleave: 2, aoe: 3 };
-  const PROFILE = { all: 'All bosses', single: 'Single target', cleave: 'Cleave', aoe: 'AoE' };
-  const PROFILE_ABOUT = { all: 'Every boss with statistics, each against the sims at its own target count',
-    single: 'Bosses whose damage nearly all goes to the boss: against the sims at 1 target',
-    cleave: 'Bosses with adds or several bosses at once (up to half again as much damage on them as on the boss): against the sims at 2 targets',
-    aoe: 'Bosses with many adds (over half again as much damage on them as on the boss): against the sims at 3 targets' };
+  const PROFILE = { single: 'Single target', cleave: 'Cleave', aoe: 'AoE', all: 'Whole raid' };
+  const PROFILE_ABOUT = { single: 'Bosses whose damage nearly all goes to the boss: the fairest test of the sims',
+    cleave: 'Bosses with adds or several bosses at once (up to half again as much damage on them as on the boss)',
+    aoe: 'Bosses with many adds (over half again as much damage on them as on the boss)',
+    all: 'Every boss with statistics, weighted by its parses' };
+  const tgt = (b) => b.targets || Math.min(5, Math.max(1, b.ratio || 1));   // the boss's effective target count
   const FEW = 300;   // fewer parses than this over the bosses picked: the spec's rank is shown, greyed
   const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', priest: '#FFFFFF', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
   const color = (s) => { const c = CLASS_COLOR[s.split(' ').pop().toLowerCase()]; return !c ? 'var(--color-fg)' : c === '#FFFFFF' ? c : `color-mix(in srgb, ${c} 85%, var(--color-fg))`; };
@@ -44,6 +48,17 @@
     return best;
   }
 
+  // the sims at an effective target count: blended between the whole numbers either side
+  function simsAt(role, fight, e, size) {
+    if (role === 'heal') return sims(role, fight, 1, size);
+    const lo = Math.floor(e), hi = Math.ceil(e), a = sims(role, fight, lo, size);
+    if (lo === hi) return a;
+    const b = sims(role, fight, hi, size), f = e - lo, out = new Map();
+    for (const [s, v] of a) if (b.has(s)) out.set(s, v + f * (b.get(s) - v));
+    return out;
+  }
+  const wmean = (xs, ws) => xs.reduce((t, x, i) => t + x * ws[i], 0) / ws.reduce((t, w) => t + w, 0);
+
   function rowsFor(role, st) {
     const zone = L.zones.find((z) => z.id === st.zone) || L.zones[0];
     const bosses = zone.bosses.filter((b) => st.profile === 'all' || b.profile === st.profile);
@@ -52,19 +67,21 @@
     for (const b of bosses) {
       const t = b[key][st.pct] || {}, specs = Object.keys(t);
       if (!specs.length) continue;
-      const sim = sims(role, st.fight, role === 'heal' ? 1 : TARGETS[b.profile], zone.size);
+      const e = tgt(b), sim = simsAt(role, st.fight, e, zone.size), w = specs.reduce((x, s) => x + t[s][1], 0);   // the boss's weight: its parses
       const topLog = Math.max(...specs.map((s) => t[s][0]));
       const topSim = Math.max(...specs.filter((s) => sim.has(s)).map((s) => sim.get(s)));
       for (const s of specs) {
         if (!sim.has(s)) continue;   // a spec the sims don't run (none today)
-        if (!by.has(s)) by.set(s, { spec: s, logs: [], simv: [], parses: 0, bosses: [] });
+        if (!by.has(s)) by.set(s, { spec: s, parses: 0, bosses: [] });
         const r = by.get(s), lv = t[s][0], sv = sim.get(s);
-        r.logs.push(lv / topLog * 100); r.simv.push(sv / topSim * 100); r.parses += t[s][1];
-        r.bosses.push({ name: b.name, lv, lp: lv / topLog * 100, n: t[s][1], sv, sp: sv / topSim * 100, targets: TARGETS[b.profile] });
+        r.parses += t[s][1];
+        r.bosses.push({ name: b.name, w, lv, lp: lv / topLog * 100, n: t[s][1], sv, sp: sv / topSim * 100, targets: e });
       }
     }
-    const rows = [...by.values()].map((r) => ({ ...r, key: r.spec, logPct: mean(r.logs), simPct: mean(r.simv),
-      logVal: mean(r.bosses.map((b) => b.lv)), simVal: mean(r.bosses.map((b) => b.sv)) }));
+    const rows = [...by.values()].map((r) => {
+      const ws = r.bosses.map((b) => b.w), m = (f) => wmean(r.bosses.map((b) => b[f]), ws);
+      return { ...r, key: r.spec, logPct: m('lp'), simPct: m('sp'), logVal: m('lv'), simVal: m('sv') };
+    });
     const rank = (f, out) => rows.slice().sort((a, b) => b[f] - a[f]).forEach((r, i) => { r[out] = i + 1; });
     rank('logPct', 'logRank'); rank('simPct', 'simRank');
     for (const r of rows) r.move = r.simRank - r.logRank;
@@ -84,7 +101,7 @@
   function setup(card) {
     const role = card.dataset.logs, pre = card.classList.contains('hr-card') ? 'hr' : 'rr';
     const unit = role === 'heal' ? 'HPS' : 'DPS';
-    const st = { zone: L.zones[0].id, profile: 'all', pct: '95', fight: 180, sort: { field: 'logPct', dir: 'desc' } };
+    const st = { zone: L.zones[0].id, profile: 'single', pct: '95', fight: 180, sort: { field: 'logPct', dir: 'desc' } };
     const tools = card.querySelector('.lg-tools'), note = card.querySelector('.lg-note'), tbl = card.querySelector('.lg-table');
     const seg = (label, opts, get, set) => {
       const g = el('div', pre + '-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
@@ -114,10 +131,11 @@
     function draw() {
       segs.forEach((g) => g.sync());
       const { zone, bosses, rows } = rowsFor(role, st);
-      const tg = [...new Set(bosses.map((b) => TARGETS[b.profile]))].sort();
-      const vs = role === 'heal' ? `the healing sim alone at ${zone.size}-player, every encounter averaged` : `the sims at ${tg.length === 1 ? tg[0] + (tg[0] === 1 ? ' target' : ' targets') : 'each boss’s target count'}`;
+      const tg = bosses.map(tgt), lo = Math.min(...tg), hi = Math.max(...tg), n2 = (v) => fx(v, v % 1 ? 1 : 0);
+      const vs = role === 'heal' ? `the healing sim alone at ${zone.size}-player, every encounter averaged`
+        : hi === 1 ? 'the sims at 1 target' : `the sims at each boss’s share of damage on adds (${lo === hi ? n2(lo) : n2(lo) + ' to ' + n2(hi)} targets: 1.4 is the 1-target sim plus 40% of the spec’s gain at 2)`;
       note.textContent = bosses.length
-        ? `Warcraft Logs, ${zone.name}, the two weeks to ${date}: each spec’s ${st.pct}th percentile on ${bosses.length === 1 ? '1 boss' : bosses.length + ' bosses'} (${bosses.map((b) => short(b.name)).join(', ')}), against ${vs}, ${st.fight / 60} minute fights. % of best: each boss’s best spec is 100%, averaged over the bosses. Logs are raid gear and real fights, so their numbers run lower than the sims’; compare the ranks.`
+        ? `Warcraft Logs, ${zone.name}, the two weeks to ${date}: each spec’s ${st.pct}th percentile on ${bosses.length === 1 ? '1 boss' : bosses.length + ' bosses'} (${bosses.map((b) => short(b.name)).join(', ')}), against ${vs}, ${st.fight / 60} minute fights. % of best: each boss’s best spec is 100%, averaged over the bosses by their parses. Logs are raid gear and real fights, so their numbers run lower than the sims’; compare the ranks.`
         : `Warcraft Logs has no statistics for these bosses yet.`;
       const s = st.sort, m = s.dir === 'asc' ? 1 : -1;
       const sorted = rows.slice().sort((a, b) => (s.field === 'spec' ? a.spec.localeCompare(b.spec) : a[s.field] - b[s.field]) * m);
@@ -146,7 +164,7 @@
           else {
             td.textContent = c.field.endsWith('Pct') ? fx(r[c.field], 1) + '%' : c.field.endsWith('Val') || c.field === 'parses' ? fx(r[c.field]) : r[c.field];
             if (c.field === 'logPct' || c.field === 'logVal') { td.dataset.name = `${r.spec}, logs`; td.dataset.about = r.bosses.map((b) => `${b.name}: ${fx(b.lv)} ${unit} (${fx(b.lp, 1)}%), ${fx(b.n)} parses`).join('\n'); }
-            if (c.field === 'simPct' || c.field === 'simVal') { td.dataset.name = `${r.spec}, sims`; td.dataset.about = role === 'heal' ? `${fx(r.simVal)} HPS, ${fx(r.simPct, 1)}% of the best healer` : r.bosses.map((b) => `${b.name}, ${b.targets} ${b.targets === 1 ? 'target' : 'targets'}: ${fx(b.sv)} ${unit} (${fx(b.sp, 1)}%)`).join('\n'); }
+            if (c.field === 'simPct' || c.field === 'simVal') { td.dataset.name = `${r.spec}, sims`; td.dataset.about = role === 'heal' ? `${fx(r.simVal)} HPS, ${fx(r.simPct, 1)}% of the best healer` : r.bosses.map((b) => `${b.name}, ${fx(b.targets, b.targets % 1 ? 2 : 0)} ${b.targets === 1 ? 'target' : 'targets'}: ${fx(b.sv)} ${unit} (${fx(b.sp, 1)}%)`).join('\n'); }
           }
           if (c.field === 'logRank' && r.logRank === 1 || c.field === 'simRank' && r.simRank === 1) td.classList.add('best', 'top');
           row.append(td);
