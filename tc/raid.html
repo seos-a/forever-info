@@ -616,7 +616,7 @@ document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.a
 const rcEmpty = () => `<p class="rc-empty">${rcFilled().length ? "None in this raid" : "&nbsp;"}</p>`;
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
 const rcItem = (i, cnt) => { const e = RC_SP[i];
-  return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcMark(e)}${rcCould(cnt)}</div>`; };
+  return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcCould(cnt) || rcMark(e)}</div>`; };   // the could marker already says "a talent"
 function rcRenderSum() {
   document.querySelectorAll("#rcTabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === rcTab)));
   let h = "";
