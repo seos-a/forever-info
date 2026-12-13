@@ -1177,7 +1177,7 @@ function rcRenderRes(status, p) {
   box.classList.toggle("stale", !on);
   const foot = `${RC_SCEN[r.scen]}, ${r.secs / 60} min, ${r.n} player${r.n > 1 ? "s" : ""}, ${rcFmt(r.fights)} iterations${r.best ? " after trying each buff pick" : r.kept ? ", the optimized buffs" : ""}${r.shared ? `, shared sim${r.at ? " from " + new Date(r.at + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""}` : ""}`;
   const rows = Object.entries(r.dps).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]), top = rows.length ? rows[0][1] : 1;
-  const step = rcNiceStep(top), axis = top * 1.02, ticks = Array.from({ length: Math.floor(axis / step + 1e-9) + 1 }, (_, k) => k * step);   // the longest bar nearly fills the track; the last gridline is the last whole step under it
+  const step = rcNiceStep(top), axis = Math.ceil(top * 1.02 / step - 1e-9) * step, ticks = Array.from({ length: Math.round(axis / step) + 1 }, (_, k) => k * step);   // the track ends on the first whole step past the longest bar, a gridline there (1,092 DPS: lines to 1,250)
   const picks = rcPicksSecs(r.assign, r.ks, r.best || r.kept, rcMissHtml(r), [...r.code].some(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "druid"),
     (pals => pals.length === 1 && /Retribution|Protection/.test(pals[0].name))([...r.code].map(ch => RC_SPECS[RC_CODE.indexOf(ch)]).filter(s => s && s.k === "paladin"))), diff = cmp ? rcDiff() : [];   // kept optimized picks are still the best ones; with a Druid, Elements is set (raidsim.js choices)
   // a player by their first name only (the whole name in the bar's tooltip); the label column as wide as the longest
