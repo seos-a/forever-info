@@ -2210,7 +2210,6 @@ function openMenu(btn, param, current, opts) {
   }
   const root = ROOT, list = el('div', 'rr-menu');
   list.setAttribute('role', 'menu');
-  list.style.maxHeight = 'none';   // whole; cut only below if it can't fit between the irons
   for (const s of opts ? opts.items : SPECS) {
     const item = el('button', null, opts && opts.label ? opts.label(s) : s);
     item.type = 'button'; item.setAttribute('role', 'menuitemradio'); item.setAttribute('aria-checked', String(s === current));
@@ -2241,20 +2240,15 @@ function openMenu(btn, param, current, opts) {
       // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
       || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
   list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
-  // The bottom limit: the frame's bottom iron when it is in view, else the window's bottom. The list opens whole
-  // (owner, 2026-12-12: a list cut short ran under the bottom iron), moved up as far as needed rather than cut;
-  // only a list taller than the room between the irons scrolls.
-  const ofB = document.querySelector('.of-iron.b'), obT = ofB && ofB.getBoundingClientRect().top,
-    B = Math.min(innerHeight - 8, obT && obT > 0 ? obT - 4 : innerHeight - 8);
   if (below) {
     for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';
     y = bb.bottom + 4;
-    if (y + h > B && bb.top - 4 - h >= T) y = bb.top - 4 - h;   // no room below: above the name
+    list.style.maxHeight = Math.min(lb.height, innerHeight - 8 - y) + 'px';
+    list.scrollTop = Math.max(0, cur.offsetTop - (list.clientHeight - cur.offsetHeight) / 2);
+  } else {
+    if (y < T) { h -= T - y; list.style.maxHeight = h + 'px'; list.scrollTop += T - y; y = T; }
+    if (y + h > innerHeight - 8) list.style.maxHeight = (h = innerHeight - 8 - y) + 'px';
   }
-  if (y + h > B) y = B - h;
-  if (y < T) y = T;
-  if (y + h > B) list.style.maxHeight = (h = Math.max(60, B - y)) + 'px';
-  list.scrollTop = Math.max(0, cur.offsetTop - (list.clientHeight - cur.offsetHeight) / 2);
   list.style.left = x - ob.left + 'px'; list.style.top = y - ob.top + 'px';
   // The other specs unfold above and below it (a dropdown below the name unfolds downwards).
   const ll = list.getBoundingClientRect(), cl = cur.getBoundingClientRect();
@@ -5111,7 +5105,6 @@ function openMenu(btn, param, current, opts) {
   }
   const root = ROOT, list = el('div', 'rr-menu');
   list.setAttribute('role', 'menu');
-  list.style.maxHeight = 'none';   // whole; cut only below if it can't fit between the irons
   for (const s of opts ? opts.items : SPECS) {
     const item = el('button', null, opts && opts.label ? opts.label(s) : s);
     item.type = 'button'; item.setAttribute('role', 'menuitemradio'); item.setAttribute('aria-checked', String(s === current));
@@ -5142,20 +5135,15 @@ function openMenu(btn, param, current, opts) {
       // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
       || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
   list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
-  // The bottom limit: the frame's bottom iron when it is in view, else the window's bottom. The list opens whole
-  // (owner, 2026-12-12: a list cut short ran under the bottom iron), moved up as far as needed rather than cut;
-  // only a list taller than the room between the irons scrolls.
-  const ofB = document.querySelector('.of-iron.b'), obT = ofB && ofB.getBoundingClientRect().top,
-    B = Math.min(innerHeight - 8, obT && obT > 0 ? obT - 4 : innerHeight - 8);
   if (below) {
     for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';
     y = bb.bottom + 4;
-    if (y + h > B && bb.top - 4 - h >= T) y = bb.top - 4 - h;   // no room below: above the name
+    list.style.maxHeight = Math.min(lb.height, innerHeight - 8 - y) + 'px';
+    list.scrollTop = Math.max(0, cur.offsetTop - (list.clientHeight - cur.offsetHeight) / 2);
+  } else {
+    if (y < T) { h -= T - y; list.style.maxHeight = h + 'px'; list.scrollTop += T - y; y = T; }
+    if (y + h > innerHeight - 8) list.style.maxHeight = (h = innerHeight - 8 - y) + 'px';
   }
-  if (y + h > B) y = B - h;
-  if (y < T) y = T;
-  if (y + h > B) list.style.maxHeight = (h = Math.max(60, B - y)) + 'px';
-  list.scrollTop = Math.max(0, cur.offsetTop - (list.clientHeight - cur.offsetHeight) / 2);
   list.style.left = x - ob.left + 'px'; list.style.top = y - ob.top + 'px';
   // The other specs unfold above and below it (a dropdown below the name unfolds downwards).
   const ll = list.getBoundingClientRect(), cl = cur.getBoundingClientRect();
