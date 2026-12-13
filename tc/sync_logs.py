@@ -12,6 +12,7 @@ Warcraft Logs answers a script (no browser) with its bot check, so the fetching 
 census. Its official API needs a client key: that would let a scheduled job do this, once the owner makes one.
 
 logs.json: {date, sample (days of logs), zones: [{id, name, size, bosses: [{id, name, ratio, profile, dps, tank, heal}]}]},
+kill: the median kill length in seconds of the boss's top 300 damage parses (Warcraft Logs' Rankings).
 dps / tank / heal: {"95" | "99": {spec: [DPS or HPS, parses]}} (tanks' DPS; healers' HPS). Warcraft Logs calls the bear
 tank Guardian Druid; the page calls it Feral Druid, as the Tanks tab does. A boss with no statistics yet (Warcraft Logs
 waits for 50 public kills) is left out.
@@ -76,9 +77,11 @@ def main():
             r = ratio_of(b, specs)
             row['ratio'], row['profile'] = r, profile(b['name'], r or 1)
             row['targets'] = TARGETS_FIX.get(b['name'], round(min(5, max(1, r or 1)), 2))
+            if b.get('kill'):
+                row['kill'] = b['kill'][0]   # median kill length (s) of its top 300 damage parses: the page sims it at this
             zone['bosses'].append(row)
             n = sum(x[1] for x in row['dps'].get('95', {}).values())
-            print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  {row['targets']} targets  {n} DPS parses")
+            print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  {row['targets']} targets  kill {row.get('kill')} s  {n} DPS parses")
         out['zones'].append(zone)
     if dry:
         print('--dry: logs.json not written')

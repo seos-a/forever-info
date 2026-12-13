@@ -4,7 +4,9 @@
 // requests, under two minutes), then downloads wcl-forever.json. Then: py sync_logs.py, and rebuild.
 // Per boss: each spec's DPS (DPS specs and tanks) or HPS (healers) at the 95th and 99th percentile over the last two
 // weeks, with its parse count, and the DPS specs' median damage and median damage to the boss itself, whose ratio says
-// how much of a fight's damage goes to adds (sync_logs.py sorts the bosses into single target, cleave and AoE by it).
+// how much of a fight's damage goes to adds (sync_logs.py sorts the bosses into single target, cleave and AoE by it), and
+// the median kill length of the boss's top 300 damage parses (its Rankings page, 3 pages of 100: about 60 requests more),
+// which the page sims each boss at.
 (async () => {
   // zone id: [name, raid size, {boss id: name}] (the boss filter on the zone's Statistics page lists them, its links ?boss=<id>)
   const ZONES = {
@@ -35,6 +37,19 @@
     }
     throw new Error('Could not load ' + u);
   };
+  // [median kill length in seconds, parses read]: the duration column of the Rankings tables (each cell carries its length
+  // in milliseconds, hidden, before the m:ss shown)
+  const kill = async (z, size, boss) => {
+    const s = [];
+    for (const page of [1, 2, 3]) {
+      const r = await fetch(`/zone/rankings/table/${z}/dps/${boss}/3/${size}/1/Any/Any/0/0/0/0/0/?search=&page=${page}&affixes=0&faction=0&dpstype=rdps&restricted=0&includeProgressMap=true&externalBuffs=0`);
+      if (r.ok) for (const m of (await r.text()).matchAll(/players-table-duration[\s\S]*?display:none">(\d+)\$/g)) s.push(+m[1] / 1000);
+      await sleep(120);
+    }
+    s.sort((a, b) => a - b);
+    const n = s.length;
+    return n ? [Math.round(n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2), n] : null;
+  };
   const out = { date: new Date().toISOString().slice(0, 10), sample: 14, zones: [] };
   for (const [z, [name, size, bosses]] of Object.entries(ZONES)) {
     const zone = { id: +z, name, size, bosses: [] };
@@ -48,6 +63,7 @@
       }
       b.med = await get(url(z, size, 'dps', id, 50, 'DPS'));
       b.medBoss = await get(url(z, size, 'bossdps', id, 50, 'DPS'));
+      b.kill = await kill(z, size, id);
       zone.bosses.push(b);
     }
     out.zones.push(zone);

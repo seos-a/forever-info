@@ -53,6 +53,19 @@
     return out;
   }
 
+  // The sims at a boss's kill length (its top parses' median, from Warcraft Logs' Rankings: logs.json `kill`), each spec's
+  // value on the straight line between the sim lengths either side (60 / 120 / 180 / 300 s), held at the ends (owner,
+  // 2026-12-13: a fight length button let a 1 minute sim stand against kills of 2 to 5 minutes).
+  const LENGTHS = [60, 120, 180, 300];
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
+  function simsAtLength(role, t, size) {
+    const c = Math.min(300, Math.max(60, t)), hi = LENGTHS.find((x) => x >= c), lo = [...LENGTHS].reverse().find((x) => x <= c);
+    const a = sims(role, lo, 1, size);
+    if (lo === hi) return a;
+    const b = sims(role, hi, 1, size), f = (c - lo) / (hi - lo), out = new Map();
+    for (const [sp, v] of a) if (b.has(sp)) out.set(sp, v + f * (b.get(sp) - v));
+    return out;
+  }
   const wmean = (xs, ws) => xs.reduce((t, x, i) => t + x * ws[i], 0) / ws.reduce((t, w) => t + w, 0);
 
   function rowsFor(role, st) {
@@ -63,7 +76,7 @@
     for (const b of bosses) {
       const t = b[key][st.pct] || {}, specs = Object.keys(t);
       if (!specs.length) continue;
-      const sim = sims(role, st.fight, 1, zone.size), w = specs.reduce((x, s) => x + t[s][1], 0);   // the boss's weight: its parses
+      const kill = b.kill || 180, sim = simsAtLength(role, kill, zone.size), w = specs.reduce((x, s) => x + t[s][1], 0);   // the boss's weight: its parses
       const topLog = Math.max(...specs.map((s) => t[s][0]));
       const topSim = Math.max(...specs.filter((s) => sim.has(s)).map((s) => sim.get(s)));
       for (const s of specs) {
@@ -71,7 +84,7 @@
         if (!by.has(s)) by.set(s, { spec: s, parses: 0, bosses: [] });
         const r = by.get(s), lv = t[s][0], sv = sim.get(s);
         r.parses += t[s][1];
-        r.bosses.push({ name: b.name, w, lv, lp: lv / topLog * 100, n: t[s][1], sv, sp: sv / topSim * 100 });
+        r.bosses.push({ name: b.name, w, lv, lp: lv / topLog * 100, n: t[s][1], sv, sp: sv / topSim * 100, kill });
       }
     }
     const rows = [...by.values()].map((r) => {
@@ -96,7 +109,7 @@
   function setup(card) {
     const role = card.dataset.logs, pre = card.classList.contains('hr-card') ? 'hr' : 'rr';
     const unit = role === 'heal' ? 'HPS' : 'DPS';
-    const st = { zone: L.zones[0].id, pct: '99', fight: 180, sort: { field: 'logPct', dir: 'desc' } };
+    const st = { zone: L.zones[0].id, pct: '99', sort: { field: 'logPct', dir: 'desc' } };
     const tools = card.querySelector('.lg-tools'), note = card.querySelector('.lg-note'), tbl = card.querySelector('.lg-table');
     const seg = (label, opts, get, set) => {
       const g = el('div', pre + '-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
@@ -134,9 +147,7 @@
     });
     document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !pick.contains(e.target)) closeMenu(); });
     document.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { closeMenu(); pick.focus(); } });
-    const segs = [
-      seg('Fight length', [[60, '1 min'], [120, '2'], [180, '3'], [300, '5']].map(([v, t]) => [v, t, `Sims of ${v / 60} minute fights`]), () => st.fight, (v) => { st.fight = +v; }),
-    ];
+    const segs = [];   // no switches: the raid is the title's menu, each boss's fight length its measured kill length
     const cols = [
       { field: 'spec', label: 'Spec' },
       { field: 'simVal', label: 'Sim ' + unit, num: true },
@@ -156,8 +167,8 @@
       if (!bosses.length) note.textContent = 'Warcraft Logs has no statistics for these bosses yet.';
       else {
         const b = el('span', 'lg-bosses', `${bosses.length} single-target ${bosses.length === 1 ? 'boss' : 'bosses'}`);
-        b.dataset.name = `${zone.name}, single-target bosses`; b.dataset.about = bosses.map((x) => x.name).join('\n');
-        note.replaceChildren('99th percentile parses on ', b, `, as % of the best ${role === 'heal' ? 'healer' : 'spec'} on each boss. Compare ranks, not raw numbers.`);
+        b.dataset.name = `${zone.name}, single-target bosses`; b.dataset.about = bosses.map((x) => `${x.name}: ${mmss(x.kill || 180)} kills${(x.kill || 180) > 300 ? ', simmed at 5:00 (the longest sim)' : ''}`).join('\n');
+        note.replaceChildren('99th percentile parses on ', b, `, as % of the best ${role === 'heal' ? 'healer' : 'spec'} on each boss, against sims as long as its kills. Compare ranks, not raw numbers.`);
       }
       const s = st.sort, m = s.dir === 'asc' ? 1 : -1;
       const sorted = rows.slice().sort((a, b) => (s.field === 'spec' ? a.spec.localeCompare(b.spec) : a[s.field] - b[s.field]) * m);
@@ -186,7 +197,7 @@
           else {
             td.textContent = c.field.endsWith('Pct') ? fx(r[c.field], 1) + '%' : c.field.endsWith('Val') || c.field === 'parses' ? fx(r[c.field]) : r[c.field];
             if (c.field === 'logPct' || c.field === 'logVal') { td.dataset.name = `${r.spec}, logs`; td.dataset.about = r.bosses.map((b) => `${b.name}: ${fx(b.lv)} ${unit} (${fx(b.lp, 1)}%), ${fx(b.n)} parses`).join('\n'); }
-            if (c.field === 'simPct' || c.field === 'simVal') { td.dataset.name = `${r.spec}, sims`; td.dataset.about = `${fx(r.simVal)} ${unit}, ${fx(r.simPct, 1)}% of the best ${role === 'heal' ? 'healer' : 'spec'} (${role === 'heal' ? 'healing sim' : '1 target'}, ${st.fight / 60} minute fights)`; }
+            if (c.field === 'simPct' || c.field === 'simVal') { td.dataset.name = `${r.spec}, sims`; td.dataset.about = r.bosses.map((b) => `${b.name}, ${mmss(Math.min(300, b.kill))} fight${b.kill > 300 ? ' (the longest sim)' : ''}: ${fx(b.sv)} ${unit} (${fx(b.sp, 1)}%)`).join('\n'); }
           }
           if (c.field === 'logRank' && r.logRank === 1 || c.field === 'simRank' && r.simRank === 1) td.classList.add('best', 'top');
           row.append(td);

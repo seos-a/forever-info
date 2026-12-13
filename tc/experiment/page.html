@@ -636,6 +636,7 @@
   .lg-table td.t { display: flex; align-items: center; gap: 6px; }
   .lg-table td.t img { width: 18px; height: 18px; flex: none; }
   .lg-table tr.lg-few td:not(:last-child) { opacity: .55; }
+  /* every spec in view at once, no scrolling (owner, 2026-12-13): its wrapper has no .tall height cap */
   .lg-bosses { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }   /* hover: the bosses compared */
   .rr .lx-detail td.tie { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--rr-gold) 45%, transparent); }
   .rr a.lx-dtal { color: var(--color-fg); font-size: var(--ui-font-size-caption); text-underline-offset: 2px; white-space: nowrap; align-self: center; }   /* the build's talents, linked to the calculator */
@@ -869,7 +870,7 @@ rrTitleSet();
       <div class="rr-tools lg-tools"></div>
     </div>
     <p class="rr-note lg-note"></p>
-    <div class="rr-scroll tall"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
+    <div class="rr-scroll"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="notes" data-collapsed>
@@ -949,7 +950,7 @@ rrTitleSet();
       <div class="hr-tools lg-tools"></div>
     </div>
     <p class="hr-note lg-note"></p>
-    <div class="hr-scroll tall"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
+    <div class="hr-scroll"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="hr-card" id="h-notes" data-collapsed>
@@ -1068,7 +1069,7 @@ rrTitleSet();
       <div class="rr-tools lg-tools"></div>
     </div>
     <p class="rr-note lg-note"></p>
-    <div class="rr-scroll tall"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
+    <div class="rr-scroll"><table class="lg-table"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="t-notes" data-collapsed>

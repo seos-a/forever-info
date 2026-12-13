@@ -231,14 +231,17 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     spec's gain at 2), but the ratio can't tell switching to an add (no extra damage) from cleaving it: the typical spec
     gains about 13% from a second target all fight, yet Bandalar's adds took 42% extra, so the blend was a guess. The
     title is a breadcrumb, "Sims vs Logs › 20-man ▾", a menu of the raids (Hyjal Summit 20 / Barrow Deeps 10); the only
-    buttons are sim fight length (3 min at first). 99th percentile only (owner, Dec 13, 2026: the sims play perfectly, so
+    box has no buttons: each boss is compared with the sims at its kill length (`kill` in logs.json: the median length of
+    its top 300 damage parses, from Warcraft Logs' Rankings tables, measured since Dec 13, 2026; the sims' 1 / 2 / 3 / 5
+    minute values joined by a straight line, held at 5 min for longer kills such as Time-Lost Battalion's 5:24). A fight
+    length switch until then let a 1 minute sim stand against kills of 2:18 to 5:24. 99th percentile only (owner, Dec 13, 2026: the sims play perfectly, so
     the logs' best players are the match; the data still holds the 95th). The table is styled as Sim Results by Build
     (gold headings, 11px); the note is one line, "99th percentile parses on 4 single-target bosses, ..." (hover the boss
-    count for the bosses).
+    count for the bosses and their kill lengths).
     Each spec's sims value is its best build at one target at that fight length, kept at every target count (since Dec 13, 2026, as on the DPS chart). Healers against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
     picked is greyed. Refreshed by hand like the census: paste `tc/logs_snippet.js` into the console on
     forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
-    Downloads/wcl-forever.json) and rebuild. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
+    Downloads/wcl-forever.json) and rebuild. The snippet also reads each boss's Rankings (3 pages of 100) for `kill`. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
     median damage to the boss (1.0 single target, to 1.12 still single, to 1.5 cleave, above AoE; a council set by hand in
     `PROFILE_FIX`: Council of Thorns, whose ratio can't see its other bosses; `targets` / `TARGETS_FIX` are no longer read) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
     browser gets Warcraft Logs' bot check; their API needs a client key the owner would make, for a scheduled refresh
