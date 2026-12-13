@@ -223,21 +223,24 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     first too: `data-fold` makes a box foldable but open; over About the Data on Healing), drawn by `experiment/logs.js` from
     `experiment/data/logs.json`: each spec's rank in the sims beside its rank in Warcraft Logs Forever's parses, and a
     colour-graded +/− of the places it moved. Both sides are shares of each boss's best spec (100%), averaged over the bosses
-    picked, each weighted by its parses (logs are raid gear and real fights: never compared as raw numbers). The title is a
-    breadcrumb, "Sims vs Logs › 20-man ▾", a menu of the raids (Hyjal Summit 20 / Barrow Deeps 10); buttons: bosses (Single
-    target, the default and fairest test / Cleave / AoE / Whole raid; they only pick the bosses, and each one's tooltip lists
-    its bosses with the target count the sims use) and sim fight length (3 min at first). 99th percentile only (owner,
-    Dec 13, 2026: the sims play perfectly, so the logs' best players are the match; the data still holds the 95th). The
-    table is styled as Sim Results by Build (gold headings, 11px), the note two sentences. Each boss is compared with the
-    sims at its effective target count (`targets` in logs.json: its damage ratio below, 1.4 = the 1-target sim plus 40% of
-    the spec's gain at 2), blended between the whole numbers either side; until the same day a cleave boss got the 2-target
-    sim whole, which over-rewarded cleave specs (Assassination showed +6 while 2nd in both on single-target bosses).
+    picked, each weighted by its parses (logs are raid gear and real fights: never compared as raw numbers). Single-target
+    bosses only (`profile` 'single' in logs.json: Hyjal Summit's Time-Lost Battalion, Anara Chillwind, Tracker Stillwind,
+    Ancient of Decay; Barrow Deeps' Amethrax, Chillhowl), against the 1-target sims: since Dec 13, 2026, the owner wanting
+    nothing shown that can't be shown to be accurate. Earlier that day Cleave / AoE / All bosses buttons compared add
+    bosses with a blend of the 1- and 2-target sims by the boss's damage ratio (1.4 = the 1-target sim plus 40% of the
+    spec's gain at 2), but the ratio can't tell switching to an add (no extra damage) from cleaving it: the typical spec
+    gains about 13% from a second target all fight, yet Bandalar's adds took 42% extra, so the blend was a guess. The
+    title is a breadcrumb, "Sims vs Logs › 20-man ▾", a menu of the raids (Hyjal Summit 20 / Barrow Deeps 10); the only
+    buttons are sim fight length (3 min at first). 99th percentile only (owner, Dec 13, 2026: the sims play perfectly, so
+    the logs' best players are the match; the data still holds the 95th). The table is styled as Sim Results by Build
+    (gold headings, 11px); the note is one line, "99th percentile parses on 4 single-target bosses, ..." (hover the boss
+    count for the bosses).
     Each spec's sims value is its best build at one target at that fight length, kept at every target count (since Dec 13, 2026, as on the DPS chart). Healers against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged; tanks by DPS. A spec with under 300 parses on the bosses
     picked is greyed. Refreshed by hand like the census: paste `tc/logs_snippet.js` into the console on
     forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
     Downloads/wcl-forever.json) and rebuild. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
     median damage to the boss (1.0 single target, to 1.12 still single, to 1.5 cleave, above AoE; a council set by hand in
-    `PROFILE_FIX`, its target count in `TARGETS_FIX`: Council of Thorns, a guess of 2) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
+    `PROFILE_FIX`: Council of Thorns, whose ratio can't see its other bosses; `targets` / `TARGETS_FIX` are no longer read) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
     browser gets Warcraft Logs' bot check; their API needs a client key the owner would make, for a scheduled refresh
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census
