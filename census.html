@@ -1383,10 +1383,27 @@ draw();
 @media (max-width:600px){
 .rr-card .rr-tools,.hr-card .hr-tools,.cz-gsegs{flex:1 1 100%;width:100%;margin-left:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
-.rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
+.rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
+/* Sim Results by Build: the build in the title after the spec, in white as the breakdown breadcrumb's build (gold blended into the
+   title; spec › build ▾); the talents a small red button as a picked switch (owner, 2026-12-12) */
+.lx-dethead .lx-build .rr-pick2,.lx-dethead .lx-build .rr-crumbtxt{color:#fff}
+.lx-dethead .lx-build .rr-crumbsep{margin:0 .3em}
+.rr-card a.lx-dtal{display:inline-flex;align-items:center;gap:4px;align-self:center;font-size:10px;line-height:14px;font-weight:700;padding:1px 6px;color:var(--gold-text);text-decoration:none;
+  text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;
+  background:var(--btn-red);border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000,inset 0 0 0 1px #b8913f59,inset 0 1px 0 #ff7a5a33;margin:0 2px}   /* red, as a picked switch button (owner, 2026-12-12) */
+.rr-card a.lx-dtal b{color:inherit;font-weight:700}
+.rr-card a.lx-dtal:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+/* its column headings in the site's gold (owner, 2026-12-12), the sorted one brighter */
+.rr .lx-detail th button,.rr .lx-detail th button:hover{color:var(--gold-text)}
+.rr .lx-detail th[aria-sort] button{color:var(--gold-hi)}
+/* the fold arrows before a box's title (Sims, Census, Raid): gold, as the titles, a little dimmer until hovered, and
+   thicker than the grey chevron they replace (owner, 2026-12-12; a +/- badge as the main site's sidebar was tried first) */
+.rr-fold,.hr-fold,.cz-fold,.rc-fold{color:var(--gold-text);opacity:.8}
+.rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{color:var(--gold-text);opacity:1;background:none}
+.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{width:.4rem;height:.4rem;border-right-width:2px;border-bottom-width:2px;filter:drop-shadow(0 1px 0 #000)}
 .cz .cz-rank{font-size:11px}
 :root{--of-w:1000px;--sat:env(safe-area-inset-top,0px)}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */
 /* iPhone (viewport-fit=cover, 2026-12-12): Safari runs the page up under the status bar and blurs what is there, which

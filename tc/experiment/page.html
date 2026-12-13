@@ -641,6 +641,9 @@
   .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: center; padding-left: 4px; padding-right: 4px; }   /* Race over the portraits' centre */
   .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }   /* (the Sims skin sets them 24px: experiment.py) */
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
+  /* Sim Results by Build: a small portrait before the race's name, for the faction dot */
+  .lx-detail td.lx-raceface::before { display: none; }
+  .lx-detail td.lx-raceface img { width: 20px; height: 20px; vertical-align: middle; margin: -2px .5em -2px 2px; }   /* 20px, the rows a little taller for them (owner, 2026-12-12) */
   /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
      until 2026-12-06 made the cells look cramped), and its best value marked by its gold edge and a gold tint, not bold */
   .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; }
@@ -831,13 +834,10 @@ rrTitleSet();
   </section>
 
   <section class="rr-card" id="detail" data-collapsed>
-    <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build</h2>
+    <div class="rr-cardhead"><h2 class="lx-dethead"><span id="lx-build" class="lx-build" hidden></span> Sim Results by Build</h2>
       <div class="rr-filters">
-        <select id="lx-build" class="lx-build" aria-label="Build"></select>
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
-        <select id="lx-dtargets" class="lx-dtargets" aria-label="Targets" data-source="targets">
-          <option value="1">1 target</option><option value="2">2 targets</option><option value="3">3 targets</option><option value="4">4 targets</option><option value="5">5 targets</option>
-        </select>
+        <div id="lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets" data-source="targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
         <div class="rr-seg lx-dmetric" role="group" aria-label="Measure"></div>
       </div>
     </div>
@@ -1011,13 +1011,10 @@ rrTitleSet();
   </section>
 
   <section class="rr-card" id="t-detail" data-collapsed>
-    <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build</h2>
+    <div class="rr-cardhead"><h2 class="lx-dethead"><span id="t-lx-build" class="lx-build" hidden></span> Sim Results by Build</h2>
       <div class="rr-filters">
-        <select id="t-lx-build" class="lx-build" aria-label="Build"></select>
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
-        <select id="t-lx-dtargets" class="lx-dtargets" aria-label="Targets" data-source="tankTargets">
-          <option value="1">1 target</option><option value="2">2 targets</option><option value="3">3 targets</option><option value="4">4 targets</option><option value="5">5 targets</option>
-        </select>
+        <div id="t-lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets" data-source="tankTargets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
         <div class="rr-seg lx-dmetric" role="group" aria-label="Measure"></div>
       </div>
     </div>
@@ -1388,7 +1385,7 @@ ROOT.querySelectorAll('.lx-fight').forEach((g) => {
   g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ [g.dataset.p]: b.dataset.v }); });
 });
 $('.lx-dmetric').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ detailMetric: b.dataset.v }); });
-$('.lx-dtargets').addEventListener('change', (e) => dash.setParams({ detailTargets: e.target.value }));
+seg('.lx-dtargets', 'detailTargets');   // the site's target buttons, as the other boxes' (a dropdown until 2026-12-12)
 // Spec pickers: the spec name in a card's title opens a menu of every spec in its class colour.
 let SPECS = [], menu = null;
 const closeMenu = () => { if (menu) { menu.btn.setAttribute('aria-expanded', 'false'); menu.el.remove(); menu = null; } };
@@ -1424,7 +1421,9 @@ function openMenu(btn, param, current, opts) {
   let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
   // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
   const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
-  const cut = T - y, below = cut > Math.min(cb.height * 2, lb.height / 4)
+  // a build or race menu (opts): always a plain dropdown below the name, as the boxes' title menus ("Damage Per Second ▾";
+  // owner, 2026-12-12). The spec menu (a long list) still opens over the name, the current spec on it.
+  const cut = T - y, below = !!opts || cut > Math.min(cb.height * 2, lb.height / 4)
       // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
       || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
   list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
@@ -1476,7 +1475,6 @@ document.addEventListener('keydown', (e) => {
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
   }
 });
-$('.lx-build').addEventListener('change', (e) => dash.setParams({ build: e.target.value }));
 $('.lx-cards').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-spec]');
   if (b) pickSpec(b.dataset.spec, false); // the page stays put: the boxes below follow the pick
@@ -2454,17 +2452,17 @@ function drawDetail(p, rows, trows) {
   for (const r of rows) if (r.scope === 'All' && r.spec === p.spec) { const a = bAvg.get(r.build) || {}; a[r.fight] = a[r.fight] == null || better(+r[DETAIL_VAL], a[r.fight]) ? +r[DETAIL_VAL] : a[r.fight]; bAvg.set(r.build, a); }
   const avg = (a) => Object.values(a).reduce((x, y) => x + y, 0) / Object.values(a).length;
   const builds = [...bAvg.keys()].sort((a, b) => (up ? avg(bAvg.get(b)) - avg(bAvg.get(a)) : avg(bAvg.get(a)) - avg(bAvg.get(b))));
+  // the build picked, in the title after the spec (› build ▾): a menu of the others, as the site's other dropdowns
   const sel = $('.lx-build');
-  sel.replaceChildren(...builds.map((b) => new Option(b, b)));
   const build = builds.includes(p.build) ? p.build : builds[0];
-  sel.value = build || '';
-  sel.hidden = multi || builds.length < 2;
-  $('.lx-dtargets').value = String(nT);
+  sel.replaceChildren(el('span', 'rr-crumbsep', '›'), builds.length < 2 ? el('span', 'rr-crumbtxt', build || '') : choicePicker(build, build, 'Choose a build', { items: builds, pick: (bd) => dash.setParams({ build: bd }) }));
+  sel.hidden = multi || !build;   // 2 to 5 targets: the table's rows are the builds
+  $('.lx-dtargets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === nT)));
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
   const SU = rrData(dash.data(SETUP_ID)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
   const tal = $('.lx-dtal');
   tal.hidden = multi || !su;
-  if (su) { tal.textContent = [...suJson(su.points), 0, 0].slice(0, 3).join(' / '); tal.href = `/${su.cls}?${su.talents}`; }
+  if (su) { tal.replaceChildren('Talents ', el('b', null, [...suJson(su.points), 0, 0].slice(0, 3).join('/'))); tal.href = `/${su.cls}?${su.talents}`; }   // a small iron button, as the switches (owner, 2026-12-12)
   // The measure switch: the value, % of best and gain over no racials (2 to 5 targets: the value and its change from 1 target).
   const metrics = multi ? [['val', unit], ['vs1', 'Change from 1 target']] : [['val', unit], ['pct', '% of best'], ['gain', 'Gain over no racials']];
   const metric = metrics.some(([v]) => v === p.detailMetric) ? p.detailMetric : 'val';
@@ -2502,7 +2500,7 @@ function drawDetail(p, rows, trows) {
   table($('.lx-detail'), cols, sorted, sorts.detail,
     (c) => toggle('detail', c, (c) => (c.num ? 'desc' : 'asc')),
     (c, row) => {
-      if (c.field === 'race') return raceCell(row);
+      if (c.field === 'race') { const td = raceCell(row), icon = raceIcon(row.race, row.faction); if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } return td; }   // the portrait, ringed in its faction's colour, for the dot (owner, 2026-12-12)
       if (c.field === 'build') { const td = el('td', 't', `${row.build} (${row.race})`); td.dataset.fa = row.faction; return td; }
       const f = +c.field.slice(1), r = row.c[f], td = el('td', '', r ? cellText(r) : '');
       if (!r) { td.classList.add('na'); return td; }
@@ -2559,7 +2557,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   fitSpecHead($('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec);
   fitSpecHead($('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec);
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
+  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'), ' Sim Results by Build');   // spec › build: the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
@@ -2953,7 +2951,7 @@ ROOT.querySelectorAll('.lx-fight').forEach((g) => {
   g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [g.dataset.p]: b.dataset.v }); });
 });
 $('.lx-dmetric').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ detailMetric: b.dataset.v }); });
-$('.lx-dtargets').addEventListener('change', (e) => setP({ detailTargets: e.target.value }));
+seg('.lx-dtargets', 'detailTargets');   // the site's target buttons, as the other boxes' (a dropdown until 2026-12-12)
 // Spec pickers: the spec name in a card's title opens a menu of every spec in its class colour.
 let SPECS = [], menu = null;
 const closeMenu = () => { if (menu) { menu.btn.setAttribute('aria-expanded', 'false'); menu.el.remove(); menu = null; } };
@@ -2989,7 +2987,9 @@ function openMenu(btn, param, current, opts) {
   let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
   // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
   const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
-  const cut = T - y, below = cut > Math.min(cb.height * 2, lb.height / 4)
+  // a build or race menu (opts): always a plain dropdown below the name, as the boxes' title menus ("Damage Per Second ▾";
+  // owner, 2026-12-12). The spec menu (a long list) still opens over the name, the current spec on it.
+  const cut = T - y, below = !!opts || cut > Math.min(cb.height * 2, lb.height / 4)
       // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
       || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
   list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
@@ -3038,7 +3038,6 @@ document.addEventListener('keydown', (e) => {
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
   }
 });
-$('.lx-build').addEventListener('change', (e) => setP({ build: e.target.value }));
 $('.lx-cards').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-spec]');
   if (b) pickSpec(b.dataset.spec, false); // the page stays put: the boxes below follow the pick
@@ -4002,17 +4001,17 @@ function drawDetail(p, rows, trows) {
   for (const r of rows) if (r.scope === 'All' && r.spec === p.spec) { const a = bAvg.get(r.build) || {}; a[r.fight] = a[r.fight] == null || better(+r[DETAIL_VAL], a[r.fight]) ? +r[DETAIL_VAL] : a[r.fight]; bAvg.set(r.build, a); }
   const avg = (a) => Object.values(a).reduce((x, y) => x + y, 0) / Object.values(a).length;
   const builds = [...bAvg.keys()].sort((a, b) => (up ? avg(bAvg.get(b)) - avg(bAvg.get(a)) : avg(bAvg.get(a)) - avg(bAvg.get(b))));
+  // the build picked, in the title after the spec (› build ▾): a menu of the others, as the site's other dropdowns
   const sel = $('.lx-build');
-  sel.replaceChildren(...builds.map((b) => new Option(b, b)));
   const build = builds.includes(p.build) ? p.build : builds[0];
-  sel.value = build || '';
-  sel.hidden = multi || builds.length < 2;
-  $('.lx-dtargets').value = String(nT);
+  sel.replaceChildren(el('span', 'rr-crumbsep', '›'), builds.length < 2 ? el('span', 'rr-crumbtxt', build || '') : choicePicker(build, build, 'Choose a build', { items: builds, pick: (bd) => setP({ build: bd }) }));
+  sel.hidden = multi || !build;   // 2 to 5 targets: the table's rows are the builds
+  $('.lx-dtargets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === nT)));
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
   const SU = rrData(dash.data(SETUP_ID)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
   const tal = $('.lx-dtal');
   tal.hidden = multi || !su;
-  if (su) { tal.textContent = [...suJson(su.points), 0, 0].slice(0, 3).join(' / '); tal.href = `/${su.cls}?${su.talents}`; }
+  if (su) { tal.replaceChildren('Talents ', el('b', null, [...suJson(su.points), 0, 0].slice(0, 3).join('/'))); tal.href = `/${su.cls}?${su.talents}`; }   // a small iron button, as the switches (owner, 2026-12-12)
   // The measure switch: the value, % of best and gain over no racials (2 to 5 targets: the value and its change from 1 target).
   const metrics = multi ? [['val', unit], ['vs1', 'Change from 1 target']] : [['val', unit], ['pct', '% of best'], ['gain', 'Gain over no racials']];
   const metric = metrics.some(([v]) => v === p.detailMetric) ? p.detailMetric : 'val';
@@ -4050,7 +4049,7 @@ function drawDetail(p, rows, trows) {
   table($('.lx-detail'), cols, sorted, sorts.detail,
     (c) => toggle('detail', c, (c) => (c.num ? 'desc' : 'asc')),
     (c, row) => {
-      if (c.field === 'race') return raceCell(row);
+      if (c.field === 'race') { const td = raceCell(row), icon = raceIcon(row.race, row.faction); if (icon.src) { td.classList.add('lx-raceface'); td.prepend(icon); } return td; }   // the portrait, ringed in its faction's colour, for the dot (owner, 2026-12-12)
       if (c.field === 'build') { const td = el('td', 't', `${row.build} (${row.race})`); td.dataset.fa = row.faction; return td; }
       const f = +c.field.slice(1), r = row.c[f], td = el('td', '', r ? cellText(r) : '');
       if (!r) { td.classList.add('na'); return td; }
@@ -4108,7 +4107,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   fitSpecHead($('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec);
   fitSpecHead($('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec);
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), ' Sim Results by Build');
+  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'), ' Sim Results by Build');   // spec › build: the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
   // Top Race's target switch: every measure (since Dec 8, 2026 the extra targets hit the tank, so damage taken and
