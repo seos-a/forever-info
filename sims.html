@@ -884,6 +884,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* the Racial Bonus "Below zero" note: each race's explanation on its own line */
   .lx-gnext { display: block; margin-top: 2px; }
   .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }
+  #notes h2, #t-notes h2, #h-notes h2 { cursor: pointer; user-select: none; }   /* the title folds the box, as its arrow */
   /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
   .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }
   .rr-notes, .hr-notes { font-size: 10px; }   /* the text no larger than its headings (owner, 2026-12-07) */   /* the notes kept close: they sit under the chart, one after another */
@@ -2595,7 +2596,8 @@ function drawGains(p, rows) {
   const fit = () => (x0 = d3.scaleLinear([lo, hi], [ml + (lo < 0 ? 14 : 0), W - 14]));
   fit();
   for (let k = 0; k < 6 && x0(hi0) + vw > W; k++) { hi++; fit(); }
-  for (let k = 0; k < 6 && lo0 < 0 && x0(lo0) - vw < ml; k++) { lo--; fit(); }
+  // (a loss's value sits right of the 0% line, so it takes no room past its bar: until 2026-12-12 it sat left of the
+  // bar and widened the axis a whole percent or two for its text, Combat's -2.41% running to -4%)
   const yOf = (i) => i * (bh + gap) + 4;
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -2610,7 +2612,7 @@ function drawGains(p, rows) {
   const labs = svg.append('g').attr('class', 'grid').attr('clip-path', xZoomClip(svg, ml - 12, W, H));
   const pg = plot.selectAll('g.row').data(list).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0]));
-  const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', (r) => (r.gain < 0 ? 'end' : 'start')).text((r) => sign(r.gain, 2) + '%');
+  const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', 'start').text((r) => sign(r.gain, 2) + '%');
   const hits = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', 'transparent'); // what the pointer finds over a bar
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
   const render = (x) => {
@@ -2622,7 +2624,7 @@ function drawGains(p, rows) {
     const labels = d3.range(Math.ceil(d0 / step) * step, d1 + 1e-9, step); // 0% included (whole leaves it out: its line is drawn apart)
     labs.selectAll('text').data(labels).join('text').attr('x', x).attr('y', H - 3).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').attr('font-size', 10).text((t) => sign(t, 0) + '%');
     bars.attr('x', (r) => Math.min(x(0), x(r.gain))).attr('width', (r) => Math.max(1, Math.abs(x(r.gain) - x(0))));
-    vals.attr('x', (r) => (r.gain < 0 ? x(r.gain) - 4 : x(r.gain) + 4));
+    vals.attr('x', (r) => (r.gain < 0 ? x(0) + 6 : x(r.gain) + 4));
     hits.attr('x', (r) => Math.min(x(0), x(r.gain)) - 2).attr('width', (r) => Math.max(1, Math.abs(x(r.gain) - x(0))) + 4);
     zero.attr('x1', x(0)).attr('x2', x(0));
   };
@@ -2680,6 +2682,8 @@ const targetScale = (p, one, rows, spec, build, race) => [1, 2, 3, 4, 5].map((n)
 });
 // Picking a spec opens its two charts if they were folded.
 const unfold = (sel) => $(sel).querySelectorAll('.collapsed > .rr-cardhead .rr-fold').forEach((f) => f.click());
+// About the Data (every tab): its title folds it too, as its arrow (owner, 2026-12-12); added once, in the DPS tab's script
+document.addEventListener('click', (e) => { const h = e.target.closest && e.target.closest('#notes h2, #t-notes h2, #h-notes h2'); if (h) h.closest('section').querySelector('.rr-fold, .hr-fold').click(); });
 const pickSpec = (s, scroll = true) => { unfold('#spec'); dash.setParams({ lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' }); if (scroll) $('#spec').scrollIntoView({ behavior: 'smooth', block: 'start' }); dash.setLink('spec'); };
 
 // Spec comparison: every spec at its best race, ranked. The bar is solid up to the spec's weakest race and
@@ -5473,7 +5477,8 @@ function drawGains(p, rows) {
   const fit = () => (x0 = d3.scaleLinear([lo, hi], [ml + (lo < 0 ? 14 : 0), W - 14]));
   fit();
   for (let k = 0; k < 6 && x0(hi0) + vw > W; k++) { hi++; fit(); }
-  for (let k = 0; k < 6 && lo0 < 0 && x0(lo0) - vw < ml; k++) { lo--; fit(); }
+  // (a loss's value sits right of the 0% line, so it takes no room past its bar: until 2026-12-12 it sat left of the
+  // bar and widened the axis a whole percent or two for its text, Combat's -2.41% running to -4%)
   const yOf = (i) => i * (bh + gap) + 4;
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
@@ -5488,7 +5493,7 @@ function drawGains(p, rows) {
   const labs = svg.append('g').attr('class', 'grid').attr('clip-path', xZoomClip(svg, ml - 12, W, H));
   const pg = plot.selectAll('g.row').data(list).join('g').attr('class', 'row').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   const bars = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', (r) => GAIN_COLOR(r.gain, r === list[0]));
-  const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', (r) => (r.gain < 0 ? 'end' : 'start')).text((r) => sign(r.gain, 2) + '%');
+  const vals = pg.append('text').attr('class', 'val').attr('y', bh / 2 + 4).attr('text-anchor', 'start').text((r) => sign(r.gain, 2) + '%');
   const hits = pg.append('rect').attr('y', 0).attr('height', bh).attr('fill', 'transparent'); // what the pointer finds over a bar
   const zero = plot.append('line').attr('y1', 0).attr('y2', H - 16).attr('stroke', 'var(--color-fg)').attr('stroke-opacity', 0.75).attr('stroke-width', 2);
   const render = (x) => {
@@ -5500,7 +5505,7 @@ function drawGains(p, rows) {
     const labels = d3.range(Math.ceil(d0 / step) * step, d1 + 1e-9, step); // 0% included (whole leaves it out: its line is drawn apart)
     labs.selectAll('text').data(labels).join('text').attr('x', x).attr('y', H - 3).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').attr('font-size', 10).text((t) => sign(t, 0) + '%');
     bars.attr('x', (r) => Math.min(x(0), x(r.gain))).attr('width', (r) => Math.max(1, Math.abs(x(r.gain) - x(0))));
-    vals.attr('x', (r) => (r.gain < 0 ? x(r.gain) - 4 : x(r.gain) + 4));
+    vals.attr('x', (r) => (r.gain < 0 ? x(0) + 6 : x(r.gain) + 4));
     hits.attr('x', (r) => Math.min(x(0), x(r.gain)) - 2).attr('width', (r) => Math.max(1, Math.abs(x(r.gain) - x(0))) + 4);
     zero.attr('x1', x(0)).attr('x2', x(0));
   };
