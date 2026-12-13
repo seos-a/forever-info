@@ -439,6 +439,8 @@ def build(head_extra=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone Safari zooms into a text field under 16px when tapped and never zooms back; maximum-scale stops that (pinch-zoom still works on iOS). Apple devices only: on Android it would block pinch-zoom (as template2.html) */
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
 <title>Simulations – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/sims">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -583,6 +585,13 @@ body{isolation:isolate}
 .of-res .none{padding:5px 7px;font:italic 10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
 .of-res .more{padding:3px 7px 2px;font:9px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
+/* phones (2026-12-12): the blue bar fixed at the top. iOS 26 Safari blurs a band under the status bar, deeper than the
+   status bar itself, over whatever scrolls there, which still smeared the bar's links with the black strip above them;
+   a fixed bar touching the top is taken as the page's header and gets a hard edge in its own colours instead */
+@media (max-width:760px){.of-top{position:fixed}}
+/* Sims on a phone (owner, 2026-12-12): no title box, the role tabs and faction crests on their own over the first box */
+@media (max-width:760px){.rr-top{background:none;border:0;box-shadow:none;margin-left:auto;margin-right:auto;justify-content:center;padding:2px 0}
+  .rr-top>.of-title{display:none}}
 @media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 """
 

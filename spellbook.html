@@ -623,7 +623,7 @@ img[src*="race_bloodelf_male_tbc"]{transform:scaleX(-1)}
 .tal-pick{display:none}   /* phones and tablets: Talents uses the same stone class picker as the other pages, in place of the sidebar's Classes box */
 @media (max-width:820px){.tal-pick{display:flex;order:1}.side>.sgrp:has(>#classbar){display:none!important}}
 @media (max-width:820px){
-  .mtabs{order:-1;position:sticky;top:calc(env(safe-area-inset-top,0px) / .85);z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px;margin:0 -4px;
+  .mtabs{order:-1;position:sticky;top:calc((env(safe-area-inset-top,0px) + 26px) / .85);z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px;margin:0 -4px;
     background:#0d0d0f;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #c9a24c,inset 0 0 0 3px #7a5618,inset 0 0 0 4px #000,0 4px 12px #000c}   /* plain dark with the title bars' gold ring, drawn inside so the bar runs edge to edge and nothing shows past it while it sticks to the top (on an iPhone just under the status bar: env() divided by the frame's .85 zoom) */
   .mtab{display:grid;justify-items:center;gap:6px;padding:4px 2px 3px;border:0;border-radius:3px;background:none;cursor:pointer;
     font:700 11px/1.1 var(--font);color:#d9c79a;text-shadow:0 1px 0 #000;-webkit-tap-highlight-color:transparent}
@@ -1301,6 +1301,13 @@ body{isolation:isolate}
 .of-res .none{padding:5px 7px;font:italic 10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
 .of-res .more{padding:3px 7px 2px;font:9px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
+/* phones (2026-12-12): the blue bar fixed at the top. iOS 26 Safari blurs a band under the status bar, deeper than the
+   status bar itself, over whatever scrolls there, which still smeared the bar's links with the black strip above them;
+   a fixed bar touching the top is taken as the page's header and gets a hard edge in its own colours instead */
+@media (max-width:760px){.of-top{position:fixed}}
+/* Sims on a phone (owner, 2026-12-12): no title box, the role tabs and faction crests on their own over the first box */
+@media (max-width:760px){.rr-top{background:none;border:0;box-shadow:none;margin-left:auto;margin-right:auto;justify-content:center;padding:2px 0}
+  .rr-top>.of-title{display:none}}
 @media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 
 body{position:relative}
@@ -1431,6 +1438,7 @@ body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur,.site-b
   body:has(#app:not([hidden])) .faction-pick button{width:19px!important;height:19px!important;border-width:1px!important;border-radius:2px!important}
   .of-in{padding-left:90px}
   .of-sw,.of-iron,.of-foot{display:none}
+  .of-top,body:has(#app:not([hidden])) .faction-pick{position:fixed}   /* the blue bar (and its theme buttons) fixed at the top, so iOS 26 Safari draws a hard edge over it, not its blur (OLDFRAME_CSS) */
 }
 @media (max-width:420px){.of-links a{margin:0 6px}}   /* narrow phones: the links clear of the theme buttons */
 /*}OF*/

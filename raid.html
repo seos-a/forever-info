@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone Safari zooms into a text field under 16px when tapped and never zooms back; maximum-scale stops that (pinch-zoom still works on iOS). Apple devices only: on Android it would block pinch-zoom (as template2.html) */
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
 <title>Raid Composition – Forever Info</title>
 <link rel="canonical" href="https://foreverinfo.io/raid">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=6">
@@ -509,6 +511,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
     #rcFight { flex: 1; } #rcFight button { flex: 1 1 0; padding: 6px 2px; }
     .rc-res > .rc-cardhead > .rc-tools { justify-content: center; gap: 8px; }
     .rc-simbtn { min-width: 150px; font-size: 12px; padding: 7px 14px; }
+    /* (owner's mockup, 2026-12-12) Sim Raid further below the switches, the "Select a raid composition" line just under it */
+    .rc-res > .rc-cardhead { row-gap: 24px; }
+    #rcResBody:has(> .rc-empty2) { margin-top: -4px; } .rc-empty2 { padding: 0 0 6px; }
     .rc-res .rc-tot { text-align: center; } .rc-res .rc-side > .rc-chg { justify-content: center; }   /* the raid's total centred over the chart */
     /* Categories / Spells and the search field on one row, the field a set width at its right */
     .rc-cardhead:has(#rcTabs) { flex-wrap: nowrap; }
@@ -1701,6 +1706,13 @@ body{isolation:isolate}
 .of-res .none{padding:5px 7px;font:italic 10px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84}
 .of-res .more{padding:3px 7px 2px;font:9px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
+/* phones (2026-12-12): the blue bar fixed at the top. iOS 26 Safari blurs a band under the status bar, deeper than the
+   status bar itself, over whatever scrolls there, which still smeared the bar's links with the black strip above them;
+   a fixed bar touching the top is taken as the page's header and gets a hard edge in its own colours instead */
+@media (max-width:760px){.of-top{position:fixed}}
+/* Sims on a phone (owner, 2026-12-12): no title box, the role tabs and faction crests on their own over the first box */
+@media (max-width:760px){.rr-top{background:none;border:0;box-shadow:none;margin-left:auto;margin-right:auto;justify-content:center;padding:2px 0}
+  .rr-top>.of-title{display:none}}
 @media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 </style>
 <div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site"><a href="/">ForeverInfo.io</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/census">Census</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/sims">Sims</a></nav></div></div><div class="of-iron t"></div><div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search" data-here="raid" data-own="rcQ"><span class="l"></span><span class="m"><input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off"><select id="ofWhere" aria-label="Where to search"><option value="raid" data-href="/raid" selected>Raid</option><option value="talents" data-href="/">Talents</option><option value="spellbook" data-href="/spellbook">Spellbook</option><option value="racials" data-href="/racials">Racials</option></select><button type="submit" class="go">Search</button></span><span class="r"></span><div class="of-res" id="ofRes" role="listbox" hidden></div></form></div></div><div class="of-iron b"></div><div class="of-statue"></div><div class="of-foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a><br>&copy;2026 Forever Info Entertainment. All rights reserved.</div>

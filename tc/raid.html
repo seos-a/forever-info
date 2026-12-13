@@ -427,6 +427,9 @@
     #rcFight { flex: 1; } #rcFight button { flex: 1 1 0; padding: 6px 2px; }
     .rc-res > .rc-cardhead > .rc-tools { justify-content: center; gap: 8px; }
     .rc-simbtn { min-width: 150px; font-size: 12px; padding: 7px 14px; }
+    /* (owner's mockup, 2026-12-12) Sim Raid further below the switches, the "Select a raid composition" line just under it */
+    .rc-res > .rc-cardhead { row-gap: 24px; }
+    #rcResBody:has(> .rc-empty2) { margin-top: -4px; } .rc-empty2 { padding: 0 0 6px; }
     .rc-res .rc-tot { text-align: center; } .rc-res .rc-side > .rc-chg { justify-content: center; }   /* the raid's total centred over the chart */
     /* Categories / Spells and the search field on one row, the field a set width at its right */
     .rc-cardhead:has(#rcTabs) { flex-wrap: nowrap; }
