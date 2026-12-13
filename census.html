@@ -382,10 +382,17 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-graph.zoomed:active { cursor: grabbing; }
   /* the scrollbar while zoomed: the thumb is the dates in view */
   /* as the boxes' other scrollbars (experiment.SKIN): the game's black channel in a brown-grey metal frame, a flat taupe thumb */
-  .cz-gbar { position: relative; height: 14px; box-sizing: border-box; margin: 2px 0 0 46px; border: 2px solid #3b3529; border-radius: 2px; background: #000; cursor: pointer; touch-action: none; }
+  .cz-gbar { display: flex; height: 14px; margin: 2px 0 0 46px; touch-action: none; }
   .cz-gbar[hidden] { display: none; }
-  .cz-gbar i { position: absolute; top: 1px; bottom: 1px; border-radius: 4px; cursor: grab; min-width: 14px; background: #57544c; box-shadow: inset 0 1px 0 #6b675d, inset 0 -1px 0 #46443e; }
-  .cz-gbar i:hover { background: #65625a; }
+  .cz-gbar .tr { position: relative; flex: 1; box-sizing: border-box; border: 2px solid #3b3529; border-radius: 2px; background: #000; box-shadow: inset 0 0 0 1px #000; cursor: pointer; }
+  .cz-gbar i { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border: 1px solid transparent; border-radius: 5px; cursor: grab; min-width: 14px; background: #57544c padding-box; box-shadow: inset 0 1px 0 #6b675d, inset 0 -1px 0 #46443e; }
+  .cz-gbar i:hover { background: #65625a padding-box; }
+  /* its end buttons, as the boxes' other scrollbars: gold arrowhead round a red gem, grey once there is no more that way */
+  .cz-gbar b { flex: none; width: 14px; height: 14px; cursor: pointer; background: center/14px 14px no-repeat; }
+  .cz-gbar b.l { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a494a'/%3E%3Cstop offset='1' stop-color='%232a292a'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff27a'/%3E%3Cstop offset='.5' stop-color='%23e8b818'/%3E%3Cstop offset='1' stop-color='%238a5a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3.2' fill='%23000'/%3E%3Crect x='1.4' y='1.4' width='11.2' height='11.2' rx='2.6' fill='url(%23f)' stroke='%236a686a' stroke-width='.7'/%3E%3Cg transform='rotate(270 7 7)'%3E%3Cpath d='M7 2.6 11 9.6 9.2 9.6 7 7.4 4.8 9.6 3 9.6z' fill='url(%23g)' stroke='%233a2600' stroke-width='.5' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='8.4' r='1.35' fill='%239a1010' stroke='%233a0000' stroke-width='.4'/%3E%3Ccircle cx='6.6' cy='8' r='.4' fill='%23ff8a7a'/%3E%3C/g%3E%3C/svg%3E"); }
+  .cz-gbar b.l.end { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a494a'/%3E%3Cstop offset='1' stop-color='%232a292a'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d0d0d0'/%3E%3Cstop offset='.5' stop-color='%23858585'/%3E%3Cstop offset='1' stop-color='%23454545'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3.2' fill='%23000'/%3E%3Crect x='1.4' y='1.4' width='11.2' height='11.2' rx='2.6' fill='url(%23f)' stroke='%236a686a' stroke-width='.7'/%3E%3Cg transform='rotate(270 7 7)'%3E%3Cpath d='M7 2.6 11 9.6 9.2 9.6 7 7.4 4.8 9.6 3 9.6z' fill='url(%23g)' stroke='%23161616' stroke-width='.5' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='8.4' r='1.35' fill='%232a2a2a' stroke='%23111111' stroke-width='.4'/%3E%3Ccircle cx='6.6' cy='8' r='.4' fill='%23777777'/%3E%3C/g%3E%3C/svg%3E"); cursor: default; }
+  .cz-gbar b.r { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a494a'/%3E%3Cstop offset='1' stop-color='%232a292a'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff27a'/%3E%3Cstop offset='.5' stop-color='%23e8b818'/%3E%3Cstop offset='1' stop-color='%238a5a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3.2' fill='%23000'/%3E%3Crect x='1.4' y='1.4' width='11.2' height='11.2' rx='2.6' fill='url(%23f)' stroke='%236a686a' stroke-width='.7'/%3E%3Cg transform='rotate(90 7 7)'%3E%3Cpath d='M7 2.6 11 9.6 9.2 9.6 7 7.4 4.8 9.6 3 9.6z' fill='url(%23g)' stroke='%233a2600' stroke-width='.5' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='8.4' r='1.35' fill='%239a1010' stroke='%233a0000' stroke-width='.4'/%3E%3Ccircle cx='6.6' cy='8' r='.4' fill='%23ff8a7a'/%3E%3C/g%3E%3C/svg%3E"); }
+  .cz-gbar b.r.end { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234a494a'/%3E%3Cstop offset='1' stop-color='%232a292a'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d0d0d0'/%3E%3Cstop offset='.5' stop-color='%23858585'/%3E%3Cstop offset='1' stop-color='%23454545'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='.5' y='.5' width='13' height='13' rx='3.2' fill='%23000'/%3E%3Crect x='1.4' y='1.4' width='11.2' height='11.2' rx='2.6' fill='url(%23f)' stroke='%236a686a' stroke-width='.7'/%3E%3Cg transform='rotate(90 7 7)'%3E%3Cpath d='M7 2.6 11 9.6 9.2 9.6 7 7.4 4.8 9.6 3 9.6z' fill='url(%23g)' stroke='%23161616' stroke-width='.5' stroke-linejoin='round'/%3E%3Ccircle cx='7' cy='8.4' r='1.35' fill='%232a2a2a' stroke='%23111111' stroke-width='.4'/%3E%3Ccircle cx='6.6' cy='8' r='.4' fill='%23777777'/%3E%3C/g%3E%3C/svg%3E"); cursor: default; }
   .cz-graph .guide { stroke: color-mix(in srgb, var(--color-fg) 45%, transparent); stroke-width: 1; }
   .cz-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--ui-font-size-caption); }
   .cz-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -450,7 +457,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   <section class="cz-card" aria-label="Over time">
     <div class="cz-cardhead"><div id="czGHead"></div><div class="cz-gsegs"><div class="cz-seg" id="czGRange" role="group" aria-label="Dates"></div><div class="cz-seg" id="czGMeasure" role="group" aria-label="Show"></div></div></div>
     <div class="cz-graph" id="czGraph"></div>
-    <div class="cz-gbar" id="czGBar" hidden><i></i></div>
+    <div class="cz-gbar" id="czGBar" hidden><b class="l"></b><span class="tr"><i></i></span><b class="r"></b></div>
     <div class="cz-legend" id="czLegend"></div>
   </section>
 
@@ -1033,7 +1040,7 @@ function graph() {
   legend.innerHTML = lines.map((l) => `<span><i style="background:${l.dash ? `repeating-linear-gradient(90deg, ${soft(l.color)} 0 ${l.dash.split(' ')[0]}px, transparent 0 ${l.dash.split(' ').slice(0, 2).reduce((p, q) => +p + +q)}px)` : soft(l.color)}"></i><span style="color:${lineColor(l)}">${l.name}</span></span>`).join('');
   // the scrollbar under the graph while zoomed: the thumb is the part in view
   bar.hidden = !GW;
-  if (GW) { const th = bar.firstElementChild; th.style.left = (a - dom[0]) / full * 100 + '%'; th.style.width = (b - a) / full * 100 + '%'; }
+  if (GW) { const th = bar.querySelector('i'); bar.querySelector('.l').classList.toggle('end', a <= dom[0] + 1); bar.querySelector('.r').classList.toggle('end', b >= dom[1] - 1); th.style.left = (a - dom[0]) / full * 100 + '%'; th.style.width = (b - a) / full * 100 + '%'; }
   G = { dom, a, b, L, iw, tk, inView, lines, share, pts, xt };
 }
 // hovering: the nearest point in view, a guide line, and every line's value there, biggest first
@@ -1083,11 +1090,13 @@ function hover(clientX) {
   // the scrollbar: drag the thumb, or click the track to centre the view there
   const bar = $('czGBar');
   let bdrag = null;
+  const track = bar.querySelector('.tr');
   bar.addEventListener('pointerdown', (e) => {
     if (!G || !GW) return;
-    const r = bar.getBoundingClientRect(), full = G.dom[1] - G.dom[0];
-    if (e.target === bar.firstElementChild) bdrag = { x: e.clientX, w: GW.slice(), per: full / r.width };
-    else { const c = G.dom[0] + (e.clientX - r.left) / r.width * full, s = GW[1] - GW[0]; S.grange = ''; setWin([c - s / 2, c + s / 2]); bdrag = { x: e.clientX, w: GW ? GW.slice() : null, per: full / r.width }; }
+    const r = track.getBoundingClientRect(), full = G.dom[1] - G.dom[0], s = GW[1] - GW[0];
+    if (e.target.tagName === 'B') { const d = (e.target.classList.contains('l') ? -1 : 1) * s / 10; S.grange = ''; setWin([GW[0] + d, GW[1] + d]); e.preventDefault(); return; }   // an end button: a tenth of the view that way
+    if (e.target === track.firstElementChild) bdrag = { x: e.clientX, w: GW.slice(), per: full / r.width };
+    else { const c = G.dom[0] + (e.clientX - r.left) / r.width * full; S.grange = ''; setWin([c - s / 2, c + s / 2]); bdrag = { x: e.clientX, w: GW ? GW.slice() : null, per: full / r.width }; }
     bar.setPointerCapture(e.pointerId); e.preventDefault();
   });
   bar.addEventListener('pointermove', (e) => { if (!bdrag || !bdrag.w) return; const dt = (e.clientX - bdrag.x) * bdrag.per; S.grange = ''; setWin([bdrag.w[0] + dt, bdrag.w[1] + dt]); });
