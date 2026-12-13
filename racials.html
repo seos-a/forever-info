@@ -2425,10 +2425,11 @@ raidBtn.addEventListener("click",e=>{ e.stopImmediatePropagation(); openRaid("",
 // the website reaches Raid from the frame's blue bar and red buttons: no Quick Info button or home page link (owner, 2026-12-06)
 if($("ofSearch")){ raidBtn.hidden=true; raidBtn.style.display="none"; }
 
-// the home page's links: the site's own pages Raid, Census and Sims (owner, Dec 7, 2026; before, the Quick Info pages).
+// the home page's links: the site's own pages Census, Raid and Sims, in the top blue bar's (alphabetical) order since Dec 12, 2026
+// (owner, Dec 7, 2026; before, the Quick Info pages).
 // The offline files open the website's.
 const ZI="images/icons/";
-for(const [h,name,ic,hw] of [["sims","Sims","trade_engineering"],["raid","Raid","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["census","Census","inv_scroll_03"]]){
+for(const [h,name,ic,hw] of [["census","Census","inv_scroll_03"],["raid","Raid","inv_misc_note_01","inv_misc_ticket_darkmoon_01"],["sims","Sims","trade_engineering"]]){
   const a=document.createElement("a"); a.className="lp-a"; a.dataset.h=h; a.href=(pathLinks()?"/":"https://foreverinfo.io/")+h;
   a.innerHTML=`<span class="lp-i"><img src="${ZI+ic}.jpg"${hw?` data-hw="${ZI+hw}.jpg"`:""} alt="" onerror="this.remove()"></span><span>${name}</span>`;
   $("lpLinks").appendChild(a); }
