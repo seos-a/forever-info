@@ -309,7 +309,7 @@ SKIN = """
    thicker than the grey chevron they replace (owner, 2026-12-12; a +/- badge as the main site's sidebar was tried first) */
 .rr-fold,.hr-fold,.cz-fold,.rc-fold{color:var(--gold-text);opacity:.8}
 .rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{color:var(--gold-text);opacity:1;background:none}
-.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{width:.4rem;height:.4rem;border-right-width:2px;border-bottom-width:2px;filter:drop-shadow(0 1px 0 #000)}
+.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{width:.25rem;height:.25rem;border-right-width:2px;border-bottom-width:2px;filter:drop-shadow(0 1px 0 #000)}
 """
 
 # The game greys a scroll arrow once there is nothing more to scroll that way. Chrome doesn't mark those buttons
