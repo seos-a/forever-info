@@ -70,7 +70,13 @@ window.fitSpecHead = (h, label, span, spec) => {
   if (!h) return;
   h.replaceChildren(label, span);
   const lh = parseFloat(getComputedStyle(h).lineHeight) || 20;
-  if (h.offsetHeight > lh * 1.5) span.textContent = shortSpec(spec).replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '');
+  if (h.offsetHeight > lh * 1.5) { span.textContent = shortSpec(spec).replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, ''); return true; }
+  return false;
+};
+// Cards side by side (Racial Bonus, Race Standings over Time): when one title is shortened, the others are too, so the
+// two never read "MM" and "Marksmanship" (owner, 2026-12-13). Each item is fitSpecHead's arguments.
+window.fitSpecHeads = (items) => {
+  if (items.map((a) => fitSpecHead(...a)).some(Boolean)) for (const [h, , span, spec] of items) if (h) span.textContent = shortSpec(spec).replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '');
 };
 // A touch screen has no hover, so the charts' notes say "tap" and leave out what hovering shows.
 window.touchScreen = () => matchMedia('(hover: none)').matches;

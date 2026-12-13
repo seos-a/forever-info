@@ -2590,8 +2590,8 @@ function draw() {
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
-  fitSpecHead($('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec);
-  fitSpecHead($('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec);
+  fitSpecHeads([[$('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec],
+    [$('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec]]);
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'), ' Sim Results by Build');   // spec › build: the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
@@ -4155,8 +4155,8 @@ function draw() {
   closeMenu();
   for (const k of ['lineSpec', 'gainSpec', 'detailSpec']) if (!specs.includes(p[k])) p[k] = specs[0];
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
-  fitSpecHead($('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec);
-  fitSpecHead($('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec);
+  fitSpecHeads([[$('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec],
+    [$('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec]]);
   $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'), ' Sim Results by Build');   // spec › build: the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
