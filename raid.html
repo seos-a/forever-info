@@ -1176,9 +1176,10 @@ function rcDiff() {
     const swap = (p, q, ord = fs => fs) => { const gone = ord(p.filter(f => !q.includes(f))), got = ord(q.filter(f => !p.includes(f)));
       return got.length && gone.length ? `${ic(gone, "out")}<b class="sg ar">→</b>${ic(got, "in")}`
         : got.length ? `<b class="sg in">+</b>${ic(got, "in")}` : `<b class="sg out">−</b>${ic(gone, "out")}`; };
-    if (!same(x.curses, y.curses)) out.push(["Curse", [`<span class="rc-dl">${swap(x.curses, y.curses)}</span>`]]);
-    // a Paladin in or out brings or takes their own Judgement (a Ret's Crusader): the Players line already says so (owner, 2026-12-07)
-    const npal = c => [...c].filter(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === "paladin").length;
+    // a Paladin in or out brings or takes their own Judgement (a Ret's Crusader), a Warlock their Curse: the Players line
+    // already says so (owner, 2026-12-07; the Curse 2026-12-13)
+    const ncls = k => c => [...c].filter(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === k).length, npal = ncls("paladin"), nlock = ncls("warlock");
+    if (!same(x.curses, y.curses) && nlock(a.code) === nlock(b.code)) out.push(["Curse", [`<span class="rc-dl">${swap(x.curses, y.curses)}</span>`]]);
     if (!same(x.judges, y.judges) && npal(a.code) === npal(b.code)) out.push(["Judgement", [`<span class="rc-dl">${swap(x.judges, y.judges)}</span>`]]);
     const by = new Map();
     RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
