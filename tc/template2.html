@@ -1217,23 +1217,16 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
    empty scrollbar gutter (scrollbar-gutter:stable) as a black column down the right, past the bars and the background */
 .of-top{box-sizing:content-box}   /* 25px + its 1px border, as on the other pages: this page's border-box left a 1px gap over the iron */
 .site-banner,.critter.top-gob{display:none!important}
-/* the logo's two murlocs (Alliance / Horde: the green and red one, the blue one; Hallow's End: the dark ones) stand on the
-   Classes box's title, over the top iron (owner, 2026-12-12), holding up a cartoon plank with the logo on it (owner's
-   design, 2026-12-13; tc/art/murloc_sign.py: each murloc cut across its middle and its top lifted, the gap behind the
-   plank; their claw tips over its edge painted by the owner). The script moves them there and adds the sign, the
+/* the logo's two murlocs (Alliance / Horde: the green and red one, the blue one; Hallow's End: the dark ones with a spear and a
+   scimitar) stand on the Classes box's title, over the top iron (owner, 2026-12-12); the script moves them there, the
    sidebar lowered to make room (the talent trees still start on the iron) */
-.frame>.critter.top-mur,.frame>.critter.top-mur2,.of-sign,.of-thumbs{display:none!important}
+.frame>.critter.top-mur,.frame>.critter.top-mur2{display:none!important}
 @media (min-width:821px){
   #app .side{margin-top:94px}   /* 64px on screen (the frame's .684 zoom) */
   .side .sgrp.of-murs{position:relative}
   .side .critter.top-mur,.side .critter.top-mur2{top:auto;bottom:100%;margin-bottom:-7px}
   .side .critter.top-mur{left:-6px;width:165px}
   .side .critter.top-mur2{left:94px;right:auto;width:136px}   /* the two close together, over the title's left half (owner, 2026-12-12) */
-  .side .of-sign{display:flex!important;position:absolute;left:-10px;bottom:100%;margin-bottom:24px;width:258px;height:52px;padding:0 0 6px 4px;box-sizing:border-box;
-    align-items:center;justify-content:center;z-index:42;pointer-events:none;background:url(images/sign-plank.svg) 0 0/100% 100% no-repeat}
-  .side .of-sign img{width:234px;flex:none;display:block}   /* the letters centred (the picture's taller canvas), about 90% of the plank */
-  .side .of-thumbs{display:block!important;position:absolute;bottom:100%;z-index:43;pointer-events:none;left:53px;width:132.3px;margin-bottom:18px}
-  body.hallow .side .of-thumbs{left:44.3px;width:155.7px;margin-bottom:10.7px}   /* the numbers murloc_sign.py prints */
 }
 .of-statue{display:none!important}   /* the statue only under the sidebar, when the script finds room for it (body.of-stat) */
 body.of-stat .of-statue{display:block!important}
@@ -2292,12 +2285,7 @@ function route(){
   const placeSt=()=>{ if(mq.matches){ ig.appendChild(st); ig.hidden=false; } else { tr.before(st); ig.hidden=true; } };
   placeSt(); mq.addEventListener("change",placeSt);
   /* the logo's two murlocs on the Classes box's title (their style is in the frame's block) */
-  const cg=document.querySelector(".side .sgrp"); if(cg){ cg.classList.add("of-murs");
-    const ms=[...document.querySelectorAll(".frame>.critter.top-mur2,.frame>.critter.top-mur")];
-    ms.forEach(im=>{ const r=im.classList.contains("top-mur2")?"r":"l"; im.src=`images/models/murloc_sign_${r}.png`; im.dataset.hw=`images/models/murloc_sign_${r}_hw.png`; });   // cut and lifted, unarmed (set before the theme script reads them)
-    const sign=document.createElement("div"); sign.className="of-sign"; sign.innerHTML='<img src="images/logo-sign.png" data-hw="images/logo-hallow-sign.png" alt="">';
-    const th=document.createElement("img"); th.className="of-thumbs"; th.alt=""; th.src="images/models/murloc_sign_thumbs.png"; th.dataset.hw="images/models/murloc_sign_thumbs_hw.png";
-    cg.prepend(...ms,sign,th); }
+  const cg=document.querySelector(".side .sgrp"); if(cg){ cg.classList.add("of-murs"); cg.prepend(...document.querySelectorAll(".frame>.critter.top-mur2,.frame>.critter.top-mur")); }
   /* Talented's − / + : step the hidden dropdown and tell the page it changed; its value set by the page shows too */
   const ts=$("talented"), tv=$("talShow"), tb=[...document.querySelectorAll(".tal-step button")];
   const showTal=()=>{ tv.textContent=ts.options[ts.selectedIndex].text; tb[0].disabled=ts.selectedIndex<=0; tb[1].disabled=ts.selectedIndex>=ts.options.length-1; };
