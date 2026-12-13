@@ -215,7 +215,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-rtext { font-size: 10.5px; line-height: 1.55; color: var(--color-fg); }
   .rc-rtext .k, .rc-rk { color: var(--color-fg-muted); }
   .rc-rtext div + div { margin-top: 2px; }
-  /* Since the Last Sim: a line per change, the kinds (players, Curse, Judgement, Blessings) a little apart; players by
+  /* Since the Last Sim: a line per change, the kinds (players in and out, players moved) a little apart; players by
      name, buffs as icons ringed red (gone) and green (new) */
   .rc-side .rc-since .rc-rh { margin-top: 14px; }
   .rc-dtab { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
@@ -236,8 +236,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc-dl.out .pn { opacity: .7; }
   .rc-dx { font-weight: 400; color: var(--color-fg-muted); }
-  .rc-dbl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; align-items: center; }   /* Blessing changes: the classes a column, their icons lined up after */
-  .rc-dcls { font-size: 10px; font-weight: 700; text-shadow: 0 1px 0 #000; }
   .rc-dl .rc-ab.sm.in { box-shadow: 0 0 0 1px #000, 0 0 0 2px #1eff00, 0 0 0 3px #000; }
   .rc-dl .rc-ab.sm.out { box-shadow: 0 0 0 1px #000, 0 0 0 2px #ff3b2f, 0 0 0 3px #000; }
   .rc-side .rc-empty { font-size: 10.5px; text-shadow: 0 1px 0 #000; margin-top: 6px; }
@@ -1168,25 +1166,8 @@ function rcDiff() {
   const mv = rcPrevSlots(a, b).map((j, i) => [i, j]).filter(([i, j]) => j >= 0 && Math.floor(i / 5) !== Math.floor(j / 5));
   if (mv.length) out.push(["Moved", [`<div class="rc-dmv">${mv.map(([i, j]) => { const s = RC_SPECS[RC_CODE.indexOf(b.code[i])];
     return `<span class="rc-dl mv"><span class="rc-ab sm plain" data-si="${RC_CODE.indexOf(b.code[i])}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><span class="rc-gt out">Group ${Math.floor(j / 5) + 1}</span><b class="sg ar">→</b><span class="rc-gt in">Group ${Math.floor(i / 5) + 1}</span></span>`; }).join("")}</div>`]]);
-  // the buffs: each Curse / Judgement change, and the Blessings by change (the classes simmed both times): what went and
-  // what came, as icons ringed red (gone) and green (new): "[Might] → [Wisdom]", "+ [Kings]", "− [Might]"; hover one for its name
-  const x = a.assign, y = b.assign, same = (p, q) => [...p].sort().join() === [...q].sort().join();
-  if (x && y) {
-    const ic = (fs, c) => fs.map(f => rcAb(f, true).replace('class="rc-ab sm"', `class="rc-ab sm ${c}"`)).join("");
-    const swap = (p, q, ord = fs => fs) => { const gone = ord(p.filter(f => !q.includes(f))), got = ord(q.filter(f => !p.includes(f)));
-      return got.length && gone.length ? `${ic(gone, "out")}<b class="sg ar">→</b>${ic(got, "in")}`
-        : got.length ? `<b class="sg in">+</b>${ic(got, "in")}` : `<b class="sg out">−</b>${ic(gone, "out")}`; };
-    // a Paladin in or out brings or takes their own Judgement (a Ret's Crusader), a Warlock their Curse: the Players line
-    // already says so (owner, 2026-12-07; the Curse 2026-12-13)
-    const ncls = k => c => [...c].filter(ch => (RC_SPECS[RC_CODE.indexOf(ch)] || {}).k === k).length, npal = ncls("paladin"), nlock = ncls("warlock");
-    if (!same(x.curses, y.curses) && nlock(a.code) === nlock(b.code)) out.push(["Curse", [`<span class="rc-dl">${swap(x.curses, y.curses)}</span>`]]);
-    if (!same(x.judges, y.judges) && npal(a.code) === npal(b.code)) out.push(["Judgement", [`<span class="rc-dl">${swap(x.judges, y.judges)}</span>`]]);
-    const by = new Map();
-    RC_CLS.filter(k => a.ks && a.ks.includes(k) && b.ks.includes(k)).forEach(k => { const p = x.bless[k] || [], q = y.bless[k] || [];
-      if (same(p, q)) return; const key = swap(p, q, fs => RC_BLESS.filter(f => fs.includes(f)));
-      (by.get(key) || by.set(key, []).get(key)).push(`<span style="color:${rcCol(k)}">${esc(CLS[k].name)}</span>`); });
-    if (by.size) out.push(["Blessings", [`<div class="rc-dbl">${[...by].sort((p, q) => q[1].length - p[1].length).map(([key, ks]) => `<span class="rc-dcls">${ks.join(", ")}</span><span class="rc-dl">${key}</span>`).join("")}</div>`]]);
-  }
+  // only the players: the Curse / Judgement / Blessing picks that changed with them are left out, Missing Buffs says what
+  // matters (owner, 2026-12-13)
   return out;
 }
 // the Raid DPS box: the sim's controls in its title row; before a sim, what it does; while one runs, its progress; then
