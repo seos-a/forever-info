@@ -122,10 +122,17 @@ const accent = () => dash.colors[0];
 // Filters: the raid size the box shows (20-man first), and each size its own (b10 / b20): healers, damage level, fight length,
 // measure, and the healer whose breakdown is open. 10-man: 1 or 2 healers; 20-man: teams of 3 or 4 (owner, 2026-12-03).
 const HEALER_COUNTS = { 10: [1, 2], 20: [3, 4] };
+// The race table's measures, as the DPS and Tanks tabs' race tables (owner, 2026-12-12): each race against the healer's best
+// race in the same fight, its gain over the same healer with no racials, or its healing per second behind that best race.
+const RMETRIC = {
+  pct: { field: 'pct', high: true, cell: (v) => fx(v, 2) + '%', note: 'Share of the best race’s healing for each healer, fight by fight.' },
+  gain: { field: 'gain', high: true, cell: (v) => sign(v, 2) + '%', note: 'Extra healing over the same healer with no racials.' },
+  gap: { field: 'gap', high: false, cell: (v) => fx(v, 1), note: 'Healing per second behind the best race for each healer, fight by fight. 0 is the best race.' },
+};
 const P = () => {
   const q = dash.params(), box = (s) => ({ n: q[`h${s}N`] ?? String(HEALER_COUNTS[s][0]), dmg: q[`h${s}Dmg`] ?? '3', len: q[`h${s}Len`] ?? '180', show: q[`h${s}Show`] ?? 'hps', view: q[`h${s}View`] ?? '' });
   return { faction: q.hFaction ?? 'All', specTab: q.hSpecTab ?? 'abilities', size: q.hSize === '10' ? 10 : 20, b10: box(10), b20: box(20),
-    raceCls: CLASS_ORDER.includes(q.hRaceCls) ? q.hRaceCls : 'holy', rEnc: q.hREnc ?? 'all', rLen: q.hRLen ?? 'all' };
+    raceCls: CLASS_ORDER.includes(q.hRaceCls) ? q.hRaceCls : 'holy', rEnc: q.hREnc ?? 'all', rLen: q.hRLen ?? 'all', rMetric: RMETRIC[q.hRMetric] ? q.hRMetric : 'gain' };
 };
 // This page's filters carry an h prefix so they don't clash with the other tabs'.
 const setP = (o) => dash.setParams(Object.fromEntries(Object.entries(o).map(([k, v]) => ['h' + k[0].toUpperCase() + k.slice(1), v])));
@@ -133,7 +140,7 @@ for (const sec of ROOT.querySelectorAll('.lx-raidbox')) {
   const on = (sel, key) => sec.querySelector(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [sec.dataset.size + key]: b.dataset.v }); });
   on('.lx-nh', 'N'); on('.lx-dmg', 'Dmg'); on('.lx-len', 'Len');
 }
-for (const [sel, key] of [['.lx-renc', 'rEnc'], ['.lx-rlen', 'rLen']])
+for (const [sel, key] of [['.lx-renc', 'rEnc'], ['.lx-rlen', 'rLen'], ['.lx-metric', 'rMetric']])
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [key]: b.dataset.v }); });
 
 // A box title's menu (the raid boxes' measure, the race boxes' healer): the name followed by a gold arrow (.hr-pick),
@@ -339,17 +346,20 @@ function drawRaces(p, rows) {
   }
   fitNames(box);
   for (const b of ROOT.querySelectorAll('.lx-renc button')) { const e = ENC.find((x) => x.id === b.dataset.v); b.title = e ? `${e.label}: ${e.about}` : 'Every encounter'; }
-  drawRaceTable(scope, f);
+  drawRaceTable(scope, f, p.rMetric);
 }
 // The race table, as the DPS tab's: click a healer to sort the races by it (again for the other way), the Race header to
 // sort by name, or a race to order the healers by its results (again for class order; the rows stay where they are).
 let tSort = { field: null, dir: 'desc', races: null }, colRace = null;
-function drawRaceTable(scope, f) {
+function drawRaceTable(scope, f, metric) {
   const tbl = $('.lx-racetable'), narrow = tbl.parentElement.clientWidth < 560;
-  const best = Object.fromEntries(CLASS_ORDER.map((c) => [c, Math.max(...scope.filter((r) => r.cls === c).map((r) => r.gain))]));
-  const hi = Math.max(0.01, ...scope.map((r) => r.gain));
-  const gainOf = (race, c) => { const r = scope.find((x) => x.race === race && x.cls === c); return r ? r.gain : null; };
-  const top = (race) => Math.max(...scope.filter((r) => r.race === race).map((r) => r.gain));
+  const m = RMETRIC[metric] || RMETRIC.gain, v = (r) => r[m.field], up = m.high ? 1 : -1;   // up: higher is better
+  ROOT.querySelectorAll('.lx-metric button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.v === metric)); if (RMETRIC[b.dataset.v]) b.dataset.about = RMETRIC[b.dataset.v].note; });
+  const bestOf = (list) => (m.high ? Math.max(...list) : Math.min(...list));
+  const best = Object.fromEntries(CLASS_ORDER.map((c) => [c, bestOf(scope.filter((r) => r.cls === c).map(v))]));
+  const all = scope.map(v), hi = Math.max(0.01, ...scope.map((r) => r.gain)), lo = Math.min(...all), top0 = Math.max(...all);
+  const gainOf = (race, c) => { const r = scope.find((x) => x.race === race && x.cls === c); return r ? up * v(r) : null; };   // sorting value: larger is better
+  const top = (race) => Math.max(...scope.filter((r) => r.race === race).map((r) => up * v(r)));
   let races = [...new Set(scope.map((r) => r.race))].sort((a, b) => top(b) - top(a));   // by default: each race's best result
   if (tSort.field === 'race') races.sort((a, b) => (tSort.dir === 'asc' ? a.localeCompare(b) : b.localeCompare(a)));
   else if (tSort.field) races.sort((a, b) => { const x = gainOf(a, tSort.field), y = gainOf(b, tSort.field); return (x == null) - (y == null) || (tSort.dir === 'asc' ? x - y : y - x); });
@@ -376,10 +386,13 @@ function drawRaceTable(scope, f) {
     for (const c of cols) {
       const r = scope.find((x) => x.race === race && x.cls === c);
       if (!r) { const td = el('td', 'na', ''); Object.assign(td.dataset, { name: race, tipfa: any.faction, about: `A ${HEALER_NAME[c]} can't be ${race}` }); tr.append(td); continue; }
-      const td = el('td', r.gain === best[c] ? 'top best' : '', sign(r.gain, 2) + '%');
-      td.style.background = `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${r.gain < 0 ? 22 : Math.round(10 + (Math.max(0, r.gain) / hi) * 30)}%, transparent)`;
+      const td = el('td', v(r) === best[c] ? 'top best' : '', m.cell(v(r)));
+      // gain: gold by how much, red below no racials; % of best and HPS behind best: gold by how near the best
+      const near = top0 === lo ? 1 : m.high ? (v(r) - lo) / (top0 - lo) : (top0 - v(r)) / (top0 - lo);
+      td.style.background = metric === 'gain' ? `color-mix(in srgb, ${r.gain < 0 ? 'var(--ui-chart-status-critical)' : 'var(--trim)'} ${r.gain < 0 ? 22 : Math.round(10 + (Math.max(0, r.gain) / hi) * 30)}%, transparent)`
+        : `color-mix(in srgb, var(--trim) ${Math.round(10 + near * 30)}%, transparent)`;
       const o = r.byEnc || {};
-      Object.assign(td.dataset, { name: `${race} ${HEALER_NAME[c]}`, tipfa: any.faction, about: `${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight.
+      Object.assign(td.dataset, { name: `${race} ${HEALER_NAME[c]}`, tipfa: any.faction, about: `${fx(r.pct, 2)}% of the best race, ${fx(r.gap, 1)} HPS behind it.\n${sign(r.gain, 2)}% healing over no racials, ${fx(r.saved, 2)} raid deaths saved per fight.
 ` + ENC.filter((e) => o[e.id] != null).map((e) => `${e.short} ${sign(o[e.id], 2)}%`).join(', ') });
       tr.append(td);
     }
@@ -390,7 +403,7 @@ function drawRaceTable(scope, f) {
   const pick = (td) => { tSort = { field: null, dir: 'desc', races: [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race) }; colRace = colRace === td.dataset.race ? null : td.dataset.race; redraw(); };
   body.onclick = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td) pick(td); };
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
-  $('.lx-racenote').textContent = `Extra healing over no racials. Differences under 0.5% are too small to trust.`;
+  $('.lx-racenote').textContent = `${m.note} Differences under 0.5% are too small to trust.`;
 }
 
 // One healer's races: each race's extra effective healing over no racials (a Human's base stats), at Heavy and Extreme
@@ -400,10 +413,10 @@ function drawRaceTable(scope, f) {
 const raceFilter = (p) => ({ enc: ['all', ...ENC.map((e) => e.id)].includes(p.rEnc) ? p.rEnc : 'all', len: ['all', '60', '120', '180', '300'].includes(String(p.rLen)) ? String(p.rLen) : 'all' });
 const filterText = (f) => { const e = ENC.find((x) => x.id === f.enc); return `${e ? e.label.toLowerCase() : 'every encounter'}, both raid sizes, ${f.len === 'all' ? 'every fight length' : `${+f.len / 60} min fights`}`; };
 // Every healer's races for the cards and the race table, with each encounter's gain for their tooltips.
-function raceRows(cells, f) {
+function raceRows(cells, f, faction = 'All') {
   return CLASS_ORDER.flatMap((cls) => {
     const per = ENC.filter((e) => f.enc === 'all' || e.id === f.enc).map((e) => [e.id, raceGains(cells, cls, { ...f, enc: e.id }, 'All')]);
-    return raceGains(cells, cls, f, 'All').map((r) => ({ ...r, cls, byEnc: Object.fromEntries(per.map(([id, l]) => [id, (l.find((x) => x.race === r.race) || {}).gain]).filter(([, v]) => v != null)) }));
+    return raceGains(cells, cls, f, faction).map((r) => ({ ...r, cls, byEnc: Object.fromEntries(per.map(([id, l]) => [id, (l.find((x) => x.race === r.race) || {}).gain]).filter(([, v]) => v != null)) }));
   });
 }
 const meanOf = (v) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0);
@@ -411,14 +424,17 @@ function raceGains(cells, cls, f, faction) {
   const keep = (r) => r.cls === cls && RACE_LEVELS.includes(r.level) && (f.enc === 'all' || r.enc === f.enc) && (f.len === 'all' || r.fight === +f.len);
   const rows = cells.filter(keep), none = new Map(), acc = new Map(), cell = (r) => [r.size, r.enc, r.fight, r.level].join('|');
   for (const r of rows) if (r.race === 'No racials') none.set(cell(r), r);
+  // each fight's best race (of the faction picked), for % of best and HPS behind best
+  const top = new Map();
+  for (const r of rows) if (r.race !== 'No racials' && (faction === 'All' || r.faction === faction) && !(top.get(cell(r)) >= r.eff)) top.set(cell(r), r.eff);
   for (const r of rows) {
     if (r.race === 'No racials' || (faction !== 'All' && r.faction !== faction)) continue;
     const b = none.get(cell(r));
     if (!b || !b.eff) continue;
-    const a = acc.get(r.race) || acc.set(r.race, { race: r.race, faction: r.faction, g: [], d: [], hps: [], hps0: [] }).get(r.race);
-    a.g.push((r.eff / b.eff - 1) * 100); a.d.push(b.deaths - r.deaths); a.hps.push(r.eff / r.fight); a.hps0.push(b.eff / b.fight);
+    const a = acc.get(r.race) || acc.set(r.race, { race: r.race, faction: r.faction, g: [], d: [], hps: [], hps0: [], p: [], gap: [] }).get(r.race), be = top.get(cell(r));
+    a.g.push((r.eff / b.eff - 1) * 100); a.d.push(b.deaths - r.deaths); a.hps.push(r.eff / r.fight); a.hps0.push(b.eff / b.fight); a.p.push((r.eff / be) * 100); a.gap.push((be - r.eff) / r.fight);
   }
-  return [...acc.values()].map((a) => ({ race: a.race, faction: a.faction, gain: meanOf(a.g), saved: meanOf(a.d), hps: meanOf(a.hps), hps0: meanOf(a.hps0), n: a.g.length }))
+  return [...acc.values()].map((a) => ({ race: a.race, faction: a.faction, gain: meanOf(a.g), saved: meanOf(a.d), hps: meanOf(a.hps), hps0: meanOf(a.hps0), pct: meanOf(a.p), gap: meanOf(a.gap), n: a.g.length }))
     .sort((x, y) => y.gain - x.gain);
 }
 const FIGHTS = [60, 120, 180, 300];
@@ -552,7 +568,8 @@ function draw() {
     if (ok(solo)) drawRaidBox(sec, p['b' + p.size], solo.data, ok(team) ? team.data : []);
   }
   $('#h-best').hidden = $('#h-matrix').hidden = $('#h-healer').hidden = !ok(cells);
-  if (ok(cells)) { drawRaces(p, raceRows(cells.data, raceFilter(p))); drawHealer(p, cells.data); }
+  // the race rows for the faction picked: each fight's best race among its races, as the DPS tab's
+  if (ok(cells)) { drawRaces(p, raceRows(cells.data, raceFilter(p), p.faction)); drawHealer(p, cells.data); }
 }
 
 // Spell breakdown: clicking a healer in the ranking turns the box into where that healer's healing comes from.

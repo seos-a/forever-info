@@ -1609,7 +1609,7 @@ rcRender();
 @media (max-width:600px){
 .rr-card .rr-tools,.hr-card .hr-tools,.cz-gsegs{flex:1 1 100%;width:100%;margin-left:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
-.rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
+.rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
@@ -1629,7 +1629,8 @@ rcRender();
    thicker than the grey chevron they replace (owner, 2026-12-12; a +/- badge as the main site's sidebar was tried first) */
 .rr-fold,.hr-fold,.cz-fold,.rc-fold{color:var(--gold-text);opacity:.8}
 .rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{color:var(--gold-text);opacity:1;background:none}
-.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{width:.25rem;height:.25rem;border-right-width:2px;border-bottom-width:2px;filter:drop-shadow(0 1px 0 #000)}
+.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{width:.3rem;height:.3rem;border-right-width:2px;border-bottom-width:2px;filter:drop-shadow(0 1px 0 #000)}
+.rr-card.collapsed .rr-fold::before,.hr-card.collapsed .hr-fold::before,.cz-card.collapsed .cz-fold::before,.rc-card.collapsed .rc-fold::before{transform:translateY(-1px) rotate(-45deg)}   /* folded: 1px up, level with the title's middle (owner, 2026-12-12) */
 
 :root{--of-w:1000px;--sat:env(safe-area-inset-top,0px)}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */
 /* iPhone (viewport-fit=cover, 2026-12-12): Safari runs the page up under the status bar and blurs what is there, which
