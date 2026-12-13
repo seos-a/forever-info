@@ -651,7 +651,12 @@ let rcFitW = 0; new ResizeObserver(es => { const w = Math.round(es[0].contentRec
 function rcDrop(si) { let k = -1; rcSlots.forEach((x, j) => { if (x === si && (k < 0 || rcAge[j] >= rcAge[k])) k = j; }); if (k >= 0) { rcSlots[k] = -1; rcRender(); } }
 
 function rcRender() {
-  const nP = rcFilled().length; $("rcCount").textContent = `${nP} player${nP === 1 ? "" : "s"}`;   // the box's title: the raid's size, in the gold title font
+  // the box's title: the raid's size, in the gold title font, then its roles ("20 players (2 tanks, 4 healers, 14 DPS)";
+  // a role no one fills is left out)
+  const nP = rcFilled().length, rl = [0, 0, 0];
+  rcFilled().forEach(si => { const n = RC_SPECS[si].name; rl[/^(Feral \(Bear\)|Protection)$/.test(n) ? 0 : /^(Holy|Discipline|Restoration)$/.test(n) ? 1 : 2]++; });
+  const rlTxt = [[rl[0], "tank"], [rl[1], "healer"], [rl[2], "DPS"]].filter(([n]) => n).map(([n, w]) => `${n} ${w}${n === 1 || w === "DPS" ? "" : "s"}`).join(", ");
+  $("rcCount").textContent = `${nP} player${nP === 1 ? "" : "s"}` + (nP ? ` (${rlTxt})` : "");
   rcSlots.forEach((si, i) => { if (si < 0) rcName[i] = ""; });   // a member taken out takes its name along
   let h = "";
   for (let g = 0; g < 8; g++) {
