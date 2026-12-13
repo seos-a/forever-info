@@ -1892,8 +1892,13 @@ function loadCode(code){
   const parts=[m[2],m[3],m[4]], target=new Map();
   M.all.forEach(t=>t.pts=0); M.order=[];
   M.trees.forEach((tr,ti)=>tr.talents.forEach((t,i)=>target.set(t,Math.min(t.max,+(parts[ti][i]||0)))));
-  let progress=true;
-  while(progress){ progress=false; for(const t of M.all){ if(t.pts<target.get(t) && canAdd(t)){ t.pts++; M.order.push(t); progress=true; } } }
+  // A link holds points only, so the Talent Order is made up: the tree with the most points first, then the next, each
+  // tree from the top row down, every talent filled before the next (Dec 13, 2026; one point to every talent in turn
+  // until then, which mixed the ranks of three talents together). The first talent that can take a point gets it, so a
+  // prerequisite to the right of its talent in the same row still comes first.
+  const tot=ti=>parts[ti].split("").reduce((s,d)=>s+ +d,0);
+  const seq=[0,1,2].sort((a,b)=>tot(b)-tot(a)||a-b).flatMap(ti=>M.trees[ti].talents.slice().sort((a,b)=>a.r-b.r||a.c-b.c));
+  for(let t; (t=seq.find(x=>x.pts<target.get(x) && canAdd(x))); ){ t.pts++; M.order.push(t); }
   render(); return true;
 }
 const trim=()=>{ while(totalSpent()>cap()){ const t=cur.order.pop(); t.pts--; } render(); };
@@ -2348,7 +2353,11 @@ try{ const ob=$("orderHead").closest(".orderbox");
   // Every visit starts the same way: folded on phones; on desktop folded until the first talent is picked (then it
   // opens by itself), or open straight away for a build link with points. Opening / folding it by hand stops that.
   window.ordAuto = !isPhone() && !(cur && cur.order.length);
-  if(isPhone() || window.ordAuto) fold(true);
+  // a build opened from the Sims page's Setup view starts folded too: it is there for a level 60 build, and the order
+  // is only made up from the points (Dec 13, 2026). Told by the referrer, so the link stays the plain build link.
+  let fromSims=false; try{ fromSims=/^\/(sims|experiment)(\.html)?$/.test(new URL(document.referrer).pathname); }catch(e){}
+  if(fromSims && cur && cur.order.length) window.ordAuto=false;
+  if(isPhone() || window.ordAuto || (fromSims && cur && cur.order.length)) fold(true);
   // removing every point folds it again (the cobweb panel shows only if opened by hand while empty), and the next point reopens it
   let ordN=cur?cur.order.length:0;
   window.ordAutoOpen=()=>{ const n=cur?cur.order.length:0, was=ordN; ordN=n;

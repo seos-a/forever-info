@@ -346,7 +346,10 @@ Sanity check: rebuilding the current, unchanged sources reproduces the committed
 On the website every page has its own address: `/rogue`, a build as `/rogue?05-0-55002`, `/racials?nightelf`,
 `/spellbook?rogue` (one spellbook per class, no race: older `?rogue:human` links drop the race), `/changes?rogue:70291` (`linkFor` / `curLink` / `setLink` in `template2.html`; inside the page
 each address is still one "link" string such as `rogue:05-0-55002`). Old `#rogue:05-0-55002` links still open and are
-moved to the new address; the offline `Forever-Talents*.html` files keep the `#` form. `404.html` sends section addresses
+moved to the new address; the offline `Forever-Talents*.html` files keep the `#` form. A build link holds points only,
+so `loadCode` makes up its Talent Order (since Dec 13, 2026): the tree with the most points first, each tree from the top
+row down, every talent filled before the next. A build opened from the Sims page (told by `document.referrer`) starts with
+Talent Order folded. `404.html` sends section addresses
 with a slash after them (`/rogue/`, `/spellbook/rogue/human`) to the right page. GoatCounter counts each page by its
 address (`/rogue`; home is `/`).
 
