@@ -691,6 +691,8 @@ document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.a
   const k = e.key.toLowerCase();
   if (k === "z" && !e.shiftKey) { e.preventDefault(); rcHistGo(rcUndo, rcRedo); }
   else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); rcHistGo(rcRedo, rcUndo); } });
+// a box with nothing in it: "None in this raid", or with no one in the raid yet, how to fill it (owner, 2026-12-12)
+const rcEmpty = () => `<p class="rc-empty">${rcFilled().length ? "None in this raid" : "Add players to the raid to see what they bring"}</p>`;
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
 const rcItem = (i, cnt) => { const e = RC_SP[i];
   return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcMark(e)}${rcCould(cnt)}</div>`; };
@@ -704,7 +706,7 @@ function rcRenderSum() {
         return `<div class="rc-it${n[0] || n[1] ? "" : " zero"}" data-cat="${ci}">${rcN(n)}<img class="si" src="${IMG(RC_SP[c.s[0]].i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(c.n)}</span>${rcCould(n)}</div>`; }).join("")}</div>`;
     else { const seen = new Set(), list = [];
       cats.forEach(([c]) => c.s.forEach(i => { if (!seen.has(i)) { seen.add(i); const n = rcCountSpell(i); if (n[0] || n[1]) list.push([i, n]); } }));
-      h += list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid</p>`; }
+      h += list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : rcEmpty(); }
   }
   $("rcSum").innerHTML = h;
 }
@@ -715,7 +717,7 @@ function rcRenderSecs() {
   $("rcSecs").innerHTML = RAIDCOMP.secs.map(s => { const list = s.s.map(i => [i, rcCountSpell(i)]).filter(x => x[1][0] || x[1][1]);
     const shut = rcFold.has(s.n), n = list.filter(x => x[1][0]).length;
     return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
-      + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : `<p class="rc-empty">None in this raid</p>`) + `</section>`; }).join("");
+      + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : rcEmpty()) + `</section>`; }).join("");
 }
 $("rcNotes").innerHTML = `<p><b>Raid DPS Sim</b>Each DPS player and tank plays their spec's top Sims-page build for 200 fights against a level 63 boss. Tanks take the boss, then the adds; an untanked add hits the tanks for 30% of the boss's damage. Players get only the buffs this raid brings (party buffs from their own group). Paladin and Warlock picks (Blessings, Judgements, Curses) are chosen for the most damage.</p>`
   + `<p><b>Limits</b>Healers count for their buffs only. Each spec plays its top build and preset race. No movement or boss mechanics.</p>`
