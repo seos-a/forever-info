@@ -292,13 +292,13 @@
   .rc-bdt { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
   .rc-bdt th { font-weight: 700; font-size: 9.5px; color: var(--gold-text); text-align: right; padding: 0 0 4px 8px; border-bottom: 1px solid #b8913f38; white-space: nowrap; }
   .rc-bdt th:first-child { text-align: left; padding-left: 3px; }
-  .rc-bdt td { padding: 2px 0 2px 8px; text-align: right; white-space: nowrap; color: var(--color-fg); border-bottom: 1px solid #ffffff0a; }
+  .rc-bdt td { padding: 4px 0 4px 8px; text-align: right; white-space: nowrap; color: var(--color-fg); border-bottom: 1px solid #ffffff0a; }
   .rc-bdt td.ab { text-align: left; padding-left: 3px; width: 34%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .rc-bdt td.ab img { width: 16px; height: 16px; vertical-align: -4px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 0 2px #b8bcc4, 0 0 0 3px #000; }
   .rc-bdt td.ab small { color: var(--color-fg-muted); }
   .rc-bdt td.bar { width: 30%; padding-left: 10px; }
   .rc-bdt td.bar i { display: block; height: 10px; background: color-mix(in srgb, var(--c) 85%, var(--color-fg)); border-radius: 1px; }
-  .rc-bdt td.k, .rc-bdt .k { color: var(--color-fg-muted); }
+  .rc-bdt td.k, .rc-bdt .k { color: var(--color-fg); }   /* % and Crit white, as the other columns (muted until 2026-12-14, owner) */
   @media (max-width: 600px) { .rc-bdt .wide { display: none; } .rc-bdt td.bar { width: 22%; } }
   .rc-bdsort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
   .rc-bdsort:hover, .rc-bdsort:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
