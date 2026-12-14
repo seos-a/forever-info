@@ -319,12 +319,16 @@ SKIN = """
 /* its column headings in the site's gold (owner, 2026-12-12), the sorted one brighter */
 .rr .lx-detail th button,.rr .lx-detail th button:hover,.rr .lg-table th button,.rr .lg-table th button:hover,.hr .lg-table th button,.hr .lg-table th button:hover{color:var(--gold-text)}
 .rr .lx-detail th[aria-sort] button,.rr .lg-table th[aria-sort] button,.hr .lg-table th[aria-sort] button{color:var(--gold-hi)}
-/* the fold arrows before a box's title (Sims, Census, Raid): gold, as the titles, a little dimmer until hovered, and
-   thicker than the grey chevron they replace (owner, 2026-12-12; a +/- badge as the main site's sidebar was tried first) */
-.rr-fold,.hr-fold,.cz-fold,.rc-fold{color:var(--gold-text);opacity:.8}
-.rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{color:var(--gold-text);opacity:1;background:none}
-.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{width:.3rem;height:.3rem;border-right-width:2px;border-bottom-width:2px;filter:drop-shadow(0 1px 0 #000)}
-.rr-card.collapsed .rr-fold::before,.hr-card.collapsed .hr-fold::before,.cz-card.collapsed .cz-fold::before,.rc-card.collapsed .rc-fold::before{transform:translateY(-1px) rotate(-45deg)}   /* folded: 1px up, level with the title's middle (owner, 2026-12-12) */
+/* the fold button before a box's title (Sims, Census, Raid): a small red square as the switches' picked button, a gold
+   - while open and + while folded (owner, 2026-12-14: the gold chevron read as part of the gold › breadcrumbs after it;
+   a +/- badge as the main site's sidebar was tried on 2026-12-12, then the chevron). The 24px button stays the click area */
+.rr-fold,.hr-fold,.cz-fold,.rc-fold{--fg:var(--gold-text);opacity:1}
+.rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{--fg:var(--gold-hi);background:none}
+.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{content:"";box-sizing:content-box;width:12px;height:12px;border:1px solid #000;border-radius:2px;transform:none!important;transition:none;filter:none;
+  background:linear-gradient(var(--fg),var(--fg)) center/8px 2px no-repeat,var(--btn-red);box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000,inset 0 0 0 1px #b8913f59,inset 0 1px 0 #ff7a5a33}
+.rr-fold:hover::before,.hr-fold:hover::before,.cz-fold:hover::before,.rc-fold:hover::before{background:linear-gradient(var(--fg),var(--fg)) center/8px 2px no-repeat,var(--btn-red-hi)}
+.rr-card.collapsed .rr-fold::before,.hr-card.collapsed .hr-fold::before,.cz-card.collapsed .cz-fold::before,.rc-card.collapsed .rc-fold::before{background:linear-gradient(var(--fg),var(--fg)) center/8px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 8px no-repeat,var(--btn-red)}
+.rr-card.collapsed .rr-fold:hover::before,.hr-card.collapsed .hr-fold:hover::before,.cz-card.collapsed .cz-fold:hover::before,.rc-card.collapsed .rc-fold:hover::before{background:linear-gradient(var(--fg),var(--fg)) center/8px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 8px no-repeat,var(--btn-red-hi)}
 """
 
 # The game greys a scroll arrow once there is nothing more to scroll that way. Chrome doesn't mark those buttons
