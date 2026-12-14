@@ -1414,7 +1414,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
    chevron, and each part that opens a menu (a spec, build, race, healer, class) followed by a small gold arrow */
 .rr-crumb,.cz-crumb{color:#ffd100;font-weight:700;text-shadow:0 1px 0 #000}
 .rr-crumb:hover,.cz-crumb:hover{color:#ffe14d}
-.rr-crumbsep,.cz-crumbsep{color:#b8913f}
+/* every breadcrumb's › (Sims, Census, Raid) one size: 18px regular, 5px either side, on a whole pixel so each renders alike (owner, 2026-12-14: 1.4em, 14px, looked soft and a little different in each title) */
+.rr-crumbsep,.cz-crumbsep,.rc-crumbs .rr-crumbsep{color:#b8913f;font-size:18px;font-weight:400;line-height:1;margin:0 5px;vertical-align:-2px;position:static;top:auto}
 #dash-root .cz-crumbs,#dash-root .cz-crumbs .cz-crumb,#dash-root .cz-crumbs .cz-pick{font-weight:700}
 .rr-pick,.hr-pick{gap:.3em}
 .rr-pick::after,.hr-pick::after{content:"";flex:none;border:4px solid transparent;border-top:5px solid #ffd100;border-bottom:0;position:relative;top:1px;filter:drop-shadow(0 1px 0 #000)}
@@ -1438,7 +1439,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* Sim Results by Build: the build in the title after the spec, in white as the breakdown breadcrumb's build (gold blended into the
    title; spec › build ▾); the talents a small red button as a picked switch (owner, 2026-12-12) */
 .lx-dethead .lx-build .rr-pick2,.lx-dethead .lx-build .rr-crumbtxt{color:#fff}
-.lx-dethead .rr-crumbsep{margin:0 .3em}
 .rr-card a.lx-dtal{display:inline-flex;align-items:center;gap:4px;align-self:center;font-size:10px;line-height:14px;font-weight:700;padding:1px 6px;color:var(--gold-text);text-decoration:none;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;
   background:var(--btn-red);border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000,inset 0 0 0 1px #b8913f59,inset 0 1px 0 #ff7a5a33;margin:0 2px}   /* red, as a picked switch button (owner, 2026-12-12) */
