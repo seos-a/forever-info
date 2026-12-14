@@ -365,12 +365,13 @@
   .rc-secs > .rc-wide { grid-column: 1 / -1; }
   @media (max-width: 800px) { .rc-secs { grid-template-columns: minmax(0, 1fr); } .rc-secs > [data-sec="Immunities"] { order: 1; } }   /* one column: Short and Long Crowd Control together */
 
-  .rc-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
+  .rc-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
   .rc-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .rc-notes { font-size: 10px; } .rc-notes > div > b { font-weight: 700; }   /* as the Sims page's: text and headings 10px (owner, 2026-12-07) */
   .rc-notes .rc-mk { color: #ffd100; }
   .rc-notes i { font-style: normal; color: #ff9f40; }
-  @media (max-width: 600px) { .rc-notes { grid-template-columns: 1fr; } }
+  .rc-notes > :first-child { grid-row: span 2; }   /* two columns as the Census page's (owner, 2026-12-14): Raid DPS Sim on the left, Limits and Markers stacked on the right */
+  @media (max-width: 600px) { .rc-notes { grid-template-columns: 1fr; } .rc-notes > :first-child { grid-row: auto; } }
 
   /* tooltips in the game's own style, as the Census page's: navy-black, a silver frame, white text with a hard shadow */
   .rc-tip { position: fixed; z-index: 50; pointer-events: none; max-width: 290px; background: #070818eb; border: 2px solid #9c9ca6; border-radius: 5px;

@@ -920,6 +920,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
   .rr-notes > div > b, .hr-notes > div > b { font-size: 10px; font-weight: 700; }
   .rr-notes, .hr-notes { font-size: 10px; }   /* the text no larger than its headings (owner, 2026-12-07) */   /* the notes kept close: they sit under the chart, one after another */
+  /* two notes a row, as the Census page's (owner, 2026-12-14; auto-fit made three, leaving the fourth alone under them); an odd last one spans the row; one a row on a phone */
+  .rr-notes, .hr-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rr-notes > div:last-child:nth-child(odd), .hr-notes > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (max-width: 600px) { .rr-notes, .hr-notes { grid-template-columns: 1fr; } }
   /* the race x spec tables (DPS, healing, tanks) have no title: its arrow, then the measure buttons on the left (as the Census page's
      table), the target and fight-length switches on the right */
   #matrix .rr-cardhead > .rr-title, #t-matrix .rr-cardhead > .rr-title, #h-matrix .hr-cardhead > .hr-title { flex: none; }
