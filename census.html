@@ -1438,16 +1438,18 @@ draw();
 /* the fold button before a box's title (Sims, Census, Raid): the main site's Talent Info + button (`.tal-step` in
    template2.html) made small, with a + while folded and a − while open (owner, 2026-12-14, from their mockup: the gold
    chevron read as part of the gold › breadcrumbs after it; a +/- badge as the main site's sidebar was tried on 2026-12-12).
-   14px, and its gold + / − (2px strokes, outlined 1px in black as the button's text-shadow outlines it) drawn on whole
-   pixels in its 12px inside rather than typed, so it sits exactly in the middle (a 12px Verdana glyph sat a pixel off,
-   differently in each browser). The 24px button stays the click area */
+   The + / − is that button's own 12px bold Verdana glyph (8px wide, 7 tall, a 2px upright, a 1px crossbar, outlined 1px
+   in black as its text-shadow does), drawn pixel for pixel as backgrounds: typed, it was placed apart from the box and
+   sat a pixel off whenever the box fell on a half pixel. 14 x 15 so both centre exactly (2px either side, 3px above and
+   below the +; a square box can't centre an 8 x 7 glyph both ways). A 6px drawn +, thicker and outlined, looked small
+   and fat (owner). The 24px button stays the click area */
 .rr-fold,.hr-fold,.cz-fold,.rc-fold{--fg:#ffd100;opacity:1}
 .rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{--fg:#ffe14d;background:none}
-.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{content:"";display:block;box-sizing:border-box;width:14px;height:14px;padding:0;border:1px solid #000;border-radius:2px;
-  transform:none!important;transition:none;filter:none;box-shadow:inset 0 0 2px #000a;background:linear-gradient(var(--fg),var(--fg)) center/6px 2px no-repeat,linear-gradient(#000,#000) center/8px 4px no-repeat,var(--btn-red)}
-.rr-fold:hover::before,.hr-fold:hover::before,.cz-fold:hover::before,.rc-fold:hover::before{background:linear-gradient(var(--fg),var(--fg)) center/6px 2px no-repeat,linear-gradient(#000,#000) center/8px 4px no-repeat,var(--btn-red-hi)}
-.rr-card.collapsed .rr-fold::before,.hr-card.collapsed .hr-fold::before,.cz-card.collapsed .cz-fold::before,.rc-card.collapsed .rc-fold::before{background:linear-gradient(var(--fg),var(--fg)) center/6px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 6px no-repeat,linear-gradient(#000,#000) center/8px 4px no-repeat,linear-gradient(#000,#000) center/4px 8px no-repeat,var(--btn-red)}
-.rr-card.collapsed .rr-fold:hover::before,.hr-card.collapsed .hr-fold:hover::before,.cz-card.collapsed .cz-fold:hover::before,.rc-card.collapsed .rc-fold:hover::before{background:linear-gradient(var(--fg),var(--fg)) center/6px 2px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 6px no-repeat,linear-gradient(#000,#000) center/8px 4px no-repeat,linear-gradient(#000,#000) center/4px 8px no-repeat,var(--btn-red-hi)}
+.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{content:"";display:block;box-sizing:border-box;width:14px;height:15px;padding:0;border:1px solid #000;border-radius:2px;
+  transform:none!important;transition:none;filter:none;box-shadow:inset 0 0 2px #000a;background:linear-gradient(var(--fg),var(--fg)) center/8px 1px no-repeat,linear-gradient(#000,#000) center/10px 1px no-repeat,linear-gradient(#000,#000) center/8px 3px no-repeat,var(--btn-red)}
+.rr-fold:hover::before,.hr-fold:hover::before,.cz-fold:hover::before,.rc-fold:hover::before{background:linear-gradient(var(--fg),var(--fg)) center/8px 1px no-repeat,linear-gradient(#000,#000) center/10px 1px no-repeat,linear-gradient(#000,#000) center/8px 3px no-repeat,var(--btn-red-hi)}
+.rr-card.collapsed .rr-fold::before,.hr-card.collapsed .hr-fold::before,.cz-card.collapsed .cz-fold::before,.rc-card.collapsed .rc-fold::before{background:linear-gradient(var(--fg),var(--fg)) center/8px 1px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 7px no-repeat,linear-gradient(#000,#000) center/10px 1px no-repeat,linear-gradient(#000,#000) center/8px 3px no-repeat,linear-gradient(#000,#000) center/4px 7px no-repeat,linear-gradient(#000,#000) center/2px 9px no-repeat,var(--btn-red)}
+.rr-card.collapsed .rr-fold:hover::before,.hr-card.collapsed .hr-fold:hover::before,.cz-card.collapsed .cz-fold:hover::before,.rc-card.collapsed .rc-fold:hover::before{background:linear-gradient(var(--fg),var(--fg)) center/8px 1px no-repeat,linear-gradient(var(--fg),var(--fg)) center/2px 7px no-repeat,linear-gradient(#000,#000) center/10px 1px no-repeat,linear-gradient(#000,#000) center/8px 3px no-repeat,linear-gradient(#000,#000) center/4px 7px no-repeat,linear-gradient(#000,#000) center/2px 9px no-repeat,var(--btn-red-hi)}
 .cz .cz-rank{font-size:11px}
 :root{--of-w:1000px;--sat:env(safe-area-inset-top,0px)}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */
 /* iPhone (viewport-fit=cover, 2026-12-12): Safari runs the page up under the status bar and blurs what is there, which
