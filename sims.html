@@ -6608,7 +6608,7 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
 
   // the +/- cell: green where the spec ranks higher in the logs than in the sims, red where lower, stronger the further
   const moveCell = (td, d) => {
-    td.textContent = d > 0 ? '+' + d : d < 0 ? '−' + -d : '0';
+    td.textContent = d > 0 ? '+' + d : d < 0 ? '–' + -d : '0';   // an en dash: the true minus (U+2212) looked too long beside the digits (owner, 2026-12-13)
     if (!d) { td.style.color = 'var(--color-fg-muted)'; return; }
     const a = Math.min(Math.abs(d) / 8, 1);
     td.style.background = `rgba(${d > 0 ? '46, 160, 67' : '214, 52, 52'}, ${(0.18 + a * 0.62).toFixed(2)})`;
