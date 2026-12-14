@@ -673,13 +673,12 @@
      looked too large): headings and race names in Verdana, the numbers in the tables' Tahoma, 12px on phones, on a desktop
      the numbers 11.5px and the names and headings 11px (the tables half a pixel over the numbers' size: the cells are
      1em - .5px, above) */
-  #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 12.5px; }
-  #t-matrix .lx-matrix td.lx-raceface, #h-matrix .lx-matrix td.lx-raceface, #t-matrix .lx-matrix th, #h-matrix .lx-matrix th { font-size: 12px; }
-  #t-matrix .lx-matrix td.lx-raceface, #h-matrix .lx-matrix td.lx-raceface, #t-matrix .lx-matrix th, #h-matrix .lx-matrix th { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; }
-  @media (min-width: 900px) {
-    #t-matrix .lx-matrix, #h-matrix .lx-matrix { font-size: 12px; }
-    #t-matrix .lx-matrix td.lx-raceface, #h-matrix .lx-matrix td.lx-raceface, #t-matrix .lx-matrix th, #h-matrix .lx-matrix th { font-size: 11px; }
-  }
+  /* since 2026-12-14 (owner) the numbers too, as the Census table's: race names, headings and numbers all Verdana, 11px on a
+     desktop and 12px on phones; DPS by Race and Spec as well (all Tahoma, 12px names and 11.5px numbers, until then).
+     The size is the table's (matrix_fit.js steps it down for the DPS table's 21 columns on a narrow window); every cell inherits it. */
+  :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; font-size: 12px; }
+  :is(#matrix, #t-matrix, #h-matrix) .lx-matrix :is(td, th) { font-family: inherit; font-size: inherit; }
+  @media (min-width: 900px) { :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-size: 11px; } }
   @media (min-width: 701px) {
     #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
     #t-matrix .lx-matrix th:first-child { width: 150px; }
