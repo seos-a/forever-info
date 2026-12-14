@@ -460,8 +460,8 @@
       <div id="rcSum"></div>
     </section>
   <div class="rc-secs" id="rcSecs"></div>
-  <section class="rc-card collapsed" id="rcNotesCard">
-    <div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="false" aria-label="Expand About the Data"></button><h2>About the Data</h2></div></div>
+  <section class="rc-card" id="rcNotesCard">
+    <div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="true" aria-label="Collapse About the Data"></button><h2>About the Data</h2></div></div>
     <div class="rc-notes" id="rcNotes"></div>
   </section>
 </div>
@@ -616,7 +616,7 @@ document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.a
   if (k === "z" && !e.shiftKey) { e.preventDefault(); rcHistGo(rcUndo, rcRedo); }
   else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); rcHistGo(rcRedo, rcUndo); } });
 // a box with nothing in it: "None in this raid", or with no one in the raid yet, nothing (the box's height kept; owner, 2026-12-12)
-const rcEmpty = () => `<p class="rc-empty">${rcFilled().length ? "None in this raid" : "&nbsp;"}</p>`;
+const rcEmpty = () => `<p class="rc-empty">None in this raid</p>`;
 const rcSort = list => list.sort((a, b) => RC_CLS.indexOf(RC_SP[a[0]].c) - RC_CLS.indexOf(RC_SP[b[0]].c) || RC_SP[a[0]].n.localeCompare(RC_SP[b[0]].n));
 const rcItem = (i, cnt) => { const e = RC_SP[i];
   return `<div class="rc-it sp" data-sp="${i}" style="--c:${rcCol(e.c)}">${rcN(cnt)}<img class="si" src="${IMG(e.i)}" alt="" onerror="this.style.visibility='hidden'"><span class="t">${esc(e.n)}</span>${rcCould(cnt) || rcMark(e)}</div>`; };   // the could marker already says "a talent"
