@@ -256,8 +256,11 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     the counts over time: `days`, one entry per refresh date (all kept), and `weeks`, Raider.IO's weekly history (dated by the
     Sunday each week ends; Raider.IO labels a week by its Monday but stores the total at its end), each
     `{date: {level: {key: [Alliance's classes, Horde's classes, races]}}}`, plus `pairs`, each refresh's full race x class counts
-    for the last 14 days only (`PAIR_DAYS`; Raider.IO's weekly history has none), copied into `prev` as `pairs` for the All Race/Class Combinations
-    list's 7-day change column (shown only when a refresh 6 to 8 days back has them); it feeds the arrows and the "Over Time" graph. A skipped day (no refresh between two that have one) gets an estimate in `days` and `pairs`, each count on the
+    (Raider.IO's weekly history has none), all kept since Dec 13, 2026 (about 18 KB a day; only 14 days until then, the
+    older ones put back from git history, so they start Nov 19), copied into `prev` as `pairs` for the All Race/Class
+    Combinations list's change column at 7D (a refresh 6 to 8 days back) and into census.json's `prevPairs` for its 1M / 6M /
+    1Y buttons (`PAIR_BACK` in `sync_census.py`: 30 days back give or take 3, 182 and 365 give or take 7; a button greyed
+    until a refresh that far back exists, its tooltip saying from when: 1M about Dec 19, 2026, 6M May 2027, 1Y Nov 2027); it feeds the arrows and the "Over Time" graph. A skipped day (no refresh between two that have one) gets an estimate in `days` and `pairs`, each count on the
     straight line between the refreshes either side (one skipped day: their midpoint), listed in `estimated` (since Dec 6, 2026;
     redone from the real refreshes every run); the page says "(estimated)" on the graph and in the arrows' tooltips, and
     Raider.IO's own weekly count wins for a date it has. The graph's
@@ -266,7 +269,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     Classes / Races, Characters / Share; time ranges 7D / 1M / 3M / 1Y / All, each
     greyed out until the history is longer; zoom by scrolling over the graph (which never scrolls the page) or a pinch, then drag or use the scrollbar under it).
     Under the race x class table, "All Race/Class Combinations" (folded at first, like the Sims page's "Sim Results by Build"; for the region, ruleset, faction and levels picked, as the boxes above): one row per
-    race and class, ranked by characters, searchable and sortable, with % of all / class / race and the 7-day change in % of all. Framed like the Sims page (`experiment.CSS`, then `experiment.SKIN` after each page's own styles: the main site's look, Verdana, near-black boxes with a thin gold trim, gold titles, red / iron switches; keep both pages free of the Claude dashboard's warm greys, white pills and token names); `build.py` writes
+    race and class, ranked by characters, searchable and sortable, with % of all / class / race and the change in % of all over 7 days, 1 month, 6 months or 1 year (buttons beside the search box). Drawn as the Sims page's Sims vs Logs table. Framed like the Sims page (`experiment.CSS`, then `experiment.SKIN` after each page's own styles: the main site's look, Verdana, near-black boxes with a thin gold trim, gold titles, red / iron switches; keep both pages free of the Claude dashboard's warm greys, white pills and token names); `build.py` writes
     `web/census.html`. Links pick filters: `/census?mage,eu,pvp,horde,60` (a class, a race slug such as `nightelf`, one or more regions (`us,eu`: their counts are added up),
     one or more rulesets (`pvp,rppvp`, the same), a faction, `60` for level 60 only; the older per-box `classes60` / `races60` / `factions60` / `table60` / `list60` / `graph60` turn it on too)
   - Legacy tree art (Dec 11, 2026): the in-game Legacy window has none, so each tree wears a crop of an original loading

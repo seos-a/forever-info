@@ -49,7 +49,7 @@ def build(head_extra=''):
               + '") top center/auto 540px repeat-x,var(--color-bg)}')
     bg += experiment.HALLOW_BG
     y, m, d = (int(x) for x in data['date'].split('-'))
-    blob = json.dumps({k: data[k] for k in ('date', 'source', 'races', 'classes', 'counts', 'counts60', 'prev', 'levels', 'estimated') if k in data}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    blob = json.dumps({k: data[k] for k in ('date', 'source', 'races', 'classes', 'counts', 'counts60', 'prev', 'prevPairs', 'levels', 'estimated') if k in data}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     return f"""<!doctype html>
 <html lang="en">
 <head>

@@ -473,7 +473,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 
   <section class="cz-card collapsed" id="czListCard" aria-label="Every race and class">
     <div class="cz-cardhead"><div class="cz-title"><button type="button" class="cz-fold" aria-expanded="false" aria-label="Expand All Race/Class Combinations"></button><h2>All Race/Class Combinations</h2><span id="czListCount"></span></div>
-      <div class="cz-ltools"><input id="czListQ" type="search" placeholder="Search race or class" aria-label="Search race or class"></div></div>
+      <div class="cz-ltools"><div class="cz-seg" id="czListBack" role="group" aria-label="Change over"></div><input id="czListQ" type="search" placeholder="Search race or class" aria-label="Search race or class"></div></div>
     <div class="cz-scroll tall"><table class="cz-list" id="czList"><thead></thead><tbody></tbody></table></div>
   </section>
 
@@ -524,7 +524,7 @@ const $ = (id) => document.getElementById(id);
 const LV_TOKENS = [['cls', 'classes60'], ['race', 'races60'], ['bal', 'factions60'], ['table', 'table60'], ['list', 'list60'], ['graph', 'graph60']];
 const GVIEWS = [['cls', 'Class'], ['race', 'Race'], ['fac', 'Faction']];   // the graph's lines, picked in its title
 const S = { regions: [], rules: [], faction: '', level: { cls: 'all', race: 'all', bal: 'all', table: 'all', list: 'all', graph: 'all' }, cls: -1, race: -1, metric: 'col', sort: null, sortDir: 'desc', colRace: -1,
-  lsort: 'n', ldir: 'desc', lq: '', gview: 'cls', gmeasure: 'n', grange: 'all' };
+  lsort: 'n', ldir: 'desc', lq: '', lback: '7', gview: 'cls', gmeasure: 'n', grange: 'all' };
 for (const t of location.search.slice(1).toLowerCase().split(/[,&+]/).filter(Boolean)) {
   // one All / 60 Only switch for the page: "60" in the link; the older per-box "classes60", "graph60"... turn it on too
   if (t === '60' || LV_TOKENS.some(([, tok]) => tok === t)) { for (const b in S.level) S.level[b] = '60'; continue; }
@@ -1174,16 +1174,33 @@ new ResizeObserver(fit).observe(wrap);
 
 // All Race/Class Combinations: one row per race and class that exists, for the region, ruleset, faction and levels picked. Ranked by characters (the rank stays when the rows are searched or sorted by another column). Columns:
 // characters, share of everyone, of the class, of the race, and
-// the weekly change: % of all now against the copy 7 days back (6 to 8; census.json's prev.pairs, which only the site's
-// own daily copies have, not Raider.IO's weekly counts: no column without one), as the class and race bars' arrows but
-// to two decimals, since a pair's share is small. A column's header sorts by it; clicking it again flips it, every time.
+// the change: % of all now against the copy 7 days, 1 month, 6 months or 1 year back (the 7D / 1M / 6M / 1Y buttons,
+// since Dec 13, 2026: census.json's prev.pairs for 7 days (6 to 8), prevPairs for the others (see sync_census.py); only
+// the site's own daily copies have race x class counts, not Raider.IO's weekly ones: no column without one), as the class
+// and race bars' arrows but to two decimals, since a pair's share is small. A button with no copy that far back is greyed. A column's header sorts by it; clicking it again flips it, every time.
 // The third field explains the column in its heading's tooltip, as the table's measure buttons.
 const LCOLS = [['rk', '#', 'Rank by number of characters.'], ['name', 'Race and Class'], ['n', 'Characters', 'How many characters of this race and class.'],
   ['all', '% of all', "This race and class's share of every character counted."], ['cls', '% of class', 'Its share of the class: how much of the class plays this race.'],
   ['race', '% of race', 'Its share of the race: how much of the race plays this class.'], ['mv', '7-day change', 'How much its % of all has moved in the past 7 days.']];
+// the change column's periods: [days back, button, column heading, the past ...]. PAIRS_FROM: the first refresh with
+// race x class counts, for a greyed button's tooltip (when it can first be shown)
+const LBACK = [['7', '7D', '7-day change', '7 days'], ['30', '1M', '1-month change', 'month'], ['182', '6M', '6-month change', '6 months'], ['365', '1Y', '1-year change', 'year']];
+const PAIRS_FROM = '2026-11-19';
+// the race x class counts that many days back, for the region, ruleset and levels picked (several regions added up, dated by the oldest)
+const backPairs = (lv, b) => {
+  if (b === '7') return lastWeek(lv);
+  const src = (((C.prevPairs || {})[b] || {})[lv]) || {}, ps = keys().map((k) => src[k]);
+  if (!ps.length || ps.some((p) => !p)) return undefined;
+  return ps.reduce((a, c) => ({ date: a.date < c.date ? a.date : c.date, pairs: addUp(a.pairs, c.pairs) }));
+};
 LCOLS.forEach(([c, t, about]) => { if (about) tips['lc-' + c] = `<div class="h">${t}</div><div class="d">${about}</div>`; });
 function list(g, raceTot, classTot, total) {
-  const P = lastWeek(S.level.list), was = P && P.pairs && P.pairs.map((row) => row.map((n, i) => raceOn(i) ? n : 0));
+  const lb = LBACK.find(([v]) => v === S.lback) || LBACK[0];
+  segs($('czListBack'), LBACK.map(([v, label, head, span]) => {
+    const has = !!(backPairs(S.level.list, v) || {}).pairs, from = new Date(day(PAIRS_FROM) + +v * 864e5);
+    return [v, label, has ? `Its change in % of all over the past ${span}.` : `Not available yet: the census's race and class counts start ${dateTxt(PAIRS_FROM)}, so this can show from about ${dateTxt(from.toISOString().slice(0, 10))}${from.getUTCFullYear() > new Date(day(C.date)).getUTCFullYear() ? ', ' + from.getUTCFullYear() : ''}.`];
+  }), S.lback, (v) => { S.lback = v; draw(); }, (v) => !(backPairs(S.level.list, v) || {}).pairs);
+  const P = backPairs(S.level.list, lb[0]), was = P && P.pairs && P.pairs.map((row) => row.map((n, i) => raceOn(i) ? n : 0));
   const wasTot = was ? was.reduce((a, row) => a + row.reduce((x, y) => x + y, 0), 0) : 0, showMv = !!was && total >= MV_N && wasTot >= MV_N;
   const rows = [];
   CLASSES.forEach((c, j) => RACES.forEach((r, i) => {
@@ -1202,9 +1219,9 @@ function list(g, raceTot, classTot, total) {
   else if (S.ldir === 'asc') shown.reverse();
   const maxMv = Math.max(0.05, ...rows.map((d) => Math.abs(d.mv)));   // the 7-day change cells' colour: full strength at the biggest move (as Sims vs Logs' +/- column)
   const cols = LCOLS.filter(([c]) => c !== 'mv' || showMv);
-  if (showMv) tips['lc-mv'] = `<div class="h">7-day change</div><div class="d">${LCOLS.find(([c]) => c === 'mv')[2]}</div>` + tipRows([['% of all since', agoTxt(P.date)]]);
+  if (showMv) tips['lc-mv'] = `<div class="h">${lb[2]}</div><div class="d">How much its % of all has moved in the past ${lb[3]}.</div>` + tipRows([['% of all since', agoTxt(P.date)]]);
   const sortAttr = (c) => S.lsort === c ? ` aria-sort="${S.ldir === 'asc' ? 'ascending' : 'descending'}"` : '';
-  $('czList').tHead.innerHTML = '<tr>' + cols.map(([c, t]) => `<th class="${c === 'name' ? 't' : c === 'rk' ? 'rk' : ''}"${sortAttr(c)}${tips['lc-' + c] ? ` data-tip="lc-${c}"` : ''}><button type="button" data-sort="${c}">${t}</button></th>`).join('') + '</tr>';
+  $('czList').tHead.innerHTML = '<tr>' + cols.map(([c, t]) => (t = c === 'mv' ? lb[2] : t, `<th class="${c === 'name' ? 't' : c === 'rk' ? 'rk' : ''}"${sortAttr(c)}${tips['lc-' + c] ? ` data-tip="lc-${c}"` : ''}><button type="button" data-sort="${c}">${t}</button></th>`)).join('') + '</tr>';
   $('czList').tBodies[0].innerHTML = shown.length ? shown.map((d) => {
     return `<tr${d.n ? '' : ' class="dim"'}><td class="rk">${d.rk}</td>`
       + `<td class="nm"><span class="nmw">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span>&nbsp;<span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></span></td>`
