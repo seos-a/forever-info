@@ -641,7 +641,7 @@
   /* Sims vs Logs (logs.js): a spec x sims / logs grid, as Sim Results by Build; few parses greyed */
   .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; font-size: calc(1em - .5px); }
   .lg-table td.t { display: flex; align-items: center; gap: 6px; }
-  .lg-table td.t img { width: 18px; height: 18px; flex: none; }
+  .lg-table td.t img { width: 20px; height: 20px; margin: -1px 0; flex: none; }   /* 20px and framed (experiment.py), 1px into the padding above and below, as the rows were with 18px (owner, 2026-12-13) */
   .lg-table tr.lg-few td:not(:last-child) { opacity: .55; }
   /* every spec in view at once, no scrolling (owner, 2026-12-13): its wrapper has no .tall height cap */
   .lg-bosses { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }   /* hover: the bosses compared */
@@ -661,7 +661,7 @@
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
   /* Sim Results by Build: a small portrait before the race's name, for the faction dot */
   .lx-detail td.lx-raceface::before { display: none; }
-  .lx-detail td.lx-raceface img { width: 20px; height: 20px; vertical-align: middle; margin: -2px .5em -2px 2px; }   /* 20px, the rows a little taller for them (owner, 2026-12-12) */
+  .lx-detail td.lx-raceface img { width: 20px; height: 20px; vertical-align: middle; margin: -1px .5em -1px 2px; }   /* 20px, the rows as tall as Sims vs Logs' (owner, 2026-12-12 / 13) */
   /* the race x spec grid's numbers half a pixel under the headers, shrinking with the table (matrix_fit.js; a fixed 12px
      until 2026-12-06 made the cells look cramped), and its best value marked by its gold edge and a gold tint, not bold */
   .rr table.lx-matrix td.top, .hr table.lx-matrix td.top { font-weight: 400; }
