@@ -322,11 +322,12 @@ SKIN = """
 /* the fold button before a box's title (Sims, Census, Raid): the main site's Talent Info + button (`.tal-step` in
    template2.html), copied exactly, with a + while folded and a − while open (owner, 2026-12-14, from their mockup: the gold
    chevron read as part of the gold › breadcrumbs after it; a +/- badge as the main site's sidebar was tried on 2026-12-12).
-   The 24px button stays the click area */
+   Drawn at 15px with a 12px glyph rather than its 20px / 15px, which looked massive beside the 11px titles; the 24px
+   button stays the click area */
 .rr-fold,.hr-fold,.cz-fold,.rc-fold{opacity:1}
 .rr-fold:hover,.hr-fold:hover,.cz-fold:hover,.rc-fold:hover{background:none}
-.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{content:"−";display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;padding:0 0 1px;border:1px solid #000;border-radius:3px;
-  transform:none!important;transition:none;filter:none;font:700 15px/1 Verdana,Tahoma,sans-serif;color:#ffd100;background:var(--btn-red);box-shadow:inset 0 0 2px #000a;
+.rr-fold::before,.hr-fold::before,.cz-fold::before,.rc-fold::before{content:"−";display:grid;place-items:center;box-sizing:border-box;width:15px;height:15px;padding:0 0 1px;border:1px solid #000;border-radius:2px;
+  transform:none!important;transition:none;filter:none;font:700 12px/1 Verdana,Tahoma,sans-serif;color:#ffd100;background:var(--btn-red);box-shadow:inset 0 0 2px #000a;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000}
 .rr-card.collapsed .rr-fold::before,.hr-card.collapsed .hr-fold::before,.cz-card.collapsed .cz-fold::before,.rc-card.collapsed .rc-fold::before{content:"+"}
 .rr-fold:hover::before,.hr-fold:hover::before,.cz-fold:hover::before,.rc-fold:hover::before{color:#ffe14d;background:var(--btn-red-hi)}
