@@ -99,7 +99,7 @@
 
   // the +/- cell: green where the spec ranks higher in the logs than in the sims, red where lower, stronger the further
   const moveCell = (td, d) => {
-    td.textContent = d > 0 ? '+' + d : d < 0 ? '–' + -d : '0';   // an en dash: the true minus (U+2212) looked too long beside the digits (owner, 2026-12-13)
+    td.textContent = d > 0 ? '+' + d : d < 0 ? '-' + -d : '0';   // a hyphen: the true minus (U+2212) and then an en dash looked too long beside the digits (owner, 2026-12-13 / 14)
     if (!d) { td.style.color = 'var(--color-fg-muted)'; return; }
     const a = Math.min(Math.abs(d) / 8, 1);
     td.style.background = `rgba(${d > 0 ? '46, 160, 67' : '214, 52, 52'}, ${(0.18 + a * 0.62).toFixed(2)})`;
@@ -157,7 +157,7 @@
       { field: 'logPct', label: 'Logs % of Best', num: true },
       { field: 'logRank', label: 'Logs Rank', num: true, asc: true },
       { field: 'parses', label: 'Parses', num: true, title: `Warcraft Logs Forever parses on these bosses, the two weeks to ${date}` },
-      { field: 'move', label: '+/−', num: true, title: 'Places the spec moves from its sim rank to its rank in the logs: + higher in the logs, − lower' },
+      { field: 'move', label: '+/-', num: true, title: 'Places the spec moves from its sim rank to its rank in the logs: + higher in the logs, - lower' },
     ];
     function draw() {
       segs.forEach((g) => g.sync());
@@ -168,7 +168,7 @@
       else {
         const b = el('span', 'lg-bosses', `${bosses.length} single-target ${bosses.length === 1 ? 'boss' : 'bosses'}`);
         b.dataset.name = `${zone.name}, single-target bosses`; b.dataset.about = bosses.map((x) => `${x.name}: ${mmss(x.kill || 180)} kills${(x.kill || 180) > 300 ? ', simmed at 5:00 (the longest sim)' : ''}`).join('\n');
-        note.replaceChildren('99th percentile parses on ', b, ` vs ${role === 'heal' ? 'healing' : 'Patchwerk-style'} sims of comparable fight length. The last column shows how many places each ${role === 'heal' ? 'healer' : 'spec'} ranks higher (+) or lower (−) in the logs than in its sims.`);
+        note.replaceChildren('99th percentile parses on ', b, ` vs ${role === 'heal' ? 'healing' : 'Patchwerk-style'} sims of comparable fight length. The last column shows how many places each ${role === 'heal' ? 'healer' : 'spec'} ranks higher (+) or lower (-) in the logs than in its sims.`);
       }
       const s = st.sort, m = s.dir === 'asc' ? 1 : -1;
       const sorted = rows.slice().sort((a, b) => (s.field === 'spec' ? a.spec.localeCompare(b.spec) : a[s.field] - b[s.field]) * m);

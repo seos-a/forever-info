@@ -292,7 +292,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
   @media (min-width: 900px) { .cz table { font-size: 12.5px; } }   /* a desktop screen: the tables at the switches' size (11px Verdana reads larger than Tahoma) */
   #czTable, #czList, #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 12px; }   /* phones: the race x class table and the combinations list at 12px (11px until the owner asked for larger, 2026-12-04) */
-  #czTable td.r, #czList, #czTable th, #czList th { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; }   /* the names and headings in Verdana, as the Sims page's Racial Bonus labels (owner, 2026-12-12: Tahoma looked cramped); the numbers stay in the tables' Tahoma */
+  #czTable td.r, #czList, #czTable th, #czList th { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; }   /* the names and headings in Verdana, as the Sims page's Racial Bonus labels (owner, 2026-12-12: Tahoma looked cramped); the combinations list's numbers too (2026-12-14) */
   @media (min-width: 900px) { #czTable, #czList { font-size: 10.5px; } #czTable td.r, #czList td.nm, #czTable th, #czList th { font-size: 11px; } }   /* desktop kept as it was (owner): numbers at 10.5px, race (and class) names at a whole 11px, as the Sims tables' (Tahoma looks soft and wide at in-between sizes) */
   .cz th { position: sticky; top: 0; background: var(--color-panel); text-align: center; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .cz th.t { text-align: left; left: 0; z-index: 3; }   /* the Race heading stays put over the race column */
@@ -1227,7 +1227,7 @@ function list(g, raceTot, classTot, total) {
       + `<td class="nm"><span class="nmw">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span>&nbsp;<span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></span></td>`
       + `<td${d.n ? '' : ' class="zero"'}>${fmt(d.n)}</td>`
       + `<td>${pctTxt(d.all)}</td><td>${pctTxt(d.cls)}</td><td>${pctTxt(d.race)}</td>`
-      + (showMv ? (d.mv ? `<td class="mv" style="background:rgba(${d.mv > 0 ? '46, 160, 67' : '214, 52, 52'}, ${(0.18 + Math.min(Math.abs(d.mv) / maxMv, 1) * 0.62).toFixed(2)})">${d.mv > 0 ? '+' : '−'}${Math.abs(d.mv).toFixed(2)}</td>` : '<td class="zero">0.00</td>') : '') + '</tr>';
+      + (showMv ? (d.mv ? `<td class="mv" style="background:rgba(${d.mv > 0 ? '46, 160, 67' : '214, 52, 52'}, ${(0.18 + Math.min(Math.abs(d.mv) / maxMv, 1) * 0.62).toFixed(2)})">${d.mv > 0 ? '+' : '-'}${Math.abs(d.mv).toFixed(2)}</td>` : '<td class="zero">0.00</td>') : '') + '</tr>';
   }).join('') : `<tr><td class="zero" colspan="${cols.length}" style="text-align:left">No race and class matches “${S.lq.replace(/[<>&"]/g, '')}”.</td></tr>`;
   $('czList').tHead.onclick = (e) => {
     const b = e.target.closest('[data-sort]'); if (!b) return;
