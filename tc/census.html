@@ -254,7 +254,12 @@
   #czListCount .cz-count { margin-left: .1em; }
   .cz input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: 1px var(--ui-pad-sm); line-height: 17px; border: 1px solid var(--color-border-line);
     border-radius: 6px; background: var(--color-bg); color: var(--color-fg); width: 12rem; max-width: 100%; }
-  .cz-list th, .cz-list td { text-align: right; }
+  /* drawn as the Sims page's Sims vs Logs table (owner, 2026-12-13): gold headings (the sorted one brighter), values
+     centred, rows 3px above and below, no shading on % of all, the 7-day change a green / red cell, stronger the more it moved */
+  .cz-list th, .cz-list td { text-align: center; }
+  .cz-list td { padding-top: 3px; padding-bottom: 3px; }
+  #czList th button, #czList th button:hover, #czList th.t button:hover { color: var(--gold-text); filter: none; }
+  #czList th[aria-sort] button, #czList th.t[aria-sort] button { color: var(--gold-hi); }
   .cz-list th.t, .cz-list td.nm { text-align: left; }
   .cz-list th.t { left: 0; }
   .cz-list td.nm { position: sticky; left: 0; z-index: 2; background: var(--color-panel); font-weight: 500; }
@@ -266,9 +271,7 @@
   .cz-list td.rk { color: var(--color-fg-muted); width: 1%; }
   .cz-list th.rk { left: auto; }
   .cz-list td.zero { color: var(--color-fg-muted); }
-  .cz-list td.mv { font-weight: 600; }
-  .cz-list td.mv.up { color: #4ec46a; }   /* as the class and race bars' arrows */
-  .cz-list td.mv.down { color: #f0605a; }
+  .cz-list td.mv { color: #fff; }   /* its green / red background set per row in list() */
   .cz-list tr.dim td:not(.nm) { opacity: .45; }
 
   /* tooltips in the game's own style: navy-black, a silver frame, white text with a hard shadow, the name in its colour
@@ -1111,7 +1114,7 @@ function list(g, raceTot, classTot, total) {
   if (k === 'name') shown.sort((a, b) => a.name.localeCompare(b.name) * dir);
   else if (k !== 'rk' && k !== 'n') shown.sort((a, b) => (a[k] - b[k]) * dir || a.rk - b.rk);
   else if (S.ldir === 'asc') shown.reverse();
-  const maxAll = Math.max(0, ...rows.map((d) => d.all));
+  const maxMv = Math.max(0.05, ...rows.map((d) => Math.abs(d.mv)));   // the 7-day change cells' colour: full strength at the biggest move (as Sims vs Logs' +/- column)
   const cols = LCOLS.filter(([c]) => c !== 'mv' || showMv);
   if (showMv) tips['lc-mv'] = `<div class="h">7-day change</div><div class="d">${LCOLS.find(([c]) => c === 'mv')[2]}</div>` + tipRows([['% of all since', agoTxt(P.date)]]);
   const sortAttr = (c) => S.lsort === c ? ` aria-sort="${S.ldir === 'asc' ? 'ascending' : 'descending'}"` : '';
@@ -1120,9 +1123,8 @@ function list(g, raceTot, classTot, total) {
     return `<tr${d.n ? '' : ' class="dim"'}><td class="rk">${d.rk}</td>`
       + `<td class="nm"><span class="nmw">${raceImg(d.i)}${classImg(d.j)}<span style="color:${FAC_TEXT[FACTION(d.i)]}">${RACES[d.i]}</span>&nbsp;<span style="color:${soft(CLASS_COLOR[CLASSES[d.j]])}">${CLASSES[d.j]}</span></span></td>`
       + `<td${d.n ? '' : ' class="zero"'}>${fmt(d.n)}</td>`
-      + `<td style="background:color-mix(in srgb, var(--accent) ${Math.round(10 + (maxAll ? d.all / maxAll : 0) * 30)}%, transparent)">${pctTxt(d.all)}</td>`
-      + `<td>${pctTxt(d.cls)}</td><td>${pctTxt(d.race)}</td>`
-      + (showMv ? (d.mv ? `<td class="mv ${d.mv > 0 ? 'up' : 'down'}">${d.mv > 0 ? '▲' : '▼'}${Math.abs(d.mv).toFixed(2)}</td>` : '<td class="zero">0.00</td>') : '') + '</tr>';
+      + `<td>${pctTxt(d.all)}</td><td>${pctTxt(d.cls)}</td><td>${pctTxt(d.race)}</td>`
+      + (showMv ? (d.mv ? `<td class="mv" style="background:rgba(${d.mv > 0 ? '46, 160, 67' : '214, 52, 52'}, ${(0.18 + Math.min(Math.abs(d.mv) / maxMv, 1) * 0.62).toFixed(2)})">${d.mv > 0 ? '+' : '−'}${Math.abs(d.mv).toFixed(2)}</td>` : '<td class="zero">0.00</td>') : '') + '</tr>';
   }).join('') : `<tr><td class="zero" colspan="${cols.length}" style="text-align:left">No race and class matches “${S.lq.replace(/[<>&"]/g, '')}”.</td></tr>`;
   $('czList').tHead.onclick = (e) => {
     const b = e.target.closest('[data-sort]'); if (!b) return;
