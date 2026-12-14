@@ -1025,7 +1025,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   </section>
 
   <section class="rr-card" id="detail" data-fold>
-    <div class="rr-cardhead"><h2 class="lx-dethead"><span id="lx-build" class="lx-build" hidden></span> Sim Results by Build</h2>
+    <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build <span id="lx-build" class="lx-build" hidden></span></h2>
       <div class="rr-filters">
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
         <div id="lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets" data-source="targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
@@ -1229,7 +1229,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   </section>
 
   <section class="rr-card" id="t-detail" data-fold>
-    <div class="rr-cardhead"><h2 class="lx-dethead"><span id="t-lx-build" class="lx-build" hidden></span> Sim Results by Build</h2>
+    <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build <span id="t-lx-build" class="lx-build" hidden></span></h2>
       <div class="rr-filters">
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
         <div id="t-lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets" data-source="tankTargets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
@@ -1438,7 +1438,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 /* Sim Results by Build: the build in the title after the spec, in white as the breakdown breadcrumb's build (gold blended into the
    title; spec › build ▾); the talents a small red button as a picked switch (owner, 2026-12-12) */
 .lx-dethead .lx-build .rr-pick2,.lx-dethead .lx-build .rr-crumbtxt{color:#fff}
-.lx-dethead .lx-build .rr-crumbsep{margin:0 .3em}
+.lx-dethead .rr-crumbsep{margin:0 .3em}
 .rr-card a.lx-dtal{display:inline-flex;align-items:center;gap:4px;align-self:center;font-size:10px;line-height:14px;font-weight:700;padding:1px 6px;color:var(--gold-text);text-decoration:none;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;
   background:var(--btn-red);border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000,inset 0 0 0 1px #b8913f59,inset 0 1px 0 #ff7a5a33;margin:0 2px}   /* red, as a picked switch button (owner, 2026-12-12) */
@@ -3455,7 +3455,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   fitSpecHeads([[$('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec],
     [$('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec]]);
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'), ' Sim Results by Build');   // spec › build: the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
+  $('.lx-dethead').replaceChildren('Sim Results by Build', el('span', 'rr-crumbsep', '›'), specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'));   // title › spec › build (owner, 2026-12-14: spec › build › title until then): the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
@@ -6343,7 +6343,7 @@ function draw() {
   // the spec is picked in Top Race for Each Spec, as on the Healing tab (owner, 2026-12-04: no menu here)
   fitSpecHeads([[$('.lx-lenhead'), 'Race Standings over Time – ', specName(p.lineSpec, true), p.lineSpec],
     [$('.lx-gainhead'), 'Racial Bonus – ', specName(p.gainSpec, true), p.gainSpec]]);
-  $('.lx-dethead').replaceChildren(specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'), ' Sim Results by Build');   // spec › build: the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
+  $('.lx-dethead').replaceChildren('Sim Results by Build', el('span', 'rr-crumbsep', '›'), specPicker(p.detailSpec, 'detailSpec'), $('.lx-build'));   // title › spec › build (owner, 2026-12-14: spec › build › title until then): the build drawn by drawDetail (owner, 2026-12-12: a breadcrumb, as the breakdown's)
 
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
   // Top Race's target switch: every measure (since Dec 8, 2026 the extra targets hit the tank, so damage taken and

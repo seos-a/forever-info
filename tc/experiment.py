@@ -310,7 +310,7 @@ SKIN = """
 /* Sim Results by Build: the build in the title after the spec, in white as the breakdown breadcrumb's build (gold blended into the
    title; spec › build ▾); the talents a small red button as a picked switch (owner, 2026-12-12) */
 .lx-dethead .lx-build .rr-pick2,.lx-dethead .lx-build .rr-crumbtxt{color:#fff}
-.lx-dethead .lx-build .rr-crumbsep{margin:0 .3em}
+.lx-dethead .rr-crumbsep{margin:0 .3em}
 .rr-card a.lx-dtal{display:inline-flex;align-items:center;gap:4px;align-self:center;font-size:10px;line-height:14px;font-weight:700;padding:1px 6px;color:var(--gold-text);text-decoration:none;
   text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;
   background:var(--btn-red);border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000,inset 0 0 0 1px #b8913f59,inset 0 1px 0 #ff7a5a33;margin:0 2px}   /* red, as a picked switch button (owner, 2026-12-12) */
