@@ -384,6 +384,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-bdsort:hover, .rc-bdsort:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
   .rc-bdsort.on { color: #fff; }
   .rc-bdsort i { font-style: normal; font-size: 7px; }
+  .rc-bdsort i.off { visibility: hidden; }   /* every heading keeps room for its arrow, so sorting by another column doesn't shift the columns (2026-12-13) */
   .rc-bdn { margin-top: 6px; font-size: 9.5px; color: var(--color-fg-muted); }
   /* each group's own buffs (the party-only ones), ringed in the colour of the class that brings them */
   .rc-pb { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; min-height: 17px; padding-left: 3px; }   /* the icons' outer ring in line with the members' frames above; the row's room kept when empty, so the board doesn't shift as party buffs come and go (owner, 2026-12-06) */
@@ -983,7 +984,7 @@ function rcBdHtml(i) {
     + `<b class="rc-bdsum"><span>Total DPS:</span> ${rcNum(v, 1)}</b></div>`;
   const table = !rows.length ? `<p class="rc-rtext k">No ability breakdown for this result: it was shared before the sim kept them. Sim Raid for one.</p>`
     : `<table class="rc-bdt" style="--c:${rcCol(s.k)}"><thead><tr>${RC_BD_COLS.map(([key, label, cls]) => { const on = rcBdSort.k === key;
-        return `<th${cls ? ` class="${cls}"` : ""}${key ? ` aria-sort="${on ? (rcBdSort.dir > 0 ? "ascending" : "descending") : "none"}"` : ""}>${key ? `<button type="button" class="rc-bdsort${on ? " on" : ""}" data-sort="${key}">${label}${on ? `<i>${rcBdSort.dir > 0 ? "▲" : "▼"}</i>` : ""}</button>` : ""}</th>`; }).join("")}</tr></thead><tbody>`
+        return `<th${cls ? ` class="${cls}"` : ""}${key ? ` aria-sort="${on ? (rcBdSort.dir > 0 ? "ascending" : "descending") : "none"}"` : ""}>${key ? `<button type="button" class="rc-bdsort${on ? " on" : ""}" data-sort="${key}">${label}<i${on ? "" : ' class="off"'}>${on && rcBdSort.dir > 0 ? "▲" : "▼"}</i></button>` : ""}</th>`; }).join("")}</tr></thead><tbody>`
     + rows.map(([k, pet, d, c, h, cr, t, tk, ctk, tries]) => { const [n, ic] = N[k] || [k, "inv_misc_questionmark"], dot = tk >= 0.05 && t >= 0.9 * d;   // a DoT: its damage nearly all ticks (Rip lands a hit that deals none)
         // as WoWSims' results page: the average direct hit (a DoT's: its average tick), crits out of hit attempts (a DoT's: ticks)
         return { k, pet, n, ic, d, c, avg: dot ? t / tk : h >= 0.05 ? (d - t) / h : 0, crit: dot ? ctk / tk : tries >= 0.05 ? cr / tries : null }; })

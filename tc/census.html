@@ -217,8 +217,10 @@
   .cz #czTable th:first-child button { color: var(--gold-text); }   /* the Race heading in gold, as on the Sims page's race tables */
   .cz th.t button { padding-left: calc(var(--ui-pad-sm) * var(--mz, 1) - 1.5px); }   /* "Race" starts at the race portraits' outer rim, not 1.5px in from it */
   .cz th.t button:hover, .cz th.t[aria-sort] button { color: var(--color-fg); filter: none; }
-  .cz th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
-  .cz th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
+  /* every heading keeps room for its arrow, so sorting by another column doesn't shift the columns (2026-12-13) */
+  .cz th button::after { content: " ▼"; font-size: .7em; visibility: hidden; }
+  .cz th[aria-sort="ascending"] button::after { content: " ▲"; visibility: visible; }
+  .cz th[aria-sort="descending"] button::after { visibility: visible; }
   .cz td { text-align: center; padding: 2px calc(var(--ui-pad-sm) * var(--mz, 1)); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   .cz td.top { font-weight: 600; }
   .cz td.best { box-shadow: inset 3px 0 0 var(--gold); }

@@ -112,8 +112,10 @@
   .rr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
   .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .rr th button:hover, .rr th[aria-sort] button { color: var(--color-fg); }
-  .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
-  .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
+  /* every heading keeps room for its arrow, so sorting by another column doesn't shift the columns (2026-12-13) */
+  .rr th button::after { content: " ▼"; font-size: .7em; visibility: hidden; }
+  .rr th[aria-sort="ascending"] button::after { content: " ▲"; visibility: visible; }
+  .rr th[aria-sort="descending"] button::after { visibility: visible; }
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
@@ -400,8 +402,10 @@
   .hr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
   .hr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .hr th button:hover, .hr th[aria-sort] button { color: var(--color-fg); }
-  .hr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
-  .hr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
+  /* every heading keeps room for its arrow, so sorting by another column doesn't shift the columns (2026-12-13) */
+  .hr th button::after { content: " ▼"; font-size: .7em; visibility: hidden; }
+  .hr th[aria-sort="ascending"] button::after { content: " ▲"; visibility: visible; }
+  .hr th[aria-sort="descending"] button::after { visibility: visible; }
   .hr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names; the healers share the rest */
   .hr-chart.lx-boxchart { min-height: 0; }
   .lx-raidbox .hr-cardhead, #h-gains .hr-cardhead { position: relative; }
@@ -550,8 +554,10 @@
   .rr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
   .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
   .rr th button:hover, .rr th[aria-sort] button { color: var(--color-fg); }
-  .rr th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .7em; }
-  .rr th[aria-sort="descending"] button::after { content: " ▼"; font-size: .7em; }
+  /* every heading keeps room for its arrow, so sorting by another column doesn't shift the columns (2026-12-13) */
+  .rr th button::after { content: " ▼"; font-size: .7em; visibility: hidden; }
+  .rr th[aria-sort="ascending"] button::after { content: " ▲"; visibility: visible; }
+  .rr th[aria-sort="descending"] button::after { visibility: visible; }
   .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
   .rr td.bar { position: relative; min-width: 7rem; }
