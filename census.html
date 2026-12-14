@@ -343,7 +343,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   /* drawn as the Sims page's Sims vs Logs table (owner, 2026-12-13): gold headings (the sorted one brighter), values
      centred, rows 3px above and below, no shading on % of all, the 7-day change a green / red cell, stronger the more it moved */
   .cz-list th, .cz-list td { text-align: center; }
-  .cz-list td { padding-top: 3px; padding-bottom: 3px; }
+  .cz-list td { padding-top: 4px; padding-bottom: 4px; }   /* rows 27px, as the Sims page's Sims vs Logs (owner, 2026-12-14) */
   #czList th button, #czList th button:hover, #czList th.t button:hover { color: var(--gold-text); filter: none; }
   #czList th[aria-sort] button, #czList th.t[aria-sort] button { color: var(--gold-hi); }
   .cz-list th.t, .cz-list td.nm { text-align: left; }
@@ -351,7 +351,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-list td.nm { position: sticky; left: 0; z-index: 2; background: var(--color-panel); font-weight: 500; }
   .cz-list td.nm { vertical-align: middle; }
   .cz-list td.nm .nmw { display: inline-flex; align-items: center; vertical-align: middle; }   /* the portraits centred on the row, as much space above as below */
-  .cz-list td.nm img { width: 1.7em; height: 1.7em; margin: -.2em .3em -.2em 0; border-radius: 4px; }
+  .cz-list td.nm img { width: 20px; height: 20px; margin: -1px .3em -1px 0; border-radius: 4px; }   /* 20px, 1px into the padding above and below, as Sims vs Logs' icons */
   .cz-list td.nm img.race { margin-left: 1.5px; }
   .cz-list td.nm img + img { margin-right: .55em; }
   .cz-list td.rk { color: var(--color-fg); width: 1%; }   /* white as the other columns (muted until 2026-12-14, owner) */
