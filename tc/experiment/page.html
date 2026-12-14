@@ -2071,7 +2071,7 @@ function drawBreakdown(p, item, data, fitH) {
   // Names, values and icons grow with the bars (11 to 14 px text, icons up to 28 px; 11 px and 20 px at the usual 22 px bars).
   const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   probe.style('font-size', fs);
-  const iz = Math.min(28, Math.max(14, bh * 0.9)), ml = iz + 8 + Math.max(...list.map((a) => textW(label(a)))) + 14;
+  const iz = Math.min(28, Math.max(20, bh * 0.9), slot - 4), ml = iz + 10 +   /* 20px, framed (lxFrame: 2px past the icon), never more than its row so frames don't touch (owner, 2026-12-14) */  Math.max(...list.map((a) => textW(label(a)))) + 14;
   for (const a of list) a.vw = textW(valText(a));
   const mr = Math.max(...list.map((a) => a.vw)) + 12;
   probe.remove();
@@ -2092,7 +2092,8 @@ function drawBreakdown(p, item, data, fitH) {
   const fill = (a) => (a.kind === 'resource' ? 'var(--color-fg-muted)' : a.kind === 'dot' ? `url(#${stripe(a.school)})` : a.kind === 'channel' ? `url(#${stripe(a.school)}-ch)` : a.kind === 'auto' ? `color-mix(in srgb, ${col(a)} 18%, #ffffff)` : col(a));
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (a, i) => `translate(0,${i * (bh + gap) + 2})`);
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
+  window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
+  g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.name]);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
@@ -3644,7 +3645,7 @@ function drawBreakdown(p, item, data, fitH) {
   // Names, values and icons grow with the bars (11 to 14 px text, icons up to 28 px; 11 px and 20 px at the usual 22 px bars).
   const fs = Math.round(Math.min(14, Math.max(11, bh * 0.5))) + 'px';
   probe.style('font-size', fs);
-  const iz = Math.min(28, Math.max(14, bh * 0.9)), ml = iz + 8 + Math.max(...list.map((a) => textW(label(a)))) + 14;
+  const iz = Math.min(28, Math.max(20, bh * 0.9), slot - 4), ml = iz + 10 +   /* 20px, framed (lxFrame: 2px past the icon), never more than its row so frames don't touch (owner, 2026-12-14) */  Math.max(...list.map((a) => textW(label(a)))) + 14;
   for (const a of list) a.vw = textW(valText(a));
   const mr = Math.max(...list.map((a) => a.vw)) + 12;
   probe.remove();
@@ -3665,7 +3666,8 @@ function drawBreakdown(p, item, data, fitH) {
   const fill = (a) => (a.kind === 'resource' ? 'var(--color-fg-muted)' : a.kind === 'dot' ? `url(#${stripe(a.school)})` : a.kind === 'channel' ? `url(#${stripe(a.school)}-ch)` : a.kind === 'auto' ? `color-mix(in srgb, ${col(a)} 18%, #ffffff)` : col(a));
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (a, i) => `translate(0,${i * (bh + gap) + 2})`);
   const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
-  g.append('text').attr('class', 'lab').attr('x', iz + 8).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
+  window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
+  g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
   window.abilityLinks(box, abIcons.nodes(), (a) => [a.name]);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
