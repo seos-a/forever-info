@@ -270,7 +270,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr [data-fa]::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .4rem; vertical-align: .05em; background: var(--rr-alliance); }
   .rr [data-fa="Horde"]::before { background: var(--rr-horde); }
   .rr-scroll { overflow: auto; max-width: 100%; }
-  .rr-scroll.tall { max-height: 32rem; max-width: none; width: calc(100% + 10px); margin-right: -10px; }   /* the long tables: their scrollbar out at the box's right edge (the rows run up to it) */
+  .rr-scroll.tall { max-height: 32rem; max-width: none; }
+  .rr-scroll.tall.sbv { width: calc(100% + 10px); margin-right: -10px; }   /* the long tables: their scrollbar out at the box's right edge, only while they show one (sbv, set by experiment.py's fit; with none the rows ended 7px from the right edge, 17px from the left: owner, 2026-12-14) */
   .rr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
   .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .rr th.t, .rr td.t { text-align: left; }
@@ -560,7 +561,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .hr [data-fa="None"]::before { background: transparent; border: 1px solid var(--hr-none); box-sizing: border-box; }
   .hr tr.base td { color: var(--color-fg-muted); font-style: italic; }
   .hr-scroll { overflow: auto; max-width: 100%; }
-  .hr-scroll.tall { max-height: 32rem; max-width: none; width: calc(100% + 10px); margin-right: -10px; }
+  .hr-scroll.tall { max-height: 32rem; max-width: none; }
+  .hr-scroll.tall.sbv { width: calc(100% + 10px); margin-right: -10px; }
   .hr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
   .hr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .hr th.t, .hr td.t { text-align: left; }
@@ -712,7 +714,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr [data-fa]::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .4rem; vertical-align: .05em; background: var(--rr-alliance); }
   .rr [data-fa="Horde"]::before { background: var(--rr-horde); }
   .rr-scroll { overflow: auto; max-width: 100%; }
-  .rr-scroll.tall { max-height: 32rem; max-width: none; width: calc(100% + 10px); margin-right: -10px; }
+  .rr-scroll.tall { max-height: 32rem; max-width: none; }
+  .rr-scroll.tall.sbv { width: calc(100% + 10px); margin-right: -10px; }   /* the long tables: their scrollbar out at the box's right edge, only while they show one (sbv, set by experiment.py's fit; with none the rows ended 7px from the right edge, 17px from the left: owner, 2026-12-14) */
   .rr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
   .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
   .rr th.t, .rr td.t { text-align: left; }
@@ -824,8 +827,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .lx-matrix td.lx-raceface img { width: 1.5em; height: 1.5em; vertical-align: middle; margin: -.2em .5em -.2em 1px; }
   /* the race x spec grid: the races as portraits only (the name on hover), centred, so the numbers (no unit; it heads
      this column) can be larger */
-  .lx-matrix td.lx-raceonly { text-align: center; padding-left: 4px; padding-right: 4px; }   /* the portrait near the table's left edge (owner, 2026-12-11: 12px sat too far right) */
-  .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: center; padding-left: 4px; padding-right: 4px; }   /* Race over the portraits' centre */
+  .lx-matrix td.lx-raceonly { text-align: left; padding-left: 8px; padding-right: 4px; }   /* the portrait under the start of "Race", as the other tables' (owner, 2026-12-14; centred until then) */
+  .lx-matrix:has(td.lx-raceonly) th:first-child button { text-align: left; padding-left: 8px; padding-right: 4px; }   /* Race starting where the portraits do */
   .lx-matrix td.lx-raceonly img { margin: -.2em 0; width: 18px; height: 18px; }   /* (the Sims skin sets them 24px: experiment.py) */
   .lx-matrix td.lx-raceonly.picked::after { content: none; }
   /* Sim Results by Build: a small portrait before the race's name, for the faction dot */
@@ -1649,6 +1652,7 @@ body{isolation:isolate}
     if (!cap || !row) return;
     const hh = head ? head.getBoundingClientRect().height : 0, rh = row.getBoundingClientRect().height;
     if (rh > 0) el.style.maxHeight = Math.round(hh + Math.max(1, Math.floor((cap - hh) / rh)) * rh) + 'px';
+    el.classList.toggle('sbv', el.scrollHeight > el.clientHeight + 1);   // a scrollbar showing: the table reaches the box's right edge for it (CSS .tall.sbv)
   };
   const root = document.getElementById('dash-root');
   const all = () => { for (const el of root.querySelectorAll('.rr-scroll.tall, .hr-scroll.tall, .cz-scroll.tall')) fit(el);

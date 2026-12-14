@@ -393,6 +393,7 @@ SCROLL_JS = """<script>(() => {
     if (!cap || !row) return;
     const hh = head ? head.getBoundingClientRect().height : 0, rh = row.getBoundingClientRect().height;
     if (rh > 0) el.style.maxHeight = Math.round(hh + Math.max(1, Math.floor((cap - hh) / rh)) * rh) + 'px';
+    el.classList.toggle('sbv', el.scrollHeight > el.clientHeight + 1);   // a scrollbar showing: the table reaches the box's right edge for it (CSS .tall.sbv)
   };
   const root = document.getElementById('dash-root');
   const all = () => { for (const el of root.querySelectorAll('.rr-scroll.tall, .hr-scroll.tall, .cz-scroll.tall')) fit(el);

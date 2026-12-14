@@ -330,7 +330,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 
   /* the All Race/Class Combinations list: the Sims page's "Sim Results by Build" (folded at first, a search box, sortable
      columns); one row per race and class, ranked by characters. It scrolls inside the box once taller than 32rem (not on phones). */
-  .cz-scroll.tall { max-height: 32rem; max-width: none; width: calc(100% + 10px); margin-right: -10px; }   /* as the Sims page's long tables: the scrollbar out at the box's right edge */
+  .cz-scroll.tall { max-height: 32rem; max-width: none; }
+  .cz-scroll.tall.sbv { width: calc(100% + 10px); margin-right: -10px; }   /* as the Sims page's long tables: the scrollbar out at the box's right edge, only while it shows one */
   /* touch screens: no scrolling inside the box, the page scrolls it, so the sideways scrollbar sits in the strip under the
      list as under the table above (inside a 32rem box it ran over whichever row was at the box's bottom, under the pinned names) */
   @media (hover: none), (max-width: 760px) { .cz-scroll.tall { max-height: none; } }
@@ -1636,6 +1637,7 @@ body{isolation:isolate}
     if (!cap || !row) return;
     const hh = head ? head.getBoundingClientRect().height : 0, rh = row.getBoundingClientRect().height;
     if (rh > 0) el.style.maxHeight = Math.round(hh + Math.max(1, Math.floor((cap - hh) / rh)) * rh) + 'px';
+    el.classList.toggle('sbv', el.scrollHeight > el.clientHeight + 1);   // a scrollbar showing: the table reaches the box's right edge for it (CSS .tall.sbv)
   };
   const root = document.getElementById('dash-root');
   const all = () => { for (const el of root.querySelectorAll('.rr-scroll.tall, .hr-scroll.tall, .cz-scroll.tall')) fit(el);
