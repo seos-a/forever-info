@@ -86,6 +86,17 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 const raw = window.__DATA, cache = {}, calcs = {}, subs = [], TABS = ['dps', 'healing', 'tanks'];
 const params = Object.assign({}, window.__PARAMS);
 const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /sims#healing opens the Healing tab
+// /sims?setup=<spec>|<build>&fight=<seconds> (#tanks for a tank) opens that build's Setup view, as the Raid
+// sim's View Setup link does; the query is then dropped, so a reload starts on the page's default view as before
+{
+  const q = new URLSearchParams(location.search), su = (q.get('setup') || '').split('|');
+  if (su.length === 2) {
+    const t = params.tab === 'tanks' ? (k) => 't' + k[0].toUpperCase() + k.slice(1) : (k) => k, o = { specView: su[0], specBuild: su[0] + '|' + su[1], specTab: 'setup' };
+    if (/^(60|120|180|300)$/.test(q.get('fight') || '')) o.specFight = q.get('fight');
+    for (const k in o) params[t(k)] = o[k];
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+}
 // The browser's Back and Forward step through the breakdowns opened (a DPS or tank spec, a healer, or one of their APM
 // views; picking another from the breadcrumb's menus counts too): each opened view is a history entry holding these
 // parameters, and the page's first entry the view it opened on (none), so Back from the first breakdown returns to all
