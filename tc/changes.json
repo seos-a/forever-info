@@ -1,6 +1,36 @@
 {
  "updates": [
   {
+   "date": "2026-12-14",
+   "version": "1.60.1",
+   "build": "71427",
+   "source": "client",
+   "client": [
+    "1.60.1.71346",
+    "1.60.1.71427"
+   ],
+   "classes": {
+    "hunter": [
+     [
+      "other",
+      "Explosive Trap",
+      "spell_fire_selfdestruct",
+      "Spell",
+      "Duration reduced from 20 sec to none (rank 1).† Radius reduced from 10 yd to {-0 yd} (rank 1).†",
+      ""
+     ],
+     [
+      "buff",
+      "Mend Pet",
+      "ability_hunter_mendpet",
+      "Spell",
+      "Spell power coefficient increased from 14% / 20% / 20% / 20% / 20% / 20% / 20% to {+17.5% / 25% / 25% / 25% / 25% / 25% / 25%} (by rank).†",
+      ""
+     ]
+    ]
+   }
+  },
+  {
    "date": "2026-12-10",
    "version": "1.60.1",
    "build": "71346",
@@ -129,6 +159,41 @@
        [
         1,
         "Gives {+15} (up from 12) health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Drain Life",
+      "spell_shadow_lifedrain02",
+      "Spell",
+      "Transfers {+43} (up from 39) health every 1 second from the target to the caster. Lasts 5 sec.",
+      "",
+      [
+       [
+        5,
+        "Transfers {+43} (up from 39) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        4,
+        "Transfers {+34} (up from 28) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        3,
+        "Transfers {+26} (up from 22) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        2,
+        "Transfers {+17} (up from 14) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        1,
+        "Transfers {+12} (up from 10) health every 1 second from the target to the caster. Lasts 5 sec.",
         ""
        ]
       ]
@@ -346,6 +411,61 @@
        [
         1,
         "Your Shadow damage spells have a 33% chance to increase the Shadow damage the target takes from you by {+3%} (up from 2%) for 15 sec, stacking up to 5 times.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Power Word: Shield",
+      "spell_holy_powerwordshield",
+      "Spell",
+      "Draws on the soul of the party member to shield them, absorbing {+822} (up from 769) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+      "",
+      [
+       [
+        9,
+        "Draws on the soul of the party member to shield them, absorbing {+822} (up from 769) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        8,
+        "Draws on the soul of the party member to shield them, absorbing {+700} (up from 608) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        7,
+        "Draws on the soul of the party member to shield them, absorbing {+582} (up from 485) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        6,
+        "Draws on the soul of the party member to shield them, absorbing {+495} (up from 381) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        5,
+        "Draws on the soul of the party member to shield them, absorbing {+393} (up from 303) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        4,
+        "Draws on the soul of the party member to shield them, absorbing {+307} (up from 236) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        3,
+        "Draws on the soul of the party member to shield them, absorbing {+211} (up from 162) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        2,
+        "Draws on the soul of the party member to shield them, absorbing {+120} (up from 92) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        1,
+        "Draws on the soul of the party member to shield them, absorbing {+62} (up from 48) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
         ""
        ]
       ]
@@ -732,6 +852,145 @@
        [
         1,
         "Imbue the Shaman's weapon with frost. Each hit has a chance of causing {+45} (up from 32) additional Frost damage and slowing the target's movement speed by 25% for 8 sec. Lasts for 60 minutes.",
+        ""
+       ]
+      ]
+     ]
+    ],
+    "mage": [
+     [
+      "other",
+      "Winter's Chill",
+      "spell_frost_chillingblast",
+      "Frost talent, reworded",
+      "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+      "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
+      [
+       [
+        5,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        4,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        3,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        2,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        1,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Ice Barrier",
+      "spell_ice_lament",
+      "Frost talent",
+      "Shield yourself, absorbing {+537} (up from 448) (plus 10% of your Frost spell power) damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
+     ],
+     [
+      "buff",
+      "Fire Ward",
+      "spell_fire_firearmor",
+      "Spell",
+      "Absorbs {+768} (up from 668) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
+      "",
+      [
+       [
+        4,
+        "Absorbs {+768} (up from 668) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
+        ""
+       ],
+       [
+        3,
+        "Absorbs {+602} (up from 463) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
+        ""
+       ],
+       [
+        2,
+        "Absorbs {+369} (up from 285) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
+        ""
+       ],
+       [
+        1,
+        "Absorbs {+211} (up from 162) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Mana Shield",
+      "spell_shadow_detectlesserinvisibility",
+      "Spell",
+      "Absorbs {+518} (up from 480) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+      "",
+      [
+       [
+        5,
+        "Absorbs {+518} (up from 480) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        4,
+        "Absorbs {+468} (up from 390) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        3,
+        "Absorbs {+360} (up from 300) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        2,
+        "Absorbs {+252} (up from 210) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        1,
+        "Absorbs {+144} (up from 120) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Frost Ward",
+      "spell_frost_frostward",
+      "Spell",
+      "Absorbs {+768} (up from 668) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
+      "",
+      [
+       [
+        4,
+        "Absorbs {+768} (up from 668) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
+        ""
+       ],
+       [
+        3,
+        "Absorbs {+602} (up from 463) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
+        ""
+       ],
+       [
+        2,
+        "Absorbs {+369} (up from 284) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
+        ""
+       ],
+       [
+        1,
+        "Absorbs {+211} (up from 162) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
         ""
        ]
       ]
@@ -4933,32 +5192,32 @@
       "Dismember",
       "ability_hunter_pet_crocolisk",
       "Spell",
-      "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
+      "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
       "",
       [
        [
         5,
-        "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
+        "Viciously bites enemy appendages for 50 to 58 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
         ""
        ],
        [
         4,
-        "Viciously bites enemy appendages for 39 to 45 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
+        "Viciously bites enemy appendages for 39 to 45 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
         ""
        ],
        [
         3,
-        "Viciously bites enemy appendages for 26 to 30 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
+        "Viciously bites enemy appendages for 26 to 30 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
         ""
        ],
        [
         2,
-        "Viciously bites enemy appendages for 18 to 20 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
+        "Viciously bites enemy appendages for 18 to 20 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
         ""
        ],
        [
         1,
-        "Viciously bites enemy appendages for 11 to 13 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}.",
+        "Viciously bites enemy appendages for 11 to 13 damage and reduces the effectiveness of any healing by {-25%} (down from 50%) for {-6} (down from 10) sec. Cooldown increased from 6 sec to {-15 sec}. Cooldown increased from 6 sec cooldown to {-15 sec cooldown}.",
         ""
        ]
       ]
@@ -4968,32 +5227,32 @@
       "Mine!",
       "spell_nature_natureswrath",
       "Spell",
-      "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
+      "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
       "",
       [
        [
         5,
-        "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
+        "Grabs an enemy's weapon with its talons, causing 41 to 47 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
         ""
        ],
        [
         4,
-        "Grabs an enemy's weapon with its talons, causing 33 to 37 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
+        "Grabs an enemy's weapon with its talons, causing 33 to 37 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
         ""
        ],
        [
         3,
-        "Grabs an enemy's weapon with its talons, causing 20 to 24 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
+        "Grabs an enemy's weapon with its talons, causing 20 to 24 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
         ""
        ],
        [
         2,
-        "Grabs an enemy's weapon with its talons, causing 14 to 16 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
+        "Grabs an enemy's weapon with its talons, causing 14 to 16 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
         ""
        ],
        [
         1,
-        "Grabs an enemy's weapon with its talons, causing 10 to 12 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}.",
+        "Grabs an enemy's weapon with its talons, causing 10 to 12 damage and disarming them for {-3} (down from 4) sec. Cooldown increased from 1 min to {-1.5 min}. Cooldown increased from 1 min cooldown to {-1.5 min cooldown}.",
         ""
        ]
       ]
@@ -5691,7 +5950,7 @@
       "Vampiric Embrace",
       "spell_shadow_unsummonbuilding",
       "Shadow talent",
-      "Cooldown reduced from 1 min to {+30 sec}. {*Can no longer be resisted.*}*"
+      "Cooldown reduced from 1 min cooldown to {+30 sec cooldown}. {*Can no longer be resisted.*}*"
      ],
      [
       "other",
@@ -5759,37 +6018,37 @@
       "Devouring Plague",
       "spell_shadow_devouringplague",
       "Spell",
-      "Cooldown reduced from 1 min to {+24 sec}.",
+      "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
       "",
       [
        [
         6,
-        "Cooldown reduced from 1 min to {+24 sec}.",
+        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
         ""
        ],
        [
         5,
-        "Cooldown reduced from 1 min to {+24 sec}.",
+        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
         ""
        ],
        [
         4,
-        "Cooldown reduced from 1 min to {+24 sec}.",
+        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
         ""
        ],
        [
         3,
-        "Cooldown reduced from 1 min to {+24 sec}.",
+        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
         ""
        ],
        [
         2,
-        "Cooldown reduced from 1 min to {+24 sec}.",
+        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
         ""
        ],
        [
         1,
-        "Cooldown reduced from 1 min to {+24 sec}.",
+        "Cooldown reduced from 1 min cooldown to {+24 sec cooldown}.",
         ""
        ]
       ]
