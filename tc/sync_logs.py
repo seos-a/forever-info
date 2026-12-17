@@ -29,7 +29,7 @@ import json, os, sys
 
 D = 'experiment/data/logs.json'
 SINGLE_MAX, CLEAVE_MAX = 1.12, 1.5          # ratio up to 1.12: single target; to 1.5: cleave; above: AoE
-PROFILE_FIX = {'Council of Thorns': 'cleave'}   # several bosses fought at once
+PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave'}   # several bosses fought at once
 TARGETS_FIX = {'Council of Thorns': 2}   # its ratio can't see the other bosses: a guess of two at once
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
