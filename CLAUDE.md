@@ -225,7 +225,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     colour-graded +/− of the places it moved. Both sides are shares of each boss's best spec (100%), averaged over the bosses
     picked, each weighted by its parses (logs are raid gear and real fights: never compared as raw numbers). Single-target
     bosses only (`profile` 'single' in logs.json: Hyjal Summit's Time-Lost Battalion, Anara Chillwind, Tracker Stillwind,
-    Ancient of Decay; Barrow Deeps' Amethrax, Chillhowl), against the 1-target sims: since Dec 13, 2026, the owner wanting
+    Ancient of Decay; Barrow Deeps' Amethrax, Chillhowl, and since Dec 17, 2026 Del'lynar Songwood), against the 1-target sims: since Dec 13, 2026, the owner wanting
     nothing shown that can't be shown to be accurate. Earlier that day Cleave / AoE / All bosses buttons compared add
     bosses with a blend of the 1- and 2-target sims by the boss's damage ratio (1.4 = the 1-target sim plus 40% of the
     spec's gain at 2), but the ratio can't tell switching to an add (no extra damage) from cleaving it: the typical spec
@@ -243,7 +243,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
     Downloads/wcl-forever.json) and rebuild. The snippet also reads each boss's Rankings (3 pages of 100) for `kill`. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
     median damage to the boss (1.0 single target, to 1.12 still single, to 1.5 cleave, above AoE; a council set by hand in
-    `PROFILE_FIX`: Council of Thorns, whose ratio can't see its other bosses; `targets` / `TARGETS_FIX` are no longer read) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
+    `PROFILE_FIX`: Council of Thorns and, since Dec 17, 2026, Barrow Deeps' Ravus and Darlissa, whose ratio can't see their other bosses; `targets` / `TARGETS_FIX` are no longer read) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
     browser gets Warcraft Logs' bot check; their API needs a client key the owner would make, for a scheduled refresh
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census
