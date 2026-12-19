@@ -301,7 +301,7 @@
   "Light's Vigil": [
    [
     [
-     "730 Mana",
+     "585 Mana",
      "40 yd range"
     ],
     [
@@ -568,7 +568,7 @@
     ],
     [
      "Instant",
-     "12 sec cooldown"
+     "8 sec cooldown"
     ]
    ]
   ],
@@ -751,12 +751,8 @@
   "Spearing Strike": [
    [
     [
-     "15 Rage",
-     "Melee Range"
-    ],
-    [
      "Instant",
-     "20 sec cooldown"
+     "15 sec cooldown"
     ]
    ]
   ],
