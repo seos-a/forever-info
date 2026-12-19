@@ -779,6 +779,9 @@
   /* the spec name and race close together (owner, 2026-12-12) */
   .rr-spec .s, .hr-spec .s { line-height: 1.1; align-self: end; margin-bottom: 2px; }
   .rr-spec .r, .hr-spec .r { line-height: 1.1; align-self: start; }
+/* the Gear switch while Raid BiS's datasets load (experiment.py) */
+.lx-gear.lx-busy { cursor: progress; opacity: .6; }
+.lx-gear.lx-busy button { pointer-events: none; }
 </style>
 
 <div class="rr-top">
@@ -812,6 +815,7 @@ rrTitleSet();
   <section class="rr-card" id="speccmp" data-fixed data-label="DPS Ranking by Spec">
     <div class="rr-cardhead"><h2 class="lx-cmptitle">Damage Per Second</h2>
       <div class="rr-tools">
+        <div class="rr-seg lx-gear" role="group" aria-label="Gear"><button type="button" data-v="pre" title="Each build in its WoWSims pre-raid gear">Pre-raid</button><button type="button" data-v="bis" title="Each build in its WoWSims raid best-in-slot gear (the specs WoWSims has a raid set for)">Raid BiS</button></div>
         <div class="rr-seg lx-cmpmode" role="group" aria-label="Show"><button type="button" data-v="rank" title="Damage Per Second">DPS</button><button type="button" data-v="apm" title="Actions Per Minute">APM</button></div>
         <div class="rr-seg lx-targets" role="group" aria-label="Targets" data-source="targets">
           <button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
@@ -888,8 +892,8 @@ rrTitleSet();
   <section class="rr-card" id="notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever 3889c9a (17 Dec), game build 71427 with hotfixes to 16 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
-      <div><b>Gear</b><p>Each WoWSims preset build in its pre-raid gear, with Forever's item stats. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, Holy Shock).</p></div>
+      <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
+      <div><b>Gear</b><p>Pre-raid: each WoWSims preset build in its pre-raid gear, with Forever's item stats. Raid BiS: the same builds in WoWSims' raid best-in-slot sets; specs WoWSims has no raid set for yet are greyed out. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, and Holy Shock in pre-raid gear). In raid BiS, Enhancement trades it for crit too, and MM and BM trade 0.9%, all they go past.</p></div>
       <div><b>Builds</b><p>The <a class="rr-jump" href="#speccmp">Damage Per Second</a> chart and <a class="rr-jump" href="#logs">Sims vs Logs</a> table use each spec's best single-target build at every target count, to keep them consistent. Some specs (Arcane, Demonology) have AoE builds that do better on packs. <a class="rr-jump" href="#detail">Sim Results by Build</a> shows every build at any target count.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#logs">Sims vs Logs</a> uses <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>' Forever parses (99th percentile, single-target bosses, the two weeks before each refresh). Real raids differ from the sims in gear and fights, so damage isn't compared directly: on each boss, every spec is a percentage of the best spec's damage, in the sims and in the logs.</p></div>
     </div>
@@ -1014,6 +1018,7 @@ rrTitleSet();
   <section class="rr-card" id="t-speccmp" data-fixed data-label="Tank Ranking by Spec">
     <div class="rr-cardhead"><h2 class="lx-cmptitle">Threat Per Second</h2>
       <div class="rr-tools">
+        <div class="rr-seg lx-gear" role="group" aria-label="Gear"><button type="button" data-v="pre" title="Each build in its WoWSims pre-raid gear">Pre-raid</button><button type="button" data-v="bis" title="Each build in its WoWSims raid best-in-slot gear (the specs WoWSims has a raid set for)">Raid BiS</button></div>
         <div class="rr-seg lx-cmpmode" role="group" aria-label="Show"><button type="button" data-v="rank" title="Tank ranking (threat, damage taken, spikes or DPS)">Ranking</button><button type="button" data-v="apm" title="Actions Per Minute">APM</button></div>
         <div class="rr-seg lx-targets" role="group" aria-label="Targets" data-source="tankTargets">
           <button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
@@ -1092,8 +1097,8 @@ rrTitleSet();
   <section class="rr-card" id="t-notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever 3889c9a (17 Dec), game build 71427 with hotfixes to 16 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
-      <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive pre-raid builds), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; on the Racial Bonus chart, Dwarf trades its hit past the cap for crit.</p></div>
+      <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
+      <div><b>Setups</b><p>Each tank's WoWSims presets (Protection Warrior: the Balanced and Offensive builds, in pre-raid gear or WoWSims' raid best-in-slot sets; Protection Paladin and Bear have no raid set yet), with the buffs, debuffs and consumables its WoWSims page starts with, as for the DPS builds. Every race wears the same gear; on the Racial Bonus chart, Dwarf trades its hit past the cap for crit (in raid BiS, Offensive only: Balanced is under the cap).</p></div>
       <div><b>Measures</b><p>Threat and DPS: higher is better. Damage taken and spikes (the worst bursts against the tank's health): lower is better.</p></div>
       <div><b>Targets</b><p>1 to 5 targets; each extra target is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match. Each tank keeps its best 1-target build at every target count; <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows both Protection Warrior builds at any count.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#t-logs">Sims vs Logs</a> uses <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>' Forever parses (99th percentile, single-target bosses, the two weeks before each refresh), tanks by DPS. Real raids differ from the sims in gear and fights, so damage isn't compared directly: on each boss, every spec is a percentage of the best spec's damage, in the sims and in the logs.</p></div>
@@ -1434,7 +1439,7 @@ const METRIC = {
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', cell: (v) => sign(v, 2), unit: '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
   gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), unit: 'DPS', high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
 };
-const P = () => Object.assign({ faction: 'All', gear: 'sims', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailMetric: 'val', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
+const P = () => Object.assign({ faction: 'All', gear: 'pre', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailMetric: 'val', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
 let hl = null, query = '';
 
@@ -1442,7 +1447,7 @@ let hl = null, query = '';
 const seg = (sel, name) => {
   $(sel).addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ [name]: b.dataset.v }); });
 };
-seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets'); seg('.lx-btargets', 'bestTargets');
+seg('.lx-faction', 'faction'); seg('.lx-gear', 'gear'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-mtargets', 'matrixTargets'); seg('.lx-btargets', 'bestTargets');
 // each measure's explanation in its button's tooltip (data-about)
 ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 // Each box has its own fight length buttons; data-p names the filter it sets.
@@ -1808,16 +1813,21 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // SV Melee takes attack power from Nov 23 (Agility before; 0.04 points ahead at 3 min). Nov 30 (933a712): SV Melee and Unsealed Wrath take crit
 // (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too.
 const DWARF_TRADE = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [1, 'agi'], 'Beast Mastery Hunter|BM': [1, 'agi'], 'Arms Warrior|Arms': [1, 'crit'], 'Fury Warrior|Fury 2H': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Retribution Paladin|Holy Shock': [1, 'crit'] };
-const dwarfTrade = (p, spec, build) => DWARF_TRADE[`${spec}|${build}`] || null;
+// Raid BiS gear (Dec 19, ae6e03a, cmp_stat.txt in results/dec19-ae6e03a-bis): MM and BM sit at 7.9% without racials, so 0.9%
+// goes past; Enhancement sits on the 8% cap with its spell hit capped too, so its whole 1% is spare (crit +0.46% at 3 min,
+// plain -0.17%). No Holy Shock raid build.
+const DWARF_TRADE_BIS = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [0.9, 'agi'], 'Beast Mastery Hunter|BM': [0.9, 'agi'], 'Arms Warrior|Arms': [1, 'crit'], 'Fury Warrior|Fury 2H': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Enhancement Shaman|Enhancement': [1, 'crit'] };
+const tradeMap = (p) => (p.gear === 'bis' ? DWARF_TRADE_BIS : DWARF_TRADE);
+const dwarfTrade = (p, spec, build) => tradeMap(p)[`${spec}|${build}`] || null;
 const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 * amt, amt === 1 ? 0 : 1)} ${stat === 'agi' ? 'Agility' : 'Strength'}`
   : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, amt === 1 ? 0 : 1)}% crit`);
 function tradeLine(p, plain, cls) {
-  const builds = Object.keys(DWARF_TRADE).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
+  const builds = Object.keys(tradeMap(p)).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
   if (!builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
   // Builds trading the same amount for the same stat share a sentence (Survival: SV and SV Weave Agility, SV Melee attack power).
   const groups = new Map();
   for (const b of builds) {
-    const t = DWARF_TRADE[`${p.spec}|${b}`], k = t.join();
+    const t = tradeMap(p)[`${p.spec}|${b}`], k = t.join();
     if (groups.has(k)) groups.get(k).builds.push(b); else groups.set(k, { t, builds: [b] });
   }
   const and = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]);
@@ -2470,13 +2480,24 @@ function drawSetup(p, item, race, minH, headTo) {
 
 const CMP_MIN_H = () => 0;
 let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the spec ranking's drawn height
+// Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
+// and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
+function addPreRaid(sp, items, scoped, targets) {
+  if (sp.gear !== 'bis') return;
+  const one = specItems(sp, scoped('pre')), T = targets('pre');
+  const pre = sp.targets === 1 ? one : T && T.status === 'ok' ? targetItems(sp, T.data, one) : [];
+  const have = new Set(items.map((it) => it.key));
+  for (const it of items) { const q = pre.find((x) => x.key === it.key); if (q) { it.pre = q.top; it.preBuild = q.build; } }
+  for (const q of pre) if (!have.has(q.key)) items.push({ key: q.key, name: q.name, icon: q.icon, color: q.color, missing: true, top: 0, worst: 0 });
+}
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
   const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
   $('.lx-specnote').textContent = note || (items.length > 1 && !up ? 'Lower is better.' : '');   // (no "Solid bar..." line: the hover shows the numbers)
   if (!items.length) return;
-  items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
+  items.sort((a, b) => (a.missing ? 1 : 0) - (b.missing ? 1 : 0) || (up ? b.top - a.top : a.top - b.top));
+  const live = items.filter((d) => !d.missing), gone = items.filter((d) => d.missing);
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
@@ -2495,7 +2516,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
   const narrow = narrowChart(W), names = (narrow ? rankNames : specNames)(items.map((d) => d.name)), nm = (d) => names[items.indexOf(d)];
-  const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
+  const val = (d) => (d.missing ? '' : narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
@@ -2505,7 +2526,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + (narrow ? 4 : sp + iz), narrow ? 3 : 5);
   svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
-  const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
+  const g = svg.append('g').selectAll('g').data(live).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
   g.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
@@ -2521,6 +2542,21 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
+  // Raid BiS: the specs without a raid set, greyed under the others, no bar (hover says why)
+  if (gone.length) {
+    const gg = svg.append('g').selectAll('g').data(gone).join('g').attr('transform', (d, i) => `translate(0,${(live.length + i) * (bh + gap) + 2})`).attr('opacity', 0.4);
+    gg.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[(typeof TANK_ICON !== 'undefined' && TANK_ICON[d.icon]) || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).style('filter', 'grayscale(1)');
+    window.lxFrame(gg, 0, (bh - iz) / 2, iz, window.LX_SILVER);
+    gg.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', '#9a9a9a').text(nm);
+    gg.append('text').attr('class', 'val').attr('x', x(0) + 6).attr('y', bh / 2 + 4).style('fill', '#9a9a9a').text('No raid set from WoWSims yet');
+    gg.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', bh).attr('fill', 'transparent')
+      .on('mousemove', (ev, d) => {
+        const head = el('div', 'h', d.name); head.style.color = d.color;
+        tip.replaceChildren(head, el('div', 'about', 'WoWSims has no raid best-in-slot set for this spec yet, so it is simmed in pre-raid gear only.'));
+        tip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(tip, box, mx, my);
+      })
+      .on('mouseleave', () => { tip.hidden = true; });
+  }
   g.append('rect').attr('x', 0).attr('y', 0).attr('width', (d) => x(hi(d))).attr('height', bh).attr('fill', 'transparent').style('cursor', 'pointer')
     .on('mousemove', (ev, d) => {
       const top = d.tipTop ?? d.top, spread = (Math.abs(top - d.worst) / (up ? d.worst : top)) * 100;
@@ -2528,7 +2564,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
       tip.replaceChildren(head, line(d.single ? 'Race' : 'Best race', `${d.tipBest || d.best}, ${fmt(top)} ${unit}`),
         ...(d.single ? [] : [line('Weakest race', `${d.worstRace}, ${fmt(d.worst)} ${unit}`), line(up ? 'Best race adds' : 'Weakest race takes', `${fx(spread, 2)}%${up ? '' : ' more'}`)]),
         ...(d.build ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build)] : []),
-        ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []));
+        ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []),
+        ...(d.pre != null ? [line('Pre-raid', `${fmt(d.pre)} ${unit}${d.preBuild && d.preBuild !== d.build ? ` (${d.preBuild})` : ''}`),
+          line(up ? 'Raid BiS adds' : 'Raid BiS change', `${sign(top - d.pre, unit === 'TMI' ? 2 : 1)} ${unit} (${sign((top / d.pre - 1) * 100, 1)}%)`)] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
       tipAt(tip, box, mx, my);
@@ -2630,7 +2668,7 @@ function draw() {
   if (ROOT.hidden) return;
   const p = P();
   const d = { scoped: rrData(dash.data('scoped')), bySpec: rrData(dash.data('bySpec')), overall: rrData(dash.data('overall')), matrix: rrData(dash.data('matrix')), best: rrData(dash.data('bestBySpec')) };
-  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets], ['.lx-btargets', p.bestTargets]])
+  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-gear', p.gear], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
   {
@@ -2673,6 +2711,7 @@ function draw() {
     const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? rrData(dash.data('simsTargets')) : null;
     const tOk = ST && ST.status === 'ok', one = specItems(sp, d.scoped.data), items = sp.targets === 1 ? one : tOk ? targetItems(sp, ST.data, one) : [];
     if (tOk) for (const it of items) it.scale = targetScale(sp, d.scoped.data, ST.data, it.key, it.build, it.best);
+    addPreRaid(sp, items, (g) => rrData(dash.data('scoped', g)).data, (g) => rrData(dash.data('simsTargets', g)));
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
     const B = rrData(dash.data('breakdown'));
     let view = p.specView && B.status === 'ok' && items.find((it) => it.key === p.specView);
@@ -3019,7 +3058,7 @@ const P = () => {
   const q = dash.params(), d = 'Protection Warrior';
   // The Top Race box has its own measure; the top chart's (DPS / Threat / Damage taken / Spikes) sets the rest, the Racial
   // Bonus and Race Standings boxes included.
-  return { faction: q.tFaction ?? 'All', metric: q.tMetric ?? 'pct', measure: q.tMeasure ?? 'dps', build: q.tBuild ?? 'all',
+  return { gear: q.gear ?? 'pre', faction: q.tFaction ?? 'All', metric: q.tMetric ?? 'pct', measure: q.tMeasure ?? 'dps', build: q.tBuild ?? 'all',
     bestMeasure: q.tBestMeasure ?? 'dps', gainMeasure: q.tMeasure ?? 'dps', lineMeasure: q.tMeasure ?? 'dps',
     bestFight: q.tBestFight ?? 'all', bestTargets: q.tBestTargets ?? '1', rankFight: q.tRankFight ?? 'all', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
     detailFight: q.tDetailFight ?? 'all', detailTargets: q.tDetailTargets ?? '1', detailMetric: q.tDetailMetric ?? 'val',
@@ -3034,7 +3073,8 @@ let hl = null, query = '';
 const seg = (sel, name) => {
   ROOT.querySelectorAll(sel).forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) setP({ [name]: b.dataset.v }); }));
 };
-seg('.lx-faction', 'faction'); seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-btargets', 'bestTargets');
+seg('.lx-faction', 'faction'); ROOT.querySelectorAll('.lx-gear').forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) dash.setParams({ gear: b.dataset.v }); }));   // (the Gear switch is both tabs': no t prefix)
+seg('.lx-metric', 'metric'); if ($('.lx-targets')) seg('.lx-targets', 'specTargets'); seg('.lx-gtargets', 'gainTargets'); seg('.lx-ltargets', 'lineTargets'); seg('.lx-btargets', 'bestTargets');
 // each measure's explanation in its button's tooltip (data-about)
 ROOT.querySelectorAll('.lx-metric button[data-v]').forEach((b) => { if (METRIC[b.dataset.v]) b.dataset.about = METRIC[b.dataset.v].note; });
 // Each measure button row sets its own filter (data-p).
@@ -3395,7 +3435,9 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // "Dwarf (re-geared)" with a longer tooltip).
 // (at 1 target: the re-geared runs are one-target runs)
 const hasRegear = (p) => p.spec === 'Protection Warrior' && (p.measure === 'tps' || p.measure === 'dps') && p.targets === 1;
+// Raid BiS (Dec 19): Balanced sits at 7.3% without racials, so only 0.3% would go past: it keeps the plain Dwarf there.
 const REGEAR_TIP = 'Its +1% hit is over the cap on both builds, so it is traded for 1% crit.';
+const REGEAR_TIP_BIS = 'Its +1% hit is over the cap on Offensive, so it is traded for 1% crit there. Balanced is under the cap without it and keeps the hit.';
 // the measure picked at the top of the tab, as the Racial Bonus and Race Standings notes name it
 const MEASURE_NAME = { dps: 'DPS', tps: 'threat (TPS)', dtps: 'damage taken (DTPS)', tmi: 'spikes (TMI)' };
 function withRegear(p, list) {
@@ -3485,7 +3527,7 @@ function drawGains(p, rows) {
     .attr('width', function () { return ix + this.parentNode.querySelector('text.lab').getComputedTextLength() + 4; });
   for (const sel of [names, hits]) sel.on('mousemove', (ev, r) => {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
-        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', REGEAR_TIP)] : why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
+        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', p.gear === 'bis' ? REGEAR_TIP_BIS : REGEAR_TIP)] : why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
       tipAt(tip, box, mx, my);
@@ -4044,13 +4086,24 @@ function drawSetup(p, item, race, minH, headTo) {
 // then for a moment as small as the DPS tab's 20 px.
 const CMP_MIN_H = () => 3 * 40 + 22;
 let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the spec ranking's drawn height
+// Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
+// and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
+function addPreRaid(sp, items, scoped, targets) {
+  if (sp.gear !== 'bis') return;
+  const one = specItems(sp, scoped('pre')), T = targets('pre');
+  const pre = sp.targets === 1 ? one : T && T.status === 'ok' ? targetItems(sp, T.data, one) : [];
+  const have = new Set(items.map((it) => it.key));
+  for (const it of items) { const q = pre.find((x) => x.key === it.key); if (q) { it.pre = q.top; it.preBuild = q.build; } }
+  for (const q of pre) if (!have.has(q.key)) items.push({ key: q.key, name: q.name, icon: q.icon, color: q.color, missing: true, top: 0, worst: 0 });
+}
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
   const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
   $('.lx-specnote').textContent = note || (items.length > 1 && !up ? `${p.measure === 'tmi' ? 'How spiky a tank’s incoming damage is. ' : ''}Lower is better.` : '');
   if (!items.length) return;
-  items.sort((a, b) => (up ? b.top - a.top : a.top - b.top));
+  items.sort((a, b) => (a.missing ? 1 : 0) - (b.missing ? 1 : 0) || (up ? b.top - a.top : a.top - b.top));
+  const live = items.filter((d) => !d.missing), gone = items.filter((d) => d.missing);
   const fmt = (v) => fx(v, unit === 'TMI' ? 2 : unit === 'HPS' ? 0 : 1);
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
@@ -4067,7 +4120,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
   // A phone: the spec alone ("Survival", coloured by class), whole numbers and tighter gaps, so the bars keep room.
   const narrow = narrowChart(W), names = (narrow ? rankNames : specNames)(items.map((d) => d.name)), nm = (d) => names[items.indexOf(d)];
-  const val = (d) => (narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
+  const val = (d) => (d.missing ? '' : narrow && unit !== 'TMI' ? fx(d.top, 0) : fmt(d.top)), sp = narrow ? 4 : 6, ig = narrow ? 5 : 8;
   probe.attr('class', 'val'); for (const d of items) d.vw = textW(val(d)); probe.attr('class', 'lab rk');   // no race name after the portrait
   const ml = iz + ig + Math.max(...items.map((d) => textW(nm(d)))) + (narrow ? 8 : 12);
   probe.remove();
@@ -4077,7 +4130,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const x = rankScale(items, hi, ml, W, (d) => ig + d.vw + (narrow ? 4 : sp + iz), narrow ? 3 : 5);
   svg.append('g').selectAll('line').data(x.ticks(narrow ? 3 : 5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
   svg.append('g').selectAll('text').data(x.ticks(narrow ? 3 : 5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
-  const g = svg.append('g').selectAll('g').data(items).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
+  const g = svg.append('g').selectAll('g').data(live).join('g').attr('transform', (d, i) => `translate(0,${i * (bh + gap) + 2})`);
   g.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[TANK_ICON[d.icon] || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
   g.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', (d) => d.color).text(nm);
@@ -4093,6 +4146,21 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   const tip = el('div', 'rr-tip');
   tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
+  // Raid BiS: the specs without a raid set, greyed under the others, no bar (hover says why)
+  if (gone.length) {
+    const gg = svg.append('g').selectAll('g').data(gone).join('g').attr('transform', (d, i) => `translate(0,${(live.length + i) * (bh + gap) + 2})`).attr('opacity', 0.4);
+    gg.append('image').attr('href', (d) => (window.SPEC_ICONS || {})[(typeof TANK_ICON !== 'undefined' && TANK_ICON[d.icon]) || d.icon] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz).style('filter', 'grayscale(1)');
+    window.lxFrame(gg, 0, (bh - iz) / 2, iz, window.LX_SILVER);
+    gg.append('text').attr('class', 'lab rk').attr('x', iz + ig).attr('y', bh / 2 + 4).style('fill', '#9a9a9a').text(nm);
+    gg.append('text').attr('class', 'val').attr('x', x(0) + 6).attr('y', bh / 2 + 4).style('fill', '#9a9a9a').text('No raid set from WoWSims yet');
+    gg.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', bh).attr('fill', 'transparent')
+      .on('mousemove', (ev, d) => {
+        const head = el('div', 'h', d.name); head.style.color = d.color;
+        tip.replaceChildren(head, el('div', 'about', 'WoWSims has no raid best-in-slot set for this spec yet, so it is simmed in pre-raid gear only.'));
+        tip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(tip, box, mx, my);
+      })
+      .on('mouseleave', () => { tip.hidden = true; });
+  }
   g.append('rect').attr('x', 0).attr('y', 0).attr('width', (d) => x(hi(d))).attr('height', bh).attr('fill', 'transparent').style('cursor', 'pointer')
     .on('mousemove', (ev, d) => {
       const top = d.tipTop ?? d.top, spread = (Math.abs(top - d.worst) / (up ? d.worst : top)) * 100;
@@ -4100,7 +4168,9 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
       tip.replaceChildren(head, line(d.single ? 'Race' : 'Best race', `${d.tipBest || d.best}, ${fmt(top)} ${unit}`),
         ...(d.single ? [] : [line('Weakest race', `${d.worstRace}, ${fmt(d.worst)} ${unit}`), line(up ? 'Best race adds' : 'Weakest race takes', `${fx(spread, 2)}%${up ? '' : ' more'}`)]),
         ...(d.build ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build)] : []),
-        ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []));
+        ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []),
+        ...(d.pre != null ? [line('Pre-raid', `${fmt(d.pre)} ${unit}${d.preBuild && d.preBuild !== d.build ? ` (${d.preBuild})` : ''}`),
+          line(up ? 'Raid BiS adds' : 'Raid BiS change', `${sign(top - d.pre, unit === 'TMI' ? 2 : 1)} ${unit} (${sign((top / d.pre - 1) * 100, 1)}%)`)] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
       tipAt(tip, box, mx, my);
@@ -4202,7 +4272,7 @@ function draw() {
   if (ROOT.hidden) return;
   const p = P();
   const d = { scoped: rrData(dash.data('tankScoped')), bySpec: rrData(dash.data('tankBySpec')), overall: rrData(dash.data('tankOverall')), matrix: rrData(dash.data('tankMatrix')), best: rrData(dash.data('tankBest')) };
-  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-btargets', p.bestTargets]])
+  for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-gear', p.gear], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-measure').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
@@ -4268,6 +4338,7 @@ function draw() {
     const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? rrData(dash.data('tankRunsTargets')) : null;
     const tOk = ST && ST.status === 'ok', one = specItems(sp, M(d.scoped.data)), items = sp.targets === 1 ? one : tOk ? targetItems(sp, M(ST.data), one) : [];
     if (tOk) for (const it of items) it.scale = targetScale(sp, M(d.scoped.data), M(ST.data), it.key, it.build, it.best);
+    addPreRaid(sp, items, (g) => M(rrData(dash.data('tankScoped', g)).data), (g) => { const t = rrData(dash.data('tankRunsTargets', g)); return t && t.status === 'ok' ? { ...t, data: M(t.data) } : t; });
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
     const B = rrData(dash.data('tankBreakdown'));
     let view = p.specView && B.status === 'ok' && items.find((it) => it.key === p.specView);

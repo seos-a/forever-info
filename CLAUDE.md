@@ -209,8 +209,15 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     written for and `build.py` writes `web/sims.html` (since Dec 11, 2026 it renames the builds as it embeds the datasets: `BUILD_NAMES` / `BUILD_DEFAULT`, WoWSims' preset names less their gear tag, "Fury (Pre-BiS)" -> "Fury DW", the tanks' "Default" -> Bear / Protection; the datasets keep the harness's names, and the Raid page's `RC_BUILDN` does the same for `builds.json`) (listed in `sitemap.xml`), plus `web/experiment.html`, which forwards the old `/experiment` address to `/sims`. The home page's theme carries over: with Hallow's End picked (localStorage `theme` = `w`), Sims and Census show the
     graveyard background too (`experiment.HALLOW_BG` / `HALLOW_JS`, used by `census.py` as well). The page began as the "Forever Race/Spec
     Comparison" dashboard artifact (https://claude.ai/artifact/KhLhWEBf6f1ceiUyotPXUB), which is now an archive (last
-    synced Oct 28, 2026, before the build renames): don't update it or copy from it. Every build is simmed in its WoWSims preset gear only (a "Classic pre-raid" Gear switch
-    and its `data/pb_<id>.json` datasets were removed Nov 30, 2026). The datasets come from the race-sims harness
+    synced Oct 28, 2026, before the build renames): don't update it or copy from it. Every build is simmed in its WoWSims preset pre-raid gear (a "Classic pre-raid" Gear switch
+    and its `data/pb_<id>.json` datasets were removed Nov 30, 2026) and, since Dec 19, 2026, in WoWSims' raid best-in-slot sets:
+    the DPS and Tanks tabs' ranking boxes have a Gear switch (Pre-raid / Raid BiS, `params.gear`, the whole tab follows it but
+    Sims vs Logs). Raid BiS reads `data/bis_<id>.json` where one exists (`dash.data(id, gear)` in `experiment.py`'s runtime),
+    which `experiment.py` doesn't embed: it writes them to `web/sims-bis.json` (about 4.7 MB, published next to `sims.html`),
+    fetched the first time Raid BiS is picked. Specs WoWSims has no raid set for stay in the ranking, greyed, "No raid set from
+    WoWSims yet" (`addPreRaid` in `page.html`, which also gives each BiS bar's tooltip its pre-raid value and what raid gear adds).
+    The Dwarf hit trade differs per gear (`DWARF_TRADE_BIS`; Tanks: `REGEAR_TIP_BIS`). The harness's `gen_builds.py gear=bis` and
+    `RACE_GEAR=bis` make the BiS sims (its README, "Dec 19 rerun"). The datasets come from the race-sims harness
     (`C:\Users\austi\Documents\GitHub\race-sims-harness`). `data/setup.json` (and `tankSetup.json` for the Tanks tab) hold each build's gear, talents, consumables, buffs and
     settings, and each race's character sheet (`stats`, from the harness's `scripts/shape_stats.py`), for the ability breakdown's "Setup" view (item icons saved in `images/icons/`; its links go to
     Wowhead and show Wowhead's tooltips, loaded in `experiment.py`'s head), written by the harness's

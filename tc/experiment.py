@@ -10,7 +10,7 @@ import base64, json, os, re
 
 # the dashboard's params document (dash/params): every filter's starting value
 # (the DPS tab's gainSpec / lineSpec / detailSpec are replaced at build time by the top DPS spec: top_spec_params)
-PARAMS = {"bestFight": "all", "specTab": "abilities", "build": "all", "detailFight": "all", "detailMark": "all", "detailRace": "all", "detailSpec": "Beast Mastery Hunter",
+PARAMS = {"bestFight": "all", "gear": "pre", "specTab": "abilities", "build": "all", "detailFight": "all", "detailMark": "all", "detailRace": "all", "detailSpec": "Beast Mastery Hunter",
           "faction": "All", "gainFight": "all", "gainTargets": "1", "gainSpec": "Beast Mastery Hunter", "hBestFight": "all", "hDetailCls": "priest", "hDetailFight": "all",
           "hDetailMark": "all", "hDetailRace": "all", "hFaction": "All", "hGainCls": "priest", "hGainFight": "all", "hLineCls": "priest",
           "hMatrixFight": "all", "hMetric": "pct", "hRankFight": "all", "lineSpec": "Beast Mastery Hunter", "matrixFight": "all", "matrixTargets": "1", "metric": "pct",
@@ -37,6 +37,7 @@ def top_spec_params(data):
 RUNTIME = """
 (function(){
 const raw = window.__DATA, cache = {}, calcs = {}, subs = [], TABS = ['dps', 'healing', 'tanks'];
+let bisWait = false;
 const params = Object.assign({}, window.__PARAMS);
 const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /sims#healing opens the Healing tab
 // /sims?setup=<spec>|<build>&fight=<seconds> (#tanks for a tank) opens that build's Setup view, as the Raid
@@ -72,13 +73,16 @@ addEventListener('DOMContentLoaded', stamp);
 window.dash = {
   colors: ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3b0', '#c9805b', '#8a8fd6'],
   // like the dashboard: nested values reach the page as JSON text
-  data(id) {
-    const key = id;
+  // The DPS and Tanks tabs' Gear switch (Dec 19, 2026): with Raid BiS picked (params.gear 'bis'), each dataset that has a
+  // bis_ copy (the raid BiS sims: only the specs WoWSims has a raid set for) is read from it, and every calc built on them
+  // is worked out again. `gear` reads one view whatever is picked (the BiS view's "over pre-raid" figures).
+  data(id, gear) {
+    const g = gear || params.gear || 'pre', src = g === 'bis' && raw['bis_' + id] ? 'bis_' + id : id, key = g + '|' + id;
     if (cache[key]) return cache[key];
-    if (raw[id]) return cache[key] = { status: 'ok', data: raw[id].map((r) => { const o = {}; for (const k in r) o[k] = r[k] !== null && typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]; return o; }),
-      columns: Object.keys(raw[id][0] || {}), meta: [], refreshing: false };
+    if (raw[src]) return cache[key] = { status: 'ok', data: raw[src].map((r) => { const o = {}; for (const k in r) o[k] = r[k] !== null && typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]; return o; }),
+      columns: Object.keys(raw[src][0] || {}), meta: [], refreshing: false };
     const c = calcs[id]; if (!c) return { status: 'missing', data: [], meta: [] };
-    return cache[key] = { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i).data)), meta: [] };
+    return cache[key] = { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i, g).data)), meta: [] };
   },
   calc(id, o) { calcs[id] = o; },
   loader() {},
@@ -87,6 +91,17 @@ window.dash = {
   // Opening a breakdown, or another from its menus, adds a history entry (above); a change within one (its build, race,
   // fight or view switch) updates the current entry, so Back goes to the previous breakdown, not the previous click.
   setParams(p) {
+    // Raid BiS's datasets aren't in the page (about 4.7 MB): the first pick of it loads /sims-bis.json, then switches
+    if (p.gear === 'bis' && !raw.__bis) {
+      if (bisWait) return; bisWait = true;
+      document.querySelectorAll('.lx-gear').forEach((e) => e.classList.add('lx-busy'));
+      fetch('/sims-bis.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+        Object.assign(raw, d); raw.__bis = true; bisWait = false;
+        document.querySelectorAll('.lx-gear').forEach((e) => e.classList.remove('lx-busy'));
+        dash.setParams(p);
+      }).catch((e) => { console.error(e); bisWait = false; document.querySelectorAll('.lx-gear').forEach((e) => e.classList.remove('lx-busy')); });
+      return;
+    }
     const before = snap(); Object.assign(params, p); const after = snap();
     const url = p.tab ? (p.tab === 'dps' ? location.pathname + location.search : '#' + p.tab) : location.href;
     const step = STEP_KEYS.some((k) => before[k] !== after[k]);
@@ -416,7 +431,7 @@ SCROLL_JS = """<script>(() => {
 
 # The WoWSims Forever commit the DPS and tank sims ran on, and its date (shown bottom left). WoWSims has no release
 # number for it: its version tags stop at v0.0.140 (September), on another line of history.
-SIMS_BUILD, SIMS_DATE = '3889c9a', 'Dec 17 2026'
+SIMS_BUILD, SIMS_DATE = 'ae6e03a', 'Dec 19 2026'
 # The Healing tab's sim (ForeverHealing-TC): the game build its data is from and the day that data was updated, shown in
 # the same corner while the Healing tab is open.
 HEAL_BUILD, HEAL_DATE = '71091 + Dec 1 hotfix', 'Dec 5 2026'
@@ -443,8 +458,8 @@ def build(head_extra=''):
     bg += HALLOW_BG
     page = open(D + 'page.html', encoding='utf-8').read()
     data = {f[:-5]: json.load(open(D + 'data/' + f, encoding='utf-8')) for f in sorted(os.listdir(D + 'data')) if f.endswith('.json')}
-    # Builds named as builds: WoWSims' preset names tag the gear ("Fury (Pre-BiS)"), which says nothing here (every build
-    # is simmed in pre-raid gear), and its tank presets are "Default" (owner, 2026-12-11; the Raid page's RC_BUILDN too)
+    # Builds named as builds: WoWSims' preset names tag the gear ("Fury (Pre-BiS)"), which says nothing here (the Gear switch
+    # says which gear), and its tank presets are "Default" (owner, 2026-12-11; the Raid page's RC_BUILDN too)
     def rename(o):
         if isinstance(o, list):
             for x in o: rename(x)
@@ -458,12 +473,17 @@ def build(head_extra=''):
     # The sims call the bear tank "Feral Bear"; the Tanks tab names it Feral Druid (its icon stays the bear's: page.html's
     # TANK_ICON, apm.js). The DPS tab's cat "Feral Druid" is in other datasets, and the APM rows are told apart by role.
     for k, rows in data.items():
-        if k.startswith('tank'):
+        if k.removeprefix('bis_').startswith('tank'):   # (bis_: the Gear switch's Raid BiS copies)
             data[k] = json.loads(json.dumps(rows, ensure_ascii=False).replace('"Feral Bear"', '"Feral Druid"'))
-        elif k == 'apm':
+        elif k in ('apm', 'bis_apm'):
             for r in rows:
                 if r.get('role') == 'tank' and r.get('spec') == 'Feral Bear':
                     r['spec'] = 'Feral Druid'
+    # the Gear switch's Raid BiS copies (bis_<id>) go in their own file, ../web/sims-bis.json, loaded when it is first picked
+    bis = {k: data.pop(k) for k in [k for k in data if k.startswith('bis_')]}
+    os.makedirs('../web', exist_ok=True)
+    with open('../web/sims-bis.json', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(json.dumps(bis, ensure_ascii=False, separators=(',', ':')))
     # the dashboard runs the page's scripts once its markup is in place, each in its own scope; a script file loads once
     scripts, seen = [], set()
     def take(m):
