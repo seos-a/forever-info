@@ -283,6 +283,10 @@
   .tl-zoombar button { min-width: 2.2em; }
   .tl-zbtns { display: flex; gap: 6px; }   /* − / + / Fit as the site's red buttons (Copy Link, Sim Raid), not grey switches (owner, 2026-12-11) */
   .tl-zbtns .rr-reset { padding: 0 6px; font-size: 10px; line-height: 15px; }
+  /* − / + drawn, not typed: a typed one at 10px rounded thin, thick or lopsided with the page zoom (owner, 2026-12-21); outlined as the buttons' text */
+  .tl-zbtns .tl-sg { position: relative; display: inline-block; width: 8px; height: 8px; vertical-align: -1px; filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000); }
+  .tl-zbtns .tl-sg::before, .tl-zbtns .tl-sg.p::after { content: ""; position: absolute; background: currentColor; }
+  .tl-zbtns .tl-sg::before { left: 0; top: 3px; width: 8px; height: 2px; } .tl-zbtns .tl-sg.p::after { left: 3px; top: 0; width: 2px; height: 8px; }
   .tl-zbtns .rr-reset:disabled, .tl-zbtns .rr-reset:disabled:hover { opacity: .45; cursor: default; background: var(--btn-red); color: var(--gold-text); }
   .rr-tip .row.tl-ticks b { white-space: normal; max-width: 220px; text-align: right; }
   .tl-svg text { fill: var(--ui-chart-axis); font-size: 11px; }
@@ -2333,6 +2337,7 @@ function drawTimeline(p, item, minH) {
     sc.scrollLeft = lw + pad + (t - start) * pps - px;
   };
   const zOut = zbtn('−', 'Zoom out', () => zoomTo(pps / 1.6)), zIn = zbtn('+', 'Zoom in', () => zoomTo(pps * 1.6)), zFit = zbtn('Fit', 'Show the whole fight', () => zoomTo(fit));
+  zOut.innerHTML = '<i class="tl-sg"></i>'; zIn.innerHTML = '<i class="tl-sg p"></i>'; zOut.setAttribute('aria-label', 'Zoom out'); zIn.setAttribute('aria-label', 'Zoom in');   // the signs drawn (.tl-sg)
   sc.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomTo(pps * Math.exp(-e.deltaY * 0.002), e.clientX); }, { passive: false });
   // Two fingers pinch to zoom, keeping the moment between them under them as they move.
   let pinch = null;
@@ -3939,6 +3944,7 @@ function drawTimeline(p, item, minH) {
     sc.scrollLeft = lw + pad + (t - start) * pps - px;
   };
   const zOut = zbtn('−', 'Zoom out', () => zoomTo(pps / 1.6)), zIn = zbtn('+', 'Zoom in', () => zoomTo(pps * 1.6)), zFit = zbtn('Fit', 'Show the whole fight', () => zoomTo(fit));
+  zOut.innerHTML = '<i class="tl-sg"></i>'; zIn.innerHTML = '<i class="tl-sg p"></i>'; zOut.setAttribute('aria-label', 'Zoom out'); zIn.setAttribute('aria-label', 'Zoom in');   // the signs drawn (.tl-sg)
   sc.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomTo(pps * Math.exp(-e.deltaY * 0.002), e.clientX); }, { passive: false });
   // Two fingers pinch to zoom, keeping the moment between them under them as they move.
   let pinch = null;

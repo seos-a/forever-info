@@ -1352,11 +1352,19 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
 #app .side .status .tal-step button[data-d="1"]{order:1}#app .side .status .tal-step button[data-d="-1"]{order:2}   /* + then −, left of the value (owner, 2026-12-07) */
 #app .side .status .ctrls label:has(.tal-step){gap:6px}
 #app .side .status .ctrls label .perk{display:none}   /* no icon, so − / + have room beside "Talented" (owner, 2026-12-12: it looked cramped), and the row lines up with those above */
-#app .side .status .tal-step button{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;padding:0 0 1px;border-radius:3px;cursor:pointer;
+#app .side .status .tal-step button{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;padding:0;border-radius:3px;cursor:pointer;
   font:700 15px/1 Verdana,Tahoma,sans-serif!important;color:#ffd100!important;border:1px solid #000;background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
   box-shadow:inset 0 0 2px #000a!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}
 #app .side .status .tal-step button:hover:not(:disabled){color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
 #app .side .status .tal-step button:disabled{opacity:.4;cursor:default}
+/* the − / + drawn, not typed: a typed one rounded thin, thick or lopsided with the page zoom (owner, 2026-12-21). 8px with 2px bars on
+   screen (--u: 1px, divided by the frame's .684 zoom where it has one), so they land on whole pixels; the black outline as the old text-shadow */
+#app .side .status .tal-step .tsg{--u:1px;position:relative;display:block;width:calc(8 * var(--u));height:calc(8 * var(--u));
+  filter:drop-shadow(var(--u) 0 0 #000) drop-shadow(calc(-1 * var(--u)) 0 0 #000) drop-shadow(0 var(--u) 0 #000) drop-shadow(0 calc(-1 * var(--u)) 0 #000)}
+@media (min-width:821px){#app .side .status .tal-step .tsg{--u:calc(1px / .684)}}
+#app .side .status .tal-step .tsg::before,#app .side .status .tal-step .tsg.p::after{content:"";position:absolute;background:currentColor}
+#app .side .status .tal-step .tsg::before{left:0;top:calc(3 * var(--u));width:100%;height:calc(2 * var(--u))}
+#app .side .status .tal-step .tsg.p::after{left:calc(3 * var(--u));top:0;width:calc(2 * var(--u));height:100%}
 /* the words gold, the numbers white (owner, 2026-12-07); the dropdowns as plain white numbers with their arrow, no box, so they
    end on the same right edge as the numbers above */
 #app .side .status .stat,#app .side .status label{color:#ffd100}
@@ -1591,7 +1599,7 @@ document.head.appendChild(t);})();
       <div class="stat">Split <b id="split">0/0/0</b></div>
       <div class="grow"></div>
       <div class="ctrls"><label class="cls-only" for="talented"><img class="perk" src="images/icons/ability_marksmanship.jpg" alt="" onerror="this.remove()">Talented
-        <select id="talented"><option value="0">0/5</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select><span class="tal-step"><button type="button" data-d="-1" aria-label="One rank less">&minus;</button><b id="talShow">0/5</b><button type="button" data-d="1" aria-label="One rank more">+</button></span>
+        <select id="talented"><option value="0">0/5</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select><span class="tal-step"><button type="button" data-d="-1" aria-label="One rank less"><i class="tsg"></i></button><b id="talShow">0/5</b><button type="button" data-d="1" aria-label="One rank more"><i class="tsg p"></i></button></span>
       </label>
       <span class="of-only cl-msg" id="copyMsg" aria-live="polite"></span><button class="of-only" id="copyLink" type="button">Copy Link</button><button id="resetAll" type="button">Reset All</button></div>
     </section>

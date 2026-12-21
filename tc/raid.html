@@ -145,10 +145,13 @@
   .rc-dmv > .rc-dl { display: contents; }
   .rc-dl .sg.wd { width: auto; font: 700 10px Verdana, Tahoma, sans-serif; text-shadow: 0 1px 0 #000; }
   /* the + / − of "+ Added" / "− Removed", drawn: a typed one at 10px came out thin, thick or lopsided as the page zoom rounded its strokes */
-  .rc-dl .sgi { position: relative; display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: -1px; filter: drop-shadow(0 1px 0 #000); }
-  .rc-dl .sgi::before, .rc-dl .sgi.p::after { content: ""; position: absolute; background: currentColor; }
-  .rc-dl .sgi::before { left: 0; top: 3px; width: 8px; height: 2px; }
-  .rc-dl .sgi.p::after { left: 3px; top: 0; width: 2px; height: 8px; }
+  /* also the sign of every change figure (rcSgn): the raid's change, the chart rows', the tooltips'; .n beside a number */
+  .sgi { position: relative; display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: -1px; filter: drop-shadow(0 1px 0 #000); }
+  .sgi::before, .sgi.p::after { content: ""; position: absolute; background: currentColor; }
+  .sgi::before { left: 0; top: 3px; width: 8px; height: 2px; }
+  .sgi.p::after { left: 3px; top: 0; width: 2px; height: 8px; }
+  .sgi.n { margin-right: 1px; }
+  .sgt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* the typed sign, for copying and screen readers */
   .rc-dmv.pl { display: grid; grid-template-columns: repeat(var(--n), max-content); gap: 4px 14px; }   /* out left, in right, a swap a row */
   .rc-dmv.pl > .rc-dl { display: flex; align-items: center; gap: 7px; min-height: 20px; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
   .rc-dmv .sg { color: #fff; font: 700 12px/1 Arial, Helvetica, sans-serif; }
@@ -196,8 +199,8 @@
   .rc-row .tr { position: relative; flex: 1; min-width: 0; margin-right: var(--tail); padding: 1px 0; }   /* bars nearly the row's height: 6px between them */
   .rc-row .br { height: 100%; transition: filter .1s; background: color-mix(in srgb, var(--b, var(--c)) 85%, var(--color-fg)); }
   .rc-row .vl { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 6px; white-space: nowrap; font-size: 10px; color: #fff; text-shadow: 0 1px 0 #000; font-variant-numeric: tabular-nums; }
-  .rc-row .vl i { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 2px; }
-  .rc-row .vl i b { display: inline-block; width: 7px; margin-right: 1px; font: 400 10px/1 Arial, Helvetica, sans-serif; text-align: center; }   /* Verdana's + and − sit low and thin this small */ .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
+  .rc-row .vl > i { font-style: normal; font-size: 10px; font-weight: 400; margin-left: 2px; }
+  .rc-row .vl i.up { color: #1eff00; } .rc-row .vl i.dn { color: #ff6b5e; }
   .rc-row .vl i.nw { color: var(--color-fg-muted); }   /* swapped in since the last sim: "(new)", plain grey like "since the last sim" */
   .rc-axis { height: 18px; }
   .rc-side .rc-total { margin-bottom: 4px; }
@@ -826,6 +829,7 @@ function rcSimAlign() {
 }
 const rcSimSpec = si => { const s = RC_SPECS[si]; return si === RC_SPECS.length - 1 ? "Feral Druid" : s.name === "Feral (Bear)" ? "Feral Bear" : s.name + " " + s.cls; };
 const rcFmt = n => Math.round(n).toLocaleString("en-US");
+const rcSgn = up => `<i class="sgi n${up ? " p" : ""}" aria-hidden="true"></i><span class="sgt">${up ? "+" : "−"}</span>`;   // a drawn + / − (a typed one at 10px rounds thin, thick or lopsided with the page zoom)
 // changes are shown only between comparable sims: the same scenario, fight length and number of players (and still
 // shown, faded, once the roster has changed since)
 const rcComparable = () => !!(rcSimRes && rcSimPrev && rcSimPrev.scen === rcSimRes.scen && rcSimPrev.secs === rcSimRes.secs && rcSimPrev.n === rcSimRes.n);
@@ -1007,7 +1011,7 @@ function rcRowTip(i) {
     + `<div class="k">${nm ? esc(s.name + " " + s.cls) + ", " : ""}Group ${Math.floor(i / 5) + 1}${r.tank[i] ? `, tanking ${Object.keys(r.tank).sort((a, c) => a - c).indexOf(String(i)) ? "an add" : "the boss"}` : ""}</div>`
     + `<div class="d">${rcFmt(v)} DPS</div>`
     + (cmp ? (was == null ? `<div class="l2" style="color:#69ccf0">New since the last sim</div>`
-      : Math.abs(dl) < 0.5 ? `<div class="l2">Since the last sim: no change</div>` : `<div class="l2">Since the last sim: <span class="${dl >= 0 ? "ok" : "rm"}">${dl >= 0 ? "+" : "−"}${rcFmt(Math.abs(dl))} (${dl >= 0 ? "+" : "−"}${Math.abs(dl / was * 100).toFixed(1)}%)</span></div>`) : "")
+      : Math.abs(dl) < 0.5 ? `<div class="l2">Since the last sim: no change</div>` : `<div class="l2">Since the last sim: <span class="${dl >= 0 ? "ok" : "rm"}">${rcSgn(dl >= 0)}${rcFmt(Math.abs(dl))} (${rcSgn(dl >= 0)}${Math.abs(dl / was * 100).toFixed(1)}%)</span></div>`) : "")
     + (b ? `<div class="note k">Build: ${esc(rcBuildName(b, RC_CODE.indexOf(r.code[i])))}</div>` : "");
 }
 // the buffs a sim used, a heading each (Curse / Curses, Judgement / Judgements, Blessings; "Best" when the sim
@@ -1174,7 +1178,7 @@ function rcTlWire() {
     cur.hidden = false; cur.style.left = ((s + 0.5) / n * 100) + "%";
     const rk = l => l.id === "t" ? 2 : l.id === "p" ? 1 : 0, shown = L.lines.filter(l => !rcTlOff.has(l.id)).sort((a, b) => rk(b) - rk(a) || b.v[s] - a.v[s]);
     const pv = shown.find(l => l.id === "p"), chg = l => { if (l.id !== "t" || !pv) return ""; const d = Math.round(l.v[s] - pv.v[s]);   // the total's change on the previous sim's, at this second
-      return d ? ` <em class="${d > 0 ? "up" : "dn"}">(${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))})</em>` : ""; };
+      return d ? ` <em class="${d > 0 ? "up" : "dn"}">(${rcSgn(d > 0)}${rcFmt(Math.abs(d))})</em>` : ""; };
     tip.innerHTML = `<div class="h">${rcTlTime(s)}–${rcTlTime(s + 1)}</div>` + shown.map(l => `<div class="rc-tlrow" style="--c:${l.c}"><i></i><span>${esc(l.name)}</span><b>${rcFmt(l.v[s])}${chg(l)}</b></div>`).join("");
     tip.hidden = false; rcTipOn = null; placeTipAt(e.clientX, e.clientY, false, null); };
   const off = () => { cur.hidden = true; hideTip(); };
@@ -1205,10 +1209,10 @@ function rcRenderRes(status, p) {
     + rows.map(([i, v], ri) => { const si = RC_CODE.indexOf(r.code[i]), s = RC_SPECS[si]; if (!s) return "";
         const pj = cmp ? rcPrevSlots()[i] : -1, dl = pj >= 0 && rcSimPrev.dps[pj] != null ? v - rcSimPrev.dps[pj] : 0, nm = r.names[i], w = (v / axis * 100).toFixed(2);
         return `<div class="rc-row${rcOpen === i ? " on" : ""}" data-ri="${i}" style="--c:${rcCol(s.k)};--b:${CLS[s.k].color}" role="button" tabindex="0" aria-expanded="false"><div class="lb"><b class="rk">${ri + 1}.</b><img src="${IMG(s.icon)}" alt=""><span>${nm && first(nm) ? esc(first(nm)) : `<i class="sf">${esc(s.name)}</i><i class="ss">${esc(RC_SHORT[s.name] || s.name)}</i>`}</span></div>`
-          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}<span class="pc">(${(v / r.raid * 100).toFixed(1)}%)</span>${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}"><b>${dl > 0 ? "+" : "−"}</b>${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
+          + `<div class="tr"><div class="br" style="width:${w}%"></div><span class="vl" style="left:${w}%">${rcFmt(v)}<span class="pc">(${(v / r.raid * 100).toFixed(1)}%)</span>${Math.abs(dl) >= 0.5 ? `<i class="${dl > 0 ? "up" : "dn"}">${rcSgn(dl > 0)}${rcFmt(Math.abs(dl))}</i>` : cmp && pj < 0 ? `<i class="nw">(new)</i>` : ""}</span></div></div>`; }).join("")
     + `</div><div class="rc-axis"></div></div>`;
   const side = `<div class="rc-side"><div class="rc-tot"><span>Raid DPS:</span> <b>${rcFmt(r.raid)}</b> <em>(<span class="pm">±</span>${rcFmt(r.se * 1.96)})</em></div>`
-    + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${d > 0 ? "+" : "−"}${rcFmt(Math.abs(d))} (${d > 0 ? "+" : "−"}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)` : `<span>Same as the previous raid comp</span>`}</b>`
+    + (cmp && (Math.abs(d) >= 0.5 || rcSimPrev.code !== r.code) ? `<div class="rc-chg ${d > 0 ? "up" : "dn"}"><b>${Math.abs(d) >= 0.5 ? `${rcSgn(d > 0)}${rcFmt(Math.abs(d))} (${rcSgn(d > 0)}${Math.abs(d / rcSimPrev.raid * 100).toFixed(1)}%)` : `<span>Same as the previous raid comp</span>`}</b>`
       + (rcSimPrev.code !== r.code ? `<button type="button" class="rc-revert" id="rcRevert" aria-label="Revert changes">${RC_SWAP}</button>` : "") + `</div>` : "")
     + (rcSimPrev && !cmp ? `<div class="rc-rtext k">No change shown: the last sim had a different fight, length or number of players.</div>` : "")
     + picks
