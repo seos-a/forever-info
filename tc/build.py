@@ -185,8 +185,8 @@ HEAD=f"""<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=
 <meta property="og:site_name" content="Forever Info">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}">
-<meta property="og:title" content="Forever Info – WoW Forever Talent Calculator &amp; Class Changes">
-<meta property="og:description" content="Up-to-date WoW Forever class data: talent calculator, spellbook, patch-by-patch class changes and more... without the bloat.">
+<meta property="og:title" content="WoW Forever Data – Census, Raid Composition, Sims, Class Changes &amp; More">
+<meta property="og:description" content="Up-to-date census, sims, and class data for WoW Forever without the bloat.">
 <meta property="og:image" content="{SITE}images/og.png?v=4">   <!-- bump ?v= when og.png changes: link previews cache the picture by its address -->
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Forever Info logo, with the site's murloc in sunglasses peeking up from below">
@@ -234,8 +234,8 @@ open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(web)
 # ---- one page per section, so each has its own address: GitHub Pages serves rogue.html for foreverinfo.io/rogue.
 # They are the same page as index.html (it opens the section from the address) with their own title and link-preview
 # tags, so a link pasted in Discord shows "Rogue Talents" rather than the home page. Copy them with index.html. ----
-TITLE0='Forever Info – WoW Forever Talent Calculator &amp; Class Changes'
-DESC0='content="Up-to-date WoW Forever class data: talent calculator, spellbook, patch-by-patch class changes and more... without the bloat."'
+TITLE0='WoW Forever Data – Census, Raid Composition, Sims, Class Changes &amp; More'
+DESC0='content="Up-to-date census, sims, and class data for WoW Forever without the bloat."'
 PAGES=[(k, f'{n} Talents', f'WoW Forever {n} talent calculator: plan a build, see every rank of every talent and share the build as a link.') for k,n,_ in CLASSES]
 PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-wide tree, with every rank.'),
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),

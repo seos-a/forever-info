@@ -2086,7 +2086,7 @@ $("searchInfo").addEventListener("click",e=>{ const b=e.target.closest(".srch-ju
 // /spellbook?rogue:human, /changes?rogue:70291 (GitHub Pages serves rogue.html etc. for /rogue; build.py writes them).
 // The offline files keep the old form (#rogue:05-0-55002), and old # links still open, moved to the new address.
 // Inside the page every address is one "link" string as before: "rogue:05-0-55002", "spellbook:rogue:human"...
-const HOME_TITLE="Forever Info – WoW Forever Talent Calculator & Class Changes";
+const HOME_TITLE="WoW Forever Data – Census, Raid Composition, Sims, Class Changes & More";
 function pathLinks(){ return /^https?:$/.test(location.protocol); }
 function linkFor(h){
   if(!pathLinks()) return h?"#"+h:location.pathname+location.search;

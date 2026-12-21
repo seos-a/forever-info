@@ -6,8 +6,8 @@
 <script>/* iPhone/iPad Safari zooms the page into any text field under 16px when it is tapped; maximum-scale stops that
    (iOS still lets people pinch-zoom). Only on Apple devices: on Android the same setting would block pinch-zoom. */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
-<title>Forever Info – WoW Forever Talent Calculator &amp; Class Changes</title>
-<meta name="description" content="Up-to-date WoW Forever class data: talent calculator, spellbook, patch-by-patch class changes and more... without the bloat.">
+<title>WoW Forever Data – Census, Raid Composition, Sims, Class Changes &amp; More</title>
+<meta name="description" content="Up-to-date census, sims, and class data for WoW Forever without the bloat.">
 <style>
 /* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
 @font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
@@ -1466,8 +1466,8 @@ body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp,.home-mur,.site-b
 <meta property="og:site_name" content="Forever Info">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://foreverinfo.io/">
-<meta property="og:title" content="Forever Info – WoW Forever Talent Calculator &amp; Class Changes">
-<meta property="og:description" content="Up-to-date WoW Forever class data: talent calculator, spellbook, patch-by-patch class changes and more... without the bloat.">
+<meta property="og:title" content="WoW Forever Data – Census, Raid Composition, Sims, Class Changes &amp; More">
+<meta property="og:description" content="Up-to-date census, sims, and class data for WoW Forever without the bloat.">
 <meta property="og:image" content="https://foreverinfo.io/images/og.png?v=4">   <!-- bump ?v= when og.png changes: link previews cache the picture by its address -->
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Forever Info logo, with the site's murloc in sunglasses peeking up from below">
@@ -2086,7 +2086,7 @@ $("searchInfo").addEventListener("click",e=>{ const b=e.target.closest(".srch-ju
 // /spellbook?rogue:human, /changes?rogue:70291 (GitHub Pages serves rogue.html etc. for /rogue; build.py writes them).
 // The offline files keep the old form (#rogue:05-0-55002), and old # links still open, moved to the new address.
 // Inside the page every address is one "link" string as before: "rogue:05-0-55002", "spellbook:rogue:human"...
-const HOME_TITLE="Forever Info – WoW Forever Talent Calculator & Class Changes";
+const HOME_TITLE="WoW Forever Data – Census, Raid Composition, Sims, Class Changes & More";
 function pathLinks(){ return /^https?:$/.test(location.protocol); }
 function linkFor(h){
   if(!pathLinks()) return h?"#"+h:location.pathname+location.search;
