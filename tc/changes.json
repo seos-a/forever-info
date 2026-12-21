@@ -34,14 +34,6 @@
    "classes": {
     "hunter": [
      [
-      "other",
-      "Explosive Trap",
-      "spell_fire_selfdestruct",
-      "Spell",
-      "Duration reduced from 20 sec to none (rank 1).† Radius reduced from 10 yd to {-0 yd} (rank 1).†",
-      ""
-     ],
-     [
       "buff",
       "Mend Pet",
       "ability_hunter_mendpet",

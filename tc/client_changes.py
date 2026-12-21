@@ -342,6 +342,28 @@ def label_of(field, p):
         lab = lab or f'effect {i + 1} value'   # not shown (changes() skips these)
     return lab
 
+EFFECT_FIELDS = ('pts', 'coef', 'apcoef', 'ppl', 'chain', 'radius', 'period', 'kind', 'mask')
+
+def moved(A, B, sid, pa, pb):
+    """pb with any effect the new build moved into a spell it now triggers put back in its old place. Explosive Trap,
+    71427: the burn (a periodic damage aura, its 20 sec and 10 yd) left the effect spell for a new spell the effect
+    triggers, which read as the duration and radius falling to none. Compared from the new spell, nothing changed."""
+    new = [B.profile(t) for t in B.triggers(sid) if t not in A.misc and t in B.misc]
+    if not new: return pb
+    pb, took = dict(pb), set()
+    for i in sorted({int(f[4:]) for f in pa if f.startswith('kind')}):
+        if pa[f'kind{i}'] == pb.get(f'kind{i}'): continue
+        hit = next(((k, j) for k, t in enumerate(new) for j in sorted({int(f[4:]) for f in t if f.startswith('kind')})
+                    if t[f'kind{j}'] == pa[f'kind{i}'] and (k, j) not in took), None)
+        if not hit: continue
+        took.add(hit); t = new[hit[0]]
+        for f in EFFECT_FIELDS:
+            pb.pop(f'{f}{i}', None)
+            if f'{f}{hit[1]}' in t: pb[f'{f}{i}'] = t[f'{f}{hit[1]}']
+        # a duration the spell lost along with the effect is the new spell's (the aura's own)
+        if pa.get('dur') and not pb.get('dur') and t.get('dur'): pb['dur'] = t['dur']
+    return pb
+
 def changes(old, new):
     """The client-table changes between two builds, per site spell: {(class, name): {...}} with the readable sentences."""
     A, B = Build(old), Build(new)
@@ -372,6 +394,7 @@ def changes(old, new):
     for sid, info in sorted(site.items(), key=lambda kv: (kv[1]['name'], kv[1]['rank'] or 0, int(kv[0]))):
         if sid not in A.misc or sid not in B.misc: continue   # new or removed: Wowhead's change pages have those
         pa, pb = A.profile(sid), B.profile(sid)
+        pb = moved(A, B, sid, pa, pb)
         for field in sorted(set(pa) | set(pb)):
             base = re.match(r'[a-z]+', field).group(0)
             if base not in LABELS and base not in ('dr', 'mech', 'dispel', 'school', 'category'): continue
