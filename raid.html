@@ -228,6 +228,11 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dmv { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 7px; align-items: center; padding-left: 3px; }   /* the icons' rings in line with the headings, as the Curse / Judgement rows; the moves as columns, so their groups line up */
   .rc-dmv > .rc-dl { display: contents; }
   .rc-dl .sg.wd { width: auto; font: 700 10px Verdana, Tahoma, sans-serif; text-shadow: 0 1px 0 #000; }
+  /* the + / − of "+ Added" / "− Removed", drawn: a typed one at 10px came out thin, thick or lopsided as the page zoom rounded its strokes */
+  .rc-dl .sgi { position: relative; display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: -1px; filter: drop-shadow(0 1px 0 #000); }
+  .rc-dl .sgi::before, .rc-dl .sgi.p::after { content: ""; position: absolute; background: currentColor; }
+  .rc-dl .sgi::before { left: 0; top: 3px; width: 8px; height: 2px; }
+  .rc-dl .sgi.p::after { left: 3px; top: 0; width: 2px; height: 8px; }
   .rc-dmv.pl { display: grid; grid-template-columns: repeat(var(--n), max-content); gap: 4px 14px; }   /* out left, in right, a swap a row */
   .rc-dmv.pl > .rc-dl { display: flex; align-items: center; gap: 7px; min-height: 20px; }   /* players in and out: the class icon, then the + or −, in the moves' icon column */
   .rc-dmv .sg { color: #fff; font: 700 12px/1 Arial, Helvetica, sans-serif; }
@@ -1169,7 +1174,7 @@ function rcDiff() {
   // a row per kind of change ([label, lines]), drawn as a two-column table: the players in and out by name (their spec
   // icon, a green + or red −, the spec in its class colour), so they read apart from the spell icons of the buff rows
   const pl = (sis, c) => sis.map(si => { const s = RC_SPECS[si];   // one line a player (two of a spec: two lines), so the swaps pair up
-    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}">${c === "in" ? "+ Added" : "− Removed"}</b></span>`; });
+    return `<span class="rc-dl ${c}"><span class="rc-ab sm plain" data-si="${si}"><img src="${IMG(s.icon)}" alt="${esc(s.name + " " + s.cls)}"></span><b class="sg wd ${c}"><i class="sgi${c === "in" ? " p" : ""}" aria-hidden="true"></i>${c === "in" ? "Added" : "Removed"}</b></span>`; });
   // a row per swap, the player out on the left and the one in beside them, to save room (owner, 2026-12-13); a side with
   // fewer players leaves its cells empty, and with nobody out (or in) there's one column
   const po = pl(rem, "out"), pi = pl(add, "in"), cols = (po.length ? 1 : 0) + (pi.length ? 1 : 0);
