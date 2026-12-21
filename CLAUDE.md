@@ -148,7 +148,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
       all 5 of the AoE scenario stay covered once judged; one target unchanged, results identical). It also raises WoWSims' 200-auras-per-unit guard to 5000 for the
       build (the boss holds every player's debuffs and DoTs, one aura per rank, and 20 players passed 200: "Over 200
       registered auras when registering Fireball Rank 12-17!")
-  - Beta sync scripts (run from `tc/`, need internet):
+  - Data sync scripts (run from `tc/`, need internet):
     - `sync_talents.py`: updates the `<class>.json` files from Wowhead's WoW Forever talent feed
       (position, ranks, icon, prerequisite and each rank's full text, stored as a 9th field
       that `build.py` shows as-is)
@@ -384,9 +384,9 @@ copies the page's specs (link-code order, icons, class colours) from `tc/raid.ht
 `.github/workflows/raid-preview.yml` tests it on every push to `worker/` and deploys from `main` once the
 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets exist. Setup (moving DNS to Cloudflare) is in `worker/README.md`.
 
-## Automatic beta sync
+## Automatic data sync
 
-`.github/workflows/beta-sync.yml` runs twice a day, 10:00 PM and 10:30 AM US Eastern (and on demand from the Actions tab): it runs the
+`.github/workflows/beta-sync.yml` ("Data sync" in the Actions tab; the file and its `beta-sync` branch keep their beta-era names) runs twice a day, 10:00 PM and 10:30 AM US Eastern (and on demand from the Actions tab): it runs the
 sync scripts, `talent_meta.py`, the build and `fetch_images.py`, and if anything changed opens a
 pull request on the `beta-sync` branch with a report of what changed. Merging it publishes the
 update. The repo setting "Allow GitHub Actions to create and approve pull requests" must be on.

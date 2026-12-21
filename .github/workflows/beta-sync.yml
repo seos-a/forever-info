@@ -1,8 +1,8 @@
 # Checks Wowhead's WoW Forever data twice a day (10 PM and 10:30 AM US Eastern) and, when talents or spells changed,
 # opens a pull request with the updated site for review (a later run updates that same pull request). Nothing goes
 # live until it is merged.
-# Run it by hand from the Actions tab ("Beta sync" > "Run workflow").
-name: Beta sync
+# Run it by hand from the Actions tab ("Data sync" > "Run workflow").
+name: Data sync
 
 on:
   schedule:
@@ -50,7 +50,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Pull the beta data and rebuild
+      - name: Pull the game data and rebuild
         working-directory: tc
         run: |
           set -o pipefail
@@ -100,10 +100,10 @@ jobs:
         with:
           branch: beta-sync
           delete-branch: true
-          title: 'Beta sync: WoW Forever data changed'
+          title: 'Data sync: WoW Forever data changed'
           body-path: sync-report.md
           commit-message: |
-            Beta sync: WoW Forever talent, spell, racial and Legacy data
+            Data sync: WoW Forever talent, spell, racial and Legacy data
 
             Automated by .github/workflows/beta-sync.yml
           add-paths: |
