@@ -1276,6 +1276,8 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
     linear-gradient(#000,#000) center/calc(7 * var(--u)) calc(3 * var(--u)) no-repeat,linear-gradient(#000,#000) center/var(--u) calc(9 * var(--u)) no-repeat,
     linear-gradient(#000,#000) center/calc(3 * var(--u)) calc(7 * var(--u)) no-repeat,var(--bg)!important}
 @media (min-width:821px){#app .side .status .tal-step button{--u:calc(1px / .684)}}
+/* each tree's reset x the same 13 screen pixels as Talented's + / − (owner, 2026-12-22; 18px zoomed to 12.3 before) */
+@media (min-width:821px){#app .tree-h .undo,#app .tree-h .undo:hover{width:calc(13px / .684)!important;height:calc(13px / .684)!important}}
 #app .side .status .tal-step button:hover:not(:disabled){--fg:#ffe14d;--bg:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 #app .side .status .tal-step button:disabled{opacity:.4;cursor:default}
 #app .side .status .tal-step .tsg{display:none}
