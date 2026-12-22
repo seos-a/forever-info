@@ -65,8 +65,10 @@ def lines_for(b, sid, site, active, prefix='', hits=0):
     if p.get('dispel'): out.append(['Dispel type', cc.DISPELS.get(p['dispel'], str(p['dispel']))])
     if 0 < p.get('proc', 0) < 100: out.append(['Chance to trigger', f"{p['proc']:g}%"])
     if p.get('icd'): out.append(['Internal cooldown', cc.secs(p['icd'])])
-    if active:
-        if p.get('gcd') == 0: out.append(['Global cooldown', 'none'])
+    if active and sid in b.cd:   # a rank with no cooldown row says nothing about its global cooldown (Lightning Bolt's lower ranks)
+        if p.get('gcd') == 0:   # none started; a spell in the global cooldown's category still waits for one already running (Bestial Wrath, Concussion Blow)
+            waits = b.cat.get(sid, {}).get('StartRecoveryCategory') == '133'
+            out.append(['Global cooldown', "none, but can't be used during one" if waits else 'none'])
         elif p.get('gcd') and p['gcd'] != 1500: out.append(['Global cooldown', cc.secs(p['gcd'])])
     return out
 

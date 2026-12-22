@@ -1265,10 +1265,10 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
 #app .side .status .ctrls label:has(.tal-step){gap:6px}
 #app .side .status .ctrls label .perk{display:none}   /* no icon, so − / + have room beside "Talented" (owner, 2026-12-12: it looked cramped), and the row lines up with those above */
 /* − / + drawn as the Sims / Census / Raid fold buttons (experiment.py's .cz-fold, owner 2026-12-22: the 20px ones with 2px bars
-   looked too big and thick): a 15px red square, a 7px bar 1px thick outlined in black, the + two of them crossed. --u is one
+   looked too big and thick; 15px still a little large, 13px since later that day): a 13px red square, a 7px bar 1px thick outlined in black, the + two of them crossed. --u is one
    screen pixel (the frame's .684 zoom undone on desktop), so every bar lands on whole pixels */
 #app .side .status .tal-step button{--u:1px;--fg:#ffd100;--bg:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);display:block;box-sizing:border-box;
-  width:calc(15 * var(--u));height:calc(15 * var(--u));padding:0;border:var(--u) solid #000;border-radius:calc(2 * var(--u));cursor:pointer;box-shadow:inset 0 0 2px #000a!important;
+  width:calc(13 * var(--u));height:calc(13 * var(--u));padding:0;border:var(--u) solid #000;border-radius:calc(2 * var(--u));cursor:pointer;box-shadow:inset 0 0 2px #000a!important;
   background:linear-gradient(var(--fg),var(--fg)) center/calc(7 * var(--u)) var(--u) no-repeat,linear-gradient(#000,#000) center/calc(9 * var(--u)) var(--u) no-repeat,
     linear-gradient(#000,#000) center/calc(7 * var(--u)) calc(3 * var(--u)) no-repeat,var(--bg)!important}
 #app .side .status .tal-step button[data-d="1"]{background:linear-gradient(var(--fg),var(--fg)) center/calc(7 * var(--u)) var(--u) no-repeat,
@@ -1764,13 +1764,13 @@ function renderTalents(m){
 // desktop: room kept under the Talent Order for it at its tallest (every row of a column used), so the page is that tall
 // from the start and nothing below it moves as points are spent (owner, 2026-12-07)
 function reserveOrder(m=cur){ const ob=$("orderHead").closest(".orderbox"), op=ob.querySelector(".order-parch"), fr=$("app");
-  ob.style.marginBottom="";
-  if(isPhone()||fr.hidden||!ob.offsetParent) return;
+  ob.style.marginBottom="3000px";   /* plenty of room while measuring: with none the page was briefly too short to be scrolled, and jumped to its top (owner, 2026-12-22) */
+  if(isPhone()||fr.hidden||!ob.offsetParent){ ob.style.marginBottom=""; return; }
   const z=parseFloat(getComputedStyle(fr).zoom)||1, cs=getComputedStyle(op), px=k=>parseFloat(cs[k])||0;
   const full=(Math.ceil(cap(m)/3)||1)*28+px("paddingTop")+px("paddingBottom")+px("borderTopWidth")+px("borderBottomWidth");
   const shut=ob.classList.contains("collapsed");   /* folded (as it is until the first point): the list and the gap above it */
   const room=full-(shut?-(parseFloat(getComputedStyle(ob).rowGap)||0):op.getBoundingClientRect().height/z);
-  if(room>0.5) ob.style.marginBottom=room+"px"; }
+  ob.style.marginBottom=room>0.5?room+"px":""; }
 addEventListener("resize",()=>reserveOrder());
 // Talent order under the trees, laid out like Wowhead's: number, small icon, yellow name, rank
 function renderOrder(m=cur,ol=$("order"),empty=$("orderEmpty")){
