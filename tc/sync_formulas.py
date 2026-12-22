@@ -116,7 +116,7 @@ def main():
                 rows.append(['Diminishing returns', ('shared with ' + ', '.join(g[:6]) + (f' and {len(g) - 6} more' if len(g) > 6 else '')) if g else 'its own group'])
             if kind == 't':
                 names = set()
-                for i in range(3):
+                for i in sorted({int(k[4:]) for k in p if k.startswith("mask")}):   # every effect (Eclipse keeps its in the fifth)
                     names |= affects(sid, p.get(f'mask{i}'))
                 names.discard(info['name'])
                 if names:

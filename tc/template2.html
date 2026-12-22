@@ -1262,19 +1262,21 @@ body.of-stat .side{position:relative}   /* the sidebar no longer sticky, so it n
 #app .side .status .tal-step button[data-d="1"]{order:1}#app .side .status .tal-step button[data-d="-1"]{order:2}   /* + then −, left of the value (owner, 2026-12-07) */
 #app .side .status .ctrls label:has(.tal-step){gap:6px}
 #app .side .status .ctrls label .perk{display:none}   /* no icon, so − / + have room beside "Talented" (owner, 2026-12-12: it looked cramped), and the row lines up with those above */
-#app .side .status .tal-step button{display:grid;place-items:center;box-sizing:border-box;width:20px;height:20px;padding:0;border-radius:3px;cursor:pointer;
-  font:700 15px/1 Verdana,Tahoma,sans-serif!important;color:#ffd100!important;border:1px solid #000;background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
-  box-shadow:inset 0 0 2px #000a!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}
-#app .side .status .tal-step button:hover:not(:disabled){color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
+/* − / + drawn as the Sims / Census / Raid fold buttons (experiment.py's .cz-fold, owner 2026-12-22: the 20px ones with 2px bars
+   looked too big and thick): a 15px red square, a 7px bar 1px thick outlined in black, the + two of them crossed. --u is one
+   screen pixel (the frame's .684 zoom undone on desktop), so every bar lands on whole pixels */
+#app .side .status .tal-step button{--u:1px;--fg:#ffd100;--bg:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);display:block;box-sizing:border-box;
+  width:calc(15 * var(--u));height:calc(15 * var(--u));padding:0;border:var(--u) solid #000;border-radius:calc(2 * var(--u));cursor:pointer;box-shadow:inset 0 0 2px #000a!important;
+  background:linear-gradient(var(--fg),var(--fg)) center/calc(7 * var(--u)) var(--u) no-repeat,linear-gradient(#000,#000) center/calc(9 * var(--u)) var(--u) no-repeat,
+    linear-gradient(#000,#000) center/calc(7 * var(--u)) calc(3 * var(--u)) no-repeat,var(--bg)!important}
+#app .side .status .tal-step button[data-d="1"]{background:linear-gradient(var(--fg),var(--fg)) center/calc(7 * var(--u)) var(--u) no-repeat,
+    linear-gradient(var(--fg),var(--fg)) center/var(--u) calc(7 * var(--u)) no-repeat,linear-gradient(#000,#000) center/calc(9 * var(--u)) var(--u) no-repeat,
+    linear-gradient(#000,#000) center/calc(7 * var(--u)) calc(3 * var(--u)) no-repeat,linear-gradient(#000,#000) center/var(--u) calc(9 * var(--u)) no-repeat,
+    linear-gradient(#000,#000) center/calc(3 * var(--u)) calc(7 * var(--u)) no-repeat,var(--bg)!important}
+@media (min-width:821px){#app .side .status .tal-step button{--u:calc(1px / .684)}}
+#app .side .status .tal-step button:hover:not(:disabled){--fg:#ffe14d;--bg:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 #app .side .status .tal-step button:disabled{opacity:.4;cursor:default}
-/* the − / + drawn, not typed: a typed one rounded thin, thick or lopsided with the page zoom (owner, 2026-12-21). 8px with 2px bars on
-   screen (--u: 1px, divided by the frame's .684 zoom where it has one), so they land on whole pixels; the black outline as the old text-shadow */
-#app .side .status .tal-step .tsg{--u:1px;position:relative;display:block;width:calc(8 * var(--u));height:calc(8 * var(--u));
-  filter:drop-shadow(var(--u) 0 0 #000) drop-shadow(calc(-1 * var(--u)) 0 0 #000) drop-shadow(0 var(--u) 0 #000) drop-shadow(0 calc(-1 * var(--u)) 0 #000)}
-@media (min-width:821px){#app .side .status .tal-step .tsg{--u:calc(1px / .684)}}
-#app .side .status .tal-step .tsg::before,#app .side .status .tal-step .tsg.p::after{content:"";position:absolute;background:currentColor}
-#app .side .status .tal-step .tsg::before{left:0;top:calc(3 * var(--u));width:100%;height:calc(2 * var(--u))}
-#app .side .status .tal-step .tsg.p::after{left:calc(3 * var(--u));top:0;width:calc(2 * var(--u));height:100%}
+#app .side .status .tal-step .tsg{display:none}
 /* the words gold, the numbers white (owner, 2026-12-07); the dropdowns as plain white numbers with their arrow, no box, so they
    end on the same right edge as the numbers above */
 #app .side .status .stat,#app .side .status label{color:#ffd100}
@@ -1672,8 +1674,8 @@ function advRows(cls,name,rank,talentFirst){
   const pick=k=>{ const e=ADV[k]&&ADV[k][cls]&&ADV[k][cls][name]; if(!e) return null; if(e["0"]) return e["0"]; if(rank) return e[rank]||null;
     return e[Math.max(...Object.keys(e).map(Number))]; };
   const rows=talentFirst?(pick("t")||pick("s")):(pick("s")||pick("t"));
-  return `<div class="adv">${rows?rows.map(([l,v])=>`<div class="adv-r"><span>${esc(l)}:</span> ${esc(v)}</div>`).join("")
-    :`<div class="adv-h">Nothing more in the game's client files</div>`}</div>`;
+  if(!rows) return "";   // nothing in the client files: no section at all (owner, 2026-12-22)
+  return `<div class="adv">${rows.map(([l,v])=>`<div class="adv-r"><span>${esc(l)}:</span> ${esc(v)}</div>`).join("")}</div>`;
 }
 function tipHTML(t){
   const m=t.m, tr=m.trees[t.tree], out=[`<div class="tn">${esc(t.name)}</div><div class="tr">Rank ${t.pts}/${t.max}</div>`,metaRows(t,t.pts||1)];
