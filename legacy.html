@@ -2598,8 +2598,17 @@ function ofApply(o){
 try{ const o=JSON.parse(localStorage.getItem("ofSearch")||"null"); localStorage.removeItem("ofSearch");
   if(o&&Date.now()-o.t<120000) ofApply(o); }catch(e){}
 // crossing the phone width redraws the trees at the new pitch, staying on Legacy: on a phone it is a panel over the
-// last class (selectClass("legacy") opens it), on a desktop its own page
-matchMedia("(max-width:820px)").addEventListener("change",()=>{ if(!$("app").hidden && cur) selectClass(cur.legacy||!$("legPanel").hidden?"legacy":cur.key); });
+// last class (selectClass("legacy") opens it), on a desktop its own page. An open Class Changes, Spellbook or Racials
+// page is opened again after the redraw, at the same class, race, spellbook tab and page
+matchMedia("(max-width:820px)").addEventListener("change",()=>{ if($("app").hidden || !cur) return;
+  const sec=["changes","spellbook","racials"].find(id=>!$(id).hidden), link=curLink(), tab=sbTab, page=sbPage;
+  selectClass(cur.legacy||!$("legPanel").hidden?"legacy":cur.key);
+  if(!sec) return;
+  if(sec==="changes") showChanges(chgClass);
+  else if(sec==="racials") showRacials(curRace?curRace.key:null);
+  else { showSpellbook(sbClass,null,tab); if(sbClass&&page){ sbPage=page; renderSpellbook(); } }
+  if(isPhone()) setLink(link);   // the redraw wrote the class's link; on desktop the page has just set its own
+});
 
 try{ const ob=$("orderHead").closest(".orderbox");
   const fold=c=>{ ob.classList.toggle("collapsed",c); $("orderHead").setAttribute("aria-expanded",String(!c)); reserveOrder(); };
