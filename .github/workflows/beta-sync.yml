@@ -85,6 +85,10 @@ jobs:
             echo '```'
             python sync_legacy.py
             echo '```'
+            echo '### Advanced tooltips (client files)'
+            echo '```'
+            python sync_formulas.py
+            echo '```'
             echo '### Build'
             echo '```'
             python build.py

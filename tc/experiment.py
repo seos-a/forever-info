@@ -443,6 +443,37 @@ HALLOW_BG = ('html.hallow body{background:linear-gradient(#0000 300px,#000000b8 
 HALLOW_JS = '<script>try{if(localStorage.getItem("theme")==="w")document.documentElement.classList.add("hallow")}catch(e){}</script>'
 
 
+def theme_buttons():
+    """The home page's three theme buttons (Alliance, Horde, Hallow's End), bottom left over the version stamp as on the
+    main site, for the Sims, Census and Raid pages (owner, 2026-12-21: the theme changed little there but the background,
+    so it can be picked there too). The buttons' pictures are template2.html's own; a pick is saved as the main site's
+    localStorage "theme" and turns html.hallow (HALLOW_BG) on or off; the pumpkin rings the same bell. Phones (up to
+    820px): at the blue bar's left end, as on the main site."""
+    import re
+    t = open('template2.html', encoding='utf-8').read()
+    m = re.search(r'<div class="faction-pick" role="group" aria-label="Theme">.*?</div>', t, re.S)
+    css = ('<style>.xp-theme{position:absolute;left:10px;bottom:46px;z-index:30;display:flex;gap:8px;align-items:center}'
+           '.xp-theme button{width:30px;height:30px;padding:0;border:2px solid #000;border-radius:4px;overflow:hidden;background:#111;cursor:pointer;'
+           'box-shadow:0 0 0 1px #8a6a2a,0 3px 8px #000c;opacity:.55;filter:grayscale(.6)}'
+           '.xp-theme button img{width:100%;height:100%;object-fit:cover;display:block}'
+           '.xp-theme button:hover{opacity:.9;filter:none}'
+           '.xp-theme button[aria-pressed="true"]{opacity:1;filter:none;box-shadow:0 0 0 2px #ffd100,0 0 10px #ffd10099,0 3px 8px #000c}'
+           'html.hallow .xp-theme button#thHallow[aria-pressed="true"]{box-shadow:0 0 0 2px #ff9a1f,0 0 12px #ff9a1fbb,0 3px 8px #000c}'
+           '@media (max-width:820px){.xp-theme{position:fixed;bottom:auto;top:calc(3px + var(--sat,0px));left:16px;gap:5px;z-index:41}'
+           '.xp-theme button{width:19px;height:19px;border-width:1px;border-radius:2px}.of-in{padding-left:90px}}'
+           '@media (max-width:420px){.of-links a{margin:0 6px}}</style>')
+    html = m.group(0).replace('class="faction-pick"', 'class="xp-theme"')
+    js = ('<script>(function(){const b=id=>document.getElementById(id);let bell=null;'
+          'const set=(f,click)=>{const hw=f==="w",was=document.documentElement.classList.contains("hallow");'
+          'document.documentElement.classList.toggle("hallow",hw);'
+          'b("thAlly").setAttribute("aria-pressed",f==="a");b("thHorde").setAttribute("aria-pressed",f==="h");b("thHallow").setAttribute("aria-pressed",hw);'
+          'if(hw&&click&&!was){try{bell=bell||new Audio("/sounds/undertaker-bell.mp3");bell.currentTime=0;bell.volume=.15;bell.play().catch(()=>{});}catch(e){}}'
+          'try{localStorage.setItem("theme",f);}catch(e){}};'
+          'let f="h";try{f=localStorage.getItem("theme")||"h";}catch(e){}'
+          'set(f);b("thAlly").onclick=()=>set("a");b("thHorde").onclick=()=>set("h");b("thHallow").onclick=()=>set("w",true);})();</script>')
+    return css + html + js
+
+
 BUILD_NAMES = {'Fury (Pre-BiS)': 'Fury DW', 'Fury 2H (Pre-BiS)': 'Fury 2H', 'Arms (Pre-BiS)': 'Arms', 'Moonkin Pre-BiS': 'Moonkin',
                'Pre-BiS (Balanced)': 'Balanced', 'Pre-BiS (Offensive)': 'Offensive'}
 BUILD_DEFAULT = {'Feral Bear': 'Bear', 'Feral Druid': 'Bear', 'Protection Paladin': 'Protection'}
@@ -540,6 +571,7 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {OLDFRAME_JS}
 {SCROLL_JS}
 {HOVER_JS}
+{theme_buttons()}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD}<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD}<br>{SIMS_DATE}</div>
 <a class="xp-quit" href="/">Home</a>
 {js}</body>

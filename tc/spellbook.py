@@ -1,4 +1,5 @@
 import json,re
+from textfix import tidy_formula   # a formula left in Wowhead's text, worked out as the talents' are
 SKILL={'warrior':[26,256,257],'paladin':[594,267,184],'hunter':[50,163,51,261],'rogue':[253,38,39],
  'priest':[613,56,78],'shaman':[375,373,374],'mage':[237,8,6],'warlock':[355,354,593],'druid':[574,134,573]}
 def num(x):
@@ -22,6 +23,7 @@ def clean(d):
     d=re.sub(r'\(\s*([0-9.]+)\s*\)',r'\1',d)
     d=re.sub(r'\[\((.*?)\)\s*\*\s*1\]',r'(\1)',d)
     d=re.sub(r'\[(\d+(?:\.\d+)?)\]',r'\1',d)   # "[(8 + 0)]" worked out to "[8]" (Rupture's duration)
+    d=tidy_formula(d)
     d=re.sub(r'[ \t]{2,}',' ',d).replace(' .','.').strip()
     return d
 def gen(cls):

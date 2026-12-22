@@ -1152,7 +1152,7 @@ function rcTlHtml(order) {
       return `C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (d[0] - b[0]) / 6)},${f(c[1] - (d[1] - b[1]) / 6)} ${f(c[0])},${f(c[1])}`; }).join(""); };
   const sample = l => `<svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="${l.c}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""}/></svg>`;
   const ys = Array.from({ length: Math.round(ymax / step) + 1 }, (_, k) => k * step), xs = Array.from({ length: Math.floor(L.n / xstep) + 1 }, (_, k) => k * xstep);
-  return `<div class="rc-tl"><div class="rc-tlhead"><h3>DPS Over Time</h3></div>`
+  return `<div class="rc-tl">`
     + `<div class="rc-tlleg" role="group" aria-label="Lines to show">${[...L.lines.filter(l => l.id !== "t" && l.id !== "p"), ...L.lines.filter(l => l.id === "t" || l.id === "p")].map(l => `<button type="button" class="${rcTlOff.has(l.id) ? "off" : ""}${pk.includes(l.id) ? " pk" : ""}" data-tl="${l.id}" style="--c:${l.c}" aria-pressed="${!rcTlOff.has(l.id)}"${l.full ? ` title="${esc(l.full)}"` : ""}>${sample(l)}<span>${esc(l.name)}</span></button>`).join("")}</div>`
     + `<div class="rc-tlplot" id="rcTlPlot" data-n="${L.n}">${ys.map(y => `<div class="rc-tlgy" style="top:${(100 - y / ymax * 100).toFixed(2)}%"><b>${y >= 1000 ? +(y / 1000).toFixed(1) + "k" : rcFmt(y)}</b></div>`).join("")}`
     + xs.map(x => `<div class="rc-tlgx" style="left:${(x / L.n * 100).toFixed(2)}%">${rcTlTime(x)}</div>`).join("")

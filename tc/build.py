@@ -51,7 +51,16 @@ TEXT_FIXES = {
     ('paladin', 'Vindication'): (r"Attack Power by \(\d+ /- 3 \* (- ?\d+|\d+)\)", lambda k: f'Attack Power by {68 * k}'),
 }
 
+# Slips in Wowhead's (and the game's) wording: (class, talent) -> [(wrong text, right text)], replaced in every rank's text.
+# A fix stops by itself once the wrong text is gone.
+WORD_FIXES = {
+    # Dec 21, 2026: "reduces the Rage cost by of your Shouts and Howls by 5%" (the game's tooltip says the same)
+    ('warrior', 'Booming Voice'): [('Rage cost by of your', 'Rage cost of your')],
+}
+
 import os
+# the Advanced tooltips' rows (sync_formulas.py), embedded as /*ADV*/
+ADV = open('formulas.json', encoding='utf-8').read() if os.path.exists('formulas.json') else '{}'
 TMETA = json.load(open('talent_meta.json', encoding='utf-8')) if os.path.exists('talent_meta.json') else {}
 
 data = {}
@@ -65,6 +74,9 @@ for key, name, color in CLASSES:
         for r, c, mx, tname, icon, desc, ranks, pre, *rest in tr['t']:
             # per-rank texts from sync_talents.py: shown as they are, so every changing number is right at every rank
             texts = [tidy_formula(clean_html(x)).strip() for x in rest[0]] if rest and rest[0] else None
+            for wrong, right in WORD_FIXES.get((key, tname), []):
+                texts = [x.replace(wrong, right) for x in texts] if texts else texts
+                desc = desc.replace(wrong, right)
             fix = TEXT_FIXES.get((key, tname))
             fixed = False
             if fix and texts and len({m.group(1) for x in texts for m in [re.search(fix[0], x)] if m}) == 1 and all(re.search(fix[0], x) for x in texts) and len(texts) > 1:
@@ -129,7 +141,7 @@ CHG=json.load(open('changes.json', encoding='utf-8')) if os.path.exists('changes
 VER=json.load(open('version.json', encoding='utf-8')) if os.path.exists('version.json') else {}
 blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 for src, dst in (('template.html', '../Forever-Talents.html'), ('template2.html', '../Forever-Talents-Classic-Style.html')):
-    html = open(src, encoding='utf-8').read().replace('/*DATA*/', blob).replace('/*BG*/', BG).replace('/*RACIALS*/', open('racials.json', encoding='utf-8').read()).replace('/*SPELLBOOK*/', json.dumps(SBK, ensure_ascii=False, separators=(',',':'))).replace('/*CHANGES*/', json.dumps(CHG, ensure_ascii=False, separators=(',',':'))).replace('/*VERSION*/', json.dumps(VER))
+    html = open(src, encoding='utf-8').read().replace('/*DATA*/', blob).replace('/*BG*/', BG).replace('/*RACIALS*/', open('racials.json', encoding='utf-8').read()).replace('/*SPELLBOOK*/', json.dumps(SBK, ensure_ascii=False, separators=(',',':'))).replace('/*CHANGES*/', json.dumps(CHG, ensure_ascii=False, separators=(',',':'))).replace('/*VERSION*/', json.dumps(VER)).replace('/*ADV*/', ADV)
     if src == 'template2.html':
         _classic = html   # the website's copy keeps the 2008 frame's style block (/*OF{*/ ... /*}OF*/), filled in below
         html = re.sub(r'/\*OF\{\*/.*?/\*\}OF\*/\n', '', html, flags=re.S)

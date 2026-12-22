@@ -112,6 +112,7 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 <style>{experiment.SKIN}{experiment.OLDFRAME_CSS}</style>
 {experiment.oldframe('raid', [('raid', 'Raid', '/raid'), ('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook'), ('racials', 'Racials', '/racials')], own='rcQ', cur='raid')}
 {experiment.OLDFRAME_JS}
+{experiment.theme_buttons()}
 <div class="xp-stamp">{stamp}</div>
 <a class="xp-quit" href="/">Home</a>
 </body>

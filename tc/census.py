@@ -72,6 +72,7 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 {experiment.OLDFRAME_JS}
 {experiment.SCROLL_JS}
 {experiment.HOVER_JS}
+{experiment.theme_buttons()}
 <div class="xp-stamp">Raider.IO Census<br>{MONTHS[m - 1]} {d} {y}</div>
 <a class="xp-quit" href="/">Home</a>
 </body>
