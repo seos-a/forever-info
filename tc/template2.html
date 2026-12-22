@@ -1747,6 +1747,7 @@ function render(){
   if(code!==copiedCode){ copiedCode=null; $("copy").textContent="Copy"; }   // "Copied" lasts until the build or class changes
   const otherTab=isPhone()&&$("app").dataset.mtab&&$("app").dataset.mtab!=="talents";   // phones: another tab keeps its own link
   if(!otherTab) setLink(code||cur.key);
+  else if($("app").dataset.mtab==="legacy") setLink(totalSpent(MODEL.legacy)?buildCode(MODEL.legacy):"legacy");   // Legacy is a panel over the class there: its own link, points included
   if(tipFor) showTip(tipFor,!canHover);
 }
 // Talent buttons and tree headers of one tree set
@@ -1920,7 +1921,7 @@ function curLink(){
   return s+(s&&q&&!q.includes("=")?":"+q:"");   // "=": someone else's tracking tag (?fbclid=...), not ours
 }
 function setLink(h,push){ try{ history[push?"pushState":"replaceState"](null,"",linkFor(h)); }catch(e){} }
-const buildCode=()=>cur.key+":"+cur.trees.map(tr=>tr.talents.map(t=>t.pts).join("").replace(/0+$/,"")).join("-");
+const buildCode=(m=cur)=>m.key+":"+m.trees.map(tr=>tr.talents.map(t=>t.pts).join("").replace(/0+$/,"")).join("-");
 function loadCode(code){
   const m=(code||"").trim().match(/^([a-z]+):([0-9]*)-([0-9]*)-([0-9]*)$/);
   if(!m || !MODEL[m[1]]) return false;
