@@ -1,6 +1,38 @@
 {
  "updates": [
   {
+   "date": "2026-12-23",
+   "version": "1.60.1",
+   "build": "71619",
+   "source": "client",
+   "client": [
+    "1.60.1.71542",
+    "1.60.1.71619"
+   ],
+   "classes": {
+    "mage": [
+     [
+      "other",
+      "Arcane Subtlety",
+      "spell_holy_dispelmagic",
+      "Arcane talent",
+      "Now also affects Arcane Wrath.†",
+      ""
+     ]
+    ],
+    "warrior": [
+     [
+      "nerf",
+      "Reckless Swings",
+      "ability_warrior_bloodfrenzy",
+      "Fury talent",
+      "Global cooldown increased from 1 sec to {-1.5 sec}.†",
+      ""
+     ]
+    ]
+   }
+  },
+  {
    "date": "2026-12-20",
    "version": "1.60.1",
    "build": "71542",
@@ -1176,6 +1208,237 @@
         ""
        ]
       ]
+     ],
+     [
+      "buff",
+      "Arcane Blast",
+      "spell_arcane_blast",
+      "Arcane talent",
+      "Blasts the target with energy, dealing {+38} (up from 34) to {+44} (up from 38) Arcane damage. Each time you cast Arcane Blast, you gain 12% of your Intellect as Spell Damage and the mana cost of Arcane Blast is increased by 100%. Effect stacks up to 4 times and lasts 18 sec from time of initial application."
+     ],
+     [
+      "buff",
+      "Arcane Wrath",
+      "ability_mage_netherwindpresence",
+      "Arcane talent",
+      "Launches a projectile of pure Arcane energy at the enemy target, causing {+146} (up from 122) to {+174} (up from 146) Arcane damage. This spell gains additional Spell Damage equal to 5% of your maximum Mana."
+     ],
+     [
+      "buff",
+      "Pyroblast",
+      "spell_fire_fireball02",
+      "Fire talent",
+      "Hurls an immense fiery boulder that causes {+112} (up from 101) to {+146} (up from 131) Fire damage and an additional 44 Fire damage over 12 sec."
+     ],
+     [
+      "buff",
+      "Fireball",
+      "spell_fire_flamebolt",
+      "Spell",
+      "Hurls a fiery ball that causes {+494} (up from 437) to {+626} (up from 553) Fire damage and an additional 60 Fire damage over 8 sec.",
+      "",
+      [
+       [
+        12,
+        "Hurls a fiery ball that causes {+494} (up from 437) to {+626} (up from 553) Fire damage and an additional 60 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        11,
+        "Hurls a fiery ball that causes {+462} (up from 409) to {+585} (up from 517) Fire damage and an additional 56 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        10,
+        "Hurls a fiery ball that causes {+383} (up from 339) to {+488} (up from 431) Fire damage and an additional 48 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        9,
+        "Hurls a fiery ball that causes {+307} (up from 272) to {+393} (up from 348) Fire damage and an additional 40 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        8,
+        "Hurls a fiery ball that causes {+241} (up from 213) to {+311} (up from 275) Fire damage and an additional 32 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        7,
+        "Hurls a fiery ball that causes {+193} (up from 171) to {+250} (up from 222) Fire damage and an additional 24 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        6,
+        "Hurls a fiery ball that causes {+156} (up from 138) to {+206} (up from 182) Fire damage and an additional 24 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        5,
+        "Hurls a fiery ball that causes {+122} (up from 108) to {+162} (up from 143) Fire damage and an additional 16 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        4,
+        "Hurls a fiery ball that causes {+77} (up from 68) to {+105} (up from 93) Fire damage and an additional 12 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        3,
+        "Hurls a fiery ball that causes {+52} (up from 45) to {+70} (up from 61) Fire damage and an additional 6 Fire damage over 6 sec.",
+        ""
+       ],
+       [
+        2,
+        "Hurls a fiery ball that causes {+31} (up from 27) to {+44} (up from 39) Fire damage and an additional 3 Fire damage over 6 sec.",
+        ""
+       ],
+       [
+        1,
+        "Hurls a fiery ball that causes {+16} (up from 15) to {+25} (up from 23) Fire damage and an additional 2 Fire damage over 4 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Fire Blast",
+      "spell_fire_fireball",
+      "Spell",
+      "Blasts the enemy for {+454} (up from 417) to {+533} (up from 489) Fire damage.",
+      "",
+      [
+       [
+        7,
+        "Blasts the enemy for {+454} (up from 417) to {+533} (up from 489) Fire damage.",
+        ""
+       ],
+       [
+        6,
+        "Blasts the enemy for {+344} (up from 316) to {+406} (up from 372) Fire damage.",
+        ""
+       ],
+       [
+        5,
+        "Blasts the enemy for {+246} (up from 226) to {+292} (up from 268) Fire damage.",
+        ""
+       ],
+       [
+        4,
+        "Blasts the enemy for {+172} (up from 157) to {+204} (up from 187) Fire damage.",
+        ""
+       ],
+       [
+        3,
+        "Blasts the enemy for {+105} (up from 97) to {+128} (up from 117) Fire damage.",
+        ""
+       ],
+       [
+        2,
+        "Blasts the enemy for {+62} (up from 57) to {+75} (up from 69) Fire damage.",
+        ""
+       ],
+       [
+        1,
+        "Blasts the enemy for {+30} (up from 27) to {+39} (up from 35) Fire damage.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Arcane Missiles",
+      "spell_nature_starfall",
+      "Spell",
+      "Launches Arcane Missiles at the enemy, causing {+240} (up from 213) Arcane damage each second for 5 sec.",
+      "",
+      [
+       [
+        8,
+        "Launches Arcane Missiles at the enemy, causing {+240} (up from 213) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        7,
+        "Launches Arcane Missiles at the enemy, causing {+197} (up from 175) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        6,
+        "Launches Arcane Missiles at the enemy, causing {+151} (up from 133) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        5,
+        "Launches Arcane Missiles at the enemy, causing {+110} (up from 98) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        4,
+        "Launches Arcane Missiles at the enemy, causing {+78} (up from 68) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        3,
+        "Launches Arcane Missiles at the enemy, causing {+55} (up from 49) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        2,
+        "Launches Arcane Missiles at the enemy, causing {+39} (up from 35) Arcane damage each second for 4 sec.",
+        ""
+       ],
+       [
+        1,
+        "Launches Arcane Missiles at the enemy, causing {+28} (up from 25) Arcane damage each second for 3 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Scorch",
+      "spell_fire_soulburn",
+      "Spell",
+      "Scorch the enemy for {+190} (up from 170) to {+223} (up from 200) Fire damage.",
+      "",
+      [
+       [
+        7,
+        "Scorch the enemy for {+190} (up from 170) to {+223} (up from 200) Fire damage.",
+        ""
+       ],
+       [
+        6,
+        "Scorch the enemy for {+160} (up from 143) to {+190} (up from 169) Fire damage.",
+        ""
+       ],
+       [
+        5,
+        "Scorch the enemy for {+125} (up from 112) to {+147} (up from 131) Fire damage.",
+        ""
+       ],
+       [
+        4,
+        "Scorch the enemy for {+100} (up from 90) to {+118} (up from 106) Fire damage.",
+        ""
+       ],
+       [
+        3,
+        "Scorch the enemy for {+74} (up from 67) to {+88} (up from 79) Fire damage.",
+        ""
+       ],
+       [
+        2,
+        "Scorch the enemy for {+61} (up from 54) to {+72} (up from 64) Fire damage.",
+        ""
+       ],
+       [
+        1,
+        "Scorch the enemy for {+43} (up from 38) to {+52} (up from 46) Fire damage.",
+        ""
+       ]
+      ]
      ]
     ],
     "warrior": [
@@ -1236,6 +1499,41 @@
       "spell_magic_magearmor",
       "Protection talent",
       "Now has 3 ranks (was 5)."
+     ],
+     [
+      "other",
+      "Bastion",
+      "inv_shield_04",
+      "Protection talent, reworded",
+      "Increases all {*Physical*} damage you deal by 10% while a shield is equipped.",
+      "Increases all damage you deal by 10% while a shield is equipped.",
+      [
+       [
+        5,
+        "Increases all {*Physical*} damage you deal by 10% while a shield is equipped.",
+        "Increases all damage you deal by 10% while a shield is equipped."
+       ],
+       [
+        4,
+        "Increases all {*Physical*} damage you deal by 8% while a shield is equipped.",
+        "Increases all damage you deal by 8% while a shield is equipped."
+       ],
+       [
+        3,
+        "Increases all {*Physical*} damage you deal by 6% while a shield is equipped.",
+        "Increases all damage you deal by 6% while a shield is equipped."
+       ],
+       [
+        2,
+        "Increases all {*Physical*} damage you deal by 4% while a shield is equipped.",
+        "Increases all damage you deal by 4% while a shield is equipped."
+       ],
+       [
+        1,
+        "Increases all {*Physical*} damage you deal by 2% while a shield is equipped.",
+        "Increases all damage you deal by 2% while a shield is equipped."
+       ]
+      ]
      ]
     ]
    },
