@@ -21,8 +21,8 @@ arrows and the graph need the daily refresh. Sims vs Logs is refreshed the same 
 ## The data
 
 - **`census.json`**: the snapshot. `counts[region or region|ruleset][class][race]`, `counts60` (level 60 only), `levels`
-  (characters, level 60s, median level), `prev` (the counts 7 days earlier, for the arrows: the nearest copy 6 to 8 days
-  back, else Raider.IO's latest weekly count at least 7 days old) and `prevPairs` (race x class counts 30 days back give or
+  (characters, level 60s, median level), `prev` (the counts 7 days earlier, for the combinations list's 7D: the nearest copy 6 to 8 days
+  back, else Raider.IO's latest weekly count at least 7 days old) and `prevPairs` (race x class counts 30 days back, also for the arrows, give or
   take 3, 182 and 365 give or take 7: `PAIR_BACK` in `sync_census.py`).
 - **`census_history.json`**: the counts over time. `days`, one entry per refresh, and `pairs`, each refresh's full race x
   class counts (since Nov 19, 2026; about 18 KB a day): **all kept, never thinned**. `weeks`: Raider.IO's weekly history,
@@ -42,7 +42,8 @@ arrows and the graph need the daily refresh. Sims vs Logs is refreshed the same 
 - **Classes and Races charts**: gridlines always stand in the same five places (0, ¼, ½, ¾, the end), each chart on its own
   round step so its bars fill the box (owner, Dec 11, 2026), whole-number steps only (owner, Dec 12, 2026); the longest
   bar's label may run into the box's right padding, so a 37% race still gets 0-40.
-- **Arrows**: the change in share over 7 days, shown from 0.2 points, never under 1,000 characters.
+- **Arrows**: the change in share over 30 days (owner, Dec 24, 2026: over 7 few moved enough to show), All and 60 Only
+  alike, shown from 0.2 points, never when either count is under 1,000 characters.
 - The faction is picked only by the crests at the top (owner, Dec 12, 2026). Each box keeps one height whether a class or
   race is open or not (same day). No one-item menus (same day).
 - **All Race/Class Combinations** (folded at first): one row per race and class, ranked, searchable, sortable, with the

@@ -13,7 +13,7 @@ Nothing here goes on the internet: Raider.IO's site refuses scripts (HTTP 403), 
 browser, as their own page does it. Nothing runs on a schedule.
 
 census.json gets each region|ruleset's race x class counts (`factionBalance`), `counts60` the same at level 60, `prev` the
-class and race counts 7 days before this refresh, for the page's rising / falling arrows (per level (all, 60) and key,
+class and race counts 7 days before this refresh, for the combinations list's 7D (per level (all, 60) and key,
 {date, classes, races, alliance, horde, pairs}; alliance and horde are the classes within each faction, pairs the race x
 class counts, for the All Race/Class Combinations list's weekly change, when that day's are kept: see `pairs` below): from census_history.json's
 refresh of exactly 7 days earlier, else the nearest one 6 to 8 days earlier, else Raider.IO's latest weekly count at
@@ -21,7 +21,7 @@ least 7 days old; `levels` from `classLevels` (per key
 [characters, at level 60, median level: the level by which half are counted]) and the snapshot's date (Raider.IO's
 `generatedAt`, US Eastern). A key with no characters (Korea and Taiwan have no Roleplay realms) is left out.
 
-census_history.json keeps the counts over time, for those arrows and the page's "Over Time" graph: `days`, one entry per
+census_history.json keeps the counts over time, for those changes and the page's "Over Time" graph: `days`, one entry per
 refresh date (a second refresh the same day replaces it; all kept: census.py thins what goes into the page), and `weeks`, Raider.IO's own weekly history (one count per week, taken as its week closes: Raider.IO dates a week
 by its Monday, stored here by its Sunday, the day it ends; the live current week is left out). Each is
 {date: {level: {key: [Alliance's classes (9), Horde's classes (9), races (10)]}}}, classes and races in census.json's
@@ -30,7 +30,7 @@ order. `pairs` holds each refresh's full race x class counts ({date: {level: {ke
 weekly history has no race x class counts, so a pair's change over a period needs a refresh of about that long ago.
 census.json's `prevPairs` gives the page those counts 1 month, 6 months and 1 year back ({days back: {level: {key:
 {date, pairs}}}}, `PAIR_BACK`: the refresh that many days back, else the nearest within its tolerance), for the All
-Race/Class Combinations list's 1M / 6M / 1Y buttons (7D uses `prev`).
+Race/Class Combinations list's 1M / 6M / 1Y buttons (7D uses `prev`) and the page's rising / falling arrows (30 days).
 
 A day with no refresh between two that have one (a skipped day) gets an estimate in `days` and `pairs`: each count on the
 straight line between the two refreshes, rounded (a single skipped day: the middle point). `estimated` lists those dates
@@ -240,7 +240,7 @@ def main():
                 counts60[key], lv60 = shape(s60, d['races'], d['classes'], check=False)
                 if sum(map(sum, counts60[key])) != lv60[1]:
                     sys.exit(f'{key}: level 60 counts ({sum(map(sum, counts60[key]))}) and level 60 total ({lv60[1]}) disagree: has the data changed shape?')
-                # Raider.IO's weekly history (each faction's classes, and the races), for the arrows' fallback and the graph
+                # Raider.IO's weekly history (each faction's classes, and the races), for the 7-day fallback and the graph
                 for lvl, st in (('all', stats), ('60', s60)):
                     fa = [weekly((raw.get(f'{region}|{slug}|{lvl}|{f}') or {}).get('classWeeks'), 'classId', cls_ids, today) for f in ('alliance', 'horde')]
                     rw = weekly(st.get('raceWeeks'), 'raceId', race_ids, today)
@@ -263,7 +263,7 @@ def main():
     pairs = hist.setdefault('pairs', {})
     pairs[today.isoformat()] = {'all': counts, '60': counts60}
     fill_gaps(hist)
-    # the arrows' comparison: the refresh 7 days back, else 8, else 6, else Raider.IO's latest week ended 7+ days back
+    # the 7-day comparison: the refresh 7 days back, else 8, else 6, else Raider.IO's latest week ended 7+ days back
     prev, used = {'all': {}, '60': {}}, {}
     for lvl in prev:
         for key in counts:
@@ -293,11 +293,11 @@ def main():
                         prev_pairs.setdefault(str(back), {}).setdefault(lvl, {})[key] = {'date': date, 'pairs': g}
                         break
     print('combinations list: ' + ', '.join(f'{b} days back {"(none yet)" if b not in prev_pairs else "from " + min(e["date"] for L in prev_pairs[b].values() for e in L.values())}' for b in map(str, PAIR_BACK)))
-    print('arrows compare against: ' + ', '.join(f'{k} ({(today - datetime.strptime(k, "%Y-%m-%d").date()).days} days back, {n} key/levels{", estimated" if k in hist["estimated"] else ""})' for k, n in sorted(used.items())))
+    print('7-day changes compare against: ' + ', '.join(f'{k} ({(today - datetime.strptime(k, "%Y-%m-%d").date()).days} days back, {n} key/levels{", estimated" if k in hist["estimated"] else ""})' for k, n in sorted(used.items())))
     if dry:
         print('--dry: census.json and census_history.json not written')
         return
-    hist['_about'] = ("The Population Census page's counts over time, for its weekly arrows and its Over Time graph. days: one entry per refresh date (sync_census.py; all kept, census.py thins the page's copy); "
+    hist['_about'] = ("The Population Census page's counts over time, for its changes and its Over Time graph. days: one entry per refresh date (sync_census.py; all kept, census.py thins the page's copy); "
                       "weeks: Raider.IO's weekly history, dated by the Sunday each week ends. Each: {date: {level (all, 60): {key: [Alliance's classes, "
                       "Horde's classes, races]}}}, in census.json's class and race order. pairs: each refresh's race x class counts {date: {level: {key: [class][race]}}}, all kept, "
                       "for the All Race/Class Combinations list's changes. estimated: the days and pairs dates that are "

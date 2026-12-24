@@ -40,7 +40,7 @@ All come from the race-sims harness (`C:\Users\austi\Documents\GitHub\race-sims-
 - `sims` / `tankRuns`: every race and the no-racials baseline at 1 target. `simsTargets` / `tankRunsTargets`: the same at 2 to 5
   targets (`shape_race_targets.py`), read by Racial Bonus and by Sim Results by Build. `targets` / `tankTargets`: each build's
   best race only, kept in `data/` but not published.
-- `breakdown` / `tankBreakdown`, `apm`, `tankRegear`.
+- `breakdown` / `tankBreakdown`, `apm`.
 - `setup` / `tankSetup`: gear, talents, consumables, buffs, and each race's character sheet (`shape_setup.py`, `shape_stats.py`).
   Item links go to Wowhead and show its tooltips; the icons are in `images/icons/`.
 - `timeline` / `tankTimeline`: 10 single runs per build and length (`shape_timeline.py`). 1-target runs; at 2 to 5 targets
@@ -60,9 +60,9 @@ Druid.
   2026: don't bring it back.
 - A spec WoWSims has no raid set for stays at the bottom of the ranking, greyed, "No raid set from WoWSims yet" (owner's choice;
   `addPreRaid`). Its opened breakdown says the same.
-- A Dwarf whose +1% hit would pass the hit cap trades it for the stat that sims best (owner approved, Nov 2, 2026). The trade is
-  written per build and per gear: `DWARF_TRADE`, `DWARF_TRADE_BIS`, and the Tanks tab's `REGEAR_TIP`, `REGEAR_TIP_BIS`. Recheck them
-  at each rerun. Explained in the bar's tooltip behind an asterisk, not in a note under the chart (Dec 6, 2026).
+- **Every race wears the same gear** (owner, Dec 24, 2026). A Dwarf's +1% hit past the hit cap used to be traded for Agility or crit;
+  don't bring that back, nor Dwarf-only sets: WoWSims makes none. Where Dwarf lands below no racials (only there), its asterisk and
+  tooltip on the Racial Bonus chart say on which builds the hit is over the cap: `HIT_CAPPED`, `HIT_CAPPED_BIS`, and the Tanks tab's `cappedNote`. Recheck them at each rerun.
 
 ## Ability tooltips
 
@@ -162,7 +162,7 @@ Dec 19, 2026. Afterwards:
 
 1. Copy the new datasets into `tc/experiment/data/`, both gears.
 2. Update `SIMS_BUILD`, `SIMS_DATE` in `experiment.py` (healing: `HEAL_BUILD`, `HEAL_DATE`); they show bottom left.
-3. Recheck the Dwarf trades, new builds' names (`BUILD_NAMES`, `RC_BUILDN`) and icons for new abilities (`apm_icons.js`, by hand). The build prints
+3. Recheck which builds sit at the hit cap (`HIT_CAPPED`), new builds' names (`BUILD_NAMES`, `RC_BUILDN`) and icons for new abilities (`apm_icons.js`, by hand). The build prints
    `no tooltip for: [...]`: trace each name to the item, set, enchant or spell behind it in the sim's code, add it to `SOURCES` in
    `tc/sync_ability_tips.py` and run that. Check a proc's item is in the gear of the build that shows it.
 4. Run `tc/sync_raidsim.py` so the raid sim matches (`docs/raid.md`), then rebuild.

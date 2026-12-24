@@ -703,7 +703,7 @@ rrTitleSet();
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
-      <div><b>Gear</b><p>Pre-raid: each WoWSims preset build in its pre-raid gear. Raid BiS: the same builds in WoWSims' raid best-in-slot sets; specs WoWSims has no raid set for yet are greyed out. Every race wears the same gear, except a Dwarf whose +1% hit would pass the 8% hit cap: it trades that hit for 14 Agility (BM, MM, SV, SV Weave) or 1% crit (SV Melee, Arms, Fury 2H, Unsealed Wrath, and Holy Shock in pre-raid gear). In raid BiS gear, Enhancement trades it for crit too, and BM and MM trade only 0.9% hit, because that is all they have over the cap.</p></div>
+      <div><b>Gear</b><p>All specs/builds use WoWSims presets, and every race wears the same gear.</p></div>
       <div><b>Builds</b><p>The <a class="rr-jump" href="#speccmp">Damage Per Second</a> chart and <a class="rr-jump" href="#logs">Sims vs Logs</a> table use each spec's best single-target build at every target count, to keep them consistent. Some specs (Arcane, Demonology) have AoE builds that do better on packs. <a class="rr-jump" href="#detail">Sim Results by Build</a> shows every build at any target count.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#logs">Sims vs Logs</a> uses <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>' Forever parses (99th percentile, single-target bosses, the two weeks before each refresh). Real raids differ from the sims in gear and fights, so damage isn't compared directly: on each boss, every spec is a percentage of the best spec's damage, in the sims and in the logs.</p></div>
     </div>
@@ -906,7 +906,7 @@ rrTitleSet();
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
       <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
-      <div><b>Gear</b><p>Pre-raid: each WoWSims preset build in its pre-raid gear. Raid BiS: the same builds in WoWSims' raid best-in-slot sets; Protection Paladin and Bear have no raid set yet and are greyed out. Every race wears the same gear, except on the Racial Bonus chart, where a Dwarf Protection Warrior whose +1% hit would pass the 8% hit cap trades that hit for crit (in raid BiS gear, only the Offensive build: Balanced is under the cap).</p></div>
+      <div><b>Gear</b><p>All specs/builds use WoWSims presets, and every race wears the same gear. Protection Paladin and Bear have no raid set yet and are greyed out.</p></div>
       <div><b>Builds</b><p>Protection Warrior has two builds, Balanced and Offensive; Protection Paladin and Bear have one each. All use the buffs, debuffs and consumables their WoWSims pages start with, as the DPS builds do. The charts use each tank's best single-target build at every target count, to keep them consistent. <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows every build at any target count.</p></div>
       <div><b>Targets</b><p>Each target after the first is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match.</p></div>
       <div><b>Measures</b><p>For Threat and Damage Per Second, the higher the better. For Damage Taken and Spikes, the lower the better. Spikes are the worst bursts against the tank's health.</p></div>
@@ -1579,53 +1579,27 @@ function drawLines(p, rows) {
 
 // Racial Bonus bars: the top race gold, other gains blue, losses red, no change grey.
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
-// Dwarf's hit past the hit cap, on the WoWSims preset gear: where its +1% hit racial would go over the 8% cap, the
-// Dwarf rows (every view, 1 to 5 targets) are a Dwarf geared for it, trading the hit past the cap for what Classic
-// item budgets price the same (1% hit = 1% crit = 14 Agility or Strength = 28 attack power), whichever simmed best on
-// that build (race-sims-harness README "Dwarf hit over the cap"); a line under the Racial Bonus chart says so.
-// Enhancement (0.9% past on Nov 4) lost DPS that way, since its hit rating is spell hit for its shocks too, so it keeps the
-// plain Dwarf; Unsealed Wrath (1% past, also spell hit) gains, Strength best (Nov 4). Arms sits at the cap since Nov 13 (1% past) and takes crit (Strength Nov 13 to 17). Fury 2H (new Nov 23, 1% past) takes crit;
-// SV Melee takes attack power from Nov 23 (Agility before; 0.04 points ahead at 3 min). Nov 30 (933a712): SV Melee and Unsealed Wrath take crit
-// (+0.62% against Agility +0.60%, +0.65% against Strength +0.63% at 3 min), and Holy Shock (at the cap now, 1% past) takes crit too.
-const DWARF_TRADE = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [1, 'agi'], 'Beast Mastery Hunter|BM': [1, 'agi'], 'Arms Warrior|Arms': [1, 'crit'], 'Fury Warrior|Fury 2H': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Retribution Paladin|Holy Shock': [1, 'crit'] };
-// Raid BiS gear (Dec 19, ae6e03a, cmp_stat.txt in results/dec19-ae6e03a-bis): MM and BM sit at 7.9% without racials, so 0.9%
-// goes past; Enhancement sits on the 8% cap with its spell hit capped too, so its whole 1% is spare (crit +0.46% at 3 min,
-// plain -0.17%). No Holy Shock raid build.
-const DWARF_TRADE_BIS = { 'Survival Hunter|SV': [1, 'agi'], 'Survival Hunter|SV Weave': [1, 'agi'], 'Survival Hunter|SV Melee': [1, 'crit'], 'Marksmanship Hunter|MM': [0.9, 'agi'], 'Beast Mastery Hunter|BM': [0.9, 'agi'], 'Arms Warrior|Arms': [1, 'crit'], 'Fury Warrior|Fury 2H': [1, 'crit'], 'Retribution Paladin|Unsealed Wrath': [1, 'crit'], 'Enhancement Shaman|Enhancement': [1, 'crit'] };
-const tradeMap = (p) => (p.gear === 'bis' ? DWARF_TRADE_BIS : DWARF_TRADE);
-const dwarfTrade = (p, spec, build) => tradeMap(p)[`${spec}|${build}`] || null;
-const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 * amt, amt === 1 ? 0 : 1)} ${stat === 'agi' ? 'Agility' : 'Strength'}`
-  : stat === 'ap' ? `${fx(28 * amt, amt === 1 ? 0 : 1)} attack power` : `${fx(amt, amt === 1 ? 0 : 1)}% crit`);
-function tradeLine(p, plain, cls) {
-  const builds = Object.keys(tradeMap(p)).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
-  if (!builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
-  // Builds trading the same amount for the same stat share a sentence (Survival: SV and SV Weave Agility, SV Melee crit).
-  const groups = new Map();
-  for (const b of builds) {
-    const t = tradeMap(p)[`${p.spec}|${b}`], k = t.join();
-    if (groups.has(k)) groups.get(k).builds.push(b); else groups.set(k, { t, builds: [b] });
-  }
-  const and = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0]);
-  // One short sentence: the builds, then what the first group takes, the others in brackets (SV Melee: 1% crit).
-  const [first, ...rest] = [...groups.values()];
-  const line = el('span', cls);
-  line.append(el('b', null, 'Dwarf: '), `its +1% hit is over the cap on ${and(builds)}, so it is traded for ${tradeGets(first.t)}`
-    + (rest.length ? ` (${rest.map(({ t, builds: bs }) => `${tradeGets(t)} on ${and(bs)}`).join(', ')})` : '') + '.');
-  return line;
+// Builds whose WoWSims preset gear is at (or within 0.1% of) the 8% hit cap before Dwarf's +1% hit racial: where Dwarf lands below
+// no racials, its tooltip on the Racial Bonus chart says so (only then: owner, Dec 24, 2026). Every race wears the same gear: a Dwarf's hit was traded for other stats
+// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the lists at each sims rerun.
+const HIT_CAPPED = { 'Survival Hunter': ['SV', 'SV Weave', 'SV Melee'], 'Marksmanship Hunter': ['MM'], 'Beast Mastery Hunter': ['BM'], 'Arms Warrior': ['Arms'], 'Fury Warrior': ['Fury 2H'], 'Retribution Paladin': ['Unsealed Wrath', 'Holy Shock'] };
+const HIT_CAPPED_BIS = { ...HIT_CAPPED, 'Retribution Paladin': ['Unsealed Wrath'], 'Enhancement Shaman': ['Enhancement'] };
+function cappedNote(p) {
+  const b = (p.gear === 'bis' ? HIT_CAPPED_BIS : HIT_CAPPED)[p.spec];
+  return b ? `Its +1% hit is over the cap on ${b.length > 1 ? b.slice(0, -1).join(', ') + ' and ' + b.at(-1) : b[0]}, so its innate −4 Agility is what shows.` : null;
 }
 function drawGains(p, rows) {
   const box = $('.lx-gains');
   box.replaceChildren();
-  // Phones: no grid lines, a scale fitted to this view's races (not the one shared by every spec) and no Dwarf note.
+  // Phones: no grid lines, a scale fitted to this view's races (not the one shared by every spec) and no note.
   // (The page's phone width, not the chart's: two charts side by side are as narrow on a desktop.)
   const narrow = matchMedia('(max-width: 600px)').matches;
   const plain = rows.filter((r) => r.scope === p.faction && r.spec === p.spec && r.fight === p.fight && (r.targets || 1) === p.targets).sort((a, b) => b.gain - a.gain);
   // Why a race lands below "no racials" in this view, and Dwarf's hit past the hit cap: in that race's tooltip, its name
   // marked with an asterisk (owner, 2026-12-06: no longer a note under the chart)
-  const note = $('.lx-gainnote'), why = new Map(), dwarf = tradeLine(p, plain, null);
+  const note = $('.lx-gainnote'), why = new Map(), dwarf = cappedNote(p);
   note.hidden = true;
-  for (const r of plain) if (r.gain < 0) why.set(r.race, [belowNote(p, r.race, r.gain)]);
-  if (dwarf) why.set('Dwarf', [...(why.get('Dwarf') || []), dwarf.textContent.replace(/^Dwarf: its /, 'Its ')]);
+  for (const r of plain) if (r.gain < 0) why.set(r.race, (r.race === 'Dwarf' && r.gain > -1 && dwarf) || belowNote(p, r.race, r.gain));
   const list = plain;
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the bars takes its room from the bars.
@@ -1693,7 +1667,7 @@ function drawGains(p, rows) {
     .attr('width', function () { return ix + this.parentNode.querySelector('text.lab').getComputedTextLength() + 4; });
   for (const sel of [names, hits]) sel.on('mousemove', (ev, r) => {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
-        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(why.get(r.race) || []).map((t) => el('div', 'about', t)));
+        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
@@ -2211,11 +2185,8 @@ function drawSetup(p, item, race, minH, headTo) {
   };
   const list = el('div', 'su-gear');
   list.append(...gear.map(itemRow));
-  const extra = [], swap = suJson(s.swap), dwarf = suJson(s.dwarf);
+  const extra = [], swap = suJson(s.swap);
   if (swap.length) extra.push(el('div', 'su-note', `Item swap: ${swap.map((g) => g.name).join(', ')} (the sim switches to it during the fight).`));
-  if (dwarf.length) extra.push(el('div', 'su-note', `As a Dwarf: ${dwarf.map(([i, g]) => `${g.name} in place of ${gear[i].name}`).join(', ')} (Dwarf's +1% hit stands in for the list's hit).`));
-  const trade = race === 'Dwarf' ? dwarfTrade(p, item.key, item.build) : null;
-  if (trade) extra.push(el('div', 'su-note', `As a Dwarf: ${fx(trade[0], 1)}% less hit and ${tradeGets(trade)} more than this gear gives, trading the hit Dwarf's +1% would put past the 8% cap.`));
   section('Gear', list, ...extra);
   // The character sheet at the race shown: fully buffed against the one-target boss, as the sim works it out.
   const sheet = suJson(s.stats)[race];
@@ -3162,39 +3133,25 @@ function drawLines(p, rows) {
 
 // Racial Bonus bars: the top race gold, other gains blue, losses red, no change grey.
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
-// Both Prot Warrior builds are already at the 8% melee hit cap (Balanced 8.3%, Offensive 8.0%; Nov 20), so Dwarf's 1% hit
-// gains nothing there. Its bar is always the run geared as a Dwarf would gear (1% hit traded for 1% crit), from the
-// "tankRegear" dataset, labelled "Dwarf*" and explained in its tooltip in the DPS tab's words (owner, 2026-12-12: it was
-// "Dwarf (re-geared)" with a longer tooltip).
-// (at 1 target: the re-geared runs are one-target runs)
-const hasRegear = (p) => p.spec === 'Protection Warrior' && (p.measure === 'tps' || p.measure === 'dps') && p.targets === 1;
-// Raid BiS (Dec 19): Balanced sits at 7.3% without racials, so only 0.3% would go past: it keeps the plain Dwarf there.
-const REGEAR_TIP = 'Its +1% hit is over the cap on both builds, so it is traded for 1% crit.';
-const REGEAR_TIP_BIS = 'Its +1% hit is over the cap on Offensive, so it is traded for 1% crit there. Balanced is under the cap without it and keeps the hit.';
+// Prot Warrior's builds at the 8% melee hit cap before Dwarf's +1% hit racial (pre-raid: Balanced 8.3%, Offensive 8.0%; raid BiS:
+// Offensive 8.5%, Balanced 7.3%): Dwarf's tooltip says so where its threat or damage lands below no racials. Every race wears the same gear (as
+// the DPS tab's HIT_CAPPED; a re-geared Dwarf was shown until Dec 24, 2026).
+const cappedNote = (p) => (p.spec !== 'Protection Warrior' || (p.measure !== 'tps' && p.measure !== 'dps') ? null
+  : `Its +1% hit is over the cap on ${p.gear === 'bis' ? 'Offensive' : 'both builds'}, so its innate −4 Agility is what shows.`);
 // the measure picked at the top of the tab, as the Racial Bonus and Race Standings notes name it
 const MEASURE_NAME = { dps: 'DPS', tps: 'threat (TPS)', dtps: 'damage taken (DTPS)', tmi: 'spikes (TMI)' };
-function withRegear(p, list) {
-  const R = rrData(dash.data('tankRegear'));
-  const runs = R.status === 'ok' ? R.data.filter((r) => r.spec === p.spec && r.measure === p.measure && (p.fight === 'all' || String(r.fight) === p.fight)) : [];
-  const d = list.find((r) => r.race === 'Dwarf');
-  if (!runs.length || !d) return list;
-  const avg = (f) => runs.reduce((t, r) => t + f(r), 0) / runs.length, gain = avg((r) => +r.gain), dps = avg((r) => +r.value);
-  const swap = { ...d, regear: true, gain, dps, gainDps: avg((r) => r.value - r.base), gapDps: d.gapDps - (dps - d.dps) };
-  return list.map((r) => (r === d ? swap : r)).sort((a, b) => b.gain - a.gain);
-}
 function drawGains(p, rows) {
   const box = $('.lx-gains');
   $('.lx-gainabout').textContent = `How much each race improves ${MEASURE_NAME[p.measure] || 'the chosen measure'} over the same builds with no race at all, stat differences included.`
     + (p.measure === 'dtps' || p.measure === 'tmi' ? ' A drop counts as a gain.' : '') + ' Hover a race marked * for a note on its result.';
   box.replaceChildren();
-  // Phones: no grid lines, a scale fitted to this view's races (not the one shared by every spec) and no Dwarf note.
+  // Phones: no grid lines, a scale fitted to this view's races (not the one shared by every spec) and no note.
   // (The page's phone width, not the chart's: two charts side by side are as narrow on a desktop.)
   const narrow = matchMedia('(max-width: 600px)').matches;
-  const plain = rows.filter((r) => r.scope === p.faction && r.spec === p.spec && r.fight === p.fight && (r.targets || 1) === p.targets).sort((a, b) => b.gain - a.gain);
-  const list = hasRegear(p) ? withRegear(p, plain) : plain;
-  // Explain each race that lands below "no racials" in this view (the re-geared Dwarf's own tooltip explains it); hidden when none does.
+  const list = rows.filter((r) => r.scope === p.faction && r.spec === p.spec && r.fight === p.fight && (r.targets || 1) === p.targets).sort((a, b) => b.gain - a.gain);
+  // Explain each race that lands below "no racials" in this view; hidden when none does.
   // In that race's tooltip, its name marked with an asterisk (owner, 2026-12-06: no longer a note under the chart).
-  const note = $('.lx-gainnote'), why = new Map(list.filter((r) => r.gain < 0 && !r.regear).map((r) => [r.race, belowNote(p, r.race, r.gain)]));
+  const note = $('.lx-gainnote'), dwarf = cappedNote(p), why = new Map(list.filter((r) => r.gain < 0).map((r) => [r.race, (r.race === 'Dwarf' && r.gain > -1 && dwarf) || belowNote(p, r.race, r.gain)]));
   note.hidden = true;
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the bars takes its room from the bars.
@@ -3225,7 +3182,7 @@ function drawGains(p, rows) {
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (r, i) => `translate(0,${yOf(i)})`);
   g.append('image').attr('href', (r) => rrIcons()[r.race] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, (r) => window.lxFaction(r.faction));
-  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => r.race + (r.regear || why.has(r.race) ? '*' : ''));
+  g.append('text').attr('class', 'lab').attr('x', ix).attr('y', bh / 2 + 4).text((r) => r.race + (why.has(r.race) ? '*' : ''));
   // The bars, their values and the 0% line (no racials), clipped to the plot area.
   const plot = svg.append('g').attr('clip-path', xZoomClip(svg, ml, W, H));
   // A faint line at each whole percent, behind the bars, like the Race Standings chart's grid.
@@ -3260,7 +3217,7 @@ function drawGains(p, rows) {
     .attr('width', function () { return ix + this.parentNode.querySelector('text.lab').getComputedTextLength() + 4; });
   for (const sel of [names, hits]) sel.on('mousemove', (ev, r) => {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
-        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', p.gear === 'bis' ? REGEAR_TIP_BIS : REGEAR_TIP)] : why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
+        line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
@@ -3773,9 +3730,8 @@ function drawSetup(p, item, race, minH, headTo) {
   };
   const list = el('div', 'su-gear');
   list.append(...gear.map(itemRow));
-  const extra = [], swap = suJson(s.swap), dwarf = suJson(s.dwarf);
+  const extra = [], swap = suJson(s.swap);
   if (swap.length) extra.push(el('div', 'su-note', `Item swap: ${swap.map((g) => g.name).join(', ')} (the sim switches to it during the fight).`));
-  if (dwarf.length) extra.push(el('div', 'su-note', `As a Dwarf: ${dwarf.map(([i, g]) => `${g.name} in place of ${gear[i].name}`).join(', ')} (Dwarf's +1% hit stands in for the list's hit).`));
   section('Gear', list, ...extra);
   // The character sheet at the race shown: fully buffed against the one-target boss, as the sim works it out.
   const sheet = suJson(s.stats)[race];
