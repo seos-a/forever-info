@@ -79,7 +79,7 @@ Druid.
   generic one takes a fitting icon (Flame Lash, Fiery Weapon: Fireball's).
 - Breakdown rows are at least 26 px tall: the box grows for a long list (owner, Dec 24, 2026).
 - Melee, mana gained and rage gained have no ability behind them: their names show the numbers.
-- Pets' abilities have white names like the rest, and a border round the bar in Warcraft Logs' pet teal (#5aaab4) with a "Pet" key (`PET_COLOR`; owner, Dec 24, 2026).
+- Pets' abilities have white names like the rest, and the whole bar in Warcraft Logs' pet teal (#5aaab4) with a "Pet" key, not the damage type's color (`PET_COLOR`; owner, Dec 24, 2026: a teal border was hard to see on white bars).
 
 ## Owner's choices
 

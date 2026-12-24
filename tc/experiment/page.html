@@ -429,7 +429,7 @@
   .rr-bdsw[data-kind="channel"] { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 8px); }
   .rr-bdsw[data-kind="auto"] { background: color-mix(in srgb, var(--c) 18%, #ffffff); }
   .rr-bdsw[data-kind="proc"] { background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
-  .rr-bdsw.rr-bdpet { background: none; box-shadow: inset 0 0 0 2px #5aaab4; }   /* PET_COLOR */
+  .rr-bdsw.rr-bdpet { background: #5aaab4; }   /* PET_COLOR */
   .rr-bdsw[data-kind="resource"] { background: var(--color-fg-muted); opacity: .5; }
   /* Ranking boxes: the DPS / APM switch shows the Actions per Minute chart (apm.js) in place of the ranking */
   .lx-apm, .lx-apmnote { display: none; }
@@ -1761,7 +1761,7 @@ const BD_KEY = () => 'dps';
 // WoW's combat-log school colours (what Details! and Warcraft Logs use), softened a little for a dark page.
 const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680',   // Physical in a tan (the Warrior's class colour) rather than a yellow next to Holy's (owner, 2026-12-04)
   Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
-const PET_COLOR = '#5aaab4';   // round a pet's bar: Warcraft Logs' own pet color (owner, 2026-12-24)
+const PET_COLOR = '#5aaab4';   // a pet's whole bar, whatever its school: Warcraft Logs' own pet color (owner, 2026-12-24: a border was hard to see on white)
 const KIND_LABEL = { direct: 'Direct', dot: 'Over time', channel: 'Channel', auto: 'Auto attack', proc: 'Proc', resource: 'Resource gained' };
 // Physical damage over time is a bleed: it ignores armor (so armor debuffs don't raise it), and some bosses are immune.
 const kindLabel = (a) => (a.kind === 'dot' && a.school === 'Physical' ? 'Bleed' : KIND_LABEL[a.kind]);
@@ -1844,12 +1844,12 @@ function drawBreakdown(p, item, res, fitH) {
     return sw;
   };
   const key2 = (sw, text) => { const k = el('span', 'rr-bdkey'); k.append(sw, text); return k; };
-  const schools = [...new Set(list.filter((a) => a.kind !== 'resource').map((a) => a.school))], kinds = new Set(list.map((a) => a.kind));
+  const own = list.filter((a) => !a.pet), schools = [...new Set(own.filter((a) => a.kind !== 'resource').map((a) => a.school))], kinds = new Set(own.map((a) => a.kind));   // pets' bars have the Pet key only
   // No divider between the schools and the kinds, and no Direct key: a solid bar is direct (owner, 2026-12-12).
   legend.replaceChildren(...schools.map((sc) => key2(swatch(sc, 'direct'), sc)),
     ...Object.keys(KIND_LABEL).filter((k) => k !== 'direct' && kinds.has(k)).flatMap((k) => {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
-      const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
+      const dots = own.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
     }), ...(list.some((a) => a.pet) ? [key2(el('span', 'rr-bdsw rr-bdpet'), 'Pet')] : []), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
   legend.classList.add('rr-bdrow');   // a row of its own under the view switch
@@ -1891,8 +1891,8 @@ function drawBreakdown(p, item, res, fitH) {
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
   g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(label);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
-    .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
-    .style('stroke', (a) => (a.pet ? PET_COLOR : a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', (a) => (a.pet ? 2 : 1.5));
+    .style('fill', (a) => (a.pet ? PET_COLOR : fill(a))).attr('fill-opacity', (a) => (a.pet ? 0.9 : a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
+    .style('stroke', (a) => (!a.pet && a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
   g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
@@ -3323,7 +3323,7 @@ const BD_KEY = (p) => (p.measure === 'dps' ? 'dps' : 'tps');
 // WoW's combat-log school colours (what Details! and Warcraft Logs use), softened a little for a dark page.
 const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680',   // Physical in a tan (the Warrior's class colour) rather than a yellow next to Holy's (owner, 2026-12-04)
   Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
-const PET_COLOR = '#5aaab4';   // round a pet's bar: Warcraft Logs' own pet color (owner, 2026-12-24)
+const PET_COLOR = '#5aaab4';   // a pet's whole bar, whatever its school: Warcraft Logs' own pet color (owner, 2026-12-24: a border was hard to see on white)
 const KIND_LABEL = { direct: 'Direct', dot: 'Over time', channel: 'Channel', auto: 'Auto attack', proc: 'Proc', resource: 'Resource gained' };
 // Physical damage over time is a bleed: it ignores armor (so armor debuffs don't raise it), and some bosses are immune.
 const kindLabel = (a) => (a.kind === 'dot' && a.school === 'Physical' ? 'Bleed' : KIND_LABEL[a.kind]);
@@ -3406,12 +3406,12 @@ function drawBreakdown(p, item, res, fitH) {
     return sw;
   };
   const key2 = (sw, text) => { const k = el('span', 'rr-bdkey'); k.append(sw, text); return k; };
-  const schools = [...new Set(list.filter((a) => a.kind !== 'resource').map((a) => a.school))], kinds = new Set(list.map((a) => a.kind));
+  const own = list.filter((a) => !a.pet), schools = [...new Set(own.filter((a) => a.kind !== 'resource').map((a) => a.school))], kinds = new Set(own.map((a) => a.kind));   // pets' bars have the Pet key only
   // No divider between the schools and the kinds, and no Direct key: a solid bar is direct (owner, 2026-12-12).
   legend.replaceChildren(...schools.map((sc) => key2(swatch(sc, 'direct'), sc)),
     ...Object.keys(KIND_LABEL).filter((k) => k !== 'direct' && kinds.has(k)).flatMap((k) => {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
-      const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
+      const dots = own.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
     }), ...(list.some((a) => a.pet) ? [key2(el('span', 'rr-bdsw rr-bdpet'), 'Pet')] : []), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
   legend.classList.add('rr-bdrow');   // a row of its own under the view switch
@@ -3453,8 +3453,8 @@ function drawBreakdown(p, item, res, fitH) {
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
   g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(label);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
-    .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
-    .style('stroke', (a) => (a.pet ? PET_COLOR : a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', (a) => (a.pet ? 2 : 1.5));
+    .style('fill', (a) => (a.pet ? PET_COLOR : fill(a))).attr('fill-opacity', (a) => (a.pet ? 0.9 : a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
+    .style('stroke', (a) => (!a.pet && a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
   g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };

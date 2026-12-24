@@ -244,9 +244,9 @@ SKIN = """
 .cz-row .nm .ic:has(> img.race.Horde){box-shadow:0 0 0 1px #d2423b,0 0 0 2px #000}   /* the tables' portraits had their own rounder corners */
 /* the Top Race cards a little roomier (owner, 2026-12-04: the framed portrait on the spec icon's corner looked cluttered):
    larger spec icons, the race portrait set further out on the corner, more space before the names */
-.rr-spec,.hr-spec{min-height:3.4rem;padding-top:7px;padding-bottom:7px;padding-left:9px;column-gap:1rem}
-.rr-spec .pic,.hr-spec .pic{width:2.3rem;height:2.3rem;margin-bottom:5px}
-.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon{width:1.3rem;height:1.3rem;right:-9px;bottom:-7px}
+.rr-spec,.hr-spec{min-height:3.4rem;padding-top:7px;padding-bottom:7px;padding-left:9px;column-gap:1.4rem}
+.rr-spec .pic,.hr-spec .pic{width:2.3rem;height:2.3rem;margin-bottom:8px}
+.rr-spec .pic .rr-ricon,.hr-spec .pic .hr-ricon{width:1.75rem;height:1.75rem;right:-15px;bottom:-10px}   /* 1.3rem until 2026-12-24 (owner: tiny) */
 .rr-legend button[aria-pressed="true"],.hr-legend button[aria-pressed="true"]{border-color:#b8913f}
 /* sizes a step under the page's own: box titles, the race / spec tables (in Tahoma, Verdana's narrower sister, so every
    spec fits a desktop screen) and the Top Race cards */
