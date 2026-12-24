@@ -62,7 +62,7 @@ Druid.
   `addPreRaid`). Its opened breakdown says the same.
 - **Every race wears the same gear** (owner, Dec 24, 2026). A Dwarf's +1% hit past the hit cap used to be traded for Agility or crit;
   don't bring that back, nor Dwarf-only sets: WoWSims makes none. Where Dwarf lands below no racials (only there), its asterisk and
-  tooltip on the Racial Bonus chart say on which builds the hit is over the cap: `HIT_CAPPED`, `HIT_CAPPED_BIS`, and the Tanks tab's `cappedNote`. Recheck them at each rerun.
+  tooltip on the Racial Bonus chart say on which builds the hit is over the cap: `HIT_CAPPED`, and the Tanks tab's `cappedNote`. Recheck them at each rerun.
 
 ## Ability tooltips
 
@@ -159,8 +159,8 @@ statistics yet and are left out.
 
 ## A sims rerun
 
-The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `ae6e03a`,
-Dec 19, 2026. Afterwards:
+The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `4226019`,
+Dec 24, 2026. Afterwards:
 
 1. Copy the new datasets into `tc/experiment/data/`, both gears.
 2. Update `SIMS_BUILD`, `SIMS_DATE` in `experiment.py` (healing: `HEAL_BUILD`, `HEAL_DATE`); they show bottom left.
@@ -168,7 +168,3 @@ Dec 19, 2026. Afterwards:
    `no tooltip for: [...]`: trace each name to the item, set, enchant or spell behind it in the sim's code, add it to `SOURCES` in
    `tc/sync_ability_tips.py` and run that. Check a proc's item is in the gear of the build that shows it.
 4. Run `tc/sync_raidsim.py` so the raid sim matches (`docs/raid.md`), then rebuild.
-
-Known and left:
-
-- Enhancement's Raid BiS Dwarf has no breakdown of its own: it needs its own run at the next rerun.

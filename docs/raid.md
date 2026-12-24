@@ -123,8 +123,8 @@ engine), `wasm_exec.js` (Go's loader), `builds.json` and `names.json`; `build.py
 is `simraid/lib.wasm.gz` in the repo root (about 6.8 MB), published as it is, not through `web/`.
 
 **Run `py sync_raidsim.py --work <harness work folder>` after every sims rerun**, so the raid sim matches the Sims page. The
-current one is commit `ae6e03a` (`_commit` in `builds.json`), work folder
-`C:\Users\austi\Documents\GitHub\race-sims-harness\work\dec19-ae6e03a`. It rewrites `builds.json`, `names.json`,
+current one is commit `4226019` (`_commit` in `builds.json`), work folder
+`C:\Users\austi\Documents\GitHub\race-sims-harness\work\dec24-4226019`. It rewrites `builds.json`, `names.json`,
 `wasm_exec.js` and the engine. The tank builds come from the harness's newest `results/<date>-<commit>/tankdump/`, never a
 `-bis` one (raid gear). Options: `--no-wasm`, `--wasm-only`, `--nohelp-only`, `--tanks <folder>`.
 

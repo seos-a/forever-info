@@ -68,8 +68,8 @@ cp ../web/simraid/* ../simraid/
 - It writes to `web/` (gitignored), except `404.html`, `privacy.html`, `legal.html`, `policies.html` and `images/bg.jpg`, which
   go straight to where they are published. **Commit `images/bg.jpg` when it changes.** `simraid/lib.wasm.gz` is published
   from the root as it is.
-- After copying, run `py check_build.py`: it builds again and compares every file with the ones about to be published (this
-  PC's memory once damaged a published file, see below).
+- After copying, run `py check_build.py`: it builds again and compares every file with the ones about to be published (on
+  Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one).
 - Copy the `.json` files too, not only the pages: the search, the Census graph and the Sims page read them.
   The Sims files' addresses carry a hash of their content, so publish them together with `sims.html`.
 - New icons: `py fetch_images.py` downloads what `web/image-list.txt` lists and the repo lacks.
@@ -117,12 +117,6 @@ a single page are in its docs file.
   simmed or shown.
 - Shared raid links and sims never expire (Dec 24, 2026).
 - The murloc-head and murloc-shades pictures are kept though no page loads them.
-
-## This PC (Dec 24, 2026)
-
-Its memory (RAM) is faulty: it blue-screens, and on Dec 24 it changed single characters in files as they were written (one
-reached the live site). Until the owner has fixed it: **no sims reruns** (their numbers can't be trusted), heavy work one thing at a
-time, and always `py check_build.py` before committing. Remove this section once it is fixed.
 
 ## Committing
 

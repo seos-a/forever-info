@@ -23,13 +23,14 @@ SOURCES = {
     'Shadow Bolt#rogue': ('item/17068', 'Chance on hit'), 'Shadow Bolt#warrior': ('item/17068', 'Chance on hit'), 'Shadow Bolt#hunter': ('item/17068', 'Chance on hit'),
     'Shadow Bolt#shaman': ('item/3824', 'Use'), 'Shadow Bolt#paladin': ('item/3824', 'Use'),
     'Frostbolt#shaman': ('item/3829', 'Use'), 'Frostbolt#paladin': ('item/3829', 'Use'),
-    'Lightning Bolt#warrior': ('item/272591', 'Equip: When'),
+    'Lightning Bolt#warrior': ('item/272591', 'Equip: When'), 'Firebolt#hunter': ('item/1728', 'Chance on hit'),
     # enchants
     'Fiery Weapon': ('spell/13898', None), 'Recovery': ('spell/1248760', None), 'Thorium Shield Spike': ('item/12645', 'Use'),
     # used by hand
     "Blackhand's Breadth": ('item/13965', 'Use'), 'Eye of the Beast': ('item/13968', 'Use'), "Headmaster's Charge": ('item/13937', 'Use'),
     'Arena Grand Master': ('item/19024', 'Use'), "Defender's Grip Stabilizer": ('item/272440', 'Use'), 'Weakness Analyzer': ('item/272438', 'Use'),
     'Robe of the Archmage': ('item/14152', 'Use'), 'Manual Crowd Pummeler': ('item/9449', 'Use'), 'Holy Hand Grenade of Alterac': ('item/284868', 'Use'),
+    'Scroll of Greater Cryoblast': ('item/277499', 'Use'),
     'Goblin Sapper Charge': ('item/10646', 'Use'), 'SAF-T Clever Dynamite': ('item/260814', 'Use'), 'Ez-Thro Dynamite II': ('item/18588', 'Use'),
     'EZ-Thro Dark Bomb': ('item/260817', 'Use'), 'Demonic Rune': ('item/12662', 'Use'), 'Thistle Tea': ('item/7676', 'Use'),
     'Mana Citrine': ('item/8007', 'Use'), 'Mana Jade': ('item/5513', 'Use'), 'Mana Ruby': ('item/8008', 'Use'), 'Major Mana Potion': ('item/13444', 'Use'),

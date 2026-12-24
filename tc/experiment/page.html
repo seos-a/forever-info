@@ -702,7 +702,7 @@ rrTitleSet();
   <section class="rr-card" id="notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
+      <div><b>Sim</b><p>WoWSims Forever 4226019 (23 Dec), game build 71619 with hotfixes to 23 Dec. A level 63 boss; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed (good to about 0.1%). The top races are often within 1% of each other.</p></div>
       <div><b>Gear</b><p>All specs/builds use WoWSims presets, and every race wears the same gear.</p></div>
       <div><b>Builds</b><p>The <a class="rr-jump" href="#speccmp">Damage Per Second</a> chart and <a class="rr-jump" href="#logs">Sims vs Logs</a> table use each spec's best single-target build at every target count, to keep them consistent. Some specs (Arcane, Demonology) have AoE builds that do better on packs. <a class="rr-jump" href="#detail">Sim Results by Build</a> shows every build at any target count.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#logs">Sims vs Logs</a> uses <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>' Forever parses (99th percentile, single-target bosses, the two weeks before each refresh). Real raids differ from the sims in gear and fights, so damage isn't compared directly: on each boss, every spec is a percentage of the best spec's damage, in the sims and in the logs.</p></div>
@@ -905,7 +905,7 @@ rrTitleSet();
   <section class="rr-card" id="t-notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed.</p></div>
+      <div><b>Sim</b><p>WoWSims Forever 4226019 (23 Dec), game build 71619 with hotfixes to 23 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed.</p></div>
       <div><b>Gear</b><p>All specs/builds use WoWSims presets, and every race wears the same gear.</p></div>
       <div><b>Measures</b><p>For Threat and Damage Per Second, the higher the better. For Damage Taken and Spikes, the lower the better. Spikes are the worst bursts against the tank's health.</p></div>
       <div><b>Builds</b><p>All builds use the buffs, debuffs and consumables their WoWSims pages start with. The charts use each tank's best single-target build at every target count, to keep them consistent. <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows every build at any target count.</p></div>
@@ -1586,11 +1586,10 @@ function drawLines(p, rows) {
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
 // Builds whose WoWSims preset gear is at (or within 0.1% of) the 8% hit cap before Dwarf's +1% hit racial: where Dwarf lands below
 // no racials, its tooltip on the Racial Bonus chart says so (only then: owner, Dec 24, 2026). Every race wears the same gear: a Dwarf's hit was traded for other stats
-// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the lists at each sims rerun.
+// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the list at each sims rerun, in both gears (WoWSims 4226019: the same builds in each).
 const HIT_CAPPED = { 'Survival Hunter': ['SV', 'SV Weave', 'SV Melee'], 'Marksmanship Hunter': ['MM'], 'Beast Mastery Hunter': ['BM'], 'Arms Warrior': ['Arms'], 'Fury Warrior': ['Fury 2H'], 'Retribution Paladin': ['Unsealed Wrath', 'Holy Shock'] };
-const HIT_CAPPED_BIS = { ...HIT_CAPPED, 'Retribution Paladin': ['Unsealed Wrath'], 'Enhancement Shaman': ['Enhancement'] };
 function cappedNote(p) {
-  const b = (p.gear === 'bis' ? HIT_CAPPED_BIS : HIT_CAPPED)[p.spec];
+  const b = HIT_CAPPED[p.spec];
   return b ? `Its +1% hit is over the cap on ${b.length > 1 ? b.slice(0, -1).join(', ') + ' and ' + b.at(-1) : b[0]}, so its innate −4 Agility is what shows.` : null;
 }
 function drawGains(p, rows) {

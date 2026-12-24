@@ -30,3 +30,5 @@ Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Fiery We
 // Dec 24, 2026: the game's own icon for these, checked against Forever's data; an ability's own icon comes before its item's
 // (Eskhandar's Rake, owner). Recovery, Blood Craze and Gore Drinker had none.
 Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Eskhandar's Rake": "ability_ghoulfrenzy", "Savage Rend": "ability_hunter_pet_raptor", "Flurry Axe": "inv_axe_17", "Ez-Thro Dynamite II": "inv_misc_bomb_03", "Force Reactive Disk": "spell_arcane_portaldarnassus", "Gift of Arthas": "spell_nature_nullifydisease", "Heal": "spell_holy_heal02", "Recovery": "spell_holy_heal", "Blood Craze": "spell_shadow_summonimp", "Gore Drinker": "racial_troll_berserk"}).map(([n, ic]) => [n, `images/icons/${ic}.jpg`])));
+// Dec 24, 2026 (WoWSims 4226019): the Mages' scroll, and Holy Shock's Eye for an Eye.
+Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Scroll of Greater Cryoblast": "inv_10_inscription2_repcontracts_scroll_02_uprez", "Eye for an Eye": "spell_holy_eyeforaneye"}).map(([n, ic]) => [n, `images/icons/${ic}.jpg`])));
