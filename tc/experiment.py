@@ -433,6 +433,51 @@ HOVER_JS = """<script>(() => {
   document.addEventListener('mouseleave', clear);
 })();</script>"""
 
+# Touch screens, Sims and Census (owner, 2026-12-24: a tapped button's tooltip stayed over the page until the next tap):
+# - a tap on a button only does what the button does; holding it (0.45 sec, as on Raid and the talents) shows its tooltip
+#   and leaves the button alone. A tap on a greyed-out button, which does nothing, shows it (it says why it is greyed out).
+# - a chart's bar or a table's cell shows its tooltip on a tap; a second tap in the same spot, a tap anywhere else, a
+#   scroll, or a redraw that takes the bar away closes it.
+# A tap sends the page one made-up mousemove, which is what the tooltips listen to, so this stops or sends that event
+# before they see it. Census keeps its own second tap (data-tip).
+TOUCH_JS = """<script>(() => {
+  const TIPS = '.rr-tip, .hr-tip, .cz-tip, #czTip', BTN = 'button:not(:disabled):not([aria-disabled="true"])';
+  let timer = 0, last = 0, held = 0, pass = false, x0 = 0, y0 = 0, on = null, open = null;
+  const shown = () => [...document.querySelectorAll(TIPS)].some((t) => !t.hidden);
+  const close = () => {
+    // the bar's own mouseleave, so a chart's guide line goes with its tooltip
+    for (let n = on && on.el; n && n !== document.body && !(n.tagName === 'BUTTON'); n = n.parentElement) n.dispatchEvent(new MouseEvent('mouseleave'));
+    document.querySelectorAll(TIPS).forEach((t) => { t.hidden = true; }); on = null;
+  };
+  document.addEventListener('touchstart', (e) => {
+    clearTimeout(timer); last = Date.now(); held = 0;
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY;
+    open = on && shown() ? on : null; close();
+    const b = e.touches.length === 1 && e.target.closest && e.target.closest('button');
+    if (b) timer = setTimeout(() => {
+      held = Date.now(); pass = true;
+      e.target.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: x0, clientY: y0, view: window }));
+      pass = false; if (!shown()) held = 0; else on = { el: e.target, x: x0, y: y0 };
+    }, 450);
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (Math.hypot(t.clientX - x0, t.clientY - y0) > 10) clearTimeout(timer); }, { passive: true, capture: true });
+  for (const ev of ['touchend', 'touchcancel']) document.addEventListener(ev, () => { clearTimeout(timer); last = Date.now(); if (held) held = last; }, { passive: true, capture: true });
+  document.addEventListener('mousemove', (e) => {
+    if (pass || Date.now() - last > 1200) return;   // a held button's, or a real mouse
+    const again = open && !document.getElementById('czTip') && open.el === e.target && Math.hypot(e.clientX - open.x, e.clientY - open.y) < 24;
+    open = null;
+    if (again || held || e.target.closest && e.target.closest(BTN)) { e.stopImmediatePropagation(); return; }
+    on = { el: e.target, x: e.clientX, y: e.clientY };
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (held && Date.now() - held < 700) { held = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }   // the tap that ends a hold
+    if (Date.now() - last > 1200) return;
+    for (const ms of [0, 150, 500]) setTimeout(() => { if (on && !on.el.isConnected) close(); }, ms);
+  }, true);
+  document.addEventListener('contextmenu', (e) => { if (Date.now() - last < 1200 && e.target.closest('button')) e.preventDefault(); });
+})();</script>
+<style>@media (hover: none) { button, button img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }</style>"""
+
 SCROLL_JS = """<script>(() => {
   const mark = (el) => {
     const v = el.scrollHeight > el.clientHeight + 1, h = el.scrollWidth > el.clientWidth + 1, c = el.classList;
@@ -666,7 +711,7 @@ def build(head_extra='', talents=None, spells=None):
         if src:
             if src.group(1) not in seen:
                 seen.add(src.group(1)); js = open(D + src.group(1), encoding='utf-8').read()
-                if src.group(1) == 'ability_icons.js': js += '\nwindow.ABILITY_TIPS = ' + json.dumps(tips, ensure_ascii=False, separators=(',', ':')) + ';\n'
+                if src.group(1) == 'ability_icons.js': js += '\nwindow.ABILITY_TIPS = ' + json.dumps(dict(sorted(tips.items())), ensure_ascii=False, separators=(',', ':')) + ';\n'
                 scripts.append(used_icons(js, names) if src.group(1) in ('ability_icons.js', 'apm_icons.js') else js)
         else:
             scripts.append(m.group(2))
@@ -719,6 +764,7 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {OLDFRAME_JS}
 {SCROLL_JS}
 {HOVER_JS}
+{TOUCH_JS}
 {theme_buttons()}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD}<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD}<br>{SIMS_DATE}</div>
 <a class="xp-quit" href="/">Home</a>

@@ -35,6 +35,10 @@ home page, bottom left over the version stamp, on phones at the blue bar's left 
 from `experiment.theme_buttons()` (owner, Dec 21, 2026) and Hallow's End brings the graveyard background
 (`HALLOW_BG` / `HALLOW_JS`).
 
+**Tooltips on touch screens** (owner, Dec 24, 2026: a tapped filter's tooltip stayed over the page): a tap on a button only does
+what the button does, holding it shows its tooltip; a bar or cell shows its on a tap, and a second tap, a tap anywhere else or a
+scroll closes it. Sims and Census: `experiment.TOUCH_JS`; the main page and Raid have their own.
+
 ## The main page (`tc/template2.html`)
 
 Its frame rules are the last block of the template's style (`/*OFCSS*/` is where `build.py` puts `OLDFRAME_CSS`); `build.py`

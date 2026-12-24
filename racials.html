@@ -1524,7 +1524,7 @@ addEventListener("mousemove",()=>{ kbEl=null; },{passive:true});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") hideTip(); });
 // scrolling closes the tooltip; one shown by the keyboard stays with its talent (Tab scrolls the page itself)
 addEventListener("scroll",()=>{ const r=kbEl&&kbEl.isConnected&&!$("tip").hidden&&kbEl.getBoundingClientRect(); if(r&&r.bottom>0&&r.top<innerHeight) placeTip(kbEl); else hideTip(); },{passive:true});
-if(!canHover){ document.body.classList.add("touch"); document.addEventListener("click",e=>{ if(!e.target.closest(".tal,.gs span,.sb-sp,.order2 li,.ri-c,.rt[data-n] .slot,.rt[data-n] .rn")) hideTip(); }); }   // a tap elsewhere closes the tooltip
+if(!canHover){ document.body.classList.add("touch"); ["touchstart","click"].forEach(ev=>document.addEventListener(ev,e=>{ if(!e.target.closest(".tal,.gs span,.sb-sp,.order2 li,.ri-c,.rt[data-n] .slot,.rt[data-n] .rn")) hideTip(); },{passive:true})); }   // a tap elsewhere closes the tooltip (touchstart too: iPhones send no click for plain parts of a page)
 
 function render(){
   const spent=totalSpent();

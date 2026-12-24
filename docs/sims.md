@@ -114,7 +114,8 @@ Look and wording:
 - The Timeline's − / + / Fit are red buttons, their signs drawn rather than typed (Dec 11 and 21). Cast icons grow with zoom.
 - Races are portraits framed in their faction's colour; gain bars take the faction's colours. Bar values are regular weight, white.
 - Race tables: Verdana, 11px, as the Census page's race and class table (Dec 12 and 14).
-- About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14).
+- About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
+  Tanks share a structure: Sim, Gear, Builds, then their own (Dec 24).
 - Boxes marked `data-fold` fold and start open; the title folds them too. The small + / − buttons follow the owner's mockup
   (Dec 14 and 15).
 - Wider than a phone, the role tabs and the faction crests stand over the iron strip with no title box (Dec 6 mockup); on a phone,

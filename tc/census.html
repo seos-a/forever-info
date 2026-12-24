@@ -494,15 +494,15 @@ function segs(el, items, cur, onPick, disabled = () => false) {
 const tips = {}, tip = $('czTip');
 const tipRows = (rows) => rows.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
 // On a phone a tap fires one mousemove: a tapped bar or cell shows its tooltip until the next touch or scroll (a second
-// tap on the same bar or cell, or the graph's same day, hides it), and the filter icons show none (the icon's own look already says it's picked)
+// tap on the same bar or cell, or the graph's same day, hides it); buttons show theirs only when held (experiment.TOUCH_JS)
 let touched = 0, tipKey = null, tapKey = null;
 const tipId = (k) => (k === 'g' ? tips.g : k);   // the graph has one tooltip key for every day: its text tells them apart
-document.addEventListener('touchstart', () => { touched = Date.now(); tapKey = tip.hidden ? null : tipKey; tip.hidden = true; }, { passive: true });
+addEventListener('touchstart', () => { touched = Date.now(); tapKey = tip.hidden ? null : tipKey; tip.hidden = true; }, { passive: true, capture: true });   // on the window: before TOUCH_JS closes the tooltip
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
 document.addEventListener('mousemove', (e) => {
   const el = e.target.closest('[data-tip]');
   const tap = Date.now() - touched < 1500;
-  if (!el || !tips[el.dataset.tip] || (tap && (el.closest('.cz-top') || tipId(el.dataset.tip) === tapKey))) { tip.hidden = true; tapKey = null; return; }
+  if (!el || !tips[el.dataset.tip] || (tap && tipId(el.dataset.tip) === tapKey)) { tip.hidden = true; tapKey = null; return; }
   tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = tipId(el.dataset.tip);
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and

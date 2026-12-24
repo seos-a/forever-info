@@ -741,7 +741,8 @@ if (!canHover) { let timer = 0, x0 = 0, y0 = 0;   // phones: a long press shows 
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; timer = setTimeout(() => { rcLP = Date.now(); rcShowTip(el); }, 450); }, { passive: true });
   root.addEventListener("touchmove", e => { if (Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 10) clearTimeout(timer); }, { passive: true });
   ["touchend", "touchcancel"].forEach(ev => root.addEventListener(ev, () => clearTimeout(timer), { passive: true }));
-  document.addEventListener("click", e => { if (Date.now() - rcLP < 1000) return; if (!e.target.closest(".rc-it,.rc-ic,.rc-slot.on")) hideTip(); }); }
+  // a touch anywhere else closes it (touchstart too: iPhones send no click for plain parts of a page); the graph closes its own
+  ["touchstart", "click"].forEach(ev => document.addEventListener(ev, e => { if (Date.now() - rcLP < 1000) return; if (!e.target.closest(".rc-it,.rc-ic,.rc-slot.on,.rc-tlplot")) hideTip(); }, { passive: true })); }
 root.addEventListener("contextmenu", e => {   // right-click removes: a member, or a spec's latest copy
   if (!canHover) { const el = e.target.closest(RC_TIPS); if (el) { e.preventDefault(); if (Date.now() - rcLP > 1000) { rcLP = Date.now(); rcShowTip(el); } } return; }   // Android sends a long press as a right-click: tooltip, never a removal
   const sp = e.target.closest(".rc-spec"); if (sp) { e.preventDefault(); rcDrop(+sp.dataset.si); rcShowTip(sp, e); return; }
