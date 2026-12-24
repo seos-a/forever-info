@@ -263,7 +263,7 @@ file (~830 KB): do not hand-edit it. Make changes in `tc/` and rebuild.
     forever.warcraftlogs.com (past its "I am a human" check; about 170 requests), then `py sync_logs.py` (reads
     Downloads/wcl-forever.json) and rebuild. The snippet also reads each boss's Rankings (3 pages of 100) for `kill`. `sync_logs.py` sorts the bosses by the DPS specs' median damage over their
     median damage to the boss (1.0 single target, to 1.12 still single, to 1.5 cleave, above AoE; a council set by hand in
-    `PROFILE_FIX`: Council of Thorns and, since Dec 17, 2026, Barrow Deeps' Ravus and Darlissa, whose ratio can't see their other bosses; `targets` / `TARGETS_FIX` are no longer read) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
+    `PROFILE_FIX`: Council of Thorns and, since Dec 17, 2026, Barrow Deeps' Ravus and Darlissa, whose ratio can't see their other bosses, and since Dec 24, 2026 Sylvestris Dusksong and Khalith the Dreadspinner, whose adds Warcraft Logs began counting as boss damage; `targets` / `TARGETS_FIX` are no longer read) and leaves out bosses with no statistics yet (Warcraft Logs waits for 50 kills). A script outside the
     browser gets Warcraft Logs' bot check; their API needs a client key the owner would make, for a scheduled refresh
   - `census.py` + `census.html` + `census.json` + `census_history.json`: the Population Census page (`/census`, a red "Census" button stacked
     above "Sims" on every page): characters by race and class per region and ruleset, from Raider.IO's census

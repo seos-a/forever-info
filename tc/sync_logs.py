@@ -29,7 +29,10 @@ import json, os, sys
 
 D = 'experiment/data/logs.json'
 SINGLE_MAX, CLEAVE_MAX = 1.12, 1.5          # ratio up to 1.12: single target; to 1.5: cleave; above: AoE
-PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave'}   # several bosses fought at once
+PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave',   # several bosses fought at once
+               # since about Dec 20, 2026 their adds count as boss damage on Warcraft Logs: ratios fell from 1.68 / 2.61 to
+               # 1.0 by Dec 24 while the DPS stayed the same, so the ratio can't see the adds any more
+               'Sylvestris Dusksong': 'aoe', 'Khalith the Dreadspinner': 'aoe'}
 TARGETS_FIX = {'Council of Thorns': 2}   # its ratio can't see the other bosses: a guess of two at once
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
