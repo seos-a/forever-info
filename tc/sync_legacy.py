@@ -31,7 +31,7 @@ def feed():
     js = tm.get(url.replace('&amp;', '&'))
     return json.JSONDecoder().raw_decode(js[js.index(',{') + 1:])[0]
 
-def span(ms, unit):
+def span(ms):
     """25000 -> "25 sec", 82800000 -> "23 hr" (the largest whole unit)"""
     s = ms / 1000
     for size, name in ((3600, 'hr'), (60, 'min'), (1, 'sec')):
@@ -40,7 +40,7 @@ def span(ms, unit):
 
 def texts(n):
     """Each rank's text, with a cast time / cooldown line first when the node has one (Dedicated Study)."""
-    head = ', '.join(x for x in (n['castMs'] and span(n['castMs'], 'cast') + ' cast', n['cdMs'] and span(n['cdMs'], 'cd') + ' cooldown') if x)
+    head = ', '.join(x for x in (n['castMs'] and span(n['castMs']) + ' cast', n['cdMs'] and span(n['cdMs']) + ' cooldown') if x)
     return [f'{head}\n{t}' if head else t for t in n['ranks']]
 
 def build(d, old):

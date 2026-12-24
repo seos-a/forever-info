@@ -13,35 +13,32 @@ import { Resvg, initWasm } from "@resvg/resvg-wasm";
 import resvgWasm from "@resvg/resvg-wasm/index_bg.wasm";
 import fontData from "./RobotoCondensed-ExtraBold.ttf";   // made by fetch-font.sh
 import { parseRoster, encodeRoster, playerCount, describe, iconsOf, rosterSvg, previewSize } from "./roster.js";
+import { rosterQuery, simIdOf, pageQuery, readBody, MAX_ROSTER, MAX_SIM } from "./request.js";
 import { parseShared, describeSim, simIcons, simSvg, simSize } from "./sim.js";
 
-const PREVIEW_VERSION = "9";   // bump when the picture's design changes, so chat apps fetch the new one
+const PREVIEW_VERSION = "10";   // bump when the picture's design changes, so chat apps fetch the new one
 
 let wasmReady;
 const ready = () => (wasmReady ||= initWasm(resvgWasm));
 
-// the query as the page reads it (tc/raid.html: linkCode): decoded, and not someone's tracking tag (?fbclid=...)
-function rosterQuery(url) {
-  let q = url.search.slice(1);
-  try { q = decodeURIComponent(q); } catch { return ""; }
-  q = q.replace(/&v=\d+$/, "").replace(/&sim=[0-9A-Za-z]{8}$/, "");   // the picture's own version tag (PREVIEW_VERSION), a shared sim's id
-  return q.includes("=") ? "" : q;
-}
-
 const b64 = buf => { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); };
 
+// {name: data URI}; an icon that can't be fetched is left out (drawn as a grey square), its failure not cached
 async function loadIcons(names, env) {
   const icons = {};
   await Promise.all(names.map(async name => {
-    const r = await fetch(`${env.ORIGIN}/images/icons/${name}.jpg`, { cf: { cacheTtl: 604800, cacheEverything: true } });
-    if (r.ok) icons[name] = "data:image/jpeg;base64," + b64(await r.arrayBuffer());
+    try {
+      const r = await fetch(`${env.ORIGIN}/images/icons/${name}.jpg`, { cf: { cacheTtlByStatus: { "200-299": 604800, "400-599": 0 }, cacheEverything: true } });
+      if (r.ok) icons[name] = "data:image/jpeg;base64," + b64(await r.arrayBuffer());
+    } catch (e) { console.error(e); }
   }));
   return icons;
 }
 
-// draws a picture (svg(icons) given the icons it needs) to a PNG, kept in Cloudflare's cache under the url
-async function png(url, ctx, env, iconNames, svg) {
-  const cache = caches.default, key = new Request(url.toString());
+// draws a picture (svg(icons) given the icons it needs) to a PNG, kept in Cloudflare's cache under `path` (one address per
+// picture, whatever else the link carried); one with an icon missing isn't kept, so the next visit draws it again
+async function png(path, ctx, env, iconNames, svg) {
+  const cache = caches.default, key = new Request(`https://foreverinfo.io${path}&v=${PREVIEW_VERSION}`);
   const hit = await cache.match(key);
   if (hit) return hit;
   const icons = await loadIcons(iconNames, env);
@@ -49,14 +46,15 @@ async function png(url, ctx, env, iconNames, svg) {
   const out = new Resvg(svg(icons), {
     font: { fontBuffers: [new Uint8Array(fontData)], loadSystemFonts: false, defaultFontFamily: "Roboto Condensed" },
   }).render().asPng();
-  const res = new Response(out, { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
-  ctx.waitUntil(cache.put(key, res.clone()));
+  const whole = iconNames.every(n => icons[n]);
+  const res = new Response(out, { headers: { "content-type": "image/png", "cache-control": whole ? "public, max-age=604800" : "no-store" } });
+  if (whole) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
 
 function previewPng(url, env, ctx) {
   const roster = parseRoster(rosterQuery(url));
-  return png(url, ctx, env, iconsOf(roster), icons => rosterSvg(roster, icons));
+  return png(`/raid-preview.png?${pageQuery(encodeRoster(roster))}`, ctx, env, iconsOf(roster), icons => rosterSvg(roster, icons));
 }
 
 // a shared sim's stored {code, res, at}, or null
@@ -65,17 +63,16 @@ async function getSim(id, env) {
   if (!env.RAID_LINKS || !SIM_ID.test(id || "")) return null;
   try { return JSON.parse(await env.RAID_LINKS.get("sim:" + id)); } catch { return null; }
 }
-const simIdOf = url => (url.search.match(/[?&]sim=([0-9A-Za-z]{8})(?:&|$)/) || [])[1];
 
 async function simPng(url, env, ctx) {
-  const s = await getSim(url.search.slice(1).replace(/&v=\d+$/, ""), env);
+  const id = url.search.slice(1).split("&")[0], s = await getSim(id, env);
   if (!s) return new Response("not found", { status: 404 });
-  return png(url, ctx, env, simIcons(s.res), icons => simSvg(s.res, icons));
+  return png(`/raid-sim.png?${id}`, ctx, env, simIcons(s.res), icons => simSvg(s.res, icons));
 }
 
 // point the page's preview tags at this roster's picture
-function withPreview(page, url, roster) {
-  const q = url.search.slice(1);
+function withPreview(page, roster) {
+  const q = pageQuery(encodeRoster(roster));
   const img = `https://foreverinfo.io/raid-preview.png?${q}&v=${PREVIEW_VERSION}`;
   const desc = describe(roster);
   const set = v => ({ element(el) { el.setAttribute("content", v); } });
@@ -91,7 +88,7 @@ function withPreview(page, url, roster) {
 }
 
 // a shared sim's page: its preview tags point at the sim's chart, and the result goes into the page (window.__RCSIM)
-function withSim(page, url, id, s) {
+function withSim(page, id, s) {
   const img = `https://foreverinfo.io/raid-sim.png?${id}&v=${PREVIEW_VERSION}`, [w, h] = simSize(s.res), desc = describeSim(s.res);
   const set = v => ({ element(el) { el.setAttribute("content", v); } });
   const data = JSON.stringify({ id, at: s.at, res: s.res }).replace(/</g, "\\u003c");
@@ -101,7 +98,7 @@ function withSim(page, url, id, s) {
     .on('meta[property="og:image:height"]', set(String(h)))
     .on('meta[property="og:image:alt"]', set(`Raid DPS Sim: ${desc}`))
     .on('meta[property="og:description"]', set(`${desc}. Sim a WoW Forever raid on Forever Info.`))
-    .on('meta[property="og:url"]', set(`https://foreverinfo.io${url.pathname}${url.search}`))
+    .on('meta[property="og:url"]', set(`https://foreverinfo.io/raid?${pageQuery(s.code)}&sim=${id}`))
     .on('meta[name="twitter:image"]', set(img))
     .on("head", { element(el) { el.append(`<script>window.__RCSIM=${data};</script>`, { html: true }); } })
     .transform(page);
@@ -117,7 +114,9 @@ async function shortId(code, n = 7) {
 
 async function shareSim(request, env) {
   if (!env.RAID_LINKS) return Response.json({ error: "sharing isn't set up" }, { status: 503 });
-  const s = parseShared((await request.text()).slice(0, 300000));   // up to 40 players' ability breakdowns
+  const body = await readBody(request, MAX_SIM);   // up to 40 players' ability breakdowns
+  if (body == null) return Response.json({ error: "too large" }, { status: 413 });
+  const s = parseShared(body);
   if (!s) return Response.json({ error: "not a sim result" }, { status: 400 });
   const text = JSON.stringify(s), id = await shortId(text, 8);
   if (!(await env.RAID_LINKS.get("sim:" + id))) await env.RAID_LINKS.put("sim:" + id, JSON.stringify({ ...s, at: new Date().toISOString().slice(0, 10) }));
@@ -126,7 +125,8 @@ async function shareSim(request, env) {
 
 async function share(request, env) {
   if (!env.RAID_LINKS) return Response.json({ error: "short links aren't set up" }, { status: 503 });   // the page then copies the long link
-  const body = (await request.text()).slice(0, 2000);
+  const body = await readBody(request, MAX_ROSTER);
+  if (body == null) return Response.json({ error: "too large" }, { status: 413 });
   const roster = parseRoster(body.trim());
   if (!playerCount(roster)) return Response.json({ error: "empty raid" }, { status: 400 });
   const code = encodeRoster(roster), id = await shortId(code);
@@ -134,7 +134,6 @@ async function share(request, env) {
   return Response.json({ url: `https://foreverinfo.io/raid/${id}` }, { headers: { "cache-control": "no-store" } });
 }
 
-const pageQuery = code => encodeURIComponent(code).replace(/%2C/g, ",").replace(/%7E/gi, "~");
 async function openShort(id, env) {
   if (id.length === 8) {   // a shared sim
     const s = await getSim(id, env);
@@ -161,11 +160,13 @@ export default {
         const page = await fetch(origin, request);
         if (!page.ok || !playerCount(roster) || !(page.headers.get("content-type") || "").includes("text/html")) return page;
         const simId = simIdOf(url), sim = simId && await getSim(simId, env);
-        if (sim && encodeRoster(roster) === sim.code) return withSim(page, url, simId, sim);
-        return withPreview(page, url, roster);
+        if (sim && encodeRoster(roster) === sim.code) return withSim(page, simId, sim);
+        return withPreview(page, roster);
       }
     } catch (e) {
       console.error(e);
+      // a share that failed (KV down, or its daily writes used up): its body has been read, so it can't be passed on
+      if (request.method === "POST") return Response.json({ error: "couldn't store it" }, { status: 503 });
     }
     return fetch(origin, request);
   },

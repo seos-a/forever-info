@@ -75,8 +75,17 @@ def lines_for(b, sid, site, active, prefix='', hits=0):
 
 def main():
     ver = sys.argv[1] if len(sys.argv) > 1 else json.load(open('version.json', encoding='utf-8'))['client']
-    if '.' not in ver: ver = next(v for v in cc.builds() if v.endswith('.' + ver))
-    b = cc.Build(ver)
+    # wago.tools down (or no trainer feed to tell a spell's copies apart): the rows of the last run stay, and so does the
+    # rest of the daily job; the next run catches up
+    try:
+        if '.' not in ver: ver = next(v for v in cc.builds() if v.endswith('.' + ver))
+        b = cc.Build(ver)
+        if not cc.talent_feed(): raise RuntimeError("no Wowhead talent feed")
+    except Exception as e:
+        try: have = json.load(open('formulas.json', encoding='utf-8')).get('client')
+        except Exception: have = 'none'
+        print(f'NOT UPDATED: could not read the client tables of {ver} ({e}). formulas.json is kept as it was (client {have}); the next run tries again')
+        return
     site, missing = cc.site_spells(b)
     if missing: print('not found in the client tables:', ', '.join(missing))
     name_of = lambda x: site[x]['name'] if x in site else b.name.get(x, x)
@@ -88,7 +97,7 @@ def main():
     def affects(sid, mask):
         fam = b.family(sid)
         if not fam or not mask: return set()
-        return {name_of(x) for x in site if site[x].get('kind') != 'talent' and 'via' not in site[x]
+        return {name_of(x) for x in site if site[x].get('kind') != 'talent' and cc.is_own(b, site, x)
                 and (f := b.family(x)) and f[0] == fam[0] and any(m & n for m, n in zip(mask, f[1]))}
 
     passive = {(c, s[0]) for c, L in cc.SPELLS.items() for s in L if s[4] == 'Passive'}
@@ -106,7 +115,15 @@ def main():
             active = (c, info['name']) not in passive if kind == 's' else bool(cc.TALENT_META.get(c, {}).get(info['name']))
             rows = lines_for(b, sid, site, active)
             pr = b.profile(sid)
+            own = [k for k in kids.get(sid, []) if site[k].get('half')]
+            for k in own:   # what the spell only points to (Holy Nova's heal): rows of its own, the school first
+                have = {x[0] for x in rows}
+                new = [x for x in lines_for(b, k, site, False) if x[0] not in have]
+                rows = [x for x in new if x[0] == 'School'] + [x for x in rows if x[0] == 'School'] + \
+                       [x for x in rows if x[0].startswith(tuple(DIRECT.values()))] + [x for x in new if x[0].startswith(tuple(DIRECT.values()))] + \
+                       [x for x in rows + new if x[0] != 'School' and not x[0].startswith(tuple(DIRECT.values()))]
             for k in kids.get(sid, []):
+                if k in own or (own and b.name.get(k) == info['name']): continue
                 via = site[k].get('via') or b.name.get(k, '')
                 # fired every few seconds by the rank's own aura (periodic trigger, aura 23): how many times
                 hits = next((round(pr.get('dur', 0) / cc.num(e['EffectAuraPeriod'])) for e in b.effects.get(sid, {}).values()

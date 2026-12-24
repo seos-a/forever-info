@@ -7,7 +7,9 @@ Racial traits: each trait's tooltip (TRAIT_IDS below) is compared with the copy 
   - A trait the site shows exactly as Wowhead words it gets its new text (and cast time / cooldown line) automatically.
   - A trait the site words by hand (Eureka! and Expansive Mind merge their per-class versions, Touch of the Grave its
     two proc chances) is never rewritten: the change goes on the
-    pull request's "Needs a look" list to be edited in racials.json by hand.
+    pull request's "Needs a look" list to be edited in racials.json by hand, and stays there on every run ("pending" in
+    racials_wh.json) until the trait's text or header in racials.json has been edited. When no edit is needed, delete
+    its "pending" entry.
   Each change is summarised in the report (buff / nerf / other, worked out as on the Class Changes page) but not added
   to the Class Changes page: the developers don't plan to change racials after launch (nor what client_changes.py finds
   in a racial's client tables: that is listed only in its own section of the pull request). Wowhead's race pages are read
@@ -37,11 +39,13 @@ TRAIT_IDS = {
     'Cannibalize': [20577], 'Will of the Forsaken': [7744], 'Touch of the Grave': [1260201, 1260189],
     'Underwater Breathing': [5227],
     'Cultivation': [20552], 'War Stomp': [20549], 'Endurance': [20550], 'Plainsrunning': [1259918],
+    'Command': [20576, 20575, 21563], "Artisan's Precision": [1259719],
     'Berserking': [20554], 'Rapid Regeneration': [1260270], 'Beast Slaying': [20557], 'Regeneration': [20555],
 }
-# which version each of a merged trait's spells is, for the report ("Eureka! (Warrior)")
+# which version each of a merged trait's spells is, for the report ("Eureka! (Warrior)"): the class or classes that have it
 VARIANT = {1259813: 'Warrior', 1259812: 'Rogue', 1259817: 'Mage', 1259823: 'Priest', 1259821: 'Warlock',
-           20591: 'Mana', 1259802: 'Warrior', 1259803: 'Rogue', 1260201: '10% chance', 1260189: '5% chance'}
+           20591: 'Mana', 1259802: 'Warrior', 1259803: 'Rogue', 1260201: 'Priest, Mage, Warlock',
+           1260189: 'Warrior, Paladin, Rogue', 20576: 'Hunter', 20575: 'Warlock', 21563: 'other classes'}
 SNAP = 'racials_wh.json'
 
 def read(sid):
@@ -98,6 +102,8 @@ def main():
     new = {k: v for k, v in new.items() if v}
 
     applied, flags, entries = [], [], {}
+    waiting, pending = old_all.get('pending', {}), {}   # hand-worded traits flagged on an earlier run: {race key + trait: {site, flags}}
+    site_words = lambda t: f'{t[2]} | {t[3]}'
     traits = {t[0]: (r, t) for r in R for t in r['traits']}
     for name, ids in TRAIT_IDS.items():
         if name not in traits: flags.append(f'{name}: listed in sync_racials.py but no longer in racials.json'); continue
@@ -113,7 +119,9 @@ def main():
             if o.get('icon') and n.get('icon') and o['icon'] != n['icon']:
                 flags.append(f"**{name}**: Wowhead's icon is now {n['icon']} (spell {sid}); change it in tc/racials.json")
         for r, t in [(r, t) for r in R for t in r['traits'] if t[0] == name]:   # Walk on Air etc. appear for both Skybornes
-            plain_trait = len(ids) == 1 and norm(t[3]) == norm(old[ids[0]]['text']) and t[2] == header(old[ids[0]]['cells'])
+            # shown as Wowhead words it (a trait with a spell per class: when they all read the same, before and after)
+            plain_trait = all(sid in old and sid in new and norm(t[3]) == norm(old[sid]['text']) and t[2] == header(old[sid]['cells'])
+                              and (new[sid]['text'], new[sid]['cells']) == (new[ids[0]]['text'], new[ids[0]]['cells']) for sid in ids)
             for sid in changed:
                 notes, v, was, tag = cl.rank_change(fields(old[sid]), fields(new[sid]))
                 shown = new[sid]['name'] or name
@@ -125,18 +133,30 @@ def main():
                 if t[3] != s['text'] or t[2] != header(s['cells']):
                     t[3], t[2] = s['text'], header(s['cells']); applied.append(f"{r['name']} {name}: updated")
             else:
-                for sid in changed:
-                    flags.append(f"**{r['name']}: {name}**: Wowhead changed it (spell {sid}): \"{old[sid]['text']}\" → "
-                                 f"\"{new[sid]['text']}\"; the site words this trait by hand, so edit it in tc/racials.json")
+                told = lambda s: f"{header(s['cells'])}: {s['text']}"
+                pending[f"{r['key']} {name}"] = {'site': site_words(t), 'flags': [
+                    f"**{r['name']}: {name}**: Wowhead changed it (spell {sid}): \"{told(old[sid])}\" → "
+                    f"\"{told(new[sid])}\"; the site words this trait by hand, so edit it in tc/racials.json" for sid in changed]}
+    # flagged earlier and still worded as then: flagged again
+    for r in R:
+        for t in r['traits']:
+            k = f"{r['key']} {t[0]}"; w = waiting.get(k)
+            if not w or w['site'] != site_words(t): continue
+            now = pending.setdefault(k, {'site': w['site'], 'flags': []})
+            now['flags'] = w['flags'] + [f for f in now['flags'] if f not in w['flags']]
+    for p in pending.values(): flags += p['flags']
     # a racial Wowhead added or removed
-    known = {sid for ids in TRAIT_IDS.values() for sid in ids}
+    known, unread = {sid for ids in TRAIT_IDS.values() for sid in ids}, []
     for key, rid in RACE_PAGES.items():
         try: listed = race_page_ids(rid)
-        except Exception: continue
+        except Exception as e: unread.append(f'{key} ({e})'); continue
         for sid, nm in listed.items():
             if sid not in known: flags.append(f"**{key.capitalize()}: {nm}**: a racial Wowhead lists (spell {sid}) that the site doesn't have")
         mine = {sid for r in R if r['key'] == key for t in r['traits'] for sid in TRAIT_IDS.get(t[0], [])}
         for sid in mine - set(listed):
+            # a trait with a spell per class that all read the same (Command): one of them on the page is enough
+            twins = next(ids for ids in TRAIT_IDS.values() if sid in ids)
+            if any(x in listed and new.get(x, {}).get('text') == new.get(sid, {}).get('text') for x in twins): continue
             if sid in new: flags.append(f"**{key.capitalize()}: {new[sid]['name']}**: no longer on Wowhead's race page (spell {sid})")
 
     # Priest racial spells: the Racials page's copy follows the spellbook (kept current by sync_spells.py) when the
@@ -150,7 +170,7 @@ def main():
             if not s: flags.append(f"**{r['name']}: {p[0]}**: Priest racial spell no longer in the spellbook data"); continue
             text, was = norm(s[5]), pold.get(p[0])
             pnew[p[0]] = text
-            if was is not None and was != text:
+            if was is not None and was != text and norm(p[3]) != text:
                 if norm(p[3]) == was: p[3] = text; applied.append(f"{r['name']} {p[0]} (Priest racial): text")
                 else: flags.append(f"**{r['name']}: {p[0]}** (Priest racial): the spellbook text changed to \"{text}\"; "
                                    "the Racials page's copy was corrected by hand, so edit it in tc/racials.json")
@@ -162,9 +182,12 @@ def main():
     for k, ch in entries.items():
         for e in ch: print(f'{k:10} {e[0]:5} {e[1]}: {e[4]}')
     if flags: print('\nTo check by hand:\n' + '\n'.join(f'- {f}' for f in flags))
-    if failed: print(f'{len(failed)} tooltips could not be fetched')
+    names = {sid: n for n, ids in TRAIT_IDS.items() for sid in ids}
+    if failed: print(f'{len(failed)} tooltips could not be fetched: ' + ', '.join(f'{names[s]} ({s})' for s in failed))
+    if unread: print(f"{len(unread)} of Wowhead's race pages could not be read, so racials added or removed there weren't checked: " + ', '.join(unread))
     if dry: return
-    snap = {**{str(k): v for k, v in sorted(new.items())}, **{f'priest:{k}': v for k, v in sorted(pnew.items())}}
+    snap = {**{str(k): v for k, v in sorted(new.items())}, **{f'priest:{k}': v for k, v in sorted(pnew.items())},
+            **({'pending': pending} if pending else {})}
     with open(SNAP, 'w', encoding='utf-8', newline='\n') as f: json.dump(snap, f, ensure_ascii=False, indent=1); f.write('\n')
     if applied:
         with open('racials.json', 'w', encoding='utf-8', newline='\n') as f: f.write(json.dumps(R, ensure_ascii=False))

@@ -26,18 +26,12 @@ function fitNames(box) {
   }
 }
 // The healers, by key (owner, 2026-12-03: Holy and Discipline Priest are two healers, both always shown, in every role).
-// Rows from before that split say "priest": Holy on the raid, Discipline on the tanks.
 const HEALER_NAME = { holy: 'Holy Priest', disc: 'Discipline Priest', paladin: 'Holy Paladin', druid: 'Restoration Druid', shaman: 'Restoration Shaman' };
-const roleOf = (r) => r.role || 'raid';
-const healerOf = (cls, role) => (cls === 'priest' ? (role === 'tank' ? 'Discipline Priest' : 'Holy Priest') : HEALER_NAME[cls]);
-const ROLE_TEXT = { raid: 'Raid healer', tank: 'Tank healer' };
 // Calculations: every figure on the page comes from these.
-// healSolo: each healer alone (no racials), with its spells. healTeamAgg: each healer averaged over every team of 2, 3 or 4
+// healSolo: each healer alone (no racials), with its spells. healTeam: each healer averaged over every team of 2, 3 or 4
 // healers it is in. healRace: each healer alone with each race, for the race boxes.
 dash.calc('healSoloStats', {
   inputs: ['healSolo'],
-  title: 'Each healer alone, per raid size, encounter, damage and fight length',
-  description: 'Each healer with no racials healing a 10- or 20-player raid alone, in four encounters (Tank damage only, Raid-wide rot, Raid hits, Tank, rot and raid hits) at four levels of incoming damage and 1, 2, 3 and 5 minute fights, 40 runs each: healing per second, overhealing, time idle, mana left, casts per minute, each spell’s healing, and the raid’s deaths, wipes, first death and lowest health.',
   fn: (runs) => runs.map((r) => {
     const fight = +r.fight, eff = +r.eff;
     return {
@@ -51,8 +45,6 @@ dash.calc('healSoloStats', {
 });
 dash.calc('healTeamStats', {
   inputs: ['healTeam'],
-  title: 'Each healer in every team of 2, 3 or 4 healers',
-  description: 'Every team of healers (repeats allowed): 2 in a 10-man, 2, 3 or 4 in a 20-man, no racials, the raid damage the same whatever the number of healers, 40 runs each. Each healer averaged over the teams it is in: share of the team’s healing, healing per second, overhealing, time idle and mana left, and the raid deaths, wipes and lowest health of those teams.',
   fn: (runs) => runs.map((r) => ({ key: [r.cls, r.size, r.n, r.enc, r.fight, r.level].join('|'), cls: r.cls, size: +r.size, n: +r.n, enc: r.enc, fight: +r.fight, level: +r.level, dps: +r.dps, teams: +r.teams,
     hps: Math.round(+r.eff / +r.fight), share: +r.share, overPct: +r.overPct, idle: Math.round((+r.idle / +r.fight) * 1000) / 10, manaEnd: +r.manaEnd, deaths: +r.deaths, wipes: +r.wipes, minHp: Math.round(+r.minHp * 1000) / 10, tank: +r.tank })),
 });
@@ -64,8 +56,6 @@ const RACE_LEVELS = [3, 4];   // the race runs' two hardest levels: 1,000 and 1,
 // Each healer alone with each race, one row per raid size, encounter, fight length and damage level, for one healer's race boxes.
 dash.calc('healRaceCells', {
   inputs: ['healRace'],
-  title: 'Each healer alone with each race, per fight',
-  description: 'Each healer alone with each of its races and with no racials, per raid size, encounter, fight length and damage level: its effective healing and the raid deaths, averaged over 40 same-seed runs.',
   fn: (raw) => raw.map((x) => ({ cls: x[0], race: renameAny(x[1]), faction: x[2], size: +x[3], enc: x[4], fight: +x[5], level: +x[6], eff: +x[7], deaths: +x[8] })),
 });
 
@@ -76,13 +66,10 @@ const fx = (v, d) => (v == null || Number.isNaN(+v) ? '' : (+v).toFixed(d));
 const sign = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const num = (v) => (v == null ? '' : d3.format(',')(v));
 const FIGHT = { all: 'all fight lengths', 60: '1 minute fights', 120: '2 minute fights', 180: '3 minute fights', 300: '5 minute fights' };
-const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde races' };
 const CLASS_ORDER = ['holy', 'disc', 'paladin', 'druid', 'shaman'];
-const healersFor = (role) => CLASS_ORDER.map((c) => healerOf(c, role));   // the race table's columns
 // WoW class colours; Priest in pure class white (unmixed, so it isn't tinted by the page's cream text colour).
 const HEALER_COLOR = { 'Holy Priest': '#FFFFFF', 'Discipline Priest': '#FFFFFF', 'Holy Paladin': '#F48CBA', 'Restoration Druid': '#FF7C0A', 'Restoration Shaman': '#0070DD' };
 const healerColor = (h) => (HEALER_COLOR[h] === '#FFFFFF' ? '#FFFFFF' : HEALER_COLOR[h] ? `color-mix(in srgb, ${HEALER_COLOR[h]} 85%, var(--color-fg))` : 'var(--color-fg)');
-const healerSpan = (h) => { const e = el('span', null, h); e.style.color = healerColor(h); return e; };
 const SHORT = { 'Holy Priest': 'Holy', 'Discipline Priest': 'Disc', 'Holy Paladin': 'Paladin', 'Restoration Druid': 'Druid', 'Restoration Shaman': 'Shaman' };
 const specIcon = (spec) => {
   const img = el('img', 'hr-sicon');
@@ -117,7 +104,6 @@ const SHOW = {
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const deathsText = (v) => (v >= 0.05 ? fx(v, v >= 10 ? 0 : 1) + (fx(v, 1) === '1.0' ? ' death' : ' deaths') : 'no deaths');
 const tipLine = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
-const accent = () => dash.colors[0];
 
 // Filters: the raid size the box shows (20-man first), and each size its own (b10 / b20): healers, damage level, fight length,
 // measure, and the healer whose breakdown is open. 10-man: 1 or 2 healers; 20-man: teams of 3 or 4 (owner, 2026-12-03).
@@ -321,7 +307,7 @@ function drawRaces(p, rows) {
   const f = raceFilter(p);
   const scope = rows.filter((r) => p.faction === 'All' || r.faction === p.faction);
   $('.lx-cards').replaceChildren(...CLASS_ORDER.map((cls) => {
-    const name = HEALER_NAME[cls], list = scope.filter((r) => r.cls === cls).sort((a, b) => b.gain - a.gain), r = list[0], r2 = list[1];
+    const name = HEALER_NAME[cls], list = scope.filter((r) => r.cls === cls).sort((a, b) => b.gain - a.gain), r = list[0];
     const b = el('button', 'hr-spec lx-pickable'), sn = el('span', 's', CARD_NAME[name] || name), pic = el('span', 'pic'); sn.style.color = healerColor(name); sn.title = name;
     b.type = 'button'; b.setAttribute('aria-pressed', String(cls === p.raceCls));
     b.addEventListener('click', () => pickHealer(cls, false));   // the boxes below follow; the page stays where it is
@@ -411,7 +397,6 @@ function drawRaceTable(scope, f, metric) {
 // The encounter and fight length picked in Best Race for Each Healer (both raid sizes are always averaged: picking one
 // changes no healer's ranking, owner 2026-12-03).
 const raceFilter = (p) => ({ enc: ['all', ...ENC.map((e) => e.id)].includes(p.rEnc) ? p.rEnc : 'all', len: ['all', '60', '120', '180', '300'].includes(String(p.rLen)) ? String(p.rLen) : 'all' });
-const filterText = (f) => { const e = ENC.find((x) => x.id === f.enc); return `${e ? e.label.toLowerCase() : 'every encounter'}, both raid sizes, ${f.len === 'all' ? 'every fight length' : `${+f.len / 60} min fights`}`; };
 // Every healer's races for the cards and the race table, with each encounter's gain for their tooltips.
 function raceRows(cells, f, faction = 'All') {
   return CLASS_ORDER.flatMap((cls) => {
@@ -573,7 +558,7 @@ function draw() {
 }
 
 // Spell breakdown: clicking a healer in the ranking turns the box into where that healer's healing comes from.
-// Rows come from the `spells` dataset: each race's average per spell over its 40 runs at each fight length.
+// Rows come from healSolo's `spells`: the healer's average per spell over its 40 runs, with no racials.
 // Bars: the direct part solid, the heal-over-time part striped, absorbs outlined, and overhealing a faint tail.
 const HEAL_SCHOOL = { priest: ['Holy', '#ffe680'], holy: ['Holy', '#ffe680'], disc: ['Holy', '#ffe680'], druid: ['Nature', '#5fd35f'], shaman: ['Nature', '#5fd35f'], paladin: ['Holy', '#ffe680'] };
 
@@ -706,8 +691,7 @@ function drawHealBreakdown(p, view, data, fitH) {
     }
   }
   const list = [...acc.values()].filter((a) => a.hps + a.over > 0.05).sort((a, b) => b.hps - a.hps);
-  const total = list.reduce((s2, a) => s2 + a.hps, 0), totalOver = list.reduce((s2, a) => s2 + a.over, 0);
-  const fightText = p.specFight === 'all' ? 'averaged over 1, 2, 3 and 5 minute fights' : `${p.specFight / 60} minute fights`;
+  const total = list.reduce((s2, a) => s2 + a.hps, 0);
   view.ctx.note.textContent = '';
   const sw = (kind) => { const e = el('span', 'hr-bdsw'); e.dataset.kind = kind; e.style.setProperty('--c', c); return e; };
   const key2 = (e, text) => { const k = el('span', 'hr-bdkey'); k.append(e, text); return k; };
@@ -716,7 +700,7 @@ function drawHealBreakdown(p, view, data, fitH) {
     ...(list.some(isChannel) ? [key2(sw('channel'), 'Channel')] : []), ...(list.some(isAbsorb) ? [key2(sw('absorb'), 'Absorb')] : []), key2(sw('over'), 'Overhealing'));
   // As tall as the ranking it replaces, like the DPS tab's breakdown.
   const W = Math.max(280, box.clientWidth), outer = (e) => e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom || 0), barH = outer(bar) + outer(legend);
-  const slot = Math.max(16, (fitH - view.ctx.note.offsetHeight - barH - 22) / list.length), bh = Math.min(34, slot * 0.78), gap = slot - bh, H = list.length * slot + 22;
+  const slot = Math.max(26, (fitH - view.ctx.note.offsetHeight - barH - 22) / list.length), bh = Math.min(34, slot * 0.78), gap = slot - bh, H = list.length * slot + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab'), textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   const valText = (a) => `${num(Math.round(a.hps))} HPS (${fx((a.hps / total) * 100, 1)}%)`;
@@ -740,20 +724,23 @@ function drawHealBreakdown(p, view, data, fitH) {
   g.append('rect').attr('x', (a) => x(a.hps)).attr('height', bh).attr('width', (a) => Math.max(0, x(a.hps + a.over) - x(a.hps))).style('fill', c).attr('fill-opacity', 0.18);
   g.append('text').attr('x', (a) => x(a.hps + a.over) + 6).attr('y', bh / 2 + 4).style('fill', '#fff').text(valText);
   const tip = el('div', 'hr-tip'); tip.hidden = true; box.append(tip);
+  const show = (ev, a) => {
+    const secs = p.specFight === 'all' ? null : +p.specFight;
+    tip.replaceChildren(el('div', 'h', abName(a.name)), tipLine('Effective healing per second', num(Math.round(a.hps))), tipLine('Share', fx((a.hps / total) * 100, 1) + '%'),
+      ...(a.hot > 0 && a.hot < a.hps - 0.5 ? [tipLine('From the heal over time', fx((a.hot / a.hps) * 100, 0) + '%')] : []),
+      tipLine('Overhealing', a.hps + a.over > 0 ? fx((a.over / (a.hps + a.over)) * 100, 1) + '%' : '–'),
+      ...(a.casts >= 0.05 ? [tipLine('Casts per fight', fx(a.casts, 1))] : []),
+      ...(secs && a.casts >= 0.5 ? [tipLine('Effective healing per cast', num(Math.round((a.hps * secs) / a.casts)))] : []),
+      ...(a.hits > 0 && !isAbsorb(a) ? [tipLine('Crit rate', fx((a.crits / a.hits) * 100, 1) + '%')] : []));
+    tip.hidden = false;
+    const [mx, my] = d3.pointer(ev, box);
+    tipAt(tip, box, mx, my);
+  };
   g.append('rect').attr('x', 0).attr('y', -gap / 2).attr('width', W).attr('height', bh + gap).attr('fill', 'transparent')
-    .on('mousemove', (ev, a) => {
-      const secs = p.specFight === 'all' ? null : +p.specFight;
-      tip.replaceChildren(el('div', 'h', abName(a.name)), tipLine('Effective healing per second', num(Math.round(a.hps))), tipLine('Share', fx((a.hps / total) * 100, 1) + '%'),
-        ...(a.hot > 0 && a.hot < a.hps - 0.5 ? [tipLine('From the heal over time', fx((a.hot / a.hps) * 100, 0) + '%')] : []),
-        tipLine('Overhealing', a.hps + a.over > 0 ? fx((a.over / (a.hps + a.over)) * 100, 1) + '%' : '–'),
-        ...(a.casts >= 0.05 ? [tipLine('Casts per fight', fx(a.casts, 1))] : []),
-        ...(secs && a.casts >= 0.5 ? [tipLine('Effective healing per cast', num(Math.round((a.hps * secs) / a.casts)))] : []),
-        ...(a.hits > 0 && !isAbsorb(a) ? [tipLine('Crit rate', fx((a.crits / a.hits) * 100, 1) + '%')] : []));
-      tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tipAt(tip, box, mx, my);
-    })
+    .on('mousemove', show)
     .on('mouseleave', () => { tip.hidden = true; });
+  // over the icon and name: what the spell is ("Holy Light · Infusion" is Holy Light)
+  window.abilityHover(g, { box, tip, show, w: x(0), y: -gap / 2, h: bh + gap, spec: view.cls, name: (a) => [a.name, a.name.split(' · ')[0]], label: (a) => abName(a.name), src: (a) => (window.ABILITY_ICONS || {})[a.name] || (a.icon ? `images/icons/${a.icon}.jpg` : null) });
 }
 
 // A redraw empties and refills every box, and measuring the charts meanwhile lays out a much shorter page,
@@ -787,12 +774,10 @@ for (const card of ROOT.querySelectorAll('.hr-card')) {
     fold.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
     if (open) queueDraw();
   });
-  // Only the cards that start folded (data-collapsed) or are marked data-fold can fold; the others always stay open, with no arrow.
-  const foldable = card.hasAttribute('data-collapsed') || card.hasAttribute('data-fold');   // data-fold: foldable, open at first
+  // Only the cards marked data-fold can fold (open at first); the others have no arrow.
+  const foldable = card.hasAttribute('data-fold');
   if (h2) { h2.replaceWith(title); title.append(fold, h2); } else if (foldable) { title.append(fold); card.querySelector('.hr-cardhead').prepend(title); }
   if (!foldable) fold.remove();
-  // Cards marked data-collapsed start folded (the fights table and the notes).
-  if (card.hasAttribute('data-collapsed')) { card.classList.add('collapsed'); fold.setAttribute('aria-expanded', 'false'); fold.setAttribute('aria-label', 'Expand ' + label); }
 }
 const named = document.getElementById(location.hash.slice(1));
 if (named) setTimeout(() => named.scrollIntoView(), 0);

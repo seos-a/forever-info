@@ -1,0 +1,312 @@
+{
+ "Flame Lash": {
+  "from": "Heart of Wyrmthalak",
+  "text": "Equip: Melee and Ranged attacks have a chance to deal 112 to 168 Fire damage. Deals 3 times as much damage to Orcs.",
+  "page": "item/22321"
+ },
+ "Lightning": {
+  "from": "Stormshroud Armor set",
+  "text": "(2) Set: 10% chance of dealing 15 to 25 Nature damage on a successful melee attack. (Proc chance: 10%)",
+  "page": "item/15056"
+ },
+ "Lightning Strike": {
+  "from": "Darkmoon Card: Maelstrom",
+  "text": "Equip: Chance to strike your melee target with lightning for 200 to 300 Nature damage. Deals 2 times as much damage to Aquatic enemies.",
+  "page": "item/19289"
+ },
+ "Ancient Power": {
+  "from": "Highborne Research Tablet",
+  "text": "Equip: Chance on hit to deal 69 to 81 Arcane damage. Deals 2 times as much damage to Naga and Satyrs.",
+  "page": "item/260205"
+ },
+ "Flurry Axe": {
+  "from": "Flurry Axe",
+  "text": "Chance on hit: Grants 1 extra attack on your next swing.",
+  "page": "item/871"
+ },
+ "Hand of Justice": {
+  "from": "Hand of Justice",
+  "text": "Equip: 1% chance on Melee hit to gain 1 extra attack. Attacks against Dwarves are 3 times as likely to activate this effect. (Proc chance: 3%, 2s cooldown)",
+  "page": "item/11815"
+ },
+ "Fury of Forgewright": {
+  "from": "Ironfoe",
+  "text": "Equip: Attacks have a chance to grant 2 extra attacks on your next swing. Attacks against Orcs are 2 times as likely to activate this effect. (Proc chance: 6%, 100ms cooldown)",
+  "page": "item/11684"
+ },
+ "Shield Spike": {
+  "from": "Girdle of Extracted Answers",
+  "text": "Equip: Deals 20 to 30 Physical damage every time you block.",
+  "page": "item/276742"
+ },
+ "Sigmoid Revenge": {
+  "from": "Adaptive Combat Assistant",
+  "text": "Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)",
+  "page": "item/272437"
+ },
+ "Adaptive Combat Assistant": {
+  "from": "Adaptive Combat Assistant",
+  "text": "Use: Absorbs 450 damage for 15 sec. If this shield expires before 15 sec, 90 to 110 Nature damage will be dealt to all enemies in melee range. (5 Min Cooldown)",
+  "page": "item/272437"
+ },
+ "Force Reactive Disk": {
+  "from": "Force Reactive Disk",
+  "text": "Equip: When the shield blocks, it releases an electrical charge that damages all nearby enemies. This also has a chance of damaging the shield. (1s cooldown)",
+  "page": "item/18168"
+ },
+ "Prism of Duality": {
+  "from": "Prism of Duality",
+  "text": "Equip: Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)",
+  "page": "item/278304"
+ },
+ "Rotcleaver": {
+  "from": "Wyr'raendor, the Rotcleaver",
+  "text": "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much damage to Plants and Undead.",
+  "page": "item/278217"
+ },
+ "Rumination": {
+  "from": "Rumination",
+  "text": "Equip: Misses with Rumination have a 50% chance to strike again. (Proc chance: 50%, 6s cooldown)",
+  "page": "item/278218"
+ },
+ "Skyshatter": {
+  "from": "Secare'alas, Edge of Shattering Skies",
+  "text": "Chance on hit: Deal 51 to 71 Nature damage to the target. Deals 3 times as much damage to Dragonkin and Winged enemies.",
+  "page": "item/278461"
+ },
+ "Soulrip": {
+  "from": "Soulrip Staff",
+  "text": "Equip: Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)",
+  "page": "item/278229"
+ },
+ "Split": {
+  "from": "Amalgamation Splitter",
+  "text": "Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 times as much damage if applied while in front of the target.",
+  "page": "item/280207"
+ },
+ "Storm Shot": {
+  "from": "Featherstorm Longbow",
+  "text": "Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.",
+  "page": "item/278219"
+ },
+ "Eskhandar's Rake": {
+  "from": "Eskhandar's Left Claw",
+  "text": "Chance on hit: Slows enemy's movement by 60% and causes them to bleed for 105 damage over 5 sec.",
+  "page": "item/18202"
+ },
+ "Warrior's Resolve": {
+  "from": "Battlegear of Heroism and Valor sets",
+  "text": "Chance on melee attack to heal for 88 to 132 and generate 10 Rage.",
+  "page": "spell/450587"
+ },
+ "Shadow Bolt#rogue": {
+  "from": "Deathbringer",
+  "text": "Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage.",
+  "page": "item/17068"
+ },
+ "Shadow Bolt#warrior": {
+  "from": "Deathbringer",
+  "text": "Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage.",
+  "page": "item/17068"
+ },
+ "Shadow Bolt#hunter": {
+  "from": "Deathbringer",
+  "text": "Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage.",
+  "page": "item/17068"
+ },
+ "Shadow Bolt#shaman": {
+  "from": "Shadow Oil",
+  "text": "Use: When applied to a melee weapon it gives a 15% chance of casting Shadowbolt III at the opponent when it hits. Lasts 30 minutes.",
+  "page": "item/3824"
+ },
+ "Shadow Bolt#paladin": {
+  "from": "Shadow Oil",
+  "text": "Use: When applied to a melee weapon it gives a 15% chance of casting Shadowbolt III at the opponent when it hits. Lasts 30 minutes.",
+  "page": "item/3824"
+ },
+ "Frostbolt#shaman": {
+  "from": "Frost Oil",
+  "text": "Use: When applied to a melee weapon it gives a 10% chance of casting Frostbolt at the opponent when it hits. Lasts 30 minutes.",
+  "page": "item/3829"
+ },
+ "Frostbolt#paladin": {
+  "from": "Frost Oil",
+  "text": "Use: When applied to a melee weapon it gives a 10% chance of casting Frostbolt at the opponent when it hits. Lasts 30 minutes.",
+  "page": "item/3829"
+ },
+ "Lightning Bolt#warrior": {
+  "from": "Premier High Warlord's Shield Wall",
+  "text": "Equip: When struck in combat has a 5% chance of inflicting 35 to 65 Nature damage to the attacker. (Proc chance: 5%)",
+  "page": "item/272591"
+ },
+ "Fiery Weapon": {
+  "from": "Enchant: Fiery Weapon",
+  "text": "Permanently enchant a melee weapon to often strike for 40 additional fire damage.",
+  "page": "spell/13898"
+ },
+ "Recovery": {
+  "from": "Enchant: Recovery",
+  "text": "Permanently enchant a Melee Weapon to trigger Recovery when you are Parried or Dodged, healing you for 5% of your maximum health. Cannot occur more often than once every 10 sec.",
+  "page": "spell/1248760"
+ },
+ "Thorium Shield Spike": {
+  "from": "Thorium Shield Spike",
+  "text": "Use: Attaches a Thorium Spike to your shield that deals damage every time you block with it.",
+  "page": "item/12645"
+ },
+ "Blackhand's Breadth": {
+  "from": "Blackhand's Breadth",
+  "text": "Use: Marks your target, increasing your Critical Strike chance against them by 5% for 20 sec. This effect is doubled against Orcs and Ogres. (5 Min Cooldown)",
+  "page": "item/13965"
+ },
+ "Eye of the Beast": {
+  "from": "Eye of the Beast",
+  "text": "Use: Increases your Spell Hit chance by 7% for 20 sec. (5 Min Cooldown)",
+  "page": "item/13968"
+ },
+ "Headmaster's Charge": {
+  "from": "Headmaster's Charge",
+  "text": "Use: Gives 20 additional intellect to party members within 30 yards. (10 Min Cooldown)",
+  "page": "item/13937"
+ },
+ "Arena Grand Master": {
+  "from": "Arena Grand Master",
+  "text": "Use: Absorbs 1013 to 1688 damage. Lasts 20 sec. (9 Min Cooldown)",
+  "page": "item/19024"
+ },
+ "Defender's Grip Stabilizer": {
+  "from": "Defender's Grip Stabilizer",
+  "text": "Use: Increases your Block chance by 8% for 15 sec. This effect is doubled in Strongholds and Cities. (6 Min Cooldown)",
+  "page": "item/272440"
+ },
+ "Weakness Analyzer": {
+  "from": "Weakness Analyzer",
+  "text": "Use: Increases your critical strike chance with all spells and attacks by 5% for 20 sec or until you deal a non-periodic critical effect. (6 Min Cooldown)",
+  "page": "item/272438"
+ },
+ "Robe of the Archmage": {
+  "from": "Robe of the Archmage",
+  "text": "Use: Restores 375 to 625 mana. (5 Min Cooldown)",
+  "page": "item/14152"
+ },
+ "Manual Crowd Pummeler": {
+  "from": "Manual Crowd Pummeler",
+  "text": "Use: Increases your attack speed by 50% for 30 sec. (3 Min Cooldown)",
+  "page": "item/9449"
+ },
+ "Holy Hand Grenade of Alterac": {
+  "from": "Holy Hand Grenade of Alterac",
+  "text": "Use: Inflicts 300 to 500 Holy damage to targets in a 3 yds radius. May occasionally backfire and imbue targets with the power of the Light. (1 Min Cooldown)",
+  "page": "item/284868"
+ },
+ "Goblin Sapper Charge": {
+  "from": "Goblin Sapper Charge",
+  "text": "Use: Explodes when triggered dealing 450 to 750 Fire damage to all enemies nearby and 375 to 625 damage to you. (5 Min Cooldown)",
+  "page": "item/10646"
+ },
+ "SAF-T Clever Dynamite": {
+  "from": "SAF-T Clever Dynamite",
+  "text": "Use: Inflicts 340 to 460 Fire damage in a 5 yd radius. (1 Min Cooldown)",
+  "page": "item/260814"
+ },
+ "Ez-Thro Dynamite II": {
+  "from": "Ez-Thro Dynamite II",
+  "text": "Use: Inflicts 213 to 287 Fire damage in a 5 yard radius (Assuming that it gets to the target, some restrictions may apply.) (1 Min Cooldown)",
+  "page": "item/18588"
+ },
+ "EZ-Thro Dark Bomb": {
+  "from": "EZ-Thro Dark Bomb",
+  "text": "Use: Inflicts 225 to 675 Fire damage and stuns targets in a 5 yd radius for 4 sec. Any damage will break the effect. (1 Min Cooldown)",
+  "page": "item/260817"
+ },
+ "Demonic Rune": {
+  "from": "Demonic Rune",
+  "text": "Use: Restores 900 to 1500 mana at the cost of 600 to 1000 life. (2 Min Cooldown)",
+  "page": "item/12662"
+ },
+ "Thistle Tea": {
+  "from": "Thistle Tea",
+  "text": "Use: Instantly restores 100 energy. (5 Min Cooldown)",
+  "page": "item/7676"
+ },
+ "Mana Citrine": {
+  "from": "Mana Citrine",
+  "text": "Use: Restores 775 to 925 mana. (2 Min Cooldown)",
+  "page": "item/8007"
+ },
+ "Mana Jade": {
+  "from": "Mana Jade",
+  "text": "Use: Restores 550 to 650 mana. (2 Min Cooldown)",
+  "page": "item/5513"
+ },
+ "Mana Ruby": {
+  "from": "Mana Ruby",
+  "text": "Use: Restores 1000 to 1200 mana. (2 Min Cooldown)",
+  "page": "item/8008"
+ },
+ "Major Mana Potion": {
+  "from": "Major Mana Potion",
+  "text": "Use: Restores 1350 to 2250 mana. (2 Min Cooldown)",
+  "page": "item/13444"
+ },
+ "Mighty Rage Potion": {
+  "from": "Mighty Rage Potion",
+  "text": "Use: Increases Rage by 45 to 75 and increases Strength by 60 for 20 sec. (2 Min Cooldown)",
+  "page": "item/13442"
+ },
+ "Greater Stoneshield Potion": {
+  "from": "Greater Stoneshield Potion",
+  "text": "Use: Increases armor by 2000 for 2 min. (2 Min Cooldown)",
+  "page": "item/13455"
+ },
+ "Major Frenzy Potion": {
+  "from": "Major Frenzy Potion",
+  "text": "Increases Attack Power by 80 for 30 sec.",
+  "page": "spell/1251940"
+ },
+ "Major Spellblasting Potion": {
+  "from": "Major Spellblasting Potion",
+  "text": "Increases Spell Damage by 47 for 30 sec.",
+  "page": "spell/1251932"
+ },
+ "Gift of Arthas": {
+  "from": "Gift of Arthas",
+  "text": "Increases physical damage taken by 8 for 3 min.",
+  "page": "spell/11374"
+ },
+ "Deadly Poison IV": {
+  "from": "Deadly Poison IV",
+  "text": "Target takes 24 Nature damage every 3 seconds.",
+  "page": "spell/11354"
+ },
+ "Instant Poison VI": {
+  "from": "Instant Poison VI",
+  "text": "91 to 121 Nature damage.",
+  "page": "spell/11337"
+ },
+ "Bite#pet": {
+  "from": "Bite",
+  "text": "Bite the enemy, causing 81 to 99 damage.",
+  "page": "spell/17261"
+ },
+ "Claw#pet": {
+  "from": "Claw",
+  "text": "Claw the enemy, causing 43 to 59 damage.",
+  "page": "spell/3009"
+ },
+ "Savage Rend#pet": {
+  "from": "Savage Rend",
+  "text": "Slash an enemy with razor talons, causing the target to Bleed for 156 damage over 18 sec.",
+  "page": "spell/1265069"
+ },
+ "Firebolt#pet": {
+  "from": "Firebolt",
+  "text": "Deals 45 to 50 Fire damage to a target.",
+  "page": "spell/11763"
+ },
+ "Lash of Pain#pet": {
+  "from": "Lash of Pain",
+  "text": "An instant attack that lashes the target, causing 50 Shadow damage.",
+  "page": "spell/11780"
+ }
+}

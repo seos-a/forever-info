@@ -1,8 +1,9 @@
-"""Record what each beta update changed, for the site's Class Changes page.
+"""Record what each game update changed, for the site's Class Changes page.
 
 Run from inside tc/ (needs internet):
-    py changelog.py              add the newest beta build's changes, if it isn't recorded yet (what the daily job does)
-    py changelog.py --rebuild    rebuild the history, one update per day with a beta build: as far back as Wowhead
+    py changelog.py              add the newest build's changes, if it isn't recorded yet, and any late hotfixes (what the
+                                 daily job does)
+    py changelog.py --rebuild    rebuild the history, one update per day with a build: as far back as Wowhead
                                  still has builds (its last few); older updates are kept as recorded
     py changelog.py --dry        just print what it would record (works with --rebuild too)
     --date=YYYY-MM-DD            with --rebuild: the latest build's date (Wowhead only dates the older builds)
@@ -27,12 +28,19 @@ one that got worse (red). Buff / nerf is a best guess from the wording (a higher
 bigger "reduces ... by" is better, other numbers going up are better); anything mixed or reworded goes to
 "other". The daily job opens a pull request, so the guesses can be fixed in changes.json before merging.
 "build" is Wowhead's build number for the data, which can trail the game client's build in version.json.
+"date" is the day the build came out, in US Eastern (the site's daily rhythm): wago.tools' time for that build, or
+today when wago.tools doesn't have it or can't be read.
+Hotfixes Wowhead writes into a build after the site recorded it (late()) are updates of their own, dated the day the
+sync first saw them: {"build": "71346-1215" (the build, then month and day), "source": "hotfix", ...}. They join the
+update already dated that day if there is one, and an update for a new build takes in a hotfix update of its own day
+(its id goes to "merged"). ../pending-changes.tmp, if there, is changes.json from the sync's open pull request: a
+hotfix it lists already keeps that date. A fix in changes_fixes.json for one names the id of the update it is in.
 Builds released the same day are one update (Nov 3: 70753 and 70756): the day's last build compared with the build
 before the day's first, so a talent changed twice that day is one entry. "merged" lists the day's earlier builds
 (the page opens their old /changes?<class>:<build> links on the merged update; changes_fixes.json may name them too).
 
-It also keeps version.json (beta version, build number and the date that build first appeared) up to date from
-Blizzard's patch server.
+It also keeps version.json (game version, build number and the date that build came out) up to date from Blizzard's
+patch server.
 
 A second source, the game's client tables (client_changes.py, read from wago.tools), adds what no tooltip shows: a
 diminishing returns group, a mechanic, a spell power coefficient, the spells a talent affects... version.json's
@@ -54,6 +62,11 @@ WORSE_AFTER = re.compile(r'^\s*%?\s*(mana|rage|energy|sec cooldown|min cooldown|
 LESS = re.compile(r'\b(reduc\w*|decreas\w*|lower\w*|less)\b', re.I)
 # changes Wowhead lists that the tooltip doesn't show: only these read as news (the rest is internal spell data)
 HIDDEN_KEEP = re.compile(r'^(Threat|New icon)')
+# mana, rage or energy given rather than spent ("restores 110 mana", "generating 25 Energy"): more is better
+GAIN = re.compile(r'\b(restor\w*|gain\w*|generat\w*|regenerat\w*|grant\w*|refund\w*|return\w*|drain\w*|giv\w*)\b[^.]*$', re.I)
+# a sentence that depends on a talent, "[Improved Fire Ward: and grants a 0% chance to reflect Fire spells]", with what
+# stands there without the talent after a slash; the site's tooltips show the spell without the talent (spellbook.clean)
+TALENT_NOTE = re.compile(r'\[[A-Z][^\[\]:]*: [^\[\]]*?(?: / ([^\[\]]*))?\]')
 
 def now(path):
     return json.load(open(path, encoding='utf-8'))
@@ -104,18 +117,22 @@ def formulas(s):
     return ''.join(out)
 
 def plain(s):
-    s = formulas(tidy_formula(clean_html(re.sub(r'<!--.*?-->', '', s or ''))))
+    s = clean_html(re.sub(r'<!--.*?-->', '', s or ''))
+    s = re.sub(r'\[Quick Getaway: (\d+)\] targets?', r'1 target (\1 with Quick Getaway)', s)   # Sap, as in the spellbook
+    s = TALENT_NOTE.sub(lambda m: m.group(1) or '', s)
+    s = formulas(tidy_formula(re.sub(r'\$apm?\b', 'Attack Power', s, flags=re.I)))   # "$apm": melee attack power
     s = re.sub(r'(?<![\d.])(\d{2,})\.\d{3,}', lambda m: str(round(float(m.group(0)))), s)   # level-scaled damage: 104.473 -> 104, as in game
     s = re.sub(r'\s*<br\s*/?>\s*', ' ', s)
     s = re.sub(r'<[^>]+>', '', s).replace('&nbsp;', ' ')
     s = re.sub(r'[ \t]*\n\s*', '\n', s)   # keep line breaks (a finishing move's "1 point: ..." lines), as the tooltip has them
-    return re.sub(r'[ \t\r\f\v]+', ' ', s).strip()
+    return re.sub(r' (?=\.(?:\s|$))', '', re.sub(r'[ \t\r\f\v]+', ' ', s)).strip()
 
 def better(old, new, before, after):
     """Is old -> new an improvement, judging by the words around the number?"""
     up = float(new) > float(old)
     if LESS.search(before[-40:]): return up          # "reduces the cooldown by 2 sec": a bigger reduction is better
-    if WORSE_BEFORE.search(before[-30:]) or WORSE_AFTER.search(after): return not up   # "costs 150 mana", "3 min cooldown": higher is worse
+    if WORSE_BEFORE.search(before[-30:]): return not up   # "costs 150 mana": higher is worse
+    if WORSE_AFTER.search(after) and not GAIN.search(before[-40:]): return not up   # "3 min cooldown", but not "restores 110 mana"
     return up
 
 def text_change(old, new):
@@ -376,43 +393,150 @@ def update(prev_vs, next_vs):
         if ch: classes[c] = ch
     return classes
 
-def late(base, build, u):
-    """Changes in Wowhead's base -> build (None = the latest) that update u doesn't list. Wowhead keeps rewriting the
-    live build's data as hotfixes land, so a hotfix after we recorded the build shows up only here (Dec 4 and Dec 7,
-    2026: the Hunter nerfs and five classes' tuning went into Wowhead's 71091 after its Nov 26 update and no update
-    listed them). A talent or spell u already lists (from Wowhead or the client files) is left out but noted, and so
-    is one a fix in changes_fixes.json drops for u. -> ({class: [entries]}, [notes])"""
+def num(u): return int(u['build'].split('-')[0])   # an update's build number ("71346-1215", a hotfix update: 71346)
+
+def wowhead(u): return not u.get('source')   # not one made from the client files or a late hotfix
+
+def by_date(log): log['updates'].sort(key=lambda u: (u['date'], num(u), wowhead(u)), reverse=True)
+
+def final(t):
+    """An entry's text without its marks: the tooltip after the change ("{+20%} (up from 10%)" -> "20%"), and without
+    the client files' sentences"""
+    t = re.sub(r'\{([+-])([^{}]*)\} \((?:up|down) from [^()]*\)', r'\2', t)
+    t = re.sub(r'\{[+\-*~]|[+*~]?\}', '', t)
+    return ' '.join(x for x in re.split(r'(?<=[.†]) |\n', t) if not x.endswith(cc.MARK)).strip()
+
+ROWS = re.compile(r'\b(?:increased|reduced|changed) from |^Now |^No longer |^Renamed ', re.M)   # sentences of ours, not the tooltip's
+
+def again(e, seen, fixed):
+    """A listed talent or spell whose numbers changed again (Holy Shock, Dec 7 and Dec 15): e, its change since the
+    build before, told from what the last entry (seen) said. None when nothing changed since; False when it can't be
+    worked out (another wording, a cost or cooldown line, or an entry corrected by hand)."""
+    if final(e[4]) == final(seen[4]): return None
+    if fixed or ROWS.search(e[4]) or ROWS.search(seen[4]): return False
+    rows, old = [], {r[0]: r[1] for r in (seen[6] if len(seen) > 6 else [])}
+    verdicts = set()
+    for rank, text, was in (e[6] if len(e) > 6 else [[None, e[4], '']]):
+        before = old.get(rank, None if old else seen[4])
+        if before is None: return False
+        if final(before) == final(text): continue
+        tc = text_change(final(before), final(text))
+        if not tc: return False
+        rows.append([rank, tc[0], '']); verdicts |= tc[1]
+    if not rows: return None
+    out = [kind_of(verdicts), e[1], e[2], re.sub(r', (?:reworded|reworked|new)$', '', e[3]), rows[0][1]]
+    return out + ['', rows] if rows[0][0] is not None else out
+
+def late(base, build, u, log):
+    """Changes in Wowhead's base -> build (None = the latest) that neither update u nor a later one lists. Wowhead
+    keeps rewriting the live build's data as hotfixes land, so a hotfix after we recorded the build shows up only here
+    (Dec 4 and Dec 7, 2026: the Hunter nerfs and five classes' tuning went into Wowhead's 71091 after its Nov 24 update
+    and no update listed them). A talent or spell listed already is added when its numbers changed again, and only noted
+    when that can't be told; one a fix in changes_fixes.json drops is left out.
+    -> ({class: [entries]}, [notes], {(class, name): why the "Needs a look" scan flags it})"""
     try: fixes = now('changes_fixes.json')['fixes']
     except FileNotFoundError: fixes = []
-    ids = {u['build'], *u.get('merged', [])}
+    since = [x for x in log['updates'] if x is u or num(x) >= num(u)]   # newest first
+    ids = {i for x in since for i in (x['build'], *x.get('merged', []))}
     dropped = {(f['class'], f['name']) for f in fixes if f.get('drop') and f['build'] in ids}
+    fixed = {(f['class'], f['name']) for f in fixes if f['build'] in ids and {'text', 'ranks', 'append'} & set(f)}
     out, notes = {}, []
     for c, ch in update(base, build).items():
-        have = {e[1] for e in u['classes'].get(c, [])}
         for e in ch:
-            if (c, e[1]) in dropped: continue
-            if e[1] in have:
-                if not any(e[4] in x[4] for x in u['classes'][c] if x[1] == e[1]):
-                    notes.append(f'{c.capitalize()}: {e[1]}: Wowhead\'s text changed again since the {u["date"]} update listed it')
+            # the entries that have it, a client files' sentence on its own aside
+            listed = next((l for x in since for l in [[y for y in x['classes'].get(c, []) if y[1] == e[1] and final(y[4])]] if l), [])
+            if not listed:
+                if (c, e[1]) not in dropped: out.setdefault(c, []).append(e)
                 continue
-            out.setdefault(c, []).append(e)
-    return out, notes
+            if any(final(e[4]) == final(y[4]) for y in listed): continue
+            new = again(e, listed[0], (c, e[1]) in fixed) if len(listed) == 1 and sum(y[1] == e[1] for y in ch) == 1 else False
+            if new: out.setdefault(c, []).append(new)
+            elif new is False: notes.append(f"{c.capitalize()}: {e[1]}: Wowhead's text differs from the last update that lists it")
+    return out, notes, {(c, n): why for c, fl in FLAGS.items() for n, why in fl}
 
 def base_of(log, u, avail):
     """The build Wowhead compares update u from: the newest recorded build before it (and its same-day builds) that
     Wowhead still has, or None"""
-    ids = {int(u['build']), *map(int, u.get('merged', []))}
-    rec = [int(x['build']) for x in log['updates'] if x['build'].isdigit() and x.get('source') != 'client']
-    return max([b for b in rec if b in avail and b < min(ids)], default=None)
+    first = min([num(u)] + [int(m) for m in u.get('merged', []) if '-' not in m])
+    return max([num(x) for x in log['updates'] if wowhead(x) and num(x) in avail and num(x) < first], default=None)
 
-def report_late(found, notes, where):
+def add_late(log, u, found, date):
+    """Puts the late hotfixes found for update u in the log: in the update dated that day (this one, a client files'
+    one...) if there is one, else in an update of their own. Those the sync's open pull request has keep its dates."""
+    try: pending = now('../pending-changes.tmp')['updates']
+    except (FileNotFoundError, ValueError): pending = []
+    days = {}
+    for c, ch in found.items():
+        for e in ch:
+            d = next((x['date'] for x in reversed(pending) if x['date'] >= u['date'] and num(x) >= num(u)
+                      for y in x['classes'].get(c, []) if y[1] == e[1] and final(y[4]) == final(e[4])), date)
+            days.setdefault(max(d, u['date']), {}).setdefault(c, []).append(e)
+    for d, classes in days.items():
+        x = next((x for x in log['updates'] if x['date'] == d and num(x) >= num(u)), None)
+        if x is None:
+            x = {'date': d, 'version': u['version'], 'build': f"{num(u)}-{d[5:7]}{d[8:]}", 'source': 'hotfix', 'classes': {}}
+            log['updates'].append(x)
+        for c, ch in classes.items(): x['classes'].setdefault(c, []).extend(ch)
+        for c, ch in classes.items():
+            for e in ch: print(f"{d} build {x['build']}: {c:8} {e[0]:5} {e[1]} [{e[3]}]: {e[4]}")
+    by_date(log)
+
+def add_update(log, u):
+    """Puts a new build's update in the log. A late hotfix update of the same day becomes part of it."""
+    x = next((x for x in log['updates'] if x.get('source') == 'hotfix' and x['date'] == u['date']), None)
+    if x:
+        carry(u['classes'], x['classes'])
+        u['merged'] = u.get('merged', []) + [x['build']]
+        log['updates'].remove(x)
+    log['updates'].append(u); by_date(log)
+
+def hotfixes(classes):
+    """An update's entries that don't come from the client files alone"""
+    out = {c: [e for e in ch if final(e[4])] for c, ch in classes.items()}
+    return {c: ch for c, ch in out.items() if ch}
+
+def carry(classes, more):
+    """Adds the entries of `more` that classes doesn't have"""
+    for c, ch in more.items():
+        mine = classes.setdefault(c, [])
+        mine += [e for e in ch if not any(x[1] == e[1] and x[4] == e[4] for x in mine)]
+    for c in [c for c, ch in classes.items() if not ch]: del classes[c]
+
+def without_late(classes, log, u):
+    """A build compared again, less what the hotfix entries after update u already tell (u's own entries stay)"""
+    told = {(c, e[1]) for x in log['updates'] if x is not u and not wowhead(x) and num(x) >= num(u)
+            for c, ch in hotfixes(x['classes']).items() for e in ch}
+    told -= {(c, e[1]) for c, ch in u['classes'].items() for e in ch}
+    out = {c: [e for e in ch if (c, e[1]) not in told] for c, ch in classes.items()}
+    return {c: ch for c, ch in out.items() if ch}
+
+def report_late(found, notes, why):
     """Prints the late hotfixes found and puts them at the top of the pull request report"""
     if not found and not notes: return ''
-    rows = [f'- **{c.capitalize()}: {e[1]}**' for c, ch in found.items() for e in ch] + [f'- {n}' for n in notes]
-    txt = (f'### Hotfixes Wowhead added late\n'
-           f'Changes Wowhead wrote into a build it already had, after the site recorded that build; added to {where}. '
-           'Check they belong there.\n\n' + '\n'.join(rows) + '\n')
+    rows = [f'- **{c.capitalize()}: {e[1]}**' + (f': {why[c, e[1]]}' if (c, e[1]) in why else '') for c, ch in found.items() for e in ch]
+    rows += [f'- {n}' for n in notes]
+    txt = ('### Hotfixes Wowhead added late\n'
+           'Changes Wowhead wrote into a build it already had, after the site recorded that build. New ones are listed '
+           "under the day the sync first saw them: compare Blizzard's hotfix list for the day, and check in game any "
+           'with a reason after it (it looks unusual for a balance change).\n\n' + '\n'.join(rows) + '\n')
     print(txt); return txt
+
+def eastern(t):
+    """A UTC time as US Eastern (no time zone data needed, which Windows' Python lacks): summer time runs from the second
+    Sunday of March, 2 AM, to the first Sunday of November, 2 AM"""
+    sunday = lambda month, n: next(d for d in (datetime.datetime(t.year, month, i) for i in range(1, 8)) if d.weekday() == 6) + datetime.timedelta(days=7 * (n - 1))
+    summer = sunday(3, 2) + datetime.timedelta(hours=7) <= t < sunday(11, 1) + datetime.timedelta(hours=6)
+    return t - datetime.timedelta(hours=4 if summer else 5)
+
+def build_dates():
+    """{build: the day it came out, US Eastern} from wago.tools, or {} when it can't be read"""
+    try:
+        out = {}
+        for b in json.loads(tm.get(f'{cc.WAGO}/api/builds'))['wowf']:
+            d = eastern(datetime.datetime.strptime(b['created_at'][:19].replace('T', ' '), '%Y-%m-%d %H:%M:%S')).strftime('%Y-%m-%d')
+            n = b['version'].rsplit('.', 1)[1]; out[n] = min(d, out.get(n, d))
+        return out
+    except Exception as e: print('could not read the build dates from wago.tools:', e); return {}
 
 def builds():
     """(live build label, [older builds oldest first as (build, label, release date)]) from Wowhead."""
@@ -421,9 +545,9 @@ def builds():
                  for b in cmp['builds'])
     return cmp['live'], old
 
-def beta_build():
+def client_build():
     """(version, build) of WoW Forever's client from Blizzard's patch server, e.g. ('1.60.1', '70685').
-    The game is listed as wowf, the launch client; the beta's wow_classic_beta entry stopped at 70532 (Oct 23)."""
+    The game is listed as wowf."""
     txt = tm.get('http://us.patch.battle.net:1119/wowf/versions')
     row = next(l for l in txt.splitlines() if l.startswith('us|')).split('|')
     name = row[5]   # VersionsName, e.g. 1.60.1.70338
@@ -438,7 +562,6 @@ def apply_fixes(log):
     patch notes) end with a "*", which the page explains in a footnote."""
     try: fixes = now('changes_fixes.json')['fixes']
     except FileNotFoundError: return
-    for u in log['updates']: u.pop('hand', None)
     for fx in fixes:
         for u in log['updates']:
             if fx['build'] != u['build'] and fx['build'] not in u.get('merged', []): continue
@@ -507,32 +630,33 @@ def main():
     # --client=OLD: compare the client tables from build OLD to the latest (with --dry: to check the merge)
     client_from = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--client=')), None)
     ver = now('version.json')
+    today = eastern(datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)).strftime('%Y-%m-%d')
+    dates = build_dates()
     try:
-        v, b = beta_build()
-        if b != ver.get('build'): ver['date'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')   # first seen today
+        v, b = client_build()
+        if b in dates or b != ver.get('build'): ver['date'] = dates.get(b, today)
         ver.update(version=v, build=b)
     except Exception as e:
-        print('could not read the beta build from Blizzard:', e)
+        print('could not read the client build from Blizzard:', e)
     if client_from: ver['client'] = cc.version(client_from)
     pair = None if rebuild else client_pair(ver)
     if not dry: save_version(ver)
     log = now('changes.json')
     live, old = builds()
     lv, lb = live.rsplit('.', 1)
-    today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
     known = {u['build']: u for u in log['updates']}
     if rebuild:
         # Wowhead keeps only its last few builds, so the starting point is the oldest one it has that an update of ours
         # ends on; the updates up to it are kept as recorded (no longer re-diffable). Every later day with a build is one
         # update (builds released the same day are one update, the day's last build compared with the build before the first)
-        ends = {int(u['build']) for u in log['updates'] if u.get('source') != 'client'}
+        ends = {num(u) for u in log['updates'] if wowhead(u)}
         start = next((b for b, _, _ in old if b in ends), None) if log['updates'] else old[0][0]
         if start is None:
             print('no build Wowhead still has ends a recorded update: a rebuild would leave a gap, so nothing is done'); return
-        kept = [u for u in log['updates'] if int(u['build']) <= start]
+        kept = [u for u in log['updates'] if num(u) <= start]
         print(f'starting from build {start}; {len(kept)} older updates kept as recorded')
-        live_d = live_date or next((u['date'] for u in log['updates'] if lb == u['build'] or lb in u.get('merged', [])), today)
-        targets = [t for t in old if t[0] > start] + [(int(lb), live, live_d)]
+        live_d = live_date or dates.get(lb) or next((u['date'] for u in log['updates'] if lb == u['build'] or lb in u.get('merged', [])), today)
+        targets = [(b, l, dates.get(str(b), d)) for b, l, d in old if b > start] + [(int(lb), live, live_d)]
         if any(u['date'] == targets[0][2] for u in kept):
             print(f'note: build {targets[0][0]} came out the same day as a kept update; it stays an update of its own')
         updates, base, merged = [], start, []
@@ -540,18 +664,20 @@ def main():
             if i + 1 < len(targets) and targets[i + 1][2] == date: merged.append(str(build)); continue
             u = {'date': date, 'version': label.rsplit('.', 1)[0], 'build': str(build),
                  'classes': update(base, None if i == len(targets) - 1 else build)}
+            if str(build) in known: u['classes'] = without_late(u['classes'], log, known[str(build)])
             if merged: u['merged'] = merged
             updates.insert(0, u); base, merged = build, []
             show(u); print(needs_a_look(str(build)) or 'Needs a look: nothing')
         # each update's client-table changes are worked out again (one range for a merged day), and the client-only
         # updates are kept
         olds = {}   # build -> the old updates whose client entries are the fallback when wago.tools can't be read
+        updates += [k for k in log['updates'] if k.get('source') == 'hotfix' and k not in kept]
         for k in log['updates']:
             if not k.get('client') or k in kept: continue
             u = next((u for u in updates if k['build'] == u['build'] or k['build'] in u.get('merged', [])), None)
             if u is None:
                 if k.get('source') != 'client': continue
-                u = dict(k, classes={}); updates.append(u)
+                u = dict(k, classes=hotfixes(k['classes'])); updates.append(u)
             c = u.get('client') or k['client']
             u['client'] = [min(c[0], k['client'][0], key=cbuild), max(c[1], k['client'][1], key=cbuild)]
             olds.setdefault(u['build'], []).append(k)
@@ -562,22 +688,21 @@ def main():
             else:
                 for k in olds[u['build']]: cc.merge(u['classes'], client_only(k))
         updates += kept
-        updates.sort(key=lambda u: (u['date'], int(u['build'])), reverse=True)
-        log['updates'] = updates
+        log['updates'] = updates; by_date(log)
     else:
-        mine = known.get(lb)
+        mine = known.get(lb) or next((u for u in log['updates'] if lb in u.get('merged', [])), None)
+        avail = [b for b, _, _ in old]
         if mine and mine.get('source') != 'client':
-            # hotfixes Wowhead has written into the live build since we recorded it join its update
-            base = base_of(log, mine, [b for b, _, _ in old])
-            found, notes = late(base, None, mine) if base else ({}, [])
-            look = report_late(found, notes, f"the {mine['date']} update (build {lb})")
-            if found: cc.merge(mine['classes'], found)
+            # hotfixes Wowhead has written into the live build since we recorded it
+            base = base_of(log, mine, avail)
+            found, notes, why = late(base, None, mine, log) if base else ({}, [], {})
+            look = report_late(found, notes, why)
+            add_late(log, mine, found, today)
             if not dry and look:
                 with open('../needs-a-look.md', 'w', encoding='utf-8', newline='\n') as f: f.write(look)
-            if not pair and not found: print(f'build {lb} is already recorded'); return
+            if not pair and not found: print(f'build {lb} is already recorded')
             # a client build Wowhead has no build for (yet): an update of its own, which Wowhead's joins later
             ce = client_entries(pair) if pair else None
-            if ce is None and not found: return
             if ce is not None:
                 cv, cb = pair[1].rsplit('.', 1)
                 print(f'build {lb} is already recorded; client files {pair[0]} -> {pair[1]}:')
@@ -588,27 +713,27 @@ def main():
                     u['client'] = [u['client'][0] if u.get('client') else pair[0], pair[1]]
                     cc.merge(u['classes'], ce)
                 else:
-                    u = {'date': today, 'version': cv, 'build': cb, 'source': 'client', 'client': list(pair), 'classes': ce}
-                    if ce: log['updates'].insert(0, u)
+                    u = {'date': dates.get(cb, today), 'version': cv, 'build': cb, 'source': 'client', 'client': list(pair), 'classes': ce}
+                    if ce: add_update(log, u)
                 show(u)
-                if not ce and not found: return
         else:
-            recorded = [int(u['build']) for u in log['updates'] if u['build'].isdigit() and u.get('source') != 'client']
-            avail = [b for b, _, _ in old]
+            was = list(log['updates'])
+            recorded = [num(u) for u in log['updates'] if wowhead(u)]
             prev_vs = max([b for b in recorded if b in avail] or [max(avail)])   # the newest build we recorded that Wowhead can still compare with
-            # a second build on the same day joins that day's update: compared from the build before the day's first
-            day = next((x for x in log['updates'] if x.get('source') != 'client' and int(x['build']) == prev_vs and x['date'] == today), None)
-            # hotfixes Wowhead wrote into the previous build after we recorded it (since the last run) join this update
-            found, notes, look_late = {}, [], ''
-            pu = None if day else next((x for x in log['updates'] if x.get('source') != 'client' and int(x['build']) == prev_vs), None)
+            date = dates.get(lb, today)
+            pu = next((x for x in log['updates'] if wowhead(x) and num(x) == prev_vs), None)
+            # a second build that came out on the same day joins that day's update: compared from the build before the day's first
+            day = pu if pu and pu['date'] == date else None
+            look_late = ''
             pb = base_of(log, pu, avail) if pu else None
-            if pb: found, notes = late(pb, prev_vs, pu)
-            if day: prev_vs = max([b for b in recorded if b in avail and b < prev_vs] or [min(avail)])
-            u = {'date': today, 'version': lv, 'build': lb, 'classes': update(prev_vs, None)}
-            if found or notes:
-                look_late = report_late(found, notes, f'this update (build {lb}), though they came out before it')
-                cc.merge(u['classes'], {c: [e for e in ch if not any(x[1] == e[1] for x in u['classes'].get(c, []))] for c, ch in found.items()})
+            if pb and not day:   # hotfixes Wowhead wrote into the previous build after we recorded it (since the last run)
+                found, notes, why = late(pb, prev_vs, pu, log)
+                look_late = report_late(found, notes, why)
+                add_late(log, pu, found, min(today, date))
+            if day: prev_vs = pb or min(avail)
+            u = {'date': date, 'version': lv, 'build': lb, 'classes': update(prev_vs, None)}
             if day:
+                u['classes'] = without_late(u['classes'], log, day)
                 u['merged'] = day.get('merged', []) + [day['build']]
                 log['updates'] = [x for x in log['updates'] if x is not day]
                 if day.get('client'):   # the day's client range is compared again as one (below), or its entries carried over
@@ -619,7 +744,9 @@ def main():
                     if pair and ce is not None: ver['client'], pair = pair[1], None
             if mine:   # Wowhead now has the build a client-only update was made for: they become one update
                 u['date'], u['client'] = mine['date'], mine['client']
+                if mine.get('merged'): u['merged'] = u.get('merged', []) + mine['merged']
                 cc.merge(u['classes'], client_only(mine))
+                carry(u['classes'], {c: [e for e in ch if cc.MARK not in e[4]] for c, ch in hotfixes(mine['classes']).items()})
                 log['updates'] = [x for x in log['updates'] if x is not mine]
             if pair:
                 ce = client_entries(pair)
@@ -632,8 +759,8 @@ def main():
             if not dry:   # the workflow puts this at the top of the pull request report
                 save_version(ver)
                 with open('../needs-a-look.md', 'w', encoding='utf-8', newline='\n') as f: f.write(look)
-            if not u['classes'] and not mine: return
-            log['updates'].insert(0, u)
+            if u['classes'] or mine: add_update(log, u)
+            elif day: log['updates'] = was
     apply_fixes(log)
     if dry: return
     with open('changes.json', 'w', encoding='utf-8', newline='\n') as f: json.dump(log, f, ensure_ascii=False, indent=1); f.write('\n')

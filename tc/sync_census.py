@@ -3,10 +3,11 @@
 Step 1, in your browser: open https://forever.raiderio.com/population, open the console (F12 > Console), paste
 census_snippet.js and press Enter. It asks the page's own data address for each region and ruleset, about a second
 apart, at all levels and at level 60, each also for Alliance and Horde alone, and downloads census-raiderio.json.
-Step 2, from inside tc/:  py sync_census.py              (reads Downloads/census-raiderio.json)
+Step 2, from inside tc/:  py sync_census.py              (reads the newest census-raiderio.json in Downloads)
                           py sync_census.py <file>       (another place)
                           py sync_census.py --dry        (report only, write nothing)
-then rebuild (py build.py, cp ../web/*.html ..).
+then rebuild (py build.py, cp ../web/*.html ../web/*.json ..: the graph's points are in census-history.json).
+A download older than the census the site has is refused.
 
 Nothing here goes on the internet: Raider.IO's site refuses scripts (HTTP 403), so the fetching is done by you, in the
 browser, as their own page does it. Nothing runs on a schedule.
@@ -14,7 +15,7 @@ browser, as their own page does it. Nothing runs on a schedule.
 census.json gets each region|ruleset's race x class counts (`factionBalance`), `counts60` the same at level 60, `prev` the
 class and race counts 7 days before this refresh, for the page's rising / falling arrows (per level (all, 60) and key,
 {date, classes, races, alliance, horde, pairs}; alliance and horde are the classes within each faction, pairs the race x
-class counts, for the Every Race and Class list's weekly change, when that day's are kept: see `pairs` below): from census_history.json's
+class counts, for the All Race/Class Combinations list's weekly change, when that day's are kept: see `pairs` below): from census_history.json's
 refresh of exactly 7 days earlier, else the nearest one 6 to 8 days earlier, else Raider.IO's latest weekly count at
 least 7 days old; `levels` from `classLevels` (per key
 [characters, at level 60, median level: the level by which half are counted]) and the snapshot's date (Raider.IO's
@@ -35,7 +36,7 @@ A day with no refresh between two that have one (a skipped day) gets an estimate
 straight line between the two refreshes, rounded (a single skipped day: the middle point). `estimated` lists those dates
 (copied into census.json, so the page can say so, less any date Raider.IO's weekly history has, whose count the page uses); they are worked out again from the real refreshes on every run.
 """
-import json, os, sys
+import json, os, re, sys
 from datetime import datetime, timedelta, timezone
 
 REGIONS = ['all', 'us', 'eu', 'kr', 'tw']
@@ -193,10 +194,19 @@ def write(d, path='census.json'):
     open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
 
 
+def newest(name):
+    """The newest census-raiderio.json in Downloads: a second download is saved beside the first, as "census-raiderio (1).json" """
+    stem, ext = os.path.splitext(name)
+    folder = os.path.join(os.path.expanduser('~'), 'Downloads')
+    found = [os.path.join(folder, f) for f in (os.listdir(folder) if os.path.isdir(folder) else [])
+             if re.fullmatch(re.escape(stem) + r'( ?\(\d+\))?' + re.escape(ext), f)]
+    return max(found, key=os.path.getmtime, default=os.path.join(folder, name))
+
+
 def main():
     dry = '--dry' in sys.argv
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    path = args[0] if args else os.path.join(os.path.expanduser('~'), 'Downloads', 'census-raiderio.json')
+    path = args[0] if args else newest('census-raiderio.json')
     if not os.path.exists(path):
         sys.exit(f'{path} not found: run census_snippet.js on forever.raiderio.com/population first (see the top of this file).')
     raw = json.load(open(path, encoding='utf-8'))
@@ -212,6 +222,9 @@ def main():
     # their snapshot time, as a US Eastern date (the site's other dates are; -5 h, close enough either side of DST)
     when = datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone(timezone(timedelta(hours=-5)))
     today, weeks = when.date(), {}
+    if today.isoformat() < d['date']:
+        sys.exit(f"{path} is from {today}, older than the census the site has ({d['date']}): run census_snippet.js again.")
+    print(f'reading {path}')
     cls_ids, race_ids = [CLASS_IDS[c] for c in d['classes']], [RACE_IDS[r] for r in d['races']]
     for region in REGIONS:
         for slug, name in RULESETS.items():
@@ -295,7 +308,7 @@ def main():
         d['prevPairs'] = prev_pairs
     d.update(date=today.isoformat(), counts=counts, counts60=counts60, prev=prev, levels=levels, estimated=[x for x in hist['estimated'] if x not in hist['weeks']])
     write(d)
-    print('census.json and census_history.json written. Rebuild: py build.py, then copy /Y ..\\web\\*.html ..  (Git Bash: cp ../web/*.html ..)')
+    print('census.json and census_history.json written. Rebuild: py build.py, then cp ../web/*.html ../web/*.json ..  (Git Bash)')
 
 
 if __name__ == '__main__':

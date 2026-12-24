@@ -2,14 +2,13 @@
      census.py wraps this in the Sims page's frame (experiment.CSS: colours, fonts, background, the Home button and the
      corner stamp) and fills window.__CENSUS from census.json. Laid out like the Sims page's DPS tab: a ranking box of the
      classes (clicking a class shows its races in the same box), a ranking box of the races (clicking a race shows its
-     classes), each with a breadcrumb back and the browser's Back closing it, then the race x class table, drawn and
-     sorted like the Sims page's "DPS by Race and Spec". The boxes copy experiment/page.html's look (.rr-card, .rr-seg,
+     classes), each with a breadcrumb back and the browser's Back closing it, then the faction balance, the race x class table,
+     the All Race/Class Combinations list and the Population Over Time graph. The boxes copy experiment/page.html's look (.rr-card, .rr-seg,
      .rr-tip, its ranking chart and its .lx-matrix table). -->
 <style>
   .cz { --al: #3f7fd9; --ho: #d2423b; --gold: #e2b23c; --accent: var(--trim); display: flex; flex-direction: column; gap: var(--ui-gap-lg); color: var(--color-fg); }
   .cz p { margin: 0; }
   .cz a { color: #ffd100; text-underline-offset: 2px; }
-  .cz-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
 
   /* along the top, on the background picture: the faction crests (pick one to show only its races, again for all), as
      the Sims page, then the region flags and the ruleset icons, each group in a small panel */
@@ -100,15 +99,7 @@
   .cz .cz-crumbpick::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid #ffd100; border-bottom: 0; position: relative; top: 1px; }
   .cz .cz-crumbpick:hover, .cz .cz-crumbpick[aria-expanded="true"] { background: #ffffff12; box-shadow: inset 0 0 0 1px #b8913f55; }
   .cz-crumbpick + .cz-menu, .cz-pickwrap > .cz-menu { z-index: 20; }
-  /* an open class or race, at the box's right: its count, the dropdown, a close button */
   #czClassHead, #czRaceHead { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
-  .cz-open { display: flex; align-items: center; gap: var(--ui-gap-sm); font-size: 12px; font-weight: 700; }
-  .cz-open .cz-count { margin: 0; }
-  .cz-open .cz-menu { left: auto; right: 0; }
-  .cz-close { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 1px solid #000; border-radius: 2px;
-    background: radial-gradient(ellipse 110% 160% at 50% 45%, #b8260f, #6e0e04 60%, #2a0301); box-shadow: inset 0 0 6px #000b, 0 0 0 1px #7a5618, 0 0 0 2px #000; }
-  .cz-close::before { content: "\00d7"; color: #ffd100; font: 700 15px/1 Verdana, Tahoma, "DejaVu Sans", sans-serif; text-shadow: 0 1px 0 #000; }
-  .cz-close:hover { background: radial-gradient(ellipse 110% 160% at 50% 45%, #d23a24, #8a1408 60%, #3a0602); }
   #czGHead .cz-crumbs { display: block; }   /* one line of text, wrapping as one on a phone */
   #czGHead .cz-pickwrap { display: inline-flex; }
   #czGHead { flex: 1 1 auto; }
@@ -122,10 +113,9 @@
   .cz-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
 
   /* the ranking charts: the name column (icon and name), then the bar column with its gridlines and axis; each bar is
-     followed by its share in bold, the character count, and (the classes) the most played race. The longest bar leaves
+     followed by its share in bold, its change and the character count. The longest bar leaves
      --lab of room for that label. */
   .cz-rank { --name: 8.5rem; --lab: 8rem; --rowh: 20px; min-height: calc(var(--rows, 0) * (var(--rowh) + 2px) + 16px); position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-  .cz-rank.cz-hastop { --lab: 17rem; }   /* the classes' bars also carry the most played race */
   .cz-grid { position: absolute; top: 0; bottom: 0; left: var(--name); right: 0; pointer-events: none; }
   .cz-grid i { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--ui-chart-grid); }
   .cz-grid span { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--ui-chart-axis); font-variant-numeric: tabular-nums; line-height: 14px; }
@@ -143,8 +133,6 @@
   .cz-row .bar > i { flex: none; height: 100%; min-width: 2px; }
   .cz-row .p { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }   /* bold white, unlike the Sims bars' values: here the share leads its arrow and count */
   .cz-row .c { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
-  .cz-row .top { display: inline-flex; align-items: center; gap: 6px; color: var(--color-fg-muted); }
-  .cz-row .top img { width: 18px; height: 18px; border-radius: 4px; }
   .cz-row.dim { opacity: .45; }
   /* rising / falling over the past week (or a little more): a green or red triangle and the change in points, after the share */
   .cz-rank.cz-hasmv { --mvw: 3.2rem; }   /* room for it, only when some bar has one */
@@ -153,8 +141,8 @@
   .cz-row .mv.down { color: #f0605a; }
   .cz-axis { height: 16px; margin-top: auto; }   /* at the box's foot when the box is held taller than its rows (draw(): fullRows) */
   .cz-empty { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); padding: 6px 0; }
-  @media (max-width: 760px) { .cz-rank, .cz-rank.cz-hastop { --name: 7.5rem; --lab: 8.5rem; } .cz-row .c, .cz-row .top span { display: none; } }
-  @media (max-width: 420px) { .cz-rank, .cz-rank.cz-hastop { --name: 7.9rem; --lab: 3.5rem; } .cz-row .top { display: none; } }
+  @media (max-width: 760px) { .cz-rank { --name: 7.5rem; --lab: 8.5rem; } .cz-row .c { display: none; } }
+  @media (max-width: 420px) { .cz-rank { --name: 7.9rem; --lab: 3.5rem; } }
 
   /* the faction balance: one bar, Alliance from the left and Horde from the right, a tick at the middle, the crests at its
      ends and each side's share and count under it */
@@ -332,7 +320,6 @@
   .cz-card.collapsed .cz-fold::before { transform: rotate(-45deg); }
   .cz-card.collapsed > :not(.cz-cardhead) { display: none; }
   .cz-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
-  .cz-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }   /* the line under the table: what the picked measure shows */
   .cz-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .cz-notes { font-size: 10px; } .cz-notes > div > b { font-weight: 700; }   /* as the Sims page's: text and headings 10px (owner, 2026-12-07) */
   @media (max-width: 600px) { .cz-notes { grid-template-columns: 1fr; } }   /* two notes a row, one on a phone */
@@ -473,7 +460,9 @@ const hide = (box) => {
   if (open[open.length - 1] === box && history.state && history.state.cz === box) { history.back(); return; }   // popstate closes it
   S[box] = -1; open.splice(open.indexOf(box), 1); draw();
 };
-addEventListener('popstate', () => { const box = open.pop(); if (box) { S[box] = -1; draw(); } });
+// draw() also puts the filters picked since back in the address (the entry gone back to still has the older ones)
+let spent = 0;   // entries used up by draw() itself
+addEventListener('popstate', () => { if (spent) spent--; else { const box = open.pop(); if (box) S[box] = -1; } draw(); });
 
 const has = (region, rules) => !!C.counts[rules ? region + '|' + rules : region];
 // Several regions can be picked at once: their counts add up. None, or all four, is every region (census.json's "all").
@@ -505,15 +494,16 @@ function segs(el, items, cur, onPick, disabled = () => false) {
 const tips = {}, tip = $('czTip');
 const tipRows = (rows) => rows.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
 // On a phone a tap fires one mousemove: a tapped bar or cell shows its tooltip until the next touch or scroll (a second
-// tap on the same bar or cell hides it), and the filter icons show none (the icon's own look already says it's picked)
+// tap on the same bar or cell, or the graph's same day, hides it), and the filter icons show none (the icon's own look already says it's picked)
 let touched = 0, tipKey = null, tapKey = null;
+const tipId = (k) => (k === 'g' ? tips.g : k);   // the graph has one tooltip key for every day: its text tells them apart
 document.addEventListener('touchstart', () => { touched = Date.now(); tapKey = tip.hidden ? null : tipKey; tip.hidden = true; }, { passive: true });
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
 document.addEventListener('mousemove', (e) => {
   const el = e.target.closest('[data-tip]');
   const tap = Date.now() - touched < 1500;
-  if (!el || !tips[el.dataset.tip] || (tap && (el.closest('.cz-top') || el.dataset.tip === tapKey))) { tip.hidden = true; tapKey = null; return; }
-  tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = el.dataset.tip;
+  if (!el || !tips[el.dataset.tip] || (tap && (el.closest('.cz-top') || tipId(el.dataset.tip) === tapKey))) { tip.hidden = true; tapKey = null; return; }
+  tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = tipId(el.dataset.tip);
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
   // right of its point, then never covers it); to the right with no room on the left, below with none above. A row (a bar
@@ -529,35 +519,16 @@ document.querySelectorAll('.cz-top button[data-tip]').forEach((b) => {
   tips[b.dataset.tip] = `<div class="h">${b.getAttribute('aria-label').replace(/ Ruleset$/, '')}</div>`;   // the server type alone: "Roleplay PvP"
 });
 
-// a ranking chart: items {key, name, nameColor, color (bar), img, n, top (the label's most played race or class), onClick}.
-// share (optional, from scale()): one scale for two boxes, {maxPct, mv}, so their gridlines line up
-// the axis: a round step giving about four to six gridlines, running to the first step past the longest bar so the
-// gridlines always reach beyond the data
-const axis = (maxPct) => {
-  const step = [1, 2, 5, 10, 20, 25, 50].find((s) => maxPct / s <= 6) || 50;
-  return { step, max: Math.min(100, Math.ceil(maxPct / step - 1e-9) * step) || step };
-};
-// Two boxes share a scale only when their own axes already end on the same line (both to 20%, say): then the longer
-// bar sets the width for both and the gridlines line up. When they differ (a faction picked: a race can be 37% of
-// Horde, while no class passes 15%) each box keeps its own, so the shorter one's bars aren't squeezed.
-const scale = (...boxes) => {
-  const sh = boxes.map(([, items]) => items.filter((d) => d.ok !== false));
-  const tops = boxes.map(([, , sum], k) => sum ? Math.max(0, ...sh[k].map((d) => pct(d.n, sum))) : 0);
-  if (tops.some((t) => !t)) return null;
-  const ax = tops.map(axis);
-  if (ax.some((a) => a.max !== ax[0].max || a.step !== ax[0].step)) return null;
-  return { maxPct: Math.max(...tops), mv: sh.some((it) => it.some((d) => d.mv)) };
-};
-function rank(el, items, sum, share, forceMax) {
+// a ranking chart: items {key, name, nameColor, color (bar), img, n, mv (its change arrow), onClick}.
+function rank(el, items, sum, forceMax) {
   const shown = items.filter((d) => d.ok !== false).sort((a, b) => b.n - a.n);
   if (!shown.length || !sum) { el.innerHTML = '<p class="cz-empty">No characters for this pick.</p>'; el.onclick = null; return; }
-  const maxPct = share && share.maxPct ? share.maxPct : Math.max(...shown.map((d) => pct(d.n, sum)));
-  el.classList.toggle('cz-hastop', shown.some((d) => d.top));
-  el.classList.toggle('cz-hasmv', share ? share.mv : shown.some((d) => d.mv));   // more room for the bar's label when it names the top pick (a class, not an inline
+  const maxPct = Math.max(...shown.map((d) => pct(d.n, sum)));
+  el.classList.toggle('cz-hasmv', shown.some((d) => d.mv));   // more room for the bar's label when it has an arrow (a class, not an inline
   // style, so the phone widths' smaller room still applies)
   // Every chart runs the box's full width, so the Classes and Races boxes end on the same line whatever their scales.
   // The scale isn't rounded up to a gridline (15% on a 0-20% scale left a quarter of the box empty): the longest bar ends
-  // 95% of the way across, or as far as its label (share, arrow, count, the top pick) still fits: drawn once, then each
+  // 95% of the way across, or as far as its label (share, arrow, count) still fits: drawn once, then each
   // row's label is measured and the chart drawn again on the scale that fits them all (below).
   // Gridlines always at the same five places (0, a quarter, half, three quarters and the end of the plot), in both boxes,
   // whatever the box's scale (owner, 2026-12-11): each box picks its own round step, the smallest whose four steps reach
@@ -587,8 +558,7 @@ function rank(el, items, sum, share, forceMax) {
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
       return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm"><span class="ic">${d.img}</span><b style="color:${d.nameColor || '#fff'}">${d.name}</b></span>`
-        + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span>`
-        + (d.top ? `<span class="top">${d.top.img}<span>${d.top.name}</span></span>` : '') + `</span></${tag}>`;
+        + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span></span></${tag}>`;
     }).join('') + '<div class="cz-axis"></div>';
   if (W && !forceMax) {
     // each row's label, from the bar's end to its last word, must end inside the box
@@ -600,7 +570,7 @@ function rank(el, items, sum, share, forceMax) {
       const plotW = first.getBoundingClientRect().width - 1.2 * rem, room = first.getBoundingClientRect().width + pad;
       let need = axisMax;
       rows.forEach((r, k) => {
-        // the label's rightmost shown piece (phones hide the count and top pick: a hidden one measures 0 wide at 0)
+        // the label's rightmost shown piece (phones hide the count: a hidden one measures 0 wide at 0)
         const bar = r.querySelector('.bar > i');
         const end = Math.max(...[...r.querySelector('.bar').children].map((c) => { const b = c.getBoundingClientRect(); return b.width ? b.right : 0; }));
         const lab = end - bar.getBoundingClientRect().right;
@@ -608,7 +578,7 @@ function rank(el, items, sum, share, forceMax) {
         if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 200);
       });
       need = Math.min(200, need);
-      if (need > axisMax + 1e-6) { rank(el, items, sum, share, need); return; }
+      if (need > axisMax + 1e-6) { rank(el, items, sum, need); return; }
     }
   }
   const click = Object.fromEntries(shown.filter((d) => d.onClick).map((d) => [d.key, d.onClick]));
@@ -710,7 +680,11 @@ const fitSegs = () => document.querySelectorAll('.cz-segl span').forEach((el) =>
 addEventListener('resize', fitSegs);
 function draw() {
   S.rules = S.rules.filter(hasAny);
-  if (S.race >= 0 && !raceOn(S.race)) { S.race = -1; const k = open.indexOf('race'); if (k >= 0) open.splice(k, 1); }
+  if (S.race >= 0 && !raceOn(S.race)) {
+    // the race's breakdown closes, and the browser's Back entry it made is used up
+    S.race = -1; const k = open.indexOf('race');
+    if (k >= 0) { if (k === open.length - 1 && history.state && history.state.cz === 'race') { spent++; history.back(); } open.splice(k, 1); }
+  }
   if (S.colRace >= 0 && !raceOn(S.colRace)) S.colRace = -1;
   history.replaceState(history.state, '', link());
   // the About the Data note on levels, for the region and ruleset picked (both factions)
@@ -953,13 +927,13 @@ function graph() {
   const rDot = inView.length > 30 ? 1.5 : 2.5;
   for (const l of lines) {
     const c = soft(l.color);
-    svg += `<polyline class="ln" points="${drawn.map((k) => `${xt(tk[k]).toFixed(1)},${y(l.vals[k]).toFixed(1)}`).join(' ')}" style="stroke:${c}"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}></polyline>`;
+    svg += `<polyline class="ln" points="${drawn.map((k) => `${xt(tk[k]).toFixed(1)},${y(l.vals[k]).toFixed(1)}`).join(' ')}" style="stroke:${c}"></polyline>`;
     svg += inView.map((k) => `<circle cx="${xt(tk[k]).toFixed(1)}" cy="${y(l.vals[k]).toFixed(1)}" r="${rDot}" style="fill:${c}"></circle>`).join('');
   }
   svg += `</g><line class="guide" id="czGuide" x1="0" x2="0" y1="${T}" y2="${T + ih}" visibility="hidden"></line><rect class="hit" x="${L}" y="0" width="${iw}" height="${Ht}" fill="transparent" data-tip="g"></rect>`;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Characters over time">${svg}</svg>`;
   el.classList.toggle('zoomed', !!GW);
-  legend.innerHTML = lines.map((l) => `<span><i style="background:${l.dash ? `repeating-linear-gradient(90deg, ${soft(l.color)} 0 ${l.dash.split(' ')[0]}px, transparent 0 ${l.dash.split(' ').slice(0, 2).reduce((p, q) => +p + +q)}px)` : soft(l.color)}"></i><span style="color:${lineColor(l)}">${l.name}</span></span>`).join('');
+  legend.innerHTML = lines.map((l) => `<span><i style="background:${soft(l.color)}"></i><span style="color:${lineColor(l)}">${l.name}</span></span>`).join('');
   // the scrollbar under the graph while zoomed: the thumb is the part in view
   bar.hidden = !GW;
   if (GW) { const th = bar.querySelector('i'); bar.querySelector('.l').classList.toggle('end', a <= dom[0] + 1); bar.querySelector('.r').classList.toggle('end', b >= dom[1] - 1); th.style.left = (a - dom[0]) / full * 100 + '%'; th.style.width = (b - a) / full * 100 + '%'; }
@@ -987,7 +961,7 @@ function hover(clientX) {
     if (!G) return;
     ptr.set(e.pointerId, e.clientX);
     if (ptr.size === 2) { const [p, q] = [...ptr.values()]; pinch = { d: Math.abs(p - q) || 1, w: [G.a, G.b], c: tAt((p + q) / 2) }; drag = null; }
-    else if (GW) { drag = { x: e.clientX, w: GW.slice() }; el.setPointerCapture(e.pointerId); }
+    else { if (GW) { drag = { x: e.clientX, w: GW.slice() }; el.setPointerCapture(e.pointerId); } hover(e.clientX); }   // a tap may come with no move: its day's numbers show at once
   });
   el.addEventListener('pointermove', (e) => {
     if (ptr.has(e.pointerId)) ptr.set(e.pointerId, e.clientX);

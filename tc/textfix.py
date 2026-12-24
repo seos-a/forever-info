@@ -32,7 +32,9 @@ def tidy_formula(desc):
     # (based on weapon speed)" -> "chance (based on weapon speed: about 7 times a minute)"
     desc = re.sub(r'\(\(Mainhand weapon min base speed \* (\d+(?:\.\d+)?) / 60\) \* 100\)% chance \(based on weapon speed\)',
                   r'chance (based on weapon speed: about \1 times a minute)', desc)
-    return tidy_linear(desc)
+    desc = tidy_linear(desc)
+    # a plain product left over (Divine Aegis: "Shields up to (20 * 60) damage", 20 times the character's level)
+    return re.sub(r'(?<=up to )\((\d+(?:\.\d+)?) \* (\d+(?:\.\d+)?)\)', lambda m: _num(float(m.group(1)) * float(m.group(2))), desc)
 
 
 # Any other formula left in a tooltip (Dec 22, 2026): a [...] or (...) group of numbers and a stat, worked out as "a

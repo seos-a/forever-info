@@ -2,11 +2,11 @@
 
 Step 1, in your browser: open https://forever.warcraftlogs.com/zone/statistics/3002 (get past its "I am a human" check),
 open the console (F12 > Console), paste logs_snippet.js and press Enter. It reads the site's own Statistics tables boss by
-boss (about 170 requests, under two minutes) and downloads wcl-forever.json.
-Step 2, from inside tc/:  py sync_logs.py              (reads Downloads/wcl-forever.json)
+boss (about 230 requests, two to three minutes) and downloads wcl-forever.json.
+Step 2, from inside tc/:  py sync_logs.py              (reads the newest wcl-forever.json in Downloads)
                           py sync_logs.py <file>       (another place)
                           py sync_logs.py --dry        (report only, write nothing)
-then rebuild (py build.py, cp ../web/*.html ..).
+then rebuild (py build.py, cp ../web/*.html ../web/*.json ..). A download older than logs.json is refused.
 
 Warcraft Logs answers a script (no browser) with its bot check, so the fetching is done in the browser, as with the
 census. Its official API needs a client key: that would let a scheduled job do this, once the owner makes one.
@@ -18,14 +18,11 @@ tank Guardian Druid; the page calls it Feral Druid, as the Tanks tab does. A bos
 waits for 50 public kills) is left out.
 
 `ratio` is the DPS specs' median damage over their median damage to the boss itself, weighted by parses: 1.0 is a pure
-single-target fight; above it, the share of the damage that went to adds. `profile` sorts the bosses for the page's boss
-filter (single target, cleave, AoE) by it; a council (several bosses at once: their damage all counts as boss damage, so
-the ratio can't see it) is set by hand in PROFILE_FIX. `targets` is the boss's effective target count for the page, which
-blends the sims at the whole numbers either side of it (1.4: the 1-target sim plus 40% of the spec's gain at 2 targets):
-the ratio itself, kept between 1 and 5, or TARGETS_FIX for a council. A 2-target sim has a second full-health target all
-fight, which overstates a boss whose adds take a third of the damage; the blend follows how much really goes to adds.
+single-target fight; above it, the share of the damage that went to adds. `profile` sorts the bosses by it (single,
+cleave, aoe): the page compares the single-target ones with the sims at one target and leaves out the rest. A council (several bosses at once: their damage all counts as boss damage, so
+the ratio can't see it) is set by hand in PROFILE_FIX.
 """
-import json, os, sys
+import json, os, re, sys
 
 D = 'experiment/data/logs.json'
 SINGLE_MAX, CLEAVE_MAX = 1.12, 1.5          # ratio up to 1.12: single target; to 1.5: cleave; above: AoE
@@ -33,7 +30,6 @@ PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave',   
                # since about Dec 20, 2026 their adds count as boss damage on Warcraft Logs: ratios fell from 1.68 / 2.61 to
                # 1.0 by Dec 24 while the DPS stayed the same, so the ratio can't see the adds any more
                'Sylvestris Dusksong': 'aoe', 'Khalith the Dreadspinner': 'aoe'}
-TARGETS_FIX = {'Council of Thorns': 2}   # its ratio can't see the other bosses: a guess of two at once
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
 
@@ -61,11 +57,26 @@ def ratio_of(b, specs):
     return round(ta / tb, 3) if tb else None
 
 
+def newest(name):
+    """The newest wcl-forever.json in Downloads: a second download is saved beside the first, as "wcl-forever (1).json" """
+    stem, ext = os.path.splitext(name)
+    folder = os.path.join(os.path.expanduser('~'), 'Downloads')
+    found = [os.path.join(folder, f) for f in (os.listdir(folder) if os.path.isdir(folder) else [])
+             if re.fullmatch(re.escape(stem) + r'( ?\(\d+\))?' + re.escape(ext), f)]
+    return max(found, key=os.path.getmtime, default=os.path.join(folder, name))
+
+
 def main():
     dry = '--dry' in sys.argv
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    path = args[0] if args else os.path.join(os.path.expanduser('~'), 'Downloads', 'wcl-forever.json')
+    path = args[0] if args else newest('wcl-forever.json')
+    if not os.path.exists(path):
+        sys.exit(f'{path} not found: run logs_snippet.js on forever.warcraftlogs.com first (see the top of this file).')
     src = json.load(open(path, encoding='utf-8'))
+    had = json.load(open(D, encoding='utf-8'))['date'] if os.path.exists(D) else ''
+    if src['date'] < had:
+        sys.exit(f"{path} is from {src['date']}, older than the logs the site has ({had}): run logs_snippet.js again.")
+    print(f'reading {path}')
     specs = src.get('specs') or []
     out = {'date': src['date'], 'sample': src.get('sample', 14), 'zones': []}
     for z in src['zones']:
@@ -79,12 +90,11 @@ def main():
                 continue
             r = ratio_of(b, specs)
             row['ratio'], row['profile'] = r, profile(b['name'], r or 1)
-            row['targets'] = TARGETS_FIX.get(b['name'], round(min(5, max(1, r or 1)), 2))
             if b.get('kill'):
                 row['kill'] = b['kill'][0]   # median kill length (s) of its top 300 damage parses: the page sims it at this
             zone['bosses'].append(row)
             n = sum(x[1] for x in row['dps'].get('95', {}).values())
-            print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  {row['targets']} targets  kill {row.get('kill')} s  {n} DPS parses")
+            print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  kill {row.get('kill')} s  {n} DPS parses")
         out['zones'].append(zone)
     if dry:
         print('--dry: logs.json not written')

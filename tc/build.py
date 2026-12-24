@@ -1,5 +1,4 @@
 import json, re
-from ranks import per_rank
 
 CLASSES = [
     ("druid", "Druid", "#FF7C0A"),
@@ -13,32 +12,7 @@ CLASSES = [
     ("warrior", "Warrior", "#C69B6D"),
 ]
 
-def fmt_num(v):
-    return str(int(v)) if float(v).is_integer() else str(v)
-
 from textfix import clean_html, tidy_formula
-
-def fix_desc(desc, ranks):
-    """Wowhead sometimes leaves a value as 0 when it lives in another rank field.
-    Fill those placeholders with the talent's max-rank value."""
-    if not ranks:
-        return desc
-    top = max(ranks, key=abs)
-    a = abs(top)
-    # "0%" placeholders -> max rank percent (only for plausible percentages)
-    if a <= 100:
-        desc = re.sub(r'(?<![\d.])0%', f'{fmt_num(a)}%', desc)
-    # "0 sec" placeholders -> max rank time when ranks look like milliseconds
-    if a >= 100 and all(abs(r) % 100 == 0 or abs(r) % 10 == 0 for r in ranks):
-        secs = a / 1000
-        s = f'{secs:g}'
-        desc = re.sub(r'(?<![\d.])0 sec', f'{s} sec', desc)
-    return desc
-
-# Hand corrections confirmed in game: (class, talent) -> (description template, per-rank values)
-OVERRIDES = {
-    ('rogue', 'Improved Gouge'): ('Increases the duration of your Gouge ability by {v} sec.', ['0.5', '1', '1.5']),
-}
 
 # Wowhead tooltip errors in the per-rank texts, checked in game: (class, talent) -> (pattern, the right text for rank k).
 # Each applies only while every rank shows the same wrong number, so it stops by itself once Wowhead's data is fixed.
@@ -56,6 +30,8 @@ TEXT_FIXES = {
 WORD_FIXES = {
     # Dec 21, 2026: "reduces the Rage cost by of your Shouts and Howls by 5%" (the game's tooltip says the same)
     ('warrior', 'Booming Voice'): [('Rage cost by of your', 'Rage cost of your')],
+    # Dec 24, 2026: Wowhead's tooltip leaves the cost at 0; 55% of base mana in the client files (build 71619)
+    ('druid', 'Shifting Power'): [('convert 0 Mana into', 'convert 55% of base Mana into')],
 }
 
 import os
@@ -71,30 +47,21 @@ for key, name, color in CLASSES:
     for tr in trees:
         names = {t[3] for t in tr['t']}
         talents = []
-        for r, c, mx, tname, icon, desc, ranks, pre, *rest in tr['t']:
+        for r, c, mx, tname, icon, desc, _, pre, *rest in tr['t']:
             # per-rank texts from sync_talents.py: shown as they are, so every changing number is right at every rank
             texts = [tidy_formula(clean_html(x)).strip() for x in rest[0]] if rest and rest[0] else None
             for wrong, right in WORD_FIXES.get((key, tname), []):
                 texts = [x.replace(wrong, right) for x in texts] if texts else texts
-                desc = desc.replace(wrong, right)
             fix = TEXT_FIXES.get((key, tname))
-            fixed = False
             if fix and texts and len({m.group(1) for x in texts for m in [re.search(fix[0], x)] if m}) == 1 and all(re.search(fix[0], x) for x in texts) and len(texts) > 1:
                 texts = [re.sub(fix[0], fix[1](k + 1), x) for k, x in enumerate(texts)]
-                fixed = True
-            desc = fix_desc(tidy_formula(clean_html(desc)), ranks).strip()
-            if fixed or (fix and texts and re.search(fix[0], texts[-1]) and re.search(fix[0], texts[-1]).group(0) == fix[1](mx)):
-                desc = re.sub(fix[0], fix[1](mx), desc)   # a corrected talent's fallback text too, at the top rank
-            # values Wowhead doesn't list yet: show "?" instead of a misleading 0
-            desc = re.sub(r'(?<![\d.])0 (sec|Mana)', r'? \1', desc)
-            desc = desc.replace('(0 /- 3 * - 204)', '?')
+            if not texts or len(texts) != mx:   # never so far: the talent then shows Wowhead's one text at every rank
+                problems.append((key, tr['n'], tname, 'no text per rank')); texts = None
             if pre and pre[0] not in names:
                 problems.append((key, tr['n'], tname, pre))
                 pre = None
-            pr = OVERRIDES.get((key, tname)) or per_rank(desc, ranks, mx)
-            talents.append([r, c, mx, tname, icon, pr[0] if pr else desc, pre, pr[1] if pr else None]
-                           + ([None, texts] if texts and len(texts) == mx else []))
-            cells = [(t[0], t[1]) for t in tr['t']]
+            talents.append([r, c, mx, tname, icon, '' if texts else tidy_formula(clean_html(desc)).strip(), pre, None, None, texts])
+        cells = [(t[0], t[1]) for t in tr['t']]
         if len(set(cells)) != len(cells):
             problems.append((key, tr['n'], 'duplicate cell'))
         out_trees.append({'n': tr['n'], 's': tr['s'], 'i': tr['i'], 't': talents})
@@ -119,7 +86,7 @@ for tr in L['trees']:
         pre = None
         if nid in L['need']:
             src, k = L['need'][nid]; pre = [ids[src], k]
-        t.append([(y - 14) // 92, (x - 14) // 92, mx, name, icon, texts[-1], pre, None, gate, texts, nyi])
+        t.append([(y - 14) // 92, (x - 14) // 92, mx, name, icon, '', pre, None, gate, texts, nyi])
     lt = {'n': tr['name'], 's': 0, 'i': tr['icon'], 'd': tr['blurb'], 't': t}
     if tr['name'] in LEGACY_ART:  # tall art (side by side, phones) and wide art (stacked, 821-1180px): art/legacy_bg.py
         lt['art'] = f"images/backgrounds/legacy-{LEGACY_ART[tr['name']]}.jpg"; lt['aw'] = lt['art'][:-4] + '-wide.jpg'
@@ -127,30 +94,38 @@ for tr in L['trees']:
 data['legacy'] = {'name': 'Legacy', 'color': '#f2c14e', 'legacy': True, 'max': 16, 'trees': ltrees}
 print('problems:', problems)
 import os, base64
-BG = ''
-if os.path.exists('bg.jpg'):
-    BG = 'data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg','rb').read()).decode()
+# The background is a file of its own, one copy for every page: images/bg.jpg, written from bg.jpg here, with
+# its content's hash in the address so a new picture shows at once. Absolute: the 404 page is shown at any depth.
+import hashlib
+_bg=open('bg.jpg','rb').read()
+BGURL='/images/bg.jpg?v='+hashlib.sha1(_bg).hexdigest()[:10]
+if not os.path.exists('../images/bg.jpg') or open('../images/bg.jpg','rb').read()!=_bg: open('../images/bg.jpg','wb').write(_bg)
 from spellbook import build as _sb
 SBK=_sb()
 # Raid Composition: raidcomp.json with each spell's class, specs, icon and text worked out (raidcomp.py)
 import raidcomp
 RCD,_rcp=raidcomp.build(data,SBK)
 print('raid comp problems:', _rcp)
-# Class Changes history and the beta version stamp (tc/changelog.py keeps both up to date)
+# Class Changes history and the game version stamp (tc/changelog.py keeps both up to date)
 CHG=json.load(open('changes.json', encoding='utf-8')) if os.path.exists('changes.json') else {'updates': []}
 VER=json.load(open('version.json', encoding='utf-8')) if os.path.exists('version.json') else {}
 blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-for src, dst in (('template.html', '../Forever-Talents.html'), ('template2.html', '../Forever-Talents-Classic-Style.html')):
-    html = open(src, encoding='utf-8').read().replace('/*DATA*/', blob).replace('/*BG*/', BG).replace('/*RACIALS*/', open('racials.json', encoding='utf-8').read()).replace('/*SPELLBOOK*/', json.dumps(SBK, ensure_ascii=False, separators=(',',':'))).replace('/*CHANGES*/', json.dumps(CHG, ensure_ascii=False, separators=(',',':'))).replace('/*VERSION*/', json.dumps(VER)).replace('/*ADV*/', ADV)
-    if src == 'template2.html':
-        _classic = html   # the website's copy keeps the 2008 frame's style block (/*OF{*/ ... /*}OF*/), filled in below
-        html = re.sub(r'/\*OF\{\*/.*?/\*\}OF\*/\n', '', html, flags=re.S)
-    open(dst, 'w', encoding='utf-8', newline='\n').write(html)
-print('written', len(html))
+_T=open('template2.html', encoding='utf-8').read()
+web=_T
+for _k,_v in (('/*DATA*/',blob),('/*BG*/',BGURL),('/*RACIALS*/',open('racials.json', encoding='utf-8').read()),
+              ('/*SPELLBOOK*/',json.dumps(SBK, ensure_ascii=False, separators=(',',':'))),('/*CHANGES*/',json.dumps(CHG, ensure_ascii=False, separators=(',',':'))),
+              ('/*VERSION*/',json.dumps(VER)),('/*ADV*/',ADV)):
+    assert web.count(_k)==1, _k
+    web=web.replace(_k,_v)
 
-# ---- web package: images served from local folder ----
+# ---- the site's pages, in ../web ----
 import re as _re, os as _os, json as _json
-web=_classic
+def _nocss(html):
+    """the page without its style blocks' comments (33 KB on the main page); strings are stepped over"""
+    def one(m):
+        css=_re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|/\*.*?\*/',lambda k:k.group(0) if k.group(0)[0]!='/' else '',m.group(2),flags=_re.S)
+        return m.group(1)+_re.sub(r'[ \t]*\n(?:[ \t]*\n)*','\n',css)+m.group(3)
+    return _re.sub(r'(<style>)(.*?)(</style>)',one,html,flags=_re.S)
 # the 2008 worldofwarcraft.com frame (experiment.oldframe, as Raid / Sims / Census): its style where template2.html's
 # frame block asks for it, its markup first in the body, and its search script before the page's own (which sets its
 # picker per section: ofSetHere), its own box the sidebar's #search
@@ -161,10 +136,6 @@ _tip='<div class="tip" id="tip" hidden role="tooltip"></div>\n'
 assert web.count(_tip)==1 and web.count('<body>\n')==1
 web=(web.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('<body>\n','<body>\n'+_of+'\n',1)
      .replace(_tip,_tip+_xp.OLDFRAME_JS+'\n',1))
-web=web.replace('https://wow.zamimg.com/images/wow/icons/large/','images/icons/')
-web=web.replace('https://wow.zamimg.com/images/wow/talents/backgrounds/classicplus/','images/backgrounds/')
-web=_re.sub(r'https://wow\.zamimg\.com/modelviewer/classic/webthumbs/npc/\d+/','images/models/',web)
-web=web.replace("Icons and backgrounds load from Wowhead's image server and need an internet connection. ","")
 GC="""<script>
 window.goatcounter={no_onload:true};
 (function(){var last=null;
@@ -193,6 +164,7 @@ HEAD=f"""<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=
 <meta name="apple-mobile-web-app-title" content="Forever Info">
 <link rel="manifest" href="site.webmanifest?v={ICONV}">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Forever Info","url":"{SITE}"}}</script>
+<link rel="preload" as="image" href="{BGURL}">
 <link rel="canonical" href="{SITE}">
 <meta property="og:site_name" content="Forever Info">
 <meta property="og:type" content="website">
@@ -206,15 +178,13 @@ HEAD=f"""<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=
 <meta name="theme-color" content="#1a0d04">
 """
 web=web.replace('</head>',HEAD+GC+'</head>',1)
-# the template's inline favicon (for the offline pages) would come first; search engines need the real files above
-web=_re.sub(r'<link rel="icon" type="image/png" href="data:image/png;base64,[^"]*">\n?','',web,count=1)
 assert 'zamimg' not in web, _re.findall(r'.{40}zamimg.{40}',web)[:3]
 # The home screen's icons built into the page, so they show with it: the page's script draws the class icons only once
 # the whole page has loaded, and fetching them then made them pop in a moment after everything else. The class icons
-# (IMG, also the sidebar's), the Quick Info buttons' (whose icons the home screen copies) and the phones' Talents tab.
+# (IMG, also the sidebar's), the Quick Info buttons' and the phones' Talents tab.
 # About 45 KB; the Hallow's End versions (data-hw) still load when picked.
 INLINE_ICONS=['classicon_'+k for k,_,_ in CLASSES]+['ability_marksmanship']
-INLINE_STATIC=['inv_misc_screwdriver_02','inv_misc_note_01','inv_misc_book_09','race_human_male','inv_misc_coin_01']
+INLINE_STATIC=['inv_misc_screwdriver_02','inv_misc_book_09','race_human_male','inv_misc_coin_01']
 def _uri(n): return 'data:image/jpeg;base64,'+base64.b64encode(open(f'../images/icons/{n}.jpg','rb').read()).decode()
 _img='const IMG = n => `images/icons/${n}.jpg`;'
 assert web.count(_img)==1
@@ -224,15 +194,14 @@ for n in INLINE_STATIC:
     web=web.replace(f'src="images/icons/{n}.jpg"',f'src="{_uri(n)}"')
 # ---- 404 page (GitHub Pages shows ../404.html for any address that doesn't exist), styled like the
 # Burning Crusade-era WoW site's: a parchment panel with a red title bar. It borrows the page's own textures. ----
-_T=open('template2.html',encoding='utf-8').read()
 _vars='\n'.join(l for l in _T.split('\n')[:60] if _re.match(r'\s*--(tex-weather|tex-paper|tex-fibre|tex-speck|tex-stain|parch-bg):',l))
 # both in the 2008 frame (experiment.oldframe) with the site's background along the top; its search offers Talents and Spellbook
 def _framed(t):
     import experiment as _xp
     return (t.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('/*OFRAME*/',_xp.oldframe('',_xp.OF_PAGES))
-            .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BG))
-P404=_framed(open('page404.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid').replace('.png">',f'.png?v={ICONV}">')
-open('../404.html','w',encoding='utf-8',newline='\n').write(P404)
+            .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BGURL))
+P404=_framed(open('page404.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid|sims|census|privacy|legal|policies').replace('.png">',f'.png?v={ICONV}">')
+open('../404.html','w',encoding='utf-8',newline='\n').write(_nocss(P404))
 # ---- the footer's pages (the Raid page's old-site footer: experiment.oldframe): Online Privacy Policy, Legal Documents
 # and Policies, in the 404 page's frame (pageinfo.html), their text in pages/<name>.html (a TITLE and DESC comment first) ----
 _PI=_framed(open('pageinfo.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('.png">',f'.png?v={ICONV}">')
@@ -240,7 +209,8 @@ for _slug in ('privacy','legal','policies'):
     _src=open(f'pages/{_slug}.html',encoding='utf-8').read()
     _ttl=_re.search(r'<!--TITLE (.*?)-->',_src).group(1); _dsc=_re.search(r'<!--DESC (.*?)-->',_src).group(1)
     _body=_re.sub(r'<!--(TITLE|DESC) .*?-->\n','',_src).rstrip('\n')
-    open(f'../{_slug}.html','w',encoding='utf-8',newline='\n').write(_PI.replace('/*TITLE*/',_ttl).replace('/*DESC*/',_dsc).replace('/*SLUG*/',_slug).replace('/*BODY*/',_body))
+    open(f'../{_slug}.html','w',encoding='utf-8',newline='\n').write(_nocss(_PI.replace('/*TITLE*/',_ttl).replace('/*DESC*/',_dsc).replace('/*SLUG*/',_slug).replace('/*BODY*/',_body)))
+web=_nocss(web)
 _os.makedirs('../web',exist_ok=True)
 open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(web)
 # ---- one page per section, so each has its own address: GitHub Pages serves rogue.html for foreverinfo.io/rogue.
@@ -281,10 +251,10 @@ SIMS_OG=f"""
 <meta name="theme-color" content="#1a0d04">"""
 assert 'images/og.png?v=4' in HEAD   # keep the picture's ?v= in step with the main pages'
 # the main page's WoW gauntlet cursor (template2.html's :root --cur and html,body,* rules), for the Sims and Census pages
-_cm=_re.search(r'\n(:root\{--cur:[^\n]*\nhtml,body,\*\{cursor:[^\n]*)\n',open('template2.html',encoding='utf-8').read())
+_cm=_re.search(r'\n(:root\{--cur:[^\n]*\nhtml,body,\*\{cursor:[^\n]*)\n',_T)
 assert _cm, 'gauntlet cursor rules not found in template2.html'
 CURSOR=f'<style>{_cm.group(1)}</style>\n'
-open('../web/sims.html','w',encoding='utf-8',newline='\n').write(experiment.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1))
+open('../web/sims.html','w',encoding='utf-8',newline='\n').write(experiment.build(GC+CURSOR,data,SBK).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1))
 # ---- the Population Census page (foreverinfo.io/census): race and class counts from Raider.IO (census.py) ----
 import census
 CENSUS_DESC='Who plays what in WoW Forever: characters by race and class, per region and ruleset, from Raider.IO\'s census.'
@@ -302,7 +272,7 @@ _SIX={'talents':[[t[3],k,t[4],tr['n'],_plain(t[9][-1] if len(t)>9 and t[9] else 
 for k,_,_ in CLASSES:
     _seen=set()
     for sp in SBK[k]['spells']:
-        if sp[0] in _seen: continue
+        if sp[0] in _seen or sp[0] in SBK['priestRacial']: continue   # the Priest racial spells are under Racials, as on the site
         _seen.add(sp[0]); _SIX['spells'].append([sp[0],k,sp[1],data[k]['trees'][sp[2]]['n'] if sp[2]<len(data[k]['trees']) else '',_plain(sp[5])])
 # the racial traits and Priest racial spells: [name, race key, icon, race (as the Racials page names it), text, colour]
 _SIX['racials']=[]
@@ -318,16 +288,16 @@ RAID_DESC='Plan a WoW Forever raid: 8 groups of 5 specs, with the buffs, debuffs
 RAID_OG=SIMS_OG.replace(f'{SITE}sims',f'{SITE}raid').replace('Simulations – Forever Info','Raid Composition – Forever Info')\
     .replace('WoW Forever race and spec simulations: DPS, healing and tanking for every race, with each racial\'s bonus.',RAID_DESC)
 assert RAID_OG.count(RAID_DESC)==2 and f'{SITE}raid' in RAID_OG
-# bottom left, as the main page's: the beta version and the day it appeared (version.json)
+# bottom left, as the main page's: the game version and the day it appeared (version.json)
 _mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 _vy,_vm,_vd=VER['date'].split('-') if VER.get('date') else ('','','')
 RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('build') else '')+(f"<br>{_mon[int(_vm)-1]} {int(_vd)} {_vy}" if _vy else '')
-import hashlib
-# Sim My Raid's files' version, in their addresses (?v=), so a browser or Cloudflare (which caches them 4 hours) never
+# The Raid DPS Sim's files' version, in their addresses (?v=), so a browser or Cloudflare (which caches them 4 hours) never
 # mixes an old engine or script with a new page
-SIMV=hashlib.sha1(b''.join(open(f,'rb').read() for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/names.json','../simraid/lib.wasm.gz'))).hexdigest()[:10]
+# (line endings evened out: a Windows checkout has CRLF, the data sync's Linux one LF, and the version must be the same on both)
+SIMV=hashlib.sha1(b''.join(open(f,'rb').read().replace(b'\r\n',b'\n') for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/names.json'))+open('../simraid/lib.wasm.gz','rb').read()).hexdigest()[:10]
 open('../web/raid.html','w',encoding='utf-8',newline='\n').write(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1).replace('/*SIMV*/',SIMV))
-# Sim My Raid's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
+# The Raid DPS Sim's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
 # last two and the engine, ../simraid/lib.wasm.gz, which is published from the repo root as it is)
 import shutil
 os.makedirs('../web/simraid',exist_ok=True)

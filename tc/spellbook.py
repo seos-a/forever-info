@@ -24,6 +24,7 @@ def clean(d):
     d=re.sub(r'\[\((.*?)\)\s*\*\s*1\]',r'(\1)',d)
     d=re.sub(r'\[(\d+(?:\.\d+)?)\]',r'\1',d)   # "[(8 + 0)]" worked out to "[8]" (Rupture's duration)
     d=tidy_formula(d)
+    d=d.replace("attacker's melee attack power by the attacker by","attacker's melee attack power by")   # Touch of Weakness, Wowhead's typo
     d=re.sub(r'[ \t]{2,}',' ',d).replace(' .','.').strip()
     return d
 def gen(cls):
@@ -72,7 +73,7 @@ RKD={}
 # spellbook tabs that aren't talent trees: [name, icon], in skill-line order after the three trees
 EXTRA_TABS={'hunter':[['Beast Training','ability_hunter_beastcall02']]}   # pet abilities taught at the pet trainer
 # Season of Discovery leftovers in Wowhead's Forever data with no trainer source
-DROP={'Aspect of the Falcon','Hammer of the Righteous','Portal of Summoning','Coup de Grace','Enchanted Flare','Lightwell'}
+DROP={'Aspect of the Falcon','Hammer of the Righteous','Portal of Summoning','Enchanted Flare','Lightwell'}
 def build():
     global RK,RKD
     RK=json.load(open('ranks_raw.json', encoding='utf-8'))

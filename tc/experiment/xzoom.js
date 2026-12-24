@@ -1,32 +1,13 @@
-// Horizontal zoom for the Heals tab's box plots, like the Race Standings charts': the wheel zooms where it points (and
-// never scrolls the page), dragging moves around, double-click zooms back out. On a touch screen one finger dragged
-// sideways moves along, up or down scrolls the page, and two fingers zoom. Only the value scale zooms; the race
-// rows stay put. onZoom(x) redraws the chart against the zoomed scale x. The zoom is kept in store while key (the
-// chart's spec, fight length...) stays the same, so a redraw for something else doesn't throw it away.
-window.xZoom = (svg, { x0, left, right, top, bottom, store, key, onZoom }) => {
-  if (store.key !== key) { store.key = key; store.t = d3.zoomIdentity; }
-  const zoom = d3.zoom().scaleExtent([1, 40]).extent([[left, top], [right, bottom]]).translateExtent([[left, top], [right, bottom]])
-    .filter((ev) => (!ev.ctrlKey || ev.type === 'wheel') && !ev.button && (!ev.touches || ev.touches.length > 1))
-    .on('zoom', (ev) => { store.t = ev.transform; onZoom(ev.transform.rescaleX(x0)); });
-  svg.node().addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
-  svg.style('touch-action', 'pan-y').call(zoom).on('dblclick.zoom', null).on('dblclick', () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
-  touchPanX(svg, zoom);
-  svg.call(zoom.transform, store.t);
-};
-// Touch: one finger dragged sideways moves a d3-zoomed chart along (d3's own touch handling is left to two fingers);
-// dragged up or down it still scrolls the page. The svg keeps touch-action: pan-y, so sideways moves reach us.
-window.touchPanX = (svg, zoom) => {
-  const node = svg.node(); let s = null;
-  node.addEventListener('touchstart', (e) => { s = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, side: null } : null; }, { passive: true });
-  node.addEventListener('touchmove', (e) => {
-    if (!s || e.touches.length !== 1) return;
-    const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
-    if (s.side === null) { if (Math.hypot(dx, dy) < 6) return; s.side = Math.abs(dx) > Math.abs(dy); }
-    if (!s.side) return;
-    if (e.cancelable) e.preventDefault();
-    zoom.translateBy(svg, dx / d3.zoomTransform(node).k, 0);
-    s.x = t.clientX; s.y = t.clientY;
-  }, { passive: false });
+// Helpers the tabs' scripts share: pinch zoom, clips, spec names that fit, and a view's loading / failed state.
+
+// A view whose dataset isn't here yet (dash.data loads it when first asked): "Loading…", or, when it couldn't be loaded,
+// that and a button to try again. h: the height the box keeps meanwhile, so the page doesn't jump.
+window.lxWait = (box, res, id, h) => {
+  const w = document.createElement('div'), failed = res.status === 'error';
+  w.className = 'lx-wait'; w.setAttribute('role', 'status'); w.style.minHeight = Math.max(60, h || 0) + 'px';
+  w.append(failed ? 'This couldn’t be loaded.' : 'Loading…');
+  if (failed) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rr-reset'; b.textContent = 'Try again'; b.addEventListener('click', () => dash.retry(id)); w.append(b); }
+  box.append(w);
 };
 // Touch: two fingers pinch to zoom (and move along) a scrolling timeline that redraws itself, so the listeners go on
 // the touched elements, which keep getting the fingers' events after a redraw takes them out of the page.

@@ -35,7 +35,7 @@ def build(data, sbk):
             return None
         c = hits[0]
         e = {'n': n, 'c': c}
-        if 'icon' in x:   # a pet ability or a renamed spell
+        if 'icon' in x:   # a pet ability
             e['i'], e['d'], e['s'] = x['icon'], x.get('d', ''), [0, 1, 2]
         elif (c, n) in talents:   # a talent (its trainer ranks may be in the spellbook too): that tree's spec only
             icon, text, ti, row = talents[(c, n)]

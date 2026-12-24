@@ -23,33 +23,25 @@
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const date = new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-  // The sims' value per spec at a fight length and target count (healers: raid size): its build's average over races,
-  // the build being the spec's best at one target at that fight length, kept at every target count as on the Sims page's
-  // DPS chart (owner, 2026-12-13).
+  // The sims' value per spec at a fight length, one target (healers: raid size): its best build's average over races.
   const simCache = new Map();
-  function sims(role, fight, t, size) {
-    const k = [role, fight, t, size].join('|');
-    if (simCache.has(k)) return simCache.get(k);
-    const one = t === 1 ? null : builds(role, fight, 1, size), at = builds(role, fight, t, size), best = new Map();
-    for (const [spec, bs] of at) {
-      const pick = one && one.get(spec) ? [...one.get(spec)].reduce((a, b) => (b[1] > a[1] ? b : a))[0] : null;
-      best.set(spec, pick != null && bs.has(pick) ? bs.get(pick) : Math.max(...bs.values()));
-    }
-    simCache.set(k, best);
-    return best;
+  function sims(role, fight, size) {
+    const k = [role, fight, size].join('|');
+    if (!simCache.has(k)) simCache.set(k, new Map([...builds(role, fight, size)].map(([spec, vs]) => [spec, Math.max(...vs)])));
+    return simCache.get(k);
   }
-  // spec -> build -> its average over races
-  function builds(role, fight, t, size) {
+  // spec -> each build's average over races
+  function builds(role, fight, size) {
     const acc = new Map(), add = (spec, build, v) => { const key = spec + '|' + build; if (!acc.has(key)) acc.set(key, { spec, v: [] }); acc.get(key).v.push(v); };
     if (role === 'dps') {
-      for (const r of t === 1 ? D.sims || [] : D.simsTargets || []) if (r.fight === fight && (t === 1 || r.targets === t)) add(r.spec, r.build, r.dps);
+      for (const r of D.sims || []) if (r.fight === fight) add(r.spec, r.build, r.dps);
     } else if (role === 'tank') {
-      for (const r of t === 1 ? D.tankRuns || [] : D.tankRunsTargets || []) if (r.measure === 'dps' && r.fight === fight && (t === 1 || r.targets === t)) add(r.spec, r.build, r.value);
+      for (const r of D.tankRuns || []) if (r.measure === 'dps' && r.fight === fight) add(r.spec, r.build, r.value);
     } else {
       for (const r of D.healSolo || []) if (r.fight === fight && r.size === size && HEALER[r.cls]) add(HEALER[r.cls], '', r.eff / r.fight);
     }
     const out = new Map();
-    for (const [key, { spec, v }] of acc) { if (!out.has(spec)) out.set(spec, new Map()); out.get(spec).set(key.slice(spec.length + 1), mean(v)); }
+    for (const { spec, v } of acc.values()) { if (!out.has(spec)) out.set(spec, []); out.get(spec).push(mean(v)); }
     return out;
   }
 
@@ -60,9 +52,9 @@
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
   function simsAtLength(role, t, size) {
     const c = Math.min(300, Math.max(60, t)), hi = LENGTHS.find((x) => x >= c), lo = [...LENGTHS].reverse().find((x) => x <= c);
-    const a = sims(role, lo, 1, size);
+    const a = sims(role, lo, size);
     if (lo === hi) return a;
-    const b = sims(role, hi, 1, size), f = (c - lo) / (hi - lo), out = new Map();
+    const b = sims(role, hi, size), f = (c - lo) / (hi - lo), out = new Map();
     for (const [sp, v] of a) if (b.has(sp)) out.set(sp, v + f * (b.get(sp) - v));
     return out;
   }
@@ -110,15 +102,7 @@
     const role = card.dataset.logs, pre = card.classList.contains('hr-card') ? 'hr' : 'rr';
     const unit = role === 'heal' ? 'HPS' : 'DPS';
     const st = { zone: L.zones[0].id, pct: '99', sort: { field: 'logPct', dir: 'desc' } };
-    const tools = card.querySelector('.lg-tools'), note = card.querySelector('.lg-note'), tbl = card.querySelector('.lg-table');
-    const seg = (label, opts, get, set) => {
-      const g = el('div', pre + '-seg'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
-      for (const [v, text, about] of opts) { const b = el('button', null, text); b.type = 'button'; b.dataset.v = v; if (about) b.title = about; g.append(b); }
-      g.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) { set(b.dataset.v); draw(); } });
-      g.sync = () => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(get()))));
-      tools.append(g);
-      return g;
-    };
+    const note = card.querySelector('.lg-note'), tbl = card.querySelector('.lg-table');
     // The title is a breadcrumb, "Sims vs Logs › 20-man ▾", its last part a menu of the raids (owner, 2026-12-13: the
     // Hyjal Summit / Barrow Deeps switch until then). 99th percentile only (owner, same day: the sims are a perfect
     // player, so the logs' best players are the fair match; a 95th switch was one option too many).
@@ -147,7 +131,6 @@
     });
     document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target) && !pick.contains(e.target)) closeMenu(); });
     document.addEventListener('keydown', (e) => { if (menu && e.key === 'Escape') { closeMenu(); pick.focus(); } });
-    const segs = [];   // no switches: the raid is the title's menu, each boss's fight length its measured kill length
     const cols = [
       { field: 'spec', label: 'Spec' },
       { field: 'simVal', label: 'Sim ' + unit, num: true },
@@ -160,7 +143,6 @@
       { field: 'move', label: '+/-', num: true, title: 'Places the spec moves from its sim rank to its rank in the logs: + higher in the logs, - lower' },
     ];
     function draw() {
-      segs.forEach((g) => g.sync());
       const { zone, bosses, rows } = rowsFor(role, st);
       pick.textContent = zoneName(zone); pick.title = zone.name;
       // the note kept to its point (owner, 2026-12-13); hover the boss count for the bosses
@@ -205,7 +187,6 @@
         return row;
       }));
     }
-    card.lgDraw = draw;
     draw();
   }
   document.querySelectorAll('section[data-logs]').forEach(setup);

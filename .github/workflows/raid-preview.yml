@@ -28,11 +28,13 @@ jobs:
         run: npm test
       - name: Bundle check
         run: npx wrangler deploy --dry-run --outdir dist
+      # a wrong answer fails the run (and so the deploy); the live site being out of reach is only noted
       - name: Run the Worker locally against the live site
-        continue-on-error: true   # reported in the run's annotations; a hiccup here shouldn't fail the run (or email)
         run: |
           # results as public annotations (a run's logs need a GitHub sign-in): newlines become %0A
           note(){ printf '::notice title=%s::%s\n' "$1" "$(printf '%s' "$2" | tail -c 3000 | tr -d '\r' | sed 's/\x1b\[[0-9;]*m//g' | awk 'BEGIN{ORS="%0A"}{gsub(/%/,"%25");print}')"; }
+          live(){ curl -sf --retry 3 --max-time 20 -o /dev/null https://foreverinfo.io/raid && curl -sf --retry 3 --max-time 20 -o /dev/null https://foreverinfo.io/images/icons/ability_backstab.jpg; }
+          live || { note "Skipped" "https://foreverinfo.io can't be reached from here: the Worker wasn't run"; exit 0; }
           npx wrangler dev --env test --port 8787 --ip 127.0.0.1 > dev.log 2>&1 &
           up=0; for i in $(seq 90); do curl -s -o /dev/null http://127.0.0.1:8787/raid && { up=1; break; }; sleep 2; done
           [ $up = 1 ] || { note "wrangler dev did not start" "$(cat dev.log)"; exit 1; }
@@ -46,7 +48,8 @@ jobs:
           file out/worker-ten.png | grep -q 'PNG image data, 1200 x 630' || ok=0
           [ "$(stat -c %s out/worker-ten.png)" -gt 100000 ] || { ok=0; note "Preview picture" "too small: no players or icons drawn?"; }   # 10 icons make it ~250 KB
           curl -s --compressed "http://127.0.0.1:8787/raid" | grep -q 'images/og.png' || { ok=0; note "Plain /raid" "missing the usual og.png"; }
-          # short links: the same roster twice gives the same id, and the id leads back to the roster (names and all)
+          # short links: the same roster twice gives the same id, and the id leads back to the roster (names and all, a
+          # name cut to its first two words)
           s1=$(curl -s -X POST --data '1pg4jae09k~Séos_the_Bold,Real_American' "http://127.0.0.1:8787/raid-share")
           s2=$(curl -s -X POST --data '1pg4jae09k~Séos_the_Bold,Real_American' "http://127.0.0.1:8787/raid-share")
           id=$(echo "$s2" | sed -n 's#.*/raid/\([0-9A-Za-z]*\)".*#\1#p')
@@ -54,11 +57,11 @@ jobs:
           bad=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:8787/raid/zzzzzzz")
           empty=$(curl -s -w ' %{http_code}' -X POST --data '' "http://127.0.0.1:8787/raid-share")
           note "Short links" "$(printf 'share: %s\nshare: %s\nopen %s -> %s\nunknown id -> %s\nempty raid -> %s' "$s1" "$s2" "$id" "$loc" "$bad" "$empty")"
-          [ -n "$id" ] && [ "$s1" = "$s2" ] && echo "$loc" | grep -q 'raid?1pg4jae09k~S%C3%A9os_the_Bold,Real_American$' || ok=0
+          [ -n "$id" ] && [ "$s1" = "$s2" ] && echo "$loc" | grep -q 'raid?1pg4jae09k~S%C3%A9os_the,Real_American$' || ok=0
           echo "$bad" | grep -q '302 https://[^ ]*/raid$' || ok=0
           echo "$empty" | grep -q '400$' || ok=0
           # shared sims: stored, opened (the page gets the result and a chart as its preview), its chart drawn
-          body='{"code":"5bj3r~Happy_Gilmore","res":{"code":"5bj3r-----------------------------------","n":5,"names":["Happy Gilmore"],"scen":"patchwerk","secs":180,"assign":{},"dps":{"0":1100,"1":1000,"2":900,"3":800,"4":700},"tank":{},"raid":4500,"se":3,"fights":200}}'
+          body='{"code":"5bj3r~Happy_Gilmore","res":{"code":"5bj3r-----------------------------------","n":5,"names":["Happy Gilmore"],"scen":"patchwerk","secs":180,"assign":{},"dps":{"0":1100,"1":1000,"2":900,"3":800,"4":700},"tank":{},"raid":4500,"se":3,"samples":[[4500,100,40],[4500,100,42]],"fights":200}}'
           m=$(curl -s -X POST --data "$body" "http://127.0.0.1:8787/raid-sim-share")
           sid=$(echo "$m" | sed -n 's#.*/raid/\([0-9A-Za-z]\{8\}\)".*#\1#p')
           sloc=$(curl -s -o /dev/null -w '%{redirect_url}' "http://127.0.0.1:8787/raid/$sid")
@@ -68,9 +71,11 @@ jobs:
           note "Shared sims" "$(printf 'share: %s\nopen %s -> %s\npage: %s\npicture: %s\nbad result -> %s' "$m" "$sid" "$sloc" "$(grep -o 'raid-sim.png[^"]*' out/simpage.html | head -1)" "$(file out/worker-sim.png)" "$sbad")"
           [ -n "$sid" ] && echo "$sloc" | grep -q "raid?5bj3r~Happy_Gilmore&sim=$sid$" || ok=0
           grep -q "window.__RCSIM=" out/simpage.html && grep -q "raid-sim.png?$sid" out/simpage.html || ok=0
-          file out/worker-sim.png | grep -q 'PNG image data, 1200 x 630' || ok=0
+          file out/worker-sim.png | grep -q 'PNG image data, 1260 x 630' || ok=0
           echo "$sbad" | grep -q '400$' || ok=0
-          [ $ok = 1 ] || { note "wrangler dev log" "$(tail -c 3000 dev.log)"; exit 1; }
+          [ $ok = 1 ] || { note "wrangler dev log" "$(tail -c 3000 dev.log)"
+            live || { note "Not judged" "https://foreverinfo.io went out of reach during the checks"; exit 0; }
+            exit 1; }
       - if: always()
         run: cat dev.log || true
       - if: always()

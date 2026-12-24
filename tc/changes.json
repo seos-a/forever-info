@@ -1,7 +1,7 @@
 {
  "updates": [
   {
-   "date": "2026-12-23",
+   "date": "2026-12-22",
    "version": "1.60.1",
    "build": "71619",
    "source": "client",
@@ -18,6 +18,237 @@
       "Arcane talent",
       "Now also affects Arcane Wrath.†",
       ""
+     ],
+     [
+      "buff",
+      "Arcane Blast",
+      "spell_arcane_blast",
+      "Arcane talent",
+      "Blasts the target with energy, dealing {+38} (up from 34) to {+44} (up from 38) Arcane damage. Each time you cast Arcane Blast, you gain 12% of your Intellect as Spell Damage and the mana cost of Arcane Blast is increased by 100%. Effect stacks up to 4 times and lasts 18 sec from time of initial application."
+     ],
+     [
+      "buff",
+      "Arcane Wrath",
+      "ability_mage_netherwindpresence",
+      "Arcane talent",
+      "Launches a projectile of pure Arcane energy at the enemy target, causing {+146} (up from 122) to {+174} (up from 146) Arcane damage. This spell gains additional Spell Damage equal to 5% of your maximum Mana."
+     ],
+     [
+      "buff",
+      "Pyroblast",
+      "spell_fire_fireball02",
+      "Fire talent",
+      "Hurls an immense fiery boulder that causes {+112} (up from 101) to {+146} (up from 131) Fire damage and an additional 44 Fire damage over 12 sec."
+     ],
+     [
+      "buff",
+      "Fireball",
+      "spell_fire_flamebolt",
+      "Spell",
+      "Hurls a fiery ball that causes {+494} (up from 437) to {+626} (up from 553) Fire damage and an additional 60 Fire damage over 8 sec.",
+      "",
+      [
+       [
+        12,
+        "Hurls a fiery ball that causes {+494} (up from 437) to {+626} (up from 553) Fire damage and an additional 60 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        11,
+        "Hurls a fiery ball that causes {+462} (up from 409) to {+585} (up from 517) Fire damage and an additional 56 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        10,
+        "Hurls a fiery ball that causes {+383} (up from 339) to {+488} (up from 431) Fire damage and an additional 48 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        9,
+        "Hurls a fiery ball that causes {+307} (up from 272) to {+393} (up from 348) Fire damage and an additional 40 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        8,
+        "Hurls a fiery ball that causes {+241} (up from 213) to {+311} (up from 275) Fire damage and an additional 32 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        7,
+        "Hurls a fiery ball that causes {+193} (up from 171) to {+250} (up from 222) Fire damage and an additional 24 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        6,
+        "Hurls a fiery ball that causes {+156} (up from 138) to {+206} (up from 182) Fire damage and an additional 24 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        5,
+        "Hurls a fiery ball that causes {+122} (up from 108) to {+162} (up from 143) Fire damage and an additional 16 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        4,
+        "Hurls a fiery ball that causes {+77} (up from 68) to {+105} (up from 93) Fire damage and an additional 12 Fire damage over 8 sec.",
+        ""
+       ],
+       [
+        3,
+        "Hurls a fiery ball that causes {+52} (up from 45) to {+70} (up from 61) Fire damage and an additional 6 Fire damage over 6 sec.",
+        ""
+       ],
+       [
+        2,
+        "Hurls a fiery ball that causes {+31} (up from 27) to {+44} (up from 39) Fire damage and an additional 3 Fire damage over 6 sec.",
+        ""
+       ],
+       [
+        1,
+        "Hurls a fiery ball that causes {+16} (up from 15) to {+25} (up from 23) Fire damage and an additional 2 Fire damage over 4 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Fire Blast",
+      "spell_fire_fireball",
+      "Spell",
+      "Blasts the enemy for {+454} (up from 417) to {+533} (up from 489) Fire damage.",
+      "",
+      [
+       [
+        7,
+        "Blasts the enemy for {+454} (up from 417) to {+533} (up from 489) Fire damage.",
+        ""
+       ],
+       [
+        6,
+        "Blasts the enemy for {+344} (up from 316) to {+406} (up from 372) Fire damage.",
+        ""
+       ],
+       [
+        5,
+        "Blasts the enemy for {+246} (up from 226) to {+292} (up from 268) Fire damage.",
+        ""
+       ],
+       [
+        4,
+        "Blasts the enemy for {+172} (up from 157) to {+204} (up from 187) Fire damage.",
+        ""
+       ],
+       [
+        3,
+        "Blasts the enemy for {+105} (up from 97) to {+128} (up from 117) Fire damage.",
+        ""
+       ],
+       [
+        2,
+        "Blasts the enemy for {+62} (up from 57) to {+75} (up from 69) Fire damage.",
+        ""
+       ],
+       [
+        1,
+        "Blasts the enemy for {+30} (up from 27) to {+39} (up from 35) Fire damage.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Arcane Missiles",
+      "spell_nature_starfall",
+      "Spell",
+      "Launches Arcane Missiles at the enemy, causing {+240} (up from 213) Arcane damage each second for 5 sec.",
+      "",
+      [
+       [
+        8,
+        "Launches Arcane Missiles at the enemy, causing {+240} (up from 213) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        7,
+        "Launches Arcane Missiles at the enemy, causing {+197} (up from 175) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        6,
+        "Launches Arcane Missiles at the enemy, causing {+151} (up from 133) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        5,
+        "Launches Arcane Missiles at the enemy, causing {+110} (up from 98) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        4,
+        "Launches Arcane Missiles at the enemy, causing {+78} (up from 68) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        3,
+        "Launches Arcane Missiles at the enemy, causing {+55} (up from 49) Arcane damage each second for 5 sec.",
+        ""
+       ],
+       [
+        2,
+        "Launches Arcane Missiles at the enemy, causing {+39} (up from 35) Arcane damage each second for 4 sec.",
+        ""
+       ],
+       [
+        1,
+        "Launches Arcane Missiles at the enemy, causing {+28} (up from 25) Arcane damage each second for 3 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Scorch",
+      "spell_fire_soulburn",
+      "Spell",
+      "Scorch the enemy for {+190} (up from 170) to {+223} (up from 200) Fire damage.",
+      "",
+      [
+       [
+        7,
+        "Scorch the enemy for {+190} (up from 170) to {+223} (up from 200) Fire damage.",
+        ""
+       ],
+       [
+        6,
+        "Scorch the enemy for {+160} (up from 143) to {+190} (up from 169) Fire damage.",
+        ""
+       ],
+       [
+        5,
+        "Scorch the enemy for {+125} (up from 112) to {+147} (up from 131) Fire damage.",
+        ""
+       ],
+       [
+        4,
+        "Scorch the enemy for {+100} (up from 90) to {+118} (up from 106) Fire damage.",
+        ""
+       ],
+       [
+        3,
+        "Scorch the enemy for {+74} (up from 67) to {+88} (up from 79) Fire damage.",
+        ""
+       ],
+       [
+        2,
+        "Scorch the enemy for {+61} (up from 54) to {+72} (up from 64) Fire damage.",
+        ""
+       ],
+       [
+        1,
+        "Scorch the enemy for {+43} (up from 38) to {+52} (up from 46) Fire damage.",
+        ""
+       ]
+      ]
      ]
     ],
     "warrior": [
@@ -28,12 +259,47 @@
       "Fury talent",
       "Global cooldown increased from 1 sec to {-1.5 sec}.†",
       ""
+     ],
+     [
+      "other",
+      "Bastion",
+      "inv_shield_04",
+      "Protection talent, reworded",
+      "Increases all {*Physical*} damage you deal by 10% while a shield is equipped.",
+      "Increases all damage you deal by 10% while a shield is equipped.",
+      [
+       [
+        5,
+        "Increases all {*Physical*} damage you deal by 10% while a shield is equipped.",
+        "Increases all damage you deal by 10% while a shield is equipped."
+       ],
+       [
+        4,
+        "Increases all {*Physical*} damage you deal by 8% while a shield is equipped.",
+        "Increases all damage you deal by 8% while a shield is equipped."
+       ],
+       [
+        3,
+        "Increases all {*Physical*} damage you deal by 6% while a shield is equipped.",
+        "Increases all damage you deal by 6% while a shield is equipped."
+       ],
+       [
+        2,
+        "Increases all {*Physical*} damage you deal by 4% while a shield is equipped.",
+        "Increases all damage you deal by 4% while a shield is equipped."
+       ],
+       [
+        1,
+        "Increases all {*Physical*} damage you deal by 2% while a shield is equipped.",
+        "Increases all damage you deal by 2% while a shield is equipped."
+       ]
+      ]
      ]
     ]
    }
   },
   {
-   "date": "2026-12-20",
+   "date": "2026-12-17",
    "version": "1.60.1",
    "build": "71542",
    "source": "client",
@@ -50,6 +316,255 @@
       "Restoration talent",
       "Spell power coefficient increased from 10% to {+20%}.†",
       ""
+     ]
+    ]
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "version": "1.60.1",
+   "build": "71346-1215",
+   "source": "hotfix",
+   "classes": {
+    "paladin": [
+     [
+      "buff",
+      "Illumination",
+      "spell_holy_greaterheal",
+      "Holy talent",
+      "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
+      "",
+      [
+       [
+        5,
+        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
+        ""
+       ],
+       [
+        4,
+        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 80% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
+        ""
+       ],
+       [
+        3,
+        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 60% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
+        ""
+       ],
+       [
+        2,
+        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 40% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
+        ""
+       ],
+       [
+        1,
+        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 20% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "other",
+      "Infusion of Light",
+      "ability_paladin_infusionoflight",
+      "Holy talent, reworded",
+      "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light by 1.0 sec {*for 15 sec*}.",
+      "Your Holy Shock and Flash of Light critical hits reduce the cast time of your {~next~} Holy Light {~cast within 15 sec~} by 1.0 sec.",
+      [
+       [
+        2,
+        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light by 1.0 sec {*for 15 sec*}.",
+        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your {~next~} Holy Light {~cast within 15 sec~} by 1.0 sec."
+       ],
+       [
+        1,
+        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light by 0.5 sec {*for 15 sec*}.",
+        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your {~next~} Holy Light {~cast within 15 sec~} by 0.5 sec."
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Light's Vigil",
+      "ability_paladin_judgementofthepure",
+      "Holy talent",
+      "Cost reduced from 730 Mana to {+585 Mana}."
+     ],
+     [
+      "buff",
+      "Holy Shock",
+      "spell_holy_searinglight",
+      "Holy talent",
+      "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or {+264} (up from 132) to {+284} (up from 142) healing to an ally."
+     ]
+    ],
+    "priest": [
+     [
+      "buff",
+      "Soul Warding",
+      "spell_holy_pureofheart",
+      "Discipline talent",
+      "Reduces the cooldown on your Power Word: Shield spell by 4 sec and reduces its mana cost by {+60%} (up from 15%)."
+     ],
+     [
+      "buff",
+      "Penance",
+      "spell_holy_penance",
+      "Discipline talent",
+      "Launches a volley of holy light at the target, causing 45 Holy damage to an enemy, or {+260} (up from 134) healing to an ally, instantly and every 1 sec for 2 sec."
+     ],
+     [
+      "other",
+      "Power Infusion",
+      "spell_holy_powerinfusion",
+      "Discipline talent, reworded",
+      "Infuses the {*Priest and their*} target with power, increasing their spell damage and healing done by 20% for 15 sec.",
+      "Infuses the target with power, increasing their spell damage and healing done by 20% for 15 sec."
+     ]
+    ],
+    "shaman": [
+     [
+      "buff",
+      "Tidal Focus",
+      "spell_frost_manarecharge",
+      "Restoration talent",
+      "Reduces the Mana cost of your healing spells by {+10%} (up from 5%) and improves your chance to hit by 5%.",
+      "",
+      [
+       [
+        5,
+        "Reduces the Mana cost of your healing spells by {+10%} (up from 5%) and improves your chance to hit by 5%.",
+        ""
+       ],
+       [
+        4,
+        "Reduces the Mana cost of your healing spells by {+8%} (up from 4%) and improves your chance to hit by 4%.",
+        ""
+       ],
+       [
+        3,
+        "Reduces the Mana cost of your healing spells by {+6%} (up from 3%) and improves your chance to hit by 3%.",
+        ""
+       ],
+       [
+        2,
+        "Reduces the Mana cost of your healing spells by {+4%} (up from 2%) and improves your chance to hit by 2%.",
+        ""
+       ],
+       [
+        1,
+        "Reduces the Mana cost of your healing spells by {+2%} (up from 1%) and improves your chance to hit by 1%.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Mana Tide Totem",
+      "spell_frost_summonwaterelemental",
+      "Restoration talent",
+      "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores {+110} (up from 88) mana every 3 seconds to group members within 30 yards."
+     ],
+     [
+      "other",
+      "Purification",
+      "spell_frost_wizardmark",
+      "Restoration talent, reworked",
+      "Increases the effectiveness of your healing spells by 10% {*and reduces the cast time of Healing Wave and Chain Heal by 0.5 sec*}.",
+      "Increases the effectiveness of your healing spells by 10%.",
+      [
+       [
+        5,
+        "Increases the effectiveness of your healing spells by 10% {*and reduces the cast time of Healing Wave and Chain Heal by 0.5 sec*}.",
+        "Increases the effectiveness of your healing spells by 10%."
+       ],
+       [
+        4,
+        "Increases the effectiveness of your healing spells by 8% {*and reduces the cast time of Healing Wave and Chain Heal by 0.4 sec*}.",
+        "Increases the effectiveness of your healing spells by 8%."
+       ],
+       [
+        3,
+        "Increases the effectiveness of your healing spells by 6% {*and reduces the cast time of Healing Wave and Chain Heal by 0.3 sec*}.",
+        "Increases the effectiveness of your healing spells by 6%."
+       ],
+       [
+        2,
+        "Increases the effectiveness of your healing spells by 4% {*and reduces the cast time of Healing Wave and Chain Heal by 0.2 sec*}.",
+        "Increases the effectiveness of your healing spells by 4%."
+       ],
+       [
+        1,
+        "Increases the effectiveness of your healing spells by 2% {*and reduces the cast time of Healing Wave and Chain Heal by 0.1 sec*}.",
+        "Increases the effectiveness of your healing spells by 2%."
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Riptide",
+      "spell_nature_riptide",
+      "Restoration talent",
+      "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by {+50%} (up from 25%). Cooldown reduced from 12 sec to {+8 sec}."
+     ]
+    ],
+    "warrior": [
+     [
+      "other",
+      "Spearing Strike",
+      "inv_spear_01",
+      "Arms talent, reworked",
+      "A brutal attack that {*generates 15 Rage and*} deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, mounted targets{*, and targets with an active Physical damage Absorb effect*}. Mounted targets are dismounted. No longer has a cost (was 15 Rage). Cooldown reduced from 20 sec to {+15 sec}.",
+      "A brutal attack that deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, {~and~} mounted targets. Mounted targets are dismounted."
+     ],
+     [
+      "other",
+      "Mortal Strike",
+      "ability_warrior_savageblow",
+      "Arms talent, reworked",
+      "A vicious strike that deals {*150%*} weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+      "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
+     ],
+     [
+      "other",
+      "Enrage",
+      "spell_shadow_unholyfrenzy",
+      "Fury talent, reworked",
+      "Gives you a 30% chance to deal 10% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 25% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
+      "Gives you a 30% chance to deal 10% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack.",
+      [
+       [
+        5,
+        "Gives you a 30% chance to deal 10% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 25% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
+        "Gives you a 30% chance to deal 10% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
+       ],
+       [
+        4,
+        "Gives you a 30% chance to deal 8% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 20% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
+        "Gives you a 30% chance to deal 8% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
+       ],
+       [
+        3,
+        "Gives you a 30% chance to deal 6% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 15% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
+        "Gives you a 30% chance to deal 6% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
+       ],
+       [
+        2,
+        "Gives you a 30% chance to deal 4% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 10% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
+        "Gives you a 30% chance to deal 4% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
+       ],
+       [
+        1,
+        "Gives you a 30% chance to deal 2% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 5% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
+        "Gives you a 30% chance to deal 2% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
+       ]
+      ]
+     ],
+     [
+      "other",
+      "Iron Will",
+      "spell_magic_magearmor",
+      "Protection talent",
+      "Now has 3 ranks (was 5)."
      ]
     ]
    }
@@ -73,11 +588,254 @@
       "Spell power coefficient increased from 14% / 20% / 20% / 20% / 20% / 20% / 20% to {+17.5% / 25% / 25% / 25% / 25% / 25% / 25%} (by rank).†",
       ""
      ]
+    ],
+    "mage": [
+     [
+      "other",
+      "Winter's Chill",
+      "spell_frost_chillingblast",
+      "Frost talent, reworded",
+      "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+      "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
+      [
+       [
+        5,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        4,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        3,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        2,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ],
+       [
+        1,
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
+        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       ]
+      ]
+     ]
     ]
    }
   },
   {
-   "date": "2026-12-10",
+   "date": "2026-12-11",
+   "version": "1.60.1",
+   "build": "71346-1211",
+   "source": "hotfix",
+   "classes": {
+    "mage": [
+     [
+      "buff",
+      "Ice Barrier",
+      "spell_ice_lament",
+      "Frost talent",
+      "Shield yourself, absorbing {+537} (up from 448) (plus 10% of your Frost spell power) damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
+     ],
+     [
+      "buff",
+      "Mana Shield",
+      "spell_shadow_detectlesserinvisibility",
+      "Spell",
+      "Absorbs {+518} (up from 480) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+      "",
+      [
+       [
+        5,
+        "Absorbs {+518} (up from 480) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        4,
+        "Absorbs {+468} (up from 390) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        3,
+        "Absorbs {+360} (up from 300) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        2,
+        "Absorbs {+252} (up from 210) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ],
+       [
+        1,
+        "Absorbs {+144} (up from 120) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Fire Ward",
+      "spell_fire_firearmor",
+      "Spell",
+      "Absorbs {+768} (up from 668) Fire damage. Lasts 30 sec.",
+      "",
+      [
+       [
+        4,
+        "Absorbs {+768} (up from 668) Fire damage. Lasts 30 sec.",
+        ""
+       ],
+       [
+        3,
+        "Absorbs {+602} (up from 463) Fire damage. Lasts 30 sec.",
+        ""
+       ],
+       [
+        2,
+        "Absorbs {+369} (up from 285) Fire damage. Lasts 30 sec.",
+        ""
+       ],
+       [
+        1,
+        "Absorbs {+211} (up from 162) Fire damage. Lasts 30 sec.",
+        ""
+       ]
+      ]
+     ],
+     [
+      "buff",
+      "Frost Ward",
+      "spell_frost_frostward",
+      "Spell",
+      "Absorbs {+768} (up from 668) (plus 10% of your Frost spell power) Frost damage. Lasts 30 sec.",
+      "",
+      [
+       [
+        4,
+        "Absorbs {+768} (up from 668) (plus 10% of your Frost spell power) Frost damage. Lasts 30 sec.",
+        ""
+       ],
+       [
+        3,
+        "Absorbs {+602} (up from 463) (plus 10% of your Frost spell power) Frost damage. Lasts 30 sec.",
+        ""
+       ],
+       [
+        2,
+        "Absorbs {+369} (up from 284) (plus 10% of your Frost spell power) Frost damage. Lasts 30 sec.",
+        ""
+       ],
+       [
+        1,
+        "Absorbs {+211} (up from 162) (plus 10% of your Frost spell power) Frost damage. Lasts 30 sec.",
+        ""
+       ]
+      ]
+     ]
+    ],
+    "priest": [
+     [
+      "buff",
+      "Power Word: Shield",
+      "spell_holy_powerwordshield",
+      "Spell",
+      "Draws on the soul of the party member to shield them, absorbing {+822} (up from 769) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+      "",
+      [
+       [
+        9,
+        "Draws on the soul of the party member to shield them, absorbing {+822} (up from 769) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        8,
+        "Draws on the soul of the party member to shield them, absorbing {+700} (up from 608) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        7,
+        "Draws on the soul of the party member to shield them, absorbing {+582} (up from 485) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        6,
+        "Draws on the soul of the party member to shield them, absorbing {+495} (up from 381) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        5,
+        "Draws on the soul of the party member to shield them, absorbing {+393} (up from 303) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        4,
+        "Draws on the soul of the party member to shield them, absorbing {+307} (up from 236) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        3,
+        "Draws on the soul of the party member to shield them, absorbing {+211} (up from 162) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        2,
+        "Draws on the soul of the party member to shield them, absorbing {+120} (up from 92) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ],
+       [
+        1,
+        "Draws on the soul of the party member to shield them, absorbing {+62} (up from 48) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
+        ""
+       ]
+      ]
+     ]
+    ],
+    "warlock": [
+     [
+      "buff",
+      "Drain Life",
+      "spell_shadow_lifedrain02",
+      "Spell",
+      "Transfers {+43} (up from 39) health every 1 second from the target to the caster. Lasts 5 sec.",
+      "",
+      [
+       [
+        5,
+        "Transfers {+43} (up from 39) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        4,
+        "Transfers {+34} (up from 28) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        3,
+        "Transfers {+26} (up from 22) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        2,
+        "Transfers {+17} (up from 14) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ],
+       [
+        1,
+        "Transfers {+12} (up from 10) health every 1 second from the target to the caster. Lasts 5 sec.",
+        ""
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "date": "2026-12-08",
    "version": "1.60.1",
    "build": "71346",
    "classes": {
@@ -208,41 +966,6 @@
         ""
        ]
       ]
-     ],
-     [
-      "buff",
-      "Drain Life",
-      "spell_shadow_lifedrain02",
-      "Spell",
-      "Transfers {+43} (up from 39) health every 1 second from the target to the caster. Lasts 5 sec.",
-      "",
-      [
-       [
-        5,
-        "Transfers {+43} (up from 39) health every 1 second from the target to the caster. Lasts 5 sec.",
-        ""
-       ],
-       [
-        4,
-        "Transfers {+34} (up from 28) health every 1 second from the target to the caster. Lasts 5 sec.",
-        ""
-       ],
-       [
-        3,
-        "Transfers {+26} (up from 22) health every 1 second from the target to the caster. Lasts 5 sec.",
-        ""
-       ],
-       [
-        2,
-        "Transfers {+17} (up from 14) health every 1 second from the target to the caster. Lasts 5 sec.",
-        ""
-       ],
-       [
-        1,
-        "Transfers {+12} (up from 10) health every 1 second from the target to the caster. Lasts 5 sec.",
-        ""
-       ]
-      ]
      ]
     ],
     "paladin": [
@@ -292,68 +1015,6 @@
       "spell_holy_sealoffury",
       "Spell",
       "Increases all threat generated by {+80%} (up from 33%), and all threat generated by your Holy attacks by an additional 90%. Lasts 30 min."
-     ],
-     [
-      "buff",
-      "Illumination",
-      "spell_holy_greaterheal",
-      "Holy talent",
-      "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
-      "",
-      [
-       [
-        5,
-        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
-        ""
-       ],
-       [
-        4,
-        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 80% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
-        ""
-       ],
-       [
-        3,
-        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 60% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
-        ""
-       ],
-       [
-        2,
-        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 40% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
-        ""
-       ],
-       [
-        1,
-        "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 20% chance to gain Mana equal to {+70%} (up from 50%) of the base cost of the spell.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "other",
-      "Infusion of Light",
-      "ability_paladin_infusionoflight",
-      "Holy talent, reworded",
-      "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light by 1.0 sec {*for 15 sec*}.",
-      "Your Holy Shock and Flash of Light critical hits reduce the cast time of your {~next~} Holy Light {~cast within 15 sec~} by 1.0 sec.",
-      [
-       [
-        2,
-        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light by 1.0 sec {*for 15 sec*}.",
-        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your {~next~} Holy Light {~cast within 15 sec~} by 1.0 sec."
-       ],
-       [
-        1,
-        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light by 0.5 sec {*for 15 sec*}.",
-        "Your Holy Shock and Flash of Light critical hits reduce the cast time of your {~next~} Holy Light {~cast within 15 sec~} by 0.5 sec."
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Light's Vigil",
-      "ability_paladin_judgementofthepure",
-      "Holy talent",
-      "Cost reduced from 730 Mana to {+585 Mana}."
      ],
      [
       "nerf",
@@ -522,83 +1183,6 @@
         ""
        ]
       ]
-     ],
-     [
-      "buff",
-      "Power Word: Shield",
-      "spell_holy_powerwordshield",
-      "Spell",
-      "Draws on the soul of the party member to shield them, absorbing {+822} (up from 769) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-      "",
-      [
-       [
-        9,
-        "Draws on the soul of the party member to shield them, absorbing {+822} (up from 769) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        8,
-        "Draws on the soul of the party member to shield them, absorbing {+700} (up from 608) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        7,
-        "Draws on the soul of the party member to shield them, absorbing {+582} (up from 485) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        6,
-        "Draws on the soul of the party member to shield them, absorbing {+495} (up from 381) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        5,
-        "Draws on the soul of the party member to shield them, absorbing {+393} (up from 303) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        4,
-        "Draws on the soul of the party member to shield them, absorbing {+307} (up from 236) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        3,
-        "Draws on the soul of the party member to shield them, absorbing {+211} (up from 162) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        2,
-        "Draws on the soul of the party member to shield them, absorbing {+120} (up from 92) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ],
-       [
-        1,
-        "Draws on the soul of the party member to shield them, absorbing {+62} (up from 48) damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Soul Warding",
-      "spell_holy_pureofheart",
-      "Discipline talent",
-      "Reduces the cooldown on your Power Word: Shield spell by 4 sec and reduces its mana cost by {+60%} (up from 15%)."
-     ],
-     [
-      "buff",
-      "Penance",
-      "spell_holy_penance",
-      "Discipline talent",
-      "Launches a volley of holy light at the target, causing 45 Holy damage to an enemy, or {+260} (up from 134) healing to an ally, instantly and every 1 sec for 2 sec."
-     ],
-     [
-      "other",
-      "Power Infusion",
-      "spell_holy_powerinfusion",
-      "Discipline talent, reworded",
-      "Infuses the {*Priest and their*} target with power, increasing their spell damage and healing done by 20% for 15 sec.",
-      "Infuses the target with power, increasing their spell damage and healing done by 20% for 15 sec."
      ]
     ],
     "rogue": [
@@ -662,12 +1246,11 @@
       "An instant strike that deals {+145%} (up from 100%) weapon damage ({+210%} (up from 145%) if a Dagger is equipped) and causes the target to take {+40%} (up from 15%) increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point."
      ],
      [
-      "other",
+      "buff",
       "Death Mark",
       "ability_creature_cursed_02",
-      "Subtlety talent, reworked",
-      "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, {*((*}165 (plus 4% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n2 points: 24% stored, {*((*}267 (plus 8% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n3 points: 36% stored, {*((*}369 (plus 12% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n4 points: 48% stored, {*((*}471 (plus 16% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap\n5 points: 60% stored, {*((*}573 (plus 20% of your Attack Power) {** ($mcrit / 100 + 1)) * 1.5)*} damage cap",
-      "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, 165 (plus 4% of your Attack Power) damage cap\n2 points: 24% stored, 267 (plus 8% of your Attack Power) damage cap\n3 points: 36% stored, 369 (plus 12% of your Attack Power) damage cap\n4 points: 48% stored, 471 (plus 16% of your Attack Power) damage cap\n5 points: 60% stored, 573 (plus 20% of your Attack Power) damage cap"
+      "Subtlety talent",
+      "Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, {+248} (up from 165) (plus {+6%} (up from 4%) of your Attack Power) damage cap\n2 points: 24% stored, {+400} (up from 267) (plus {+12%} (up from 8%) of your Attack Power) damage cap\n3 points: 36% stored, {+554} (up from 369) (plus {+18%} (up from 12%) of your Attack Power) damage cap\n4 points: 48% stored, {+706} (up from 471) (plus {+24%} (up from 16%) of your Attack Power) damage cap\n5 points: 60% stored, {+860} (up from 573) (plus {+30%} (up from 20%) of your Attack Power) damage cap"
      ],
      [
       "buff",
@@ -936,33 +1519,33 @@
       "Maelstrom Weapon",
       "spell_shaman_maelstromweapon",
       "Enhancement talent, reworked",
-      "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
-      "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec.",
+      "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a chance (based on weapon speed: about 10 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
+      "{~When~} you deal damage with a melee attack, you have a chance (based on weapon speed: about 10 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec.",
       [
        [
         5,
-        "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
-        "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 10 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+        "{*Increases your chance to hit with spells by 9% and when*} you deal damage with a melee attack, you have a chance (based on weapon speed: about 10 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 15%*}. Stacks up to 5 times. Lasts 30 sec.",
+        "{~When~} you deal damage with a melee attack, you have a chance (based on weapon speed: about 10 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
        ],
        [
         4,
-        "{*Increases your chance to hit with spells by 7% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 9 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 12%*}. Stacks up to 5 times. Lasts 30 sec.",
-        "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 9 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+        "{*Increases your chance to hit with spells by 7% and when*} you deal damage with a melee attack, you have a chance (based on weapon speed: about 9 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 12%*}. Stacks up to 5 times. Lasts 30 sec.",
+        "{~When~} you deal damage with a melee attack, you have a chance (based on weapon speed: about 9 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
        ],
        [
         3,
-        "{*Increases your chance to hit with spells by 5% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 8 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 9%*}. Stacks up to 5 times. Lasts 30 sec.",
-        "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 8 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+        "{*Increases your chance to hit with spells by 5% and when*} you deal damage with a melee attack, you have a chance (based on weapon speed: about 8 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 9%*}. Stacks up to 5 times. Lasts 30 sec.",
+        "{~When~} you deal damage with a melee attack, you have a chance (based on weapon speed: about 8 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
        ],
        [
         2,
-        "{*Increases your chance to hit with spells by 3% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 7 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 6%*}. Stacks up to 5 times. Lasts 30 sec.",
-        "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 7 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+        "{*Increases your chance to hit with spells by 3% and when*} you deal damage with a melee attack, you have a chance (based on weapon speed: about 7 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 6%*}. Stacks up to 5 times. Lasts 30 sec.",
+        "{~When~} you deal damage with a melee attack, you have a chance (based on weapon speed: about 7 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
        ],
        [
         1,
-        "{*Increases your chance to hit with spells by 1% and when*} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 6 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 3%*}. Stacks up to 5 times. Lasts 30 sec.",
-        "{~When~} you deal damage with a melee attack, you have a ((Mainhand weapon min base speed * 6 / 60) * 100)% chance (based on weapon speed) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
+        "{*Increases your chance to hit with spells by 1% and when*} you deal damage with a melee attack, you have a chance (based on weapon speed: about 6 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20% {*and to increase its damage by 3%*}. Stacks up to 5 times. Lasts 30 sec.",
+        "{~When~} you deal damage with a melee attack, you have a chance (based on weapon speed: about 6 times a minute) to reduce the cast time and Mana cost of your next Lightning Bolt spell by 20%. Stacks up to 5 times. Lasts 30 sec."
        ]
       ]
      ],
@@ -985,555 +1568,6 @@
         ""
        ]
       ]
-     ],
-     [
-      "buff",
-      "Tidal Focus",
-      "spell_frost_manarecharge",
-      "Restoration talent",
-      "Reduces the Mana cost of your healing spells by {+10%} (up from 5%) and improves your chance to hit by 5%.",
-      "",
-      [
-       [
-        5,
-        "Reduces the Mana cost of your healing spells by {+10%} (up from 5%) and improves your chance to hit by 5%.",
-        ""
-       ],
-       [
-        4,
-        "Reduces the Mana cost of your healing spells by {+8%} (up from 4%) and improves your chance to hit by 4%.",
-        ""
-       ],
-       [
-        3,
-        "Reduces the Mana cost of your healing spells by {+6%} (up from 3%) and improves your chance to hit by 3%.",
-        ""
-       ],
-       [
-        2,
-        "Reduces the Mana cost of your healing spells by {+4%} (up from 2%) and improves your chance to hit by 2%.",
-        ""
-       ],
-       [
-        1,
-        "Reduces the Mana cost of your healing spells by {+2%} (up from 1%) and improves your chance to hit by 1%.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "nerf",
-      "Mana Tide Totem",
-      "spell_frost_summonwaterelemental",
-      "Restoration talent",
-      "Summons a Mana Tide Totem with 5 health at the feet of the caster for 12 sec that restores {-110} (up from 88) mana every 3 seconds to group members within 30 yards."
-     ],
-     [
-      "other",
-      "Purification",
-      "spell_frost_wizardmark",
-      "Restoration talent, reworked",
-      "Increases the effectiveness of your healing spells by 10% {*and reduces the cast time of Healing Wave and Chain Heal by 0.5 sec*}.",
-      "Increases the effectiveness of your healing spells by 10%.",
-      [
-       [
-        5,
-        "Increases the effectiveness of your healing spells by 10% {*and reduces the cast time of Healing Wave and Chain Heal by 0.5 sec*}.",
-        "Increases the effectiveness of your healing spells by 10%."
-       ],
-       [
-        4,
-        "Increases the effectiveness of your healing spells by 8% {*and reduces the cast time of Healing Wave and Chain Heal by 0.4 sec*}.",
-        "Increases the effectiveness of your healing spells by 8%."
-       ],
-       [
-        3,
-        "Increases the effectiveness of your healing spells by 6% {*and reduces the cast time of Healing Wave and Chain Heal by 0.3 sec*}.",
-        "Increases the effectiveness of your healing spells by 6%."
-       ],
-       [
-        2,
-        "Increases the effectiveness of your healing spells by 4% {*and reduces the cast time of Healing Wave and Chain Heal by 0.2 sec*}.",
-        "Increases the effectiveness of your healing spells by 4%."
-       ],
-       [
-        1,
-        "Increases the effectiveness of your healing spells by 2% {*and reduces the cast time of Healing Wave and Chain Heal by 0.1 sec*}.",
-        "Increases the effectiveness of your healing spells by 2%."
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Riptide",
-      "spell_nature_riptide",
-      "Restoration talent",
-      "Heals a friendly target for 445 over 15 sec, and increases the effectiveness of your Chain Heal casts directly on that target by {+50%} (up from 25%). Cooldown reduced from 12 sec to {+8 sec}."
-     ]
-    ],
-    "mage": [
-     [
-      "other",
-      "Winter's Chill",
-      "spell_frost_chillingblast",
-      "Frost talent, reworded",
-      "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
-      "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
-      [
-       [
-        5,
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
-       ],
-       [
-        4,
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
-       ],
-       [
-        3,
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
-       ],
-       [
-        2,
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
-       ],
-       [
-        1,
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. {*Frostbolt's chance is reduced for ranks with shorter base cast times.*}",
-        "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Ice Barrier",
-      "spell_ice_lament",
-      "Frost talent",
-      "Shield yourself, absorbing {+537} (up from 448) (plus 10% of your Frost spell power) damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
-     ],
-     [
-      "buff",
-      "Fire Ward",
-      "spell_fire_firearmor",
-      "Spell",
-      "Absorbs {+768} (up from 668) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
-      "",
-      [
-       [
-        4,
-        "Absorbs {+768} (up from 668) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
-        ""
-       ],
-       [
-        3,
-        "Absorbs {+602} (up from 463) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
-        ""
-       ],
-       [
-        2,
-        "Absorbs {+369} (up from 285) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
-        ""
-       ],
-       [
-        1,
-        "Absorbs {+211} (up from 162) Fire damage [Improved Fire Ward: and grants a 0% chance to reflect Fire spells and effects]. Lasts 30 sec.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Mana Shield",
-      "spell_shadow_detectlesserinvisibility",
-      "Spell",
-      "Absorbs {+518} (up from 480) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
-      "",
-      [
-       [
-        5,
-        "Absorbs {+518} (up from 480) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
-        ""
-       ],
-       [
-        4,
-        "Absorbs {+468} (up from 390) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
-        ""
-       ],
-       [
-        3,
-        "Absorbs {+360} (up from 300) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
-        ""
-       ],
-       [
-        2,
-        "Absorbs {+252} (up from 210) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
-        ""
-       ],
-       [
-        1,
-        "Absorbs {+144} (up from 120) physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Frost Ward",
-      "spell_frost_frostward",
-      "Spell",
-      "Absorbs {+768} (up from 668) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
-      "",
-      [
-       [
-        4,
-        "Absorbs {+768} (up from 668) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
-        ""
-       ],
-       [
-        3,
-        "Absorbs {+602} (up from 463) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
-        ""
-       ],
-       [
-        2,
-        "Absorbs {+369} (up from 284) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
-        ""
-       ],
-       [
-        1,
-        "Absorbs {+211} (up from 162) (plus 10% of your Frost spell power) Frost damage [Frost Warding: and grants a 0% chance to negate Frost damage]. Lasts 30 sec.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Arcane Blast",
-      "spell_arcane_blast",
-      "Arcane talent",
-      "Blasts the target with energy, dealing {+38} (up from 34) to {+44} (up from 38) Arcane damage. Each time you cast Arcane Blast, you gain 12% of your Intellect as Spell Damage and the mana cost of Arcane Blast is increased by 100%. Effect stacks up to 4 times and lasts 18 sec from time of initial application."
-     ],
-     [
-      "buff",
-      "Arcane Wrath",
-      "ability_mage_netherwindpresence",
-      "Arcane talent",
-      "Launches a projectile of pure Arcane energy at the enemy target, causing {+146} (up from 122) to {+174} (up from 146) Arcane damage. This spell gains additional Spell Damage equal to 5% of your maximum Mana."
-     ],
-     [
-      "buff",
-      "Pyroblast",
-      "spell_fire_fireball02",
-      "Fire talent",
-      "Hurls an immense fiery boulder that causes {+112} (up from 101) to {+146} (up from 131) Fire damage and an additional 44 Fire damage over 12 sec."
-     ],
-     [
-      "buff",
-      "Fireball",
-      "spell_fire_flamebolt",
-      "Spell",
-      "Hurls a fiery ball that causes {+494} (up from 437) to {+626} (up from 553) Fire damage and an additional 60 Fire damage over 8 sec.",
-      "",
-      [
-       [
-        12,
-        "Hurls a fiery ball that causes {+494} (up from 437) to {+626} (up from 553) Fire damage and an additional 60 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        11,
-        "Hurls a fiery ball that causes {+462} (up from 409) to {+585} (up from 517) Fire damage and an additional 56 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        10,
-        "Hurls a fiery ball that causes {+383} (up from 339) to {+488} (up from 431) Fire damage and an additional 48 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        9,
-        "Hurls a fiery ball that causes {+307} (up from 272) to {+393} (up from 348) Fire damage and an additional 40 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        8,
-        "Hurls a fiery ball that causes {+241} (up from 213) to {+311} (up from 275) Fire damage and an additional 32 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        7,
-        "Hurls a fiery ball that causes {+193} (up from 171) to {+250} (up from 222) Fire damage and an additional 24 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        6,
-        "Hurls a fiery ball that causes {+156} (up from 138) to {+206} (up from 182) Fire damage and an additional 24 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        5,
-        "Hurls a fiery ball that causes {+122} (up from 108) to {+162} (up from 143) Fire damage and an additional 16 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        4,
-        "Hurls a fiery ball that causes {+77} (up from 68) to {+105} (up from 93) Fire damage and an additional 12 Fire damage over 8 sec.",
-        ""
-       ],
-       [
-        3,
-        "Hurls a fiery ball that causes {+52} (up from 45) to {+70} (up from 61) Fire damage and an additional 6 Fire damage over 6 sec.",
-        ""
-       ],
-       [
-        2,
-        "Hurls a fiery ball that causes {+31} (up from 27) to {+44} (up from 39) Fire damage and an additional 3 Fire damage over 6 sec.",
-        ""
-       ],
-       [
-        1,
-        "Hurls a fiery ball that causes {+16} (up from 15) to {+25} (up from 23) Fire damage and an additional 2 Fire damage over 4 sec.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Fire Blast",
-      "spell_fire_fireball",
-      "Spell",
-      "Blasts the enemy for {+454} (up from 417) to {+533} (up from 489) Fire damage.",
-      "",
-      [
-       [
-        7,
-        "Blasts the enemy for {+454} (up from 417) to {+533} (up from 489) Fire damage.",
-        ""
-       ],
-       [
-        6,
-        "Blasts the enemy for {+344} (up from 316) to {+406} (up from 372) Fire damage.",
-        ""
-       ],
-       [
-        5,
-        "Blasts the enemy for {+246} (up from 226) to {+292} (up from 268) Fire damage.",
-        ""
-       ],
-       [
-        4,
-        "Blasts the enemy for {+172} (up from 157) to {+204} (up from 187) Fire damage.",
-        ""
-       ],
-       [
-        3,
-        "Blasts the enemy for {+105} (up from 97) to {+128} (up from 117) Fire damage.",
-        ""
-       ],
-       [
-        2,
-        "Blasts the enemy for {+62} (up from 57) to {+75} (up from 69) Fire damage.",
-        ""
-       ],
-       [
-        1,
-        "Blasts the enemy for {+30} (up from 27) to {+39} (up from 35) Fire damage.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Arcane Missiles",
-      "spell_nature_starfall",
-      "Spell",
-      "Launches Arcane Missiles at the enemy, causing {+240} (up from 213) Arcane damage each second for 5 sec.",
-      "",
-      [
-       [
-        8,
-        "Launches Arcane Missiles at the enemy, causing {+240} (up from 213) Arcane damage each second for 5 sec.",
-        ""
-       ],
-       [
-        7,
-        "Launches Arcane Missiles at the enemy, causing {+197} (up from 175) Arcane damage each second for 5 sec.",
-        ""
-       ],
-       [
-        6,
-        "Launches Arcane Missiles at the enemy, causing {+151} (up from 133) Arcane damage each second for 5 sec.",
-        ""
-       ],
-       [
-        5,
-        "Launches Arcane Missiles at the enemy, causing {+110} (up from 98) Arcane damage each second for 5 sec.",
-        ""
-       ],
-       [
-        4,
-        "Launches Arcane Missiles at the enemy, causing {+78} (up from 68) Arcane damage each second for 5 sec.",
-        ""
-       ],
-       [
-        3,
-        "Launches Arcane Missiles at the enemy, causing {+55} (up from 49) Arcane damage each second for 5 sec.",
-        ""
-       ],
-       [
-        2,
-        "Launches Arcane Missiles at the enemy, causing {+39} (up from 35) Arcane damage each second for 4 sec.",
-        ""
-       ],
-       [
-        1,
-        "Launches Arcane Missiles at the enemy, causing {+28} (up from 25) Arcane damage each second for 3 sec.",
-        ""
-       ]
-      ]
-     ],
-     [
-      "buff",
-      "Scorch",
-      "spell_fire_soulburn",
-      "Spell",
-      "Scorch the enemy for {+190} (up from 170) to {+223} (up from 200) Fire damage.",
-      "",
-      [
-       [
-        7,
-        "Scorch the enemy for {+190} (up from 170) to {+223} (up from 200) Fire damage.",
-        ""
-       ],
-       [
-        6,
-        "Scorch the enemy for {+160} (up from 143) to {+190} (up from 169) Fire damage.",
-        ""
-       ],
-       [
-        5,
-        "Scorch the enemy for {+125} (up from 112) to {+147} (up from 131) Fire damage.",
-        ""
-       ],
-       [
-        4,
-        "Scorch the enemy for {+100} (up from 90) to {+118} (up from 106) Fire damage.",
-        ""
-       ],
-       [
-        3,
-        "Scorch the enemy for {+74} (up from 67) to {+88} (up from 79) Fire damage.",
-        ""
-       ],
-       [
-        2,
-        "Scorch the enemy for {+61} (up from 54) to {+72} (up from 64) Fire damage.",
-        ""
-       ],
-       [
-        1,
-        "Scorch the enemy for {+43} (up from 38) to {+52} (up from 46) Fire damage.",
-        ""
-       ]
-      ]
-     ]
-    ],
-    "warrior": [
-     [
-      "other",
-      "Spearing Strike",
-      "inv_spear_01",
-      "Arms talent, reworked",
-      "A brutal attack that {*generates 15 Rage and*} deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, mounted targets{*, and targets with an active Physical damage Absorb effect*}. Mounted targets are dismounted. No longer has a cost (was 15 Rage). Cooldown reduced from 20 sec to {+15 sec}.",
-      "A brutal attack that deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, {~and~} mounted targets. Mounted targets are dismounted."
-     ],
-     [
-      "other",
-      "Mortal Strike",
-      "ability_warrior_savageblow",
-      "Arms talent, reworked",
-      "A vicious strike that deals {*150%*} weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
-      "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
-     ],
-     [
-      "other",
-      "Enrage",
-      "spell_shadow_unholyfrenzy",
-      "Fury talent, reworked",
-      "Gives you a 30% chance to deal 10% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 25% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
-      "Gives you a 30% chance to deal 10% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack.",
-      [
-       [
-        5,
-        "Gives you a 30% chance to deal 10% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 25% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
-        "Gives you a 30% chance to deal 10% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
-       ],
-       [
-        4,
-        "Gives you a 30% chance to deal 8% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 20% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
-        "Gives you a 30% chance to deal 8% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
-       ],
-       [
-        3,
-        "Gives you a 30% chance to deal 6% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 15% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
-        "Gives you a 30% chance to deal 6% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
-       ],
-       [
-        2,
-        "Gives you a 30% chance to deal 4% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 10% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
-        "Gives you a 30% chance to deal 4% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
-       ],
-       [
-        1,
-        "Gives you a 30% chance to deal 2% increased Physical damage after being the victim of any damaging attack{*, and a 100% chance to deal 5% increased Physical damage after being the victim of a Critical Strike*}. {*Lasts 12 sec.*}",
-        "Gives you a 30% chance to deal 2% increased Physical damage {~for 12 sec~} after being the victim of any damaging attack."
-       ]
-      ]
-     ],
-     [
-      "other",
-      "Iron Will",
-      "spell_magic_magearmor",
-      "Protection talent",
-      "Now has 3 ranks (was 5)."
-     ],
-     [
-      "other",
-      "Bastion",
-      "inv_shield_04",
-      "Protection talent, reworded",
-      "Increases all {*Physical*} damage you deal by 10% while a shield is equipped.",
-      "Increases all damage you deal by 10% while a shield is equipped.",
-      [
-       [
-        5,
-        "Increases all {*Physical*} damage you deal by 10% while a shield is equipped.",
-        "Increases all damage you deal by 10% while a shield is equipped."
-       ],
-       [
-        4,
-        "Increases all {*Physical*} damage you deal by 8% while a shield is equipped.",
-        "Increases all damage you deal by 8% while a shield is equipped."
-       ],
-       [
-        3,
-        "Increases all {*Physical*} damage you deal by 6% while a shield is equipped.",
-        "Increases all damage you deal by 6% while a shield is equipped."
-       ],
-       [
-        2,
-        "Increases all {*Physical*} damage you deal by 4% while a shield is equipped.",
-        "Increases all damage you deal by 4% while a shield is equipped."
-       ],
-       [
-        1,
-        "Increases all {*Physical*} damage you deal by 2% while a shield is equipped.",
-        "Increases all damage you deal by 2% while a shield is equipped."
-       ]
-      ]
      ]
     ]
    },
@@ -1543,7 +1577,7 @@
    ]
   },
   {
-   "date": "2026-12-05",
+   "date": "2026-12-04",
    "version": "1.60.1",
    "build": "71309",
    "source": "client",
@@ -1719,7 +1753,7 @@
    }
   },
   {
-   "date": "2026-11-26",
+   "date": "2026-11-24",
    "version": "1.60.1",
    "build": "71091",
    "classes": {
@@ -1888,7 +1922,7 @@
    ]
   },
   {
-   "date": "2026-11-22",
+   "date": "2026-11-20",
    "version": "1.60.1",
    "build": "71037",
    "classes": {
@@ -1981,7 +2015,7 @@
    ]
   },
   {
-   "date": "2026-11-13",
+   "date": "2026-11-12",
    "version": "1.60.1",
    "build": "70938",
    "source": "client",
@@ -2057,7 +2091,7 @@
    }
   },
   {
-   "date": "2026-11-12",
+   "date": "2026-11-10",
    "version": "1.60.1",
    "build": "70888",
    "classes": {
@@ -2232,7 +2266,7 @@
    ]
   },
   {
-   "date": "2026-11-07",
+   "date": "2026-11-06",
    "version": "1.60.1",
    "build": "70840",
    "classes": {
@@ -2299,14 +2333,14 @@
       "Shank",
       "ability_theblackarrow",
       "Spell, new",
-      "New spell: Instantly strike with your off-hand weapon, dealing 50% weapon damage [Venom: increasing your Poison damage dealt by 30% and your chance to apply Poisons by 20% for 6 sec / ]and generating 25 Energy. [Boot Knife: 100% Chance to award 2 Combo Points] Shank cannot Miss."
+      "New spell: Instantly strike with your off-hand weapon, dealing 50% weapon damage and generating 25 Energy. Shank cannot Miss."
      ],
      [
       "other",
       "Death Mark",
       "ability_creature_cursed_02",
       "Spell, new",
-      "New spell: Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, [(401 (plus 4% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n2 points: 24% stored, [(646 (plus 8% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n3 points: 36% stored, [(891 (plus 12% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n4 points: 48% stored, [(1136 (plus 16% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap\n5 points: 60% stored, [(1381 (plus 20% of your Attack Power) * ($mcrit / 100 + 1)) * 1] damage cap"
+      "New spell: Finishing move that marks the target, storing a portion of the damage dealt by your attacks per Combo Point. Garrote and Rupture damage is stored at twice the rate. After 6 sec, the stored damage is dealt, up to a maximum increased by Attack Power and Critical Strike chance:\n1 point: 12% stored, 401 (plus 4% of your Attack Power) damage cap\n2 points: 24% stored, 646 (plus 8% of your Attack Power) damage cap\n3 points: 36% stored, 891 (plus 12% of your Attack Power) damage cap\n4 points: 48% stored, 1136 (plus 16% of your Attack Power) damage cap\n5 points: 60% stored, 1381 (plus 20% of your Attack Power) damage cap"
      ],
      [
       "other",
@@ -3958,46 +3992,6 @@
         ""
        ]
       ]
-     ],
-     [
-      "other",
-      "Revenge",
-      "ability_warrior_revenge",
-      "Spell, reworked",
-      "Instantly counterattack an enemy for 137.7 {*(plus 25% of your Attack Power*}) to 168.3 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-      "Instantly counterattack an enemy for {~[~}137.7 {~+ (0.25 * $apm~}){~]~} to {~[~}168.3 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-      [
-       [
-        6,
-        "Instantly counterattack an enemy for 137.7 {*(plus 25% of your Attack Power*}) to 168.3 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-        "Instantly counterattack an enemy for {~[~}137.7 {~+ (0.25 * $apm~}){~]~} to {~[~}168.3 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry."
-       ],
-       [
-        5,
-        "Instantly counterattack an enemy for 109.07 {*(plus 25% of your Attack Power*}) to 132.93 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-        "Instantly counterattack an enemy for {~[~}109.07 {~+ (0.25 * $apm~}){~]~} to {~[~}132.93 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry."
-       ],
-       [
-        4,
-        "Instantly counterattack an enemy for 73 {*(plus 25% of your Attack Power*}) to 91 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-        "Instantly counterattack an enemy for {~[~}73 {~+ (0.25 * $apm~}){~]~} to {~[~}91 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry."
-       ],
-       [
-        3,
-        "Instantly counterattack an enemy for 43 {*(plus 25% of your Attack Power*}) to 53 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-        "Instantly counterattack an enemy for {~[~}43 {~+ (0.25 * $apm~}){~]~} to {~[~}53 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry."
-       ],
-       [
-        2,
-        "Instantly counterattack an enemy for 30.6 {*(plus 25% of your Attack Power*}) to 37.4 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-        "Instantly counterattack an enemy for {~[~}30.6 {~+ (0.25 * $apm~}){~]~} to {~[~}37.4 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry."
-       ],
-       [
-        1,
-        "Instantly counterattack an enemy for 20 {*(plus 25% of your Attack Power*}) to 24 {*(plus 25% of your Attack Power*}) damage and a high amount of threat. Revenge must follow a block, dodge or parry.",
-        "Instantly counterattack an enemy for {~[~}20 {~+ (0.25 * $apm~}){~]~} to {~[~}24 {~+ (0.25 * $apm~}){~]~} damage and a high amount of threat. Revenge must follow a block, dodge or parry."
-       ]
-      ]
      ]
     ]
    },
@@ -4010,7 +4004,7 @@
    ]
   },
   {
-   "date": "2026-10-31",
+   "date": "2026-10-29",
    "version": "1.60.1",
    "build": "70707",
    "classes": {
@@ -4885,7 +4879,7 @@
    ]
   },
   {
-   "date": "2026-10-29",
+   "date": "2026-10-28",
    "version": "1.60.1",
    "build": "70685",
    "classes": {
@@ -5040,7 +5034,7 @@
    ]
   },
   {
-   "date": "2026-10-27",
+   "date": "2026-10-26",
    "version": "1.60.1",
    "build": "70630",
    "classes": {
@@ -5294,33 +5288,33 @@
       "Frost Ward",
       "spell_frost_frostward",
       "Spell, reworked",
-      "Absorbs 913 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
-      "Absorbs 913 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec.",
+      "Absorbs 913 {*(plus 10% of your Frost spell power)*} Frost damage. Lasts 30 sec.",
+      "Absorbs 913 Frost damage. Lasts 30 sec.",
       [
        [
         5,
-        "Absorbs 913 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
-        "Absorbs 913 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec."
+        "Absorbs 913 {*(plus 10% of your Frost spell power)*} Frost damage. Lasts 30 sec.",
+        "Absorbs 913 Frost damage. Lasts 30 sec."
        ],
        [
         4,
-        "Absorbs 668 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
-        "Absorbs 668 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec."
+        "Absorbs 668 {*(plus 10% of your Frost spell power)*} Frost damage. Lasts 30 sec.",
+        "Absorbs 668 Frost damage. Lasts 30 sec."
        ],
        [
         3,
-        "Absorbs 463 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
-        "Absorbs 463 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec."
+        "Absorbs 463 {*(plus 10% of your Frost spell power)*} Frost damage. Lasts 30 sec.",
+        "Absorbs 463 Frost damage. Lasts 30 sec."
        ],
        [
         2,
-        "Absorbs 284 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
-        "Absorbs 284 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec."
+        "Absorbs 284 {*(plus 10% of your Frost spell power)*} Frost damage. Lasts 30 sec.",
+        "Absorbs 284 Frost damage. Lasts 30 sec."
        ],
        [
         1,
-        "Absorbs 162 {*(plus 10% of your Frost spell power)*} Frost damage [Frost Warding: and grants a 0% chance to {*negate*} Frost {*damage*}]. Lasts 30 sec.",
-        "Absorbs 162 Frost damage [Frost Warding: and grants a 0% chance to {~reflect~} Frost {~spells and effects~}]. Lasts 30 sec."
+        "Absorbs 162 {*(plus 10% of your Frost spell power)*} Frost damage. Lasts 30 sec.",
+        "Absorbs 162 Frost damage. Lasts 30 sec."
        ]
       ]
      ],
@@ -7832,7 +7826,7 @@
       "Shifting Power",
       "spell_druid_displacement",
       "Feral Combat talent, new",
-      "New talent: Instantly convert 0 Mana into 40 Energy. Shifting Power's cost is reduced by effects that reduce the cost of Shapeshifting."
+      "New talent: Instantly convert Mana into 40 Energy. Shifting Power's cost is reduced by effects that reduce the cost of Shapeshifting."
      ],
      [
       "other",

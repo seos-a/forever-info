@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/render.mjs",
+    "test": "node test/checks.mjs && node test/render.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

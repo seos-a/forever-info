@@ -80,6 +80,18 @@
   "cells": [],
   "text": "Duration of Stun effects on you reduced by 20%."
  },
+ "20575": {
+  "name": "Command",
+  "icon": "ability_warrior_warcry",
+  "cells": [],
+  "text": "Damage dealt by Hunter and Warlock pets increased by 5%."
+ },
+ "20576": {
+  "name": "Command",
+  "icon": "ability_warrior_warcry",
+  "cells": [],
+  "text": "Damage dealt by Hunter and Warlock pets increased by 5%."
+ },
  "20577": {
   "name": "Cannibalize",
   "icon": "ability_racial_cannibalize",
@@ -161,6 +173,12 @@
   ],
   "text": "Dramatically increases stealth detection for 20 sec."
  },
+ "21563": {
+  "name": "Command",
+  "icon": "ability_warrior_warcry",
+  "cells": [],
+  "text": "Damage dealt by Hunter and Warlock pets increased by 5%."
+ },
  "1259416": {
   "name": "Walk on Air",
   "icon": "inv_elemental_primal_air",
@@ -208,6 +226,12 @@
    "3 min cooldown"
   ],
   "text": "Instantly removes all Stun effects."
+ },
+ "1259719": {
+  "name": "Artisan's Precision",
+  "icon": "inv_hammer_09",
+  "cells": [],
+  "text": "Increases your chance to hit with all spells and attacks by 1%."
  },
  "1259721": {
   "name": "Big Game Hunter",
@@ -328,5 +352,5 @@
  "priest:Hex of Weakness": "Weakens the target enemy, reducing melee attack power by 204 and reducing the effectiveness of any healing by 20%. Lasts 2 min",
  "priest:Shadowguard": "The caster is surrounded by shadows. When a spell, melee or ranged attack hits the caster, the attacker will be struck for 96 Shadow damage. Attackers can only be damaged once every few seconds. This damage causes no threat. 3 charges. Lasts 10 min.",
  "priest:Starshards": "Rains starshards down on the enemy target's head, causing 1800 Arcane damage over 6 sec.",
- "priest:Touch of Weakness": "The next melee attack on the caster will cause 56 Shadow damage and reduce the attacker's melee attack power by the attacker by 204 for 2 min."
+ "priest:Touch of Weakness": "The next melee attack on the caster will cause 56 Shadow damage and reduce the attacker's melee attack power by 204 for 2 min."
 }

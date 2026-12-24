@@ -27,17 +27,20 @@ the page's JavaScript. So a small Cloudflare Worker sits in front of `foreverinf
 
 ## Files
 
-- `src/index.js`: the Worker. `src/roster.js`: reads a raid link and draws the roster. `src/sim.js`: checks a shared sim
+- `src/index.js`: the Worker. `src/request.js`: reads the address and the share requests' bodies (with their size limits).
+  `src/roster.js`: reads a raid link and draws the roster. `src/sim.js`: checks a shared sim
   result and draws its chart. `src/specs.js`: the specs in
   link-code order, with icons and class colours, copied from `tc/raid.html` (change both together).
-- `test/render.mjs`: draws sample pictures to `out/` (`npm test`).
+- `test/checks.mjs`: checks the link reading, the size limits, a shared sim's checking and its margin of error.
+  `test/render.mjs`: draws sample pictures to `out/`. `npm test` runs both.
 - `wrangler.toml`: the Worker's name, its route (`foreverinfo.io/raid*`) and settings.
 - The font (Roboto Condensed ExtraBold, SIL Open Font License) isn't committed: `fetch-font.sh` downloads Google
   Fonts' variable Roboto Condensed and cuts the ExtraBold weight out of it (resvg can't pick a weight inside a
   variable font); the workflow runs it before building.
 - `.github/workflows/raid-preview.yml`: on every push that changes `worker/`, draws the samples (in the run's
-  Artifacts), runs the Worker locally against the live site, and on `main` deploys it once the Cloudflare secrets
-  below exist. Until then the deploy step just says it's skipping.
+  Artifacts), runs the Worker locally against the live site (a wrong answer fails the run and stops the deploy; the live
+  site being out of reach doesn't), and on `main` deploys it once the Cloudflare secrets below exist. Until then the
+  deploy step just says it's skipping.
 
 To change the picture's design, edit `src/roster.js` and bump `PREVIEW_VERSION` in `src/index.js` (chat apps cache
 pictures by address, so the new version number makes them fetch the new design).

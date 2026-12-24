@@ -35,6 +35,7 @@ WAGO = 'https://wago.tools'
 CLASSES = ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior']
 FAMILY = {'mage': 3, 'warrior': 4, 'warlock': 5, 'priest': 6, 'druid': 7, 'rogue': 8, 'hunter': 9, 'paladin': 10, 'shaman': 11}   # SpellClassSet
 CLASS_BIT = {'warrior': 1, 'paladin': 2, 'hunter': 4, 'rogue': 8, 'priest': 16, 'shaman': 64, 'mage': 128, 'warlock': 256, 'druid': 1024}
+CLASS_NO = {'warrior': '1', 'paladin': '2', 'hunter': '3', 'rogue': '4', 'priest': '5', 'shaman': '7', 'mage': '8', 'warlock': '9', 'druid': '11'}   # Wowhead's class ids
 MARK = '†'   # after every sentence found in the client files (the page's footnote)
 TABLES = ['SpellName', 'Spell', 'Talent', 'TalentTab', 'SkillLineAbility', 'SpellLevels', 'SpellMisc', 'SpellCastTimes',
           'SpellDuration', 'SpellRange', 'SpellRadius', 'SpellPower', 'SpellCooldowns', 'SpellCategories', 'SpellAuraOptions',
@@ -112,6 +113,7 @@ class Build:
         for r in t['SpellEffect']:
             if r['DifficultyID'] == '0': s.effects[r['SpellID']][int(r['EffectIndex'])] = r
         s.talents, s.tabs, s.sla = t['Talent'], t['TalentTab'], t['SkillLineAbility']
+        s.named = None   # name -> its skill line rows (copies())
 
     def triggers(s, sid):
         return [e['EffectTriggerSpell'] for e in s.effects.get(sid, {}).values() if e['EffectTriggerSpell'] not in ('0', '', sid)]
@@ -173,6 +175,50 @@ class Build:
         if not r: return None
         return int(r['SpellClassSet'] or 0), tuple(int(r[f'SpellClassMask_{k}'] or 0) & 0xffffffff for k in range(4))
 
+    def rank_no(s, sid):
+        """The number in a spell's "Rank N" line, 0 without one"""
+        m = re.match(r'Rank (\d+)', s.spell.get(sid, {}).get('NameSubtext_lang') or '')
+        return int(m.group(1)) if m else 0
+
+    def copies(s, cls, name, line=None):
+        """{rank: [spell ids]}: a class's spells of that name (in one skill line, or any), the one players cast first.
+        A rank can have several: beside the player's own, the client holds copies an effect or a proc casts (Lightning
+        Bolt's echo at half the coefficient, the heal half of Holy Nova). The player's own is the one not learned by
+        itself along with another spell (AcquireMethod 3), that costs something (a SpellPower row) and that the trainer
+        feed lists; the lowest id settles a tie, so the pick is the same on every run."""
+        taught = trainer_levels().get(cls, {})
+        if s.named is None:
+            s.named = collections.defaultdict(list)
+            for r in s.sla: s.named[s.name.get(r['Spell'])].append(r)
+        found = {}
+        for r in s.named.get(name, []):
+            sid = r['Spell']
+            if sid not in s.misc or (line and r['SkillLine'] != str(line)): continue
+            if int(r['ClassMask'] or 0) and not int(r['ClassMask']) & CLASS_BIT[cls]: continue
+            key = (r['AcquireMethod'] == '3', sid not in s.power, sid not in taught, int(sid))
+            found[sid] = min(key, found.get(sid, key))
+        out = collections.defaultdict(list)
+        for sid in sorted(found, key=found.get): out[s.rank_no(sid)].append(sid)
+        return dict(out)
+
+    def gives(s, sid):
+        """What a spell's own effects do to health: {'damage', 'healing'}"""
+        kinds = {(int(e['Effect'] or 0), int(e['EffectAura'] or 0)) for e in s.effects.get(sid, {}).values()}
+        return {k for k, eff, aura in (('damage', 2, 3), ('healing', 10, 8)) if any(x == eff or (x == 6 and a == aura) for x, a in kinds)}
+
+    def halves(s, cls, sid):
+        """The copies of the same rank that do what the cast spell only points to (Penance's bolt and its heal, Holy
+        Nova's heal, a trap's blast): free copies that deal damage or heal when the spell itself doesn't. An echo of
+        what the spell already does (Lightning Bolt's) isn't one."""
+        rank, have, out = s.rank_no(sid), s.gives(sid), []
+        s.copies(cls, '')   # fills s.named
+        line = next((r['SkillLine'] for r in s.named.get(s.name.get(sid), []) if r['Spell'] == sid), None)   # not the hunter pet's Lacerate for the druid's
+        for x in s.copies(cls, s.name.get(sid), line).get(rank, []) if rank and line else []:
+            new = s.gives(x) - have
+            if x == sid or x in s.power or not new: continue
+            out.append(x); have = have | new
+        return out
+
 # ---- which client spells the site shows ----
 
 FEED = []
@@ -181,6 +227,14 @@ def talent_feed():
         try: FEED.append(tm.talent_feed())
         except Exception as e: print("client files: no Wowhead talent feed, using the client's Talent table:", e); FEED.append(None)
     return FEED[0]
+
+_taught = {}
+def trainer_levels():
+    """{class: {spell id: level}}: every spell rank the class trainers teach (Wowhead's talent feed)"""
+    if not _taught:
+        ab = (talent_feed() or {}).get('abilities', {})
+        for c, n in CLASS_NO.items(): _taught[c] = {str(a['id']): a['level'] for a in ab.get(n, [])}
+    return _taught
 
 def site_spells(b):
     """{spell id: info} for every rank the site shows and the spells they trigger. info: {'classes', 'name', 'icon',
@@ -217,27 +271,18 @@ def site_spells(b):
                     out[sid] = {'classes': [c], 'name': name, 'icon': icon, 'where': f"{tree['n']} talent", 'rank': None if one else r, 'ranks': ranks, 'kind': 'talent'}
                 talent_names[name] = c
     spells = json.load(open('spells_raw.json', encoding='utf-8'))
-    by_line = collections.defaultdict(list)
-    for r in b.sla: by_line[r['SkillLine']].append(r)
     for c in CLASSES:
         for name, icon, line, levels, _, _, top in spells.get(c, []):
-            cand = {r['Spell'] for r in by_line[str(line)] if b.name.get(r['Spell']) == name
-                    and (not int(r['ClassMask'] or 0) or int(r['ClassMask']) & CLASS_BIT[c])}
-            cand.add(str(top))
-            cand = [x for x in cand if x in b.misc]
-            if not cand: missing.append(f'{c} spell {name}'); continue
-            rank_of = lambda x: (int(m.group(1)) if (m := re.match(r'Rank (\d+)', b.spell.get(x, {}).get('NameSubtext_lang') or '')) else 0)
-            # the site's ranks (ranks_raw.json: rank number and level; a talent may teach rank 1): the top one is the
-            # site's own id, each other the copy learned at its level (a "Rank N" one first, not a racial or NPC copy)
-            want = [(r, lv) for r, lv, _ in RANKS.get(c, {}).get(name, {}).get('r', [])] or [(1, levels[-1] if levels else 0)]
-            ranks_of, used = {}, {str(top)}
-            for r, lv in sorted(want)[:-1]:
-                at = [x for x in cand if x not in used and b.profile(x).get('level') == lv]
-                x = next((x for x in at if rank_of(x) == r), at[0] if at else None) or                     next((x for x in cand if x not in used and rank_of(x) == r), None)   # learned at another level now
-                if x: used.add(x); ranks_of[x] = r
-            if str(top) in cand: ranks_of[str(top)] = max(want)[0]
+            top = str(top)
+            ranks = sorted(r for r, _, _ in RANKS.get(c, {}).get(name, {}).get('r', []))
+            # each rank of the site's: the client's spell of that rank number the player casts; the top one, and a
+            # spell of one rank, is the site's own id
+            copies = b.copies(c, name, line)
+            ranks_of = {copies[r][0]: r for r in ranks[:-1] if r in copies}
+            if top in b.misc: ranks_of[top] = ranks[-1] if ranks else 1
+            if not ranks_of: missing.append(f'{c} spell {name}'); continue
             for sid, r in ranks_of.items():
-                info = out.setdefault(sid, {'classes': [], 'name': name, 'icon': icon, 'where': 'Spell', 'rank': r, 'ranks': max(want)[0], 'kind': 'spell'})
+                info = out.setdefault(sid, {'classes': [], 'name': name, 'icon': icon, 'where': 'Spell', 'rank': r, 'ranks': ranks[-1] if ranks else 1, 'kind': 'spell'})
                 if c not in info['classes']: info['classes'].append(c)
     import sync_racials as sr   # here, not at the top: sync_racials imports changelog, which imports this file
     races = json.load(open('racials.json', encoding='utf-8'))
@@ -250,6 +295,11 @@ def site_spells(b):
                 if str(sid) not in b.misc: missing.append(f"{race['name']} racial {name}"); continue
                 out.setdefault(str(sid), {'classes': [v] if v in variant_class else classes, 'name': name, 'icon': icon,
                                           'where': f"{race['name']} racial", 'rank': None, 'ranks': 1, 'kind': 'racial'})
+    # the halves of a spell that only points to them (Penance's bolt and its heal), under its own name and rank
+    for sid, info in list(out.items()):
+        if info['kind'] == 'racial': continue
+        for x in b.halves(info['classes'][0], sid):
+            if x not in out: out[x] = dict(info, via=info['name'], parent=sid, half=True)
     # a talent's effect cast by the server under the talent's name (Entrapment's root): same name, no class set, a mechanic
     for sid, nm in b.name.items():
         c = talent_names.get(nm)
@@ -262,7 +312,7 @@ def site_spells(b):
             if depth and 'via' not in info: continue
             for t in b.triggers(sid):
                 if t not in out and t in b.misc:
-                    out[t] = dict(info, via=b.name.get(t, ''), parent=sid, rank=None)
+                    out[t] = dict(info, via=b.name.get(t, ''), parent=sid, rank=None, half=False)
     return out, missing
 
 # ---- reading a change ----
@@ -293,8 +343,10 @@ def shown(cls, info, field, value):
     """Does the site already show this cost / range / cast time / cooldown / level? (Wowhead has it, now or earlier)"""
     cells = site_rows(cls, info)
     if field == 'level':
-        lv = next((s[3] for s in SPELLS.get(cls, []) if s[0] == info['name']), [])
-        return info['kind'] != 'spell' or (info['rank'] <= len(lv) and lv[info['rank'] - 1] == value)
+        if info['kind'] != 'spell': return True
+        lv = {r: l for r, l, _ in RANKS.get(cls, {}).get(info['name'], {}).get('r', [])}   # by rank number: a talent's spell starts at rank 2
+        top = next((s[3] for s in SPELLS.get(cls, []) if s[0] == info['name']), [])
+        return lv.get(info['rank'], top[-1] if top else None) == value
     if field == 'cd':
         m = re.search(r'(\d+(?:\.\d+)?) (sec|min|hr) cooldown', cells)
         have = float(m.group(1)) * {'sec': 1000, 'min': 60000, 'hr': 3600000}[m.group(2)] if m else 0
@@ -364,6 +416,11 @@ def moved(A, B, sid, pa, pb):
         if pa.get('dur') and not pb.get('dur') and t.get('dur'): pb['dur'] = t['dur']
     return pb
 
+def is_own(b, site, sid):
+    """Is this one of the site's spells, or a part of one cast under its name (Mutilate's two strikes, a trap's blast,
+    Holy Nova's heal)? What affects the part affects the spell."""
+    return 'via' not in site[sid] or b.name.get(sid) == site[sid]['name']
+
 def changes(old, new):
     """The client-table changes between two builds, per site spell: {(class, name): {...}} with the readable sentences."""
     A, B = Build(old), Build(new)
@@ -388,7 +445,7 @@ def changes(old, new):
     def affects(b, sid, mask):
         fam = b.family(sid)
         if not fam or not mask: return set()
-        return {name_of(b, x) for x in site if site[x].get('kind') != 'talent' and 'via' not in site[x]
+        return {name_of(b, x) for x in site if site[x].get('kind') != 'talent' and is_own(b, site, x)
                 and (f := b.family(x)) and f[0] == fam[0] and any(m & n for m, n in zip(mask, f[1]))}
     found = collections.OrderedDict()
     for sid, info in sorted(site.items(), key=lambda kv: (kv[1]['name'], kv[1]['rank'] or 0, int(kv[0]))):
@@ -448,7 +505,7 @@ def sentences(e, A, B, site):
         who = ''
         if via:
             mech = MECHANICS.get(B.profile(vals[0][3]).get('mech') or A.profile(vals[0][3]).get('mech'))
-            who = f"Its {mech} effect" + (f' ({via})' if via != e['info']['name'] else '') if mech else f'Its triggered effect {via}'
+            who = f"Its {mech} effect" + (f' ({via})' if via != e['info']['name'] else '') if mech else 'Its triggered effect' + (f' {via}' if via != e['info']['name'] else '')
         subject = who or 'Its'
         if field == 'drgroup':
             (od, og), (nd, ng) = vals[-1][1], vals[-1][2]

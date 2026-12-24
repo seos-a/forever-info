@@ -1,0 +1,8 @@
+# GitHub Pages: what in this repo is not part of the website (foreverinfo.io/CLAUDE.md and the like answer 404).
+# The pages never load anything from these; a new file the site does need must not go in one of these folders.
+exclude:
+  - CLAUDE.md
+  - README.md
+  - docs
+  - tc
+  - worker

@@ -22,9 +22,8 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 <script>try{if(localStorage.getItem("theme")==="w")document.documentElement.classList.add("hallow")}catch(e){}</script><style>
 /* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
 @font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
-:root{color-scheme:dark;--rem:1;
+:root{color-scheme:dark;
   --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#ffffff;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
-  --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
   --font-sans:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;--font-serif:ui-serif,Georgia,"Times New Roman",serif;
   --ui-border:#6b6f86;--ui-chart-grid:#ffffff14;--ui-chart-axis:#ffffff;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
   --ui-dur-slow:.45s;--ui-font-size-body:.875rem;--ui-font-size-caption:.75rem;--ui-font-size-heading:.9375rem;--ui-font-size-title:1.375rem;
@@ -32,14 +31,13 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
   --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);
-  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
+  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1200px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
 @media (max-width:600px){#dash-root{padding:26px 10px 52px}}   /* phones: the top clear of the iPhone's blurred status bar */
-/* the red WoW menu buttons of the main site's "Sims" / "Census" links (template2.html's .xp-link), in the page's bottom right
-   corner: "Home" back to the main site, and above it the other page (Census on the Sims page, Sims on the Census page),
-   stacked as the main site stacks them */
+/* the red WoW menu button of the main site (template2.html's .xp-link), in the page's bottom right
+   corner: "Home" back to the main site */
 .xp-quit{position:absolute;right:10px;bottom:8px;z-index:30;width:125px;height:19px;padding:0 0 2px;box-sizing:border-box;   /* the word 1px above the middle, as .xp-link */
   display:flex;align-items:center;justify-content:center;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;
   color:#ffd100;text-decoration:none;border-radius:2px;background:var(--btn-red);border:1px solid #000;
@@ -54,7 +52,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .xp-quit:active{background:var(--btn-red);padding:2px 0 0}
 /* (Raid / Census / Sims buttons stacked above Home removed Dec 7, 2026: the top bar links to them) */
 #dash-root{padding-bottom:104px}
-@media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}.xp-quit.xp-up2{bottom:98px}}   /* phones: centered above the stamp */
+@media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}}   /* phones: centered above the stamp */
 /* the WoWSims build the sims ran on, in the page's bottom left corner like the main site's beta version (the WoW login screen) */
 body{position:relative;min-height:100vh}
 .xp-stamp{position:absolute;left:0;right:0;bottom:8px;z-index:30;font:11px/1.35 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 3px #000;pointer-events:none;white-space:nowrap;text-align:left;padding-left:10px}
@@ -86,14 +84,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      census.py wraps this in the Sims page's frame (experiment.CSS: colours, fonts, background, the Home button and the
      corner stamp) and fills window.__CENSUS from census.json. Laid out like the Sims page's DPS tab: a ranking box of the
      classes (clicking a class shows its races in the same box), a ranking box of the races (clicking a race shows its
-     classes), each with a breadcrumb back and the browser's Back closing it, then the race x class table, drawn and
-     sorted like the Sims page's "DPS by Race and Spec". The boxes copy experiment/page.html's look (.rr-card, .rr-seg,
+     classes), each with a breadcrumb back and the browser's Back closing it, then the faction balance, the race x class table,
+     the All Race/Class Combinations list and the Population Over Time graph. The boxes copy experiment/page.html's look (.rr-card, .rr-seg,
      .rr-tip, its ranking chart and its .lx-matrix table). -->
 <style>
   .cz { --al: #3f7fd9; --ho: #d2423b; --gold: #e2b23c; --accent: var(--trim); display: flex; flex-direction: column; gap: var(--ui-gap-lg); color: var(--color-fg); }
   .cz p { margin: 0; }
   .cz a { color: #ffd100; text-underline-offset: 2px; }
-  .cz-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
 
   /* along the top, on the background picture: the faction crests (pick one to show only its races, again for all), as
      the Sims page, then the region flags and the ruleset icons, each group in a small panel */
@@ -184,15 +181,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz .cz-crumbpick::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid #ffd100; border-bottom: 0; position: relative; top: 1px; }
   .cz .cz-crumbpick:hover, .cz .cz-crumbpick[aria-expanded="true"] { background: #ffffff12; box-shadow: inset 0 0 0 1px #b8913f55; }
   .cz-crumbpick + .cz-menu, .cz-pickwrap > .cz-menu { z-index: 20; }
-  /* an open class or race, at the box's right: its count, the dropdown, a close button */
   #czClassHead, #czRaceHead { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
-  .cz-open { display: flex; align-items: center; gap: var(--ui-gap-sm); font-size: 12px; font-weight: 700; }
-  .cz-open .cz-count { margin: 0; }
-  .cz-open .cz-menu { left: auto; right: 0; }
-  .cz-close { width: 22px; height: 22px; padding: 0; display: grid; place-items: center; cursor: pointer; border: 1px solid #000; border-radius: 2px;
-    background: radial-gradient(ellipse 110% 160% at 50% 45%, #b8260f, #6e0e04 60%, #2a0301); box-shadow: inset 0 0 6px #000b, 0 0 0 1px #7a5618, 0 0 0 2px #000; }
-  .cz-close::before { content: "\00d7"; color: #ffd100; font: 700 15px/1 Verdana, Tahoma, "DejaVu Sans", sans-serif; text-shadow: 0 1px 0 #000; }
-  .cz-close:hover { background: radial-gradient(ellipse 110% 160% at 50% 45%, #d23a24, #8a1408 60%, #3a0602); }
   #czGHead .cz-crumbs { display: block; }   /* one line of text, wrapping as one on a phone */
   #czGHead .cz-pickwrap { display: inline-flex; }
   #czGHead { flex: 1 1 auto; }
@@ -206,10 +195,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
 
   /* the ranking charts: the name column (icon and name), then the bar column with its gridlines and axis; each bar is
-     followed by its share in bold, the character count, and (the classes) the most played race. The longest bar leaves
+     followed by its share in bold, its change and the character count. The longest bar leaves
      --lab of room for that label. */
   .cz-rank { --name: 8.5rem; --lab: 8rem; --rowh: 20px; min-height: calc(var(--rows, 0) * (var(--rowh) + 2px) + 16px); position: relative; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-  .cz-rank.cz-hastop { --lab: 17rem; }   /* the classes' bars also carry the most played race */
   .cz-grid { position: absolute; top: 0; bottom: 0; left: var(--name); right: 0; pointer-events: none; }
   .cz-grid i { position: absolute; top: 0; bottom: 20px; width: 1px; background: var(--ui-chart-grid); }
   .cz-grid span { position: absolute; bottom: 0; transform: translateX(-50%); color: var(--ui-chart-axis); font-variant-numeric: tabular-nums; line-height: 14px; }
@@ -227,8 +215,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-row .bar > i { flex: none; height: 100%; min-width: 2px; }
   .cz-row .p { font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }   /* bold white, unlike the Sims bars' values: here the share leads its arrow and count */
   .cz-row .c { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
-  .cz-row .top { display: inline-flex; align-items: center; gap: 6px; color: var(--color-fg-muted); }
-  .cz-row .top img { width: 18px; height: 18px; border-radius: 4px; }
   .cz-row.dim { opacity: .45; }
   /* rising / falling over the past week (or a little more): a green or red triangle and the change in points, after the share */
   .cz-rank.cz-hasmv { --mvw: 3.2rem; }   /* room for it, only when some bar has one */
@@ -237,8 +223,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-row .mv.down { color: #f0605a; }
   .cz-axis { height: 16px; margin-top: auto; }   /* at the box's foot when the box is held taller than its rows (draw(): fullRows) */
   .cz-empty { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); padding: 6px 0; }
-  @media (max-width: 760px) { .cz-rank, .cz-rank.cz-hastop { --name: 7.5rem; --lab: 8.5rem; } .cz-row .c, .cz-row .top span { display: none; } }
-  @media (max-width: 420px) { .cz-rank, .cz-rank.cz-hastop { --name: 7.9rem; --lab: 3.5rem; } .cz-row .top { display: none; } }
+  @media (max-width: 760px) { .cz-rank { --name: 7.5rem; --lab: 8.5rem; } .cz-row .c { display: none; } }
+  @media (max-width: 420px) { .cz-rank { --name: 7.9rem; --lab: 3.5rem; } }
 
   /* the faction balance: one bar, Alliance from the left and Horde from the right, a tick at the middle, the crests at its
      ends and each side's share and count under it */
@@ -416,7 +402,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-card.collapsed .cz-fold::before { transform: rotate(-45deg); }
   .cz-card.collapsed > :not(.cz-cardhead) { display: none; }
   .cz-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
-  .cz-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }   /* the line under the table: what the picked measure shows */
   .cz-notes b { display: block; color: var(--color-fg); font-weight: 600; }
   .cz-notes { font-size: 10px; } .cz-notes > div > b { font-weight: 700; }   /* as the Sims page's: text and headings 10px (owner, 2026-12-07) */
   @media (max-width: 600px) { .cz-notes { grid-template-columns: 1fr; } }   /* two notes a row, one on a phone */
@@ -557,7 +542,9 @@ const hide = (box) => {
   if (open[open.length - 1] === box && history.state && history.state.cz === box) { history.back(); return; }   // popstate closes it
   S[box] = -1; open.splice(open.indexOf(box), 1); draw();
 };
-addEventListener('popstate', () => { const box = open.pop(); if (box) { S[box] = -1; draw(); } });
+// draw() also puts the filters picked since back in the address (the entry gone back to still has the older ones)
+let spent = 0;   // entries used up by draw() itself
+addEventListener('popstate', () => { if (spent) spent--; else { const box = open.pop(); if (box) S[box] = -1; } draw(); });
 
 const has = (region, rules) => !!C.counts[rules ? region + '|' + rules : region];
 // Several regions can be picked at once: their counts add up. None, or all four, is every region (census.json's "all").
@@ -589,15 +576,16 @@ function segs(el, items, cur, onPick, disabled = () => false) {
 const tips = {}, tip = $('czTip');
 const tipRows = (rows) => rows.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('');
 // On a phone a tap fires one mousemove: a tapped bar or cell shows its tooltip until the next touch or scroll (a second
-// tap on the same bar or cell hides it), and the filter icons show none (the icon's own look already says it's picked)
+// tap on the same bar or cell, or the graph's same day, hides it), and the filter icons show none (the icon's own look already says it's picked)
 let touched = 0, tipKey = null, tapKey = null;
+const tipId = (k) => (k === 'g' ? tips.g : k);   // the graph has one tooltip key for every day: its text tells them apart
 document.addEventListener('touchstart', () => { touched = Date.now(); tapKey = tip.hidden ? null : tipKey; tip.hidden = true; }, { passive: true });
 addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });
 document.addEventListener('mousemove', (e) => {
   const el = e.target.closest('[data-tip]');
   const tap = Date.now() - touched < 1500;
-  if (!el || !tips[el.dataset.tip] || (tap && (el.closest('.cz-top') || el.dataset.tip === tapKey))) { tip.hidden = true; tapKey = null; return; }
-  tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = el.dataset.tip;
+  if (!el || !tips[el.dataset.tip] || (tap && (el.closest('.cz-top') || tipId(el.dataset.tip) === tapKey))) { tip.hidden = true; tapKey = null; return; }
+  tip.innerHTML = tips[el.dataset.tip]; tip.hidden = false; tipKey = tipId(el.dataset.tip);
   const w = tip.offsetWidth, h = tip.offsetHeight;
   // above and to the left of the cursor, which sits at its bottom-right corner (the gauntlet cursor's hand, drawn down and
   // right of its point, then never covers it); to the right with no room on the left, below with none above. A row (a bar
@@ -613,35 +601,16 @@ document.querySelectorAll('.cz-top button[data-tip]').forEach((b) => {
   tips[b.dataset.tip] = `<div class="h">${b.getAttribute('aria-label').replace(/ Ruleset$/, '')}</div>`;   // the server type alone: "Roleplay PvP"
 });
 
-// a ranking chart: items {key, name, nameColor, color (bar), img, n, top (the label's most played race or class), onClick}.
-// share (optional, from scale()): one scale for two boxes, {maxPct, mv}, so their gridlines line up
-// the axis: a round step giving about four to six gridlines, running to the first step past the longest bar so the
-// gridlines always reach beyond the data
-const axis = (maxPct) => {
-  const step = [1, 2, 5, 10, 20, 25, 50].find((s) => maxPct / s <= 6) || 50;
-  return { step, max: Math.min(100, Math.ceil(maxPct / step - 1e-9) * step) || step };
-};
-// Two boxes share a scale only when their own axes already end on the same line (both to 20%, say): then the longer
-// bar sets the width for both and the gridlines line up. When they differ (a faction picked: a race can be 37% of
-// Horde, while no class passes 15%) each box keeps its own, so the shorter one's bars aren't squeezed.
-const scale = (...boxes) => {
-  const sh = boxes.map(([, items]) => items.filter((d) => d.ok !== false));
-  const tops = boxes.map(([, , sum], k) => sum ? Math.max(0, ...sh[k].map((d) => pct(d.n, sum))) : 0);
-  if (tops.some((t) => !t)) return null;
-  const ax = tops.map(axis);
-  if (ax.some((a) => a.max !== ax[0].max || a.step !== ax[0].step)) return null;
-  return { maxPct: Math.max(...tops), mv: sh.some((it) => it.some((d) => d.mv)) };
-};
-function rank(el, items, sum, share, forceMax) {
+// a ranking chart: items {key, name, nameColor, color (bar), img, n, mv (its change arrow), onClick}.
+function rank(el, items, sum, forceMax) {
   const shown = items.filter((d) => d.ok !== false).sort((a, b) => b.n - a.n);
   if (!shown.length || !sum) { el.innerHTML = '<p class="cz-empty">No characters for this pick.</p>'; el.onclick = null; return; }
-  const maxPct = share && share.maxPct ? share.maxPct : Math.max(...shown.map((d) => pct(d.n, sum)));
-  el.classList.toggle('cz-hastop', shown.some((d) => d.top));
-  el.classList.toggle('cz-hasmv', share ? share.mv : shown.some((d) => d.mv));   // more room for the bar's label when it names the top pick (a class, not an inline
+  const maxPct = Math.max(...shown.map((d) => pct(d.n, sum)));
+  el.classList.toggle('cz-hasmv', shown.some((d) => d.mv));   // more room for the bar's label when it has an arrow (a class, not an inline
   // style, so the phone widths' smaller room still applies)
   // Every chart runs the box's full width, so the Classes and Races boxes end on the same line whatever their scales.
   // The scale isn't rounded up to a gridline (15% on a 0-20% scale left a quarter of the box empty): the longest bar ends
-  // 95% of the way across, or as far as its label (share, arrow, count, the top pick) still fits: drawn once, then each
+  // 95% of the way across, or as far as its label (share, arrow, count) still fits: drawn once, then each
   // row's label is measured and the chart drawn again on the scale that fits them all (below).
   // Gridlines always at the same five places (0, a quarter, half, three quarters and the end of the plot), in both boxes,
   // whatever the box's scale (owner, 2026-12-11): each box picks its own round step, the smallest whose four steps reach
@@ -671,8 +640,7 @@ function rank(el, items, sum, share, forceMax) {
     + shown.map((d) => {
       const p = pct(d.n, sum), tag = d.onClick ? 'button' : 'div';
       return `<${tag}${d.onClick ? ' type="button"' : ''} class="cz-row${d.n ? '' : ' dim'}" data-k="${d.key}" data-tip="${d.key}"><span class="nm"><span class="ic">${d.img}</span><b style="color:${d.nameColor || '#fff'}">${d.name}</b></span>`
-        + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span>`
-        + (d.top ? `<span class="top">${d.top.img}<span>${d.top.name}</span></span>` : '') + `</span></${tag}>`;
+        + `<span class="bar"><i style="width:${x(p)};background:${soft(d.color)}"></i><span class="p">${pctTxt(p)}</span>${d.mv || ''}<span class="c">${fmt(d.n)}</span></span></${tag}>`;
     }).join('') + '<div class="cz-axis"></div>';
   if (W && !forceMax) {
     // each row's label, from the bar's end to its last word, must end inside the box
@@ -684,7 +652,7 @@ function rank(el, items, sum, share, forceMax) {
       const plotW = first.getBoundingClientRect().width - 1.2 * rem, room = first.getBoundingClientRect().width + pad;
       let need = axisMax;
       rows.forEach((r, k) => {
-        // the label's rightmost shown piece (phones hide the count and top pick: a hidden one measures 0 wide at 0)
+        // the label's rightmost shown piece (phones hide the count: a hidden one measures 0 wide at 0)
         const bar = r.querySelector('.bar > i');
         const end = Math.max(...[...r.querySelector('.bar').children].map((c) => { const b = c.getBoundingClientRect(); return b.width ? b.right : 0; }));
         const lab = end - bar.getBoundingClientRect().right;
@@ -692,7 +660,7 @@ function rank(el, items, sum, share, forceMax) {
         if (p > 0) need = Math.max(need, room - lab - 2 > 0 ? p * plotW / (room - lab - 2) : 200);
       });
       need = Math.min(200, need);
-      if (need > axisMax + 1e-6) { rank(el, items, sum, share, need); return; }
+      if (need > axisMax + 1e-6) { rank(el, items, sum, need); return; }
     }
   }
   const click = Object.fromEntries(shown.filter((d) => d.onClick).map((d) => [d.key, d.onClick]));
@@ -794,7 +762,11 @@ const fitSegs = () => document.querySelectorAll('.cz-segl span').forEach((el) =>
 addEventListener('resize', fitSegs);
 function draw() {
   S.rules = S.rules.filter(hasAny);
-  if (S.race >= 0 && !raceOn(S.race)) { S.race = -1; const k = open.indexOf('race'); if (k >= 0) open.splice(k, 1); }
+  if (S.race >= 0 && !raceOn(S.race)) {
+    // the race's breakdown closes, and the browser's Back entry it made is used up
+    S.race = -1; const k = open.indexOf('race');
+    if (k >= 0) { if (k === open.length - 1 && history.state && history.state.cz === 'race') { spent++; history.back(); } open.splice(k, 1); }
+  }
   if (S.colRace >= 0 && !raceOn(S.colRace)) S.colRace = -1;
   history.replaceState(history.state, '', link());
   // the About the Data note on levels, for the region and ruleset picked (both factions)
@@ -1037,13 +1009,13 @@ function graph() {
   const rDot = inView.length > 30 ? 1.5 : 2.5;
   for (const l of lines) {
     const c = soft(l.color);
-    svg += `<polyline class="ln" points="${drawn.map((k) => `${xt(tk[k]).toFixed(1)},${y(l.vals[k]).toFixed(1)}`).join(' ')}" style="stroke:${c}"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}></polyline>`;
+    svg += `<polyline class="ln" points="${drawn.map((k) => `${xt(tk[k]).toFixed(1)},${y(l.vals[k]).toFixed(1)}`).join(' ')}" style="stroke:${c}"></polyline>`;
     svg += inView.map((k) => `<circle cx="${xt(tk[k]).toFixed(1)}" cy="${y(l.vals[k]).toFixed(1)}" r="${rDot}" style="fill:${c}"></circle>`).join('');
   }
   svg += `</g><line class="guide" id="czGuide" x1="0" x2="0" y1="${T}" y2="${T + ih}" visibility="hidden"></line><rect class="hit" x="${L}" y="0" width="${iw}" height="${Ht}" fill="transparent" data-tip="g"></rect>`;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Characters over time">${svg}</svg>`;
   el.classList.toggle('zoomed', !!GW);
-  legend.innerHTML = lines.map((l) => `<span><i style="background:${l.dash ? `repeating-linear-gradient(90deg, ${soft(l.color)} 0 ${l.dash.split(' ')[0]}px, transparent 0 ${l.dash.split(' ').slice(0, 2).reduce((p, q) => +p + +q)}px)` : soft(l.color)}"></i><span style="color:${lineColor(l)}">${l.name}</span></span>`).join('');
+  legend.innerHTML = lines.map((l) => `<span><i style="background:${soft(l.color)}"></i><span style="color:${lineColor(l)}">${l.name}</span></span>`).join('');
   // the scrollbar under the graph while zoomed: the thumb is the part in view
   bar.hidden = !GW;
   if (GW) { const th = bar.querySelector('i'); bar.querySelector('.l').classList.toggle('end', a <= dom[0] + 1); bar.querySelector('.r').classList.toggle('end', b >= dom[1] - 1); th.style.left = (a - dom[0]) / full * 100 + '%'; th.style.width = (b - a) / full * 100 + '%'; }
@@ -1071,7 +1043,7 @@ function hover(clientX) {
     if (!G) return;
     ptr.set(e.pointerId, e.clientX);
     if (ptr.size === 2) { const [p, q] = [...ptr.values()]; pinch = { d: Math.abs(p - q) || 1, w: [G.a, G.b], c: tAt((p + q) / 2) }; drag = null; }
-    else if (GW) { drag = { x: e.clientX, w: GW.slice() }; el.setPointerCapture(e.pointerId); }
+    else { if (GW) { drag = { x: e.clientX, w: GW.slice() }; el.setPointerCapture(e.pointerId); } hover(e.clientX); }   // a tap may come with no move: its day's numbers show at once
   });
   el.addEventListener('pointermove', (e) => {
     if (ptr.has(e.pointerId)) ptr.set(e.pointerId, e.clientX);
@@ -1278,9 +1250,9 @@ draw();
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
   box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
 .rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
-.rr-reset,.hr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
+.rr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
-.rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+.rr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#fff;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec:hover,.hr-spec:hover{background:#ffffff0f;border-color:#8a6a2a}.rr-legend button:hover,.hr-legend button:hover{background:#ffffff14;border-color:#ffffff30}.cz-fac button:hover{filter:brightness(1.3)}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
@@ -1394,7 +1366,7 @@ draw();
 .lx-crumbdd{margin:0 0 0 .15em;padding:0 .2em;gap:0}   /* the breadcrumb's first part's arrow (the DPS / APM menu): apart from its name, as the build menu's arrow is from its */
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
-.rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
+.rr-note,.hr-note{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text) stays grey */
 .rr-note.lx-gainnote,.hr-note.lx-gainnote{color:var(--color-fg-muted)}
 .lx-bdsum{color:#fff}.lx-bdcav{margin-left:10px;color:var(--color-fg-muted)}   /* ability breakdown's head line: "Total DPS: x" in white only (owner, 2026-12-07) */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
@@ -1421,6 +1393,7 @@ draw();
 .rr-card .rr-tools,.hr-card .hr-tools,.cz-gsegs{flex:1 1 100%;width:100%;margin-left:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
+.rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
@@ -1698,7 +1671,7 @@ body{isolation:isolate}
   });
   document.addEventListener('mouseleave', clear);
 })();</script>
-<style>.xp-theme{position:absolute;left:10px;bottom:46px;z-index:30;display:flex;gap:8px;align-items:center}.xp-theme button{width:30px;height:30px;padding:0;border:2px solid #000;border-radius:4px;overflow:hidden;background:#111;cursor:pointer;box-shadow:0 0 0 1px #8a6a2a,0 3px 8px #000c;opacity:.55;filter:grayscale(.6)}.xp-theme button img{width:100%;height:100%;object-fit:cover;display:block}.xp-theme button:hover{opacity:.9;filter:none}.xp-theme button[aria-pressed="true"]{opacity:1;filter:none;box-shadow:0 0 0 2px #ffd100,0 0 10px #ffd10099,0 3px 8px #000c}html.hallow .xp-theme button#thHallow[aria-pressed="true"]{box-shadow:0 0 0 2px #ff9a1f,0 0 12px #ff9a1fbb,0 3px 8px #000c}@media (max-width:820px){.xp-theme{position:fixed;bottom:auto;top:calc(3px + var(--sat,0px));left:16px;gap:5px;z-index:41}.xp-theme button{width:19px;height:19px;border-width:1px;border-radius:2px}.of-in{padding-left:90px}}@media (max-width:420px){.of-links a{margin:0 6px}}</style><div class="xp-theme" role="group" aria-label="Theme"><button type="button" id="thAlly" title="Alliance" aria-label="Alliance theme"><img src="data:image/jpeg;base64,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" alt=""></button><button type="button" id="thHorde" title="Horde" aria-label="Horde theme"><img src="data:image/jpeg;base64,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" alt=""></button><button type="button" id="thHallow" title="Hallow's End theme" aria-label="Hallow's End theme"><img src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_food_59.jpg" alt=""></button></div><script>(function(){const b=id=>document.getElementById(id);let bell=null;const set=(f,click)=>{const hw=f==="w",was=document.documentElement.classList.contains("hallow");document.documentElement.classList.toggle("hallow",hw);b("thAlly").setAttribute("aria-pressed",f==="a");b("thHorde").setAttribute("aria-pressed",f==="h");b("thHallow").setAttribute("aria-pressed",hw);if(hw&&click&&!was){try{bell=bell||new Audio("/sounds/undertaker-bell.mp3");bell.currentTime=0;bell.volume=.15;bell.play().catch(()=>{});}catch(e){}}try{localStorage.setItem("theme",f);}catch(e){}};let f="h";try{f=localStorage.getItem("theme")||"h";}catch(e){}set(f);b("thAlly").onclick=()=>set("a");b("thHorde").onclick=()=>set("h");b("thHallow").onclick=()=>set("w",true);})();</script>
+<style>.xp-theme{position:absolute;left:10px;bottom:46px;z-index:30;display:flex;gap:8px;align-items:center}.xp-theme button{width:30px;height:30px;padding:0;border:2px solid #000;border-radius:4px;overflow:hidden;background:#111;cursor:pointer;box-shadow:0 0 0 1px #8a6a2a,0 3px 8px #000c;opacity:.55;filter:grayscale(.6)}.xp-theme button img{width:100%;height:100%;object-fit:cover;display:block}.xp-theme button:hover{opacity:.9;filter:none}.xp-theme button[aria-pressed="true"]{opacity:1;filter:none;box-shadow:0 0 0 2px #ffd100,0 0 10px #ffd10099,0 3px 8px #000c}html.hallow .xp-theme button#thHallow[aria-pressed="true"]{box-shadow:0 0 0 2px #ff9a1f,0 0 12px #ff9a1fbb,0 3px 8px #000c}@media (max-width:820px){.xp-theme{position:fixed;bottom:auto;top:calc(3px + var(--sat,0px));left:16px;gap:5px;z-index:41}.xp-theme button{width:19px;height:19px;border-width:1px;border-radius:2px}.of-in{padding-left:90px}}@media (max-width:420px){.of-links a{margin:0 6px}}</style><div class="xp-theme" role="group" aria-label="Theme"><button type="button" id="thAlly" title="Alliance" aria-label="Alliance theme"><img src="data:image/jpeg;base64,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" alt=""></button><button type="button" id="thHorde" title="Horde" aria-label="Horde theme"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAA4ADgDASIAAhEBAxEB/8QAGgAAAwADAQAAAAAAAAAAAAAAAAUGAwQHAv/EADIQAAIBAwQBAgUCBAcAAAAAAAECAwQFEQAGEiExE0EHFCJRcTJhFUKB8CRSYpGxwdH/xAAaAQACAwEBAAAAAAAAAAAAAAAEBQIGBwMB/8QALhEAAQIEBQMCBQUAAAAAAAAAAQIDAAQRIQUSMUFhBhOBFFEycbHh8SIjkcHw/9oADAMBAAIRAxEAPwDi2yam+XCilg41FTPVBfWkmbm8rZLFmJ/5PZz333q0t3wx23RwGa7qkkzEPIgOQvuckn+/bUPeOe3LnFNQVS1GO3IXiD46IOnF1vNXc0jeaoZ42AIQHC+POBqsPvLSrOND4jZ+mMMw2aYGUAqT8Wa58ageI2KG1bNte7KqSjoIqiFx60LYICMB2AT+kDPtj89AaW7y3bZqopbKSniedyVX5dSxB8eff8a15ab590iCF2J6A08sO3qW1TxU1ktUYrZulKp6sv8AQnJ77zqDbqFHO5Ukfx/vEcMV6VV6w9hSUNm+l9L2sObkCFNNJM8NNDO7mVVCvyzkZPk/vjUXe6K7VF9rbfSw1SRrKVCKpCsveM+2MffXWL7Y6rb86UNwBiqnUOeZySCM+x1je4JbBDLbJmmracMwk7AYkDIx+B/vrtJvpac+cduo8MdxORCm1fDdO9RShvXivJ2iZoPh1U7Wtybo3A8tAIhzoKdWaOaomUjiQVPJFBIPIH3GDo0uqq3c/wATty09vhkmeEtxVnJ4RrnJZvfA/wCtGn4pvGO0roIS2y319wqPnrvM0aEApGCQcfsPYasrNbZbjV09vpI8yOwSNc9fkn2A8kn2ydJKVOcqqT5IHetj4gX07XmFot6QpJVUC/NOGLTL6igtGxPSHHniM8XIJ8jSJSFzTlPwI1gTkt07KftJudzck8+w4H3ihrd4Wi03eS07X29brslKwSS5Vk0rLUEDDMqKygLnPHzkAHonTe3b83ZLCaXY+yqP5uRvRNRbLa8kkfXY9Qlgp98H8nHvHfC1KV9uV27bnRx1fy1alJQ0bAeiZTGzl5R5ZV+n6Ogx8nGQc25t81UNxiorlTXC4GX6YylUI40J8KkfHio78DA0SpKEL7baMxHNIq7Pfm5f1k9MFDajSuXMSeAL258QqrPiR8WtpcrZcKmvoJ+TMpuFErSrybk3FpEJIJ/I8Y1f2g3Pcvw5tF2ubQ3C7X64zKJ0oIo3hSEheIMYUuzFs9/5cD3JdWOjjulRW7E3EgrbO80kCVDr9VFMMqksTH9JyFyM4IJyCM553W7l3Hsimr7JS3qWCCOokRkTHTglSUbBKE/dSNRQ6mcaIQMqt4lNSjvTU+kuq7iKVTtUEW96a3H9RUbottbsqZv4SkLTVUBaRIn/AEkFlZQ3nohgQPt1o0p2kJrn8GrbPInN6K91NL6nl39RI5QPGT2X858/vo0O5Nuy6y3WtIssh07h2NSqJ0/oUqtQnLSoJ2Oni0J9qRJLuG1JIvOOWqhBBHlS41Lbw2ruO6b2v1RT2ypdGuU/B5MIHBkOAhYjl0R4z1jTrZcN2q6E1sVHO8VK6s0qHBUZ8gnodjrVVXzW6uq46qe5VE3rp6hlkOS3gBScZHXvggYxrqHHJRZNNYDfkpXHm0uB2gQLgCpqePzEf8PLqbCl02Zuqnnt0FbJHLHLPGV+TqFBCyMuMlGB4kjOAcgHVo6bg26/plp6ePmJEZfqhcj+ZT2rfkfjUbvZt0Xe90Rn27VI3COipOi6sAfpBkxxZssckY/pqqsG2L7Q3+ns1Juy1SXEnBtc9M81OW4k8G+ngCB9vcDsYzqcy0hdHCQCfP0hLgmKPyQVLdvO2NjangiHtJdkipjMi/UDy5Z7zrZuZeD4r71v9opIRUxWSludvkZOfpPMKfnMAf5lDykZHR7x0NR0u5bHLeKmyVNpk27eI5mpZUE5lpHlVipBLDlF9XXfID3I71U1m6F25UWC73CgkEFNSz7f3AkWVkamkx6Z45/UAvnwSi++hWWXGllBHxafWHuM4jKYnLonGr9snMPatAK8WOkeKK83e6BoLjc6uqj581WaZmCt9wCdGm0llskFDXXTbu4qe7wQTIkiRxOrRK/LgTkf6T/fk0ApCkmitYvstOys2juSZGTgUvvagjnG6vipTxW/+E2W3wwUqFgixj6cEYzkkktj3Of/ABds2Ot3DTrFR26ZghClwMKnny2MH3+2jRq1vsIcABjCcIxJ+RU4to7ae9/vWLey2yGJJJ0v00aouWVcqxX3/mzjxnSm0X1bBuE19LSpMhVkMbsQQpxnDeVbrz++jRpC62EOlIjVZR/12HIdcSKrF6fMiFl12vsK9zvUwVl5stQ7F3WQCqjYnJPZPPOcdkn8arLbDHR2KFZr9RXmek/w6t6MiPUUx8JIG8lSOv2P7DRo16t5xSaKNaQoawWVlpgKaBFdbxn2fSUFuqaw09xppLNcYjT11LVSiGWFSCVcE9NwbvI7x7d9GjRopCC6MxMIpppMo6WmrJH5j//Z" alt=""></button><button type="button" id="thHallow" title="Hallow's End theme" aria-label="Hallow's End theme"><img src="/images/icons/inv_misc_food_59.jpg" alt=""></button></div><script>(function(){const b=id=>document.getElementById(id);let bell=null;const set=(f,click)=>{const hw=f==="w",was=document.documentElement.classList.contains("hallow");document.documentElement.classList.toggle("hallow",hw);b("thAlly").setAttribute("aria-pressed",f==="a");b("thHorde").setAttribute("aria-pressed",f==="h");b("thHallow").setAttribute("aria-pressed",hw);if(hw&&click&&!was){try{bell=bell||new Audio("/sounds/undertaker-bell.mp3");bell.currentTime=0;bell.volume=.15;bell.play().catch(()=>{});}catch(e){}}try{localStorage.setItem("theme",f);}catch(e){}};let f="h";try{f=localStorage.getItem("theme")||"h";}catch(e){}set(f);b("thAlly").onclick=()=>set("a");b("thHorde").onclick=()=>set("h");b("thHallow").onclick=()=>set("w",true);})();</script>
 <div class="xp-stamp">Raider.IO Census<br>Dec 23 2026</div>
 <a class="xp-quit" href="/">Home</a>
 </body>

@@ -20,10 +20,10 @@ export function parseShared(body) {
   let j; try { j = JSON.parse(body); } catch { return null; }
   if (!j || typeof j.code !== "string" || !j.res || typeof j.res !== "object") return null;
   const roster = parseRoster(j.code), r = j.res, n = playerCount(roster);
-  if (!n || !SCEN[r.scen] || !FIGHTS.includes(r.secs) || !num(r.raid, 0, 1e7) || !num(r.se, 0, 1e6) || !num(r.fights, 1, 1e5)) return null;
+  if (!n || typeof r.scen !== "string" || !Object.hasOwn(SCEN, r.scen) || !FIGHTS.includes(r.secs) || !num(r.raid, 0, 1e7) || !num(r.se, 0, 1e6) || !num(r.fights, 1, 1e5)) return null;
   const slots = roster.slots.map(si => (si < 0 ? "-" : RC_CODE[si])).join("");
   if (typeof r.code !== "string" || r.code !== slots) return null;   // the result is for this roster's slots
-  const dps = {}, tank = {};
+  const dps = Object.create(null), tank = {};   // dps: no inherited names, so dps[k] tells a simmed slot
   for (const [k, v] of Object.entries(r.dps || {})) { const i = +k; if (Number.isInteger(i) && roster.slots[i] >= 0 && num(v, 0, 1e6)) dps[i] = r1(v); }
   if (!Object.keys(dps).length) return null;
   for (const k of Object.keys(r.tank || {})) if (dps[k] != null) tank[k] = true;
@@ -42,12 +42,23 @@ export function parseShared(body) {
   const secs = r.secs + 2, tl = {};
   const cover = Array.isArray(r.cover) && r.cover.length <= secs && r.cover.every(v => num(v, 0, 1e5)) ? r.cover.map(Math.round) : null;
   if (cover) for (const [k, row] of Object.entries(r.tl || {})) if (dps[k] != null && Array.isArray(row) && row.length <= secs && row.every(v => num(v, 0, 1e7))) tl[k] = row.map(Math.round);
-  const samples = Array.isArray(r.samples) ? r.samples.slice(0, 400).filter(s => Array.isArray(s) && num(s[0], 0, 1e7) && num(s[1], 1, 1e5)).map(([v, k]) => [r1(v), k]) : [];
-  const res = { code: slots, n, names, scen: r.scen, secs: r.secs, best: !!r.best, kept: !!r.kept,
+  const samples = Array.isArray(r.samples) ? r.samples.slice(0, 400).filter(s => Array.isArray(s) && num(s[0], 0, 1e7) && num(s[1], 1, 1e5)).map(([v, k, sd]) => num(sd, 0, 1e7) ? [r1(v), k, r1(sd)] : [r1(v), k]) : [];
+  // the version of the sim files the page ran (raid.html: RC_SIMV): a result of another version is never added to
+  const version = typeof r.v === "string" && /^[0-9a-f]{10}$/.test(r.v) ? { v: r.v } : {};
+  const res = { ...version, code: slots, n, names, scen: r.scen, secs: r.secs, best: !!r.best, kept: !!r.kept,
     ks: Array.isArray(r.ks) ? r.ks.filter(k => KS.has(k)) : [], assign: { curses: picks(a.curses), judges: picks(a.judges), bless },
     dps, tank, ab, got, raid: r1(r.raid), se: Math.round(r.se * 100) / 100, samples, fights: Math.round(r.fights), runs: num(r.runs, 1, 1000) ? Math.round(r.runs) : 1,
     took: num(r.took, 0, 1e8) ? Math.round(r.took) : 0, ...(cover && Object.keys(tl).length ? { tl, cover } : {}) };
   return { code: encodeRoster(roster), res };
+}
+
+// the raid's 95% margin of error in DPS, or null when it can't be told: as the page works it out (tc/raid.html: rcMargin,
+// where the numbers are explained); change both
+const T95 = [12.71, 4.3, 3.18, 2.78, 2.57, 2.45, 2.36, 2.31, 2.26, 2.23];
+export function margin(res) {
+  const s = res.samples || [], df = s.length - 1;
+  if (s.length && s.every(x => x[2] > 0)) return res.se * 1.96;
+  return df < 1 ? null : res.se * (T95[df - 1] || 1.96 + 2.6 / df);
 }
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
@@ -80,7 +91,7 @@ const icon = (x, y, size, href) => `<rect x="${x - 1}" y="${y - 1}" width="${siz
   (href ? `<image x="${x}" y="${y}" width="${size}" height="${size}" href="${href}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#2a2a2a"/>`);
 // The page's result, as it looks in the sim box: on the left a row per simmed player, best first (the spec icon, the
 // player's name or the spec alone in its class colour, a bar in that colour, the DPS), no gridlines; on the
-// right the fight (scenario, length, players) in grey over "Raid DPS: 7,557 (±5)".
+// right the fight (scenario, length, players) in grey over "Raid DPS: 7,557 (±5)" (no ± when it can't be told: margin).
 // icons: { iconName: "data:image/jpeg;base64,..." }
 export function simSvg(res, icons = {}) {
   const [, H] = simSize(res), rows = rowsOf(res), top = rows.length ? rows[0][1] : 1;
@@ -104,10 +115,10 @@ export function simSvg(res, icons = {}) {
   const pw = W - M - PX, one = `${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`;
   // both lines as large as fit the panel's width (2% kept spare), on one line each
   const ifs = Math.min(44, Math.floor(pw * 0.98 / wid(one, 1))), lines = [one];
-  const pm = `(±${fmt(res.se * 1.96)})`, dps = fmt(res.raid), big = Math.min(80, Math.floor(pw * 0.98 / (wid("Raid DPS: " + dps, 1) + wid(" " + pm, 0.6))));
+  const m = margin(res), pm = m == null ? "" : `(±${fmt(m)})`, dps = fmt(res.raid), big = Math.min(80, Math.floor(pw * 0.98 / (wid("Raid DPS: " + dps, 1) + (pm ? wid(" " + pm, 0.6) : 0))));
   const blockH = lines.length * (ifs + 8) + 14 + big, by = (y0 + y1) / 2 - blockH / 2;
   lines.forEach((l, k) => { body += text(PX, by + ifs + k * (ifs + 8), ifs, "#d0d0d0", l); });
-  body += spans(PX, by + lines.length * (ifs + 8) + 14 + big * 0.8, big, [["Raid DPS: ", "#ffffff"], [dps, "#ffd100"], [" " + pm, "#9a9a9a", Math.round(big * 0.6)]]);
+  body += spans(PX, by + lines.length * (ifs + 8) + 14 + big * 0.8, big, [["Raid DPS: ", "#ffffff"], [dps, "#ffd100"], ...(pm ? [[" " + pm, "#9a9a9a", Math.round(big * 0.6)]] : [])]);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="#121212"/>
 ${body}

@@ -73,16 +73,6 @@
       ? ["greaterBlessingOfMight", "greaterBlessingOfKings", "greaterBlessingOfWisdom"] : ["greaterBlessingOfKings", "greaterBlessingOfWisdom", "greaterBlessingOfMight"]).slice(0, pals); });
     return { curses: CURSES.map(c => c[0]).slice(0, Math.min(count(members, "warlock"), count(members, "druid") ? 1 : 2)), judges: judgeOrder(members).slice(0, pals), bless };
   }
-  // the assignment in words, for the results line (Blessings only for the classes in classNames: those with a simmed player)
-  function describe(a, classNames) {
-    const nm = (list, f) => (list.find(x => x[0] === f) || [, f])[1], out = [];
-    if (a.curses.length) out.push(a.curses.map(f => nm(CURSES, f)).join(" + "));
-    if (a.judges.length) out.push("Judgement of " + a.judges.map(f => nm(JUDGES, f)).join(" + "));
-    const by = {}; Object.entries(a.bless).forEach(([k, fs]) => { if (fs.length && classNames[k]) { const key = BLESS.filter(b => fs.includes(b[0])).map(b => b[1]).join(" + "); (by[key] = by[key] || []).push(classNames[k] || k); } });
-    Object.entries(by).forEach(([b, ks]) => out.push(`${b} on ${ks.join(", ")}`));
-    return out;
-  }
-
   function buildRequest(members, B, { secs = 180, scenario = "patchwerk", assign } = {}) {
     assign = assign || defaultAssign(members);
     const has = (k, re) => count(members, k, re);
@@ -189,13 +179,22 @@
   }
   // runs `iters` iterations split evenly over the workers (one engine call each: a call's setup costs about as much as a
   // few iterations of a big raid), worker w with seed `seed` + w * WORKER_SEEDS (`seed` 1000 by default, the same every run, so two runs differ only by
-  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, players: [{name, dps, ab, tl}], cover, ms}
+  // what changed); onProgress(0..1) as the iterations run. Resolves {raidDps, raidSe, samples, players: [{name, dps, ab, tl}], cover, ms}
   // (ab: the player's abilities per fight, worker.js; tl: their DPS in each second of the fight, averaged over the fights
   // that lasted into it, and cover: how many fights did, for the DPS Over Time chart; null from an engine without it)
   // the engine seeds iteration i with the call's seed + i, so workers seeded 1 apart replayed almost the same fights (200
   // fights were about 32 different ones, and the ± from the workers' spread came out about 8x too small, until Dec 6,
   // 2026): each worker's seeds start this far from the next one's, more than any run's iterations
   const WORKER_SEEDS = 1000003;
+  // the raid's average and its standard error from samples, one [average, fights, standard deviation of its fights] per
+  // engine call: from the spread of every fight, or, where a sample has no deviation (a result shared before Dec 24, 2026),
+  // from the spread between the calls' averages (0 with only one: the page then shows no margin, raid.html: rcMargin)
+  function spread(samples) {
+    const n = samples.reduce((a, [, k]) => a + k, 0), mean = samples.reduce((a, [v, k]) => a + v * k, 0) / n;
+    const between = samples.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0);
+    if (n > 1 && samples.every(s => s[2] > 0)) return { mean, se: Math.sqrt((between + samples.reduce((a, [, k, sd]) => a + k * sd * sd, 0)) / (n - 1) / n) };
+    return { mean, se: samples.length > 1 ? Math.sqrt(between / (samples.length - 1) / n) : 0 };
+  }
   async function runRaid(req, { iters = 200, base = "", v = "", seed = 1000, onLoad, onProgress } = {}) {
     const P = getPool(base, onLoad, v); await P.readyP;
     const n = P.workers.length, per = Array.from({ length: n }, (_, w) => Math.floor(iters / n) + (w < iters % n ? 1 : 0)).filter(x => x);
@@ -211,7 +210,7 @@
         if (d.error) { drop(P, new Error(d.error)); return; }
         if (d.prog != null) { prog[d.w] = d.prog; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters); return; }
         prog[d.w] = per[d.w]; onProgress && onProgress(prog.reduce((a, b) => a + b, 0) / iters);
-        raid.push([d.raidDps, per[d.w]]); if (d.cover) d.cover.forEach((c, s) => { cover[s] = (cover[s] || 0) + c; }); else cover = null;
+        raid.push([d.raidDps, per[d.w], d.raidSd]); if (d.cover) d.cover.forEach((c, s) => { cover[s] = (cover[s] || 0) + c; }); else cover = null;
         d.players.forEach(p => { if (p.tl) { const t = tls.get(p.name) || []; p.tl.forEach((x, s) => { t[s] = (t[s] || 0) + x; }); tls.set(p.name, t); } sums.set(p.name, (sums.get(p.name) || 0) + p.dps * per[d.w]);
           const m = abs.get(p.name) || new Map(); abs.set(p.name, m);
           (p.ab || []).forEach(([k, pet, ...v]) => { const id = pet + "|" + k, o = m.get(id) || [k, pet, 0, 0, 0, 0, 0, 0, 0, 0]; v.forEach((x, j) => { o[j + 2] += x * per[d.w]; }); m.set(id, o); }); });
@@ -219,11 +218,9 @@
       });
       per.forEach((k, w) => P.workers[w].postMessage({ job: id, w, req: json, iters: k, seed: seed + w * WORKER_SEEDS }));
     });
-    // the raid's standard error from the spread between the workers' averages, each over its own iterations
-    const mean = raid.reduce((a, [v, k]) => a + v * k, 0) / iters;
-    const varMean = raid.length > 1 ? raid.reduce((a, [v, k]) => a + k * (v - mean) ** 2, 0) / (raid.length - 1) / iters : 0;
+    const { mean, se } = spread(raid);
     const tlOf = name => { if (!cover) return null; const t = tls.get(name) || []; return cover.map((c, s) => c > 0 ? (t[s] || 0) / c : 0); };
-    return { raidDps: mean, raidSe: Math.sqrt(varMean), samples: raid, ms: performance.now() - t0, cover,
+    return { raidDps: mean, raidSe: se, samples: raid, ms: performance.now() - t0, cover,
       players: [...sums].map(([name, s]) => ({ name, dps: s / iters, tl: tlOf(name), ab: [...(abs.get(name) || new Map()).values()].map(([k, pet, ...v]) => [k, pet, ...v.map(x => x / iters)]) })) };
   }
 
@@ -269,8 +266,7 @@
   // two runRaid results of the same raid as one, over all their fights
   function merge(a, b) {
     const samples = a.samples.concat(b.samples), n = samples.reduce((s, [, k]) => s + k, 0), na = n - b.samples.reduce((s, [, k]) => s + k, 0), nb = n - na;
-    const mean = samples.reduce((s, [v, k]) => s + v * k, 0) / n;
-    const se = samples.length > 1 ? Math.sqrt(samples.reduce((s, [v, k]) => s + k * (v - mean) ** 2, 0) / (samples.length - 1) / n) : 0;
+    const { mean, se } = spread(samples);
     const bp = new Map(b.players.map(p => [p.name, p]));
     const players = a.players.map(p => { const q = bp.get(p.name) || { dps: p.dps, ab: [] }, ab = new Map();
       p.ab.forEach(([k, pet, ...v]) => ab.set(pet + "|" + k, [k, pet, ...v.map(x => x * na / n)]));
@@ -289,5 +285,5 @@
   function cancel() { if (pool) drop(pool, new Error("cancelled")); }
   // starts the workers (each loading the engine) and resolves once all are ready; onLoad(0..1) as they come up
   const ready = (base = "", v = "", onLoad) => getPool(base, onLoad, v).readyP;
-  window.RaidSim = { buildRequest, runRaid, optimize, mergeTl, mergeCover, choices, defaultAssign, describe, cancel, ready, SCENARIOS };
+  window.RaidSim = { buildRequest, runRaid, optimize, mergeTl, mergeCover, choices, defaultAssign, spread, cancel, ready, SCENARIOS };
 })();

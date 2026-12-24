@@ -1,22 +1,29 @@
-"""Builds the Simulations page (foreverinfo.io/sims): the "Forever Race/Spec Comparison" dashboard
-(https://claude.ai/artifact/KhLhWEBf6f1ceiUyotPXUB, DPS / Healing / Tanks race sims) as a standalone page.
+"""Builds the Simulations page (foreverinfo.io/sims): the DPS / Healing / Tanks race sims.
 
-experiment/ holds a copy of the dashboard's files: page.html (its index.html), the scripts it loads
-(healing.js, ability_icons.js, race_icons.js) and data/<dataset id>.json (each dataset's rows). The page is written
-for the dashboard's runtime, so RUNTIME below stands in for the parts it uses (dash.data / calc / onData / params /
-setParams) and the CSS gives values to the dashboard's theme tokens. To update it, copy the dashboard's files and
-datasets into experiment/ again and rebuild. Called by build.py, which adds the analytics snippet."""
-import base64, json, os, re
+experiment/ is the page's only source: page.html (its markup, styles and the DPS and Tanks tabs' scripts), the scripts it
+loads (healing.js, apm.js, logs.js, xzoom.js, matrix_fit.js, the icon files) and data/<id>.json (each dataset's rows, from
+the race-sims harness). Edit them there and rebuild. The page was first written as a dashboard (now an archive: don't copy
+from it), so RUNTIME below stands in for the parts of that runtime it uses (window.dash: data / calc / onData / params /
+setParams / retry) and the CSS gives values to its theme tokens. Called by build.py, which adds the analytics snippet.
 
-# the dashboard's params document (dash/params): every filter's starting value
+Besides the page, build() writes the datasets it loads only when they are needed, next to it in ../web/ (LAZY): sims-bis.json
+(the Gear switch's Raid BiS copies), sims-builds.json (the breakdowns, setups and actions per minute) and sims-casts.json
+(the Timeline and Casts views). The source datasets keep every field; what the page never reads is left out here (trim)."""
+import base64, hashlib, json, os, re
+
+# every filter's starting value (a filter not named here starts on its tab script's own default)
 # (the DPS tab's gainSpec / lineSpec / detailSpec are replaced at build time by the top DPS spec: top_spec_params)
-PARAMS = {"bestFight": "all", "gear": "pre", "specTab": "abilities", "build": "all", "detailFight": "all", "detailMark": "all", "detailRace": "all", "detailSpec": "Beast Mastery Hunter",
-          "faction": "All", "gainFight": "all", "gainTargets": "1", "gainSpec": "Beast Mastery Hunter", "hBestFight": "all", "hDetailCls": "priest", "hDetailFight": "all",
-          "hDetailMark": "all", "hDetailRace": "all", "hFaction": "All", "hGainCls": "priest", "hGainFight": "all", "hLineCls": "priest",
-          "hMatrixFight": "all", "hMetric": "pct", "hRankFight": "all", "lineSpec": "Beast Mastery Hunter", "matrixFight": "all", "matrixTargets": "1", "metric": "pct",
-          "rankFight": "all", "tBestFight": "all", "tBuild": "all", "tDetailFight": "all", "tDetailMark": "all", "tDetailRace": "all",
+PARAMS = {"bestFight": "all", "gear": "pre", "specTab": "abilities", "build": "all", "detailFight": "all", "detailSpec": "Beast Mastery Hunter",
+          "faction": "All", "gainFight": "all", "gainTargets": "1", "gainSpec": "Beast Mastery Hunter", "hFaction": "All",
+          "lineSpec": "Beast Mastery Hunter", "matrixFight": "all", "matrixTargets": "1", "metric": "pct",
+          "tBestFight": "all", "tBuild": "all", "tDetailFight": "all",
           "tDetailSpec": "Protection Warrior", "tFaction": "All", "tGainFight": "all", "tGainTargets": "1", "tGainSpec": "Protection Warrior", "tLineSpec": "Protection Warrior",
-          "tMatrixFight": "all", "tMeasure": "dps", "tMetric": "pct", "tRankFight": "all", "tab": "dps"}
+          "tMatrixFight": "all", "tMeasure": "dps", "tMetric": "pct", "tab": "dps"}
+
+# The datasets loaded only when a view needs them, by file (../web/sims-<file>.json): opening the page needs none of them.
+LAZY = {'builds': ('breakdown', 'tankBreakdown', 'setup', 'tankSetup', 'apm'),
+        'casts': ('timeline', 'tankTimeline')}
+
 
 def top_spec(rows):
     """The spec at the top of the DPS tab's ranking as the page first opens (both factions, 1 target, all
@@ -36,8 +43,33 @@ def top_spec_params(data):
 
 RUNTIME = """
 (function(){
-const raw = window.__DATA, cache = {}, calcs = {}, subs = [], TABS = ['dps', 'healing', 'tanks'];
-let bisWait = false;
+const raw = window.__DATA, FILES = window.__FILES, cache = {}, calcs = {}, subs = [], TABS = ['dps', 'healing', 'tanks'];
+// The datasets that aren't in the page (experiment.py's LAZY, and the Raid BiS copies), a file each, loaded once when first
+// needed: state[file] is 'loading', 'ok' or 'error' (tried again by dash.retry, or by picking Raid BiS again).
+const state = {};
+function load(f) {
+  if (state[f] === 'loading' || state[f] === 'ok') return;
+  state[f] = 'loading';
+  fetch(FILES[f].url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { Object.assign(raw, d); state[f] = 'ok'; }, (e) => { console.warn(FILES[f].url, e); state[f] = 'error'; })
+    .then(() => { if (f === 'bis') bisDone(); else redraw(); });
+}
+const fileOf = (id) => Object.keys(FILES).find((f) => FILES[f].ids.includes(id));
+// The Gear switch while Raid BiS's file loads: the last gear picked counts, so Pre-raid picked meanwhile stays.
+let bisWant = null;
+function gearShow(text) {
+  document.querySelectorAll('.lx-gear').forEach((e) => {
+    e.classList.toggle('lx-busy', state.bis === 'loading' && !!bisWant);
+    let n = e.previousElementSibling;
+    if (!n || !n.classList.contains('lx-gearmsg')) { if (!text) return; n = document.createElement('span'); n.className = 'lx-gearmsg'; n.setAttribute('role', 'status'); e.before(n); }
+    n.textContent = text;
+  });
+}
+function bisDone() {
+  const want = bisWant; bisWant = null;
+  gearShow(want && state.bis === 'error' ? 'Raid BiS couldn’t be loaded. Try again.' : '');
+  if (want && state.bis === 'ok') dash.setParams(want);
+}
 const params = Object.assign({}, window.__PARAMS);
 const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /sims#healing opens the Healing tab
 // /sims?setup=<spec>|<build>&fight=<seconds> (#tanks for a tank) opens that build's Setup view, as the Raid
@@ -51,17 +83,19 @@ const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /si
     history.replaceState(null, '', location.pathname + location.hash);
   }
 }
-// The browser's Back and Forward step through the breakdowns opened (a DPS or tank spec, a healer, or one of their APM
-// views; picking another from the breadcrumb's menus counts too): each opened view is a history entry holding these
+// The browser's Back and Forward step through the breakdowns opened (a DPS or tank spec, one of their APM views, or a
+// healer; picking another from the breadcrumb's menus counts too): each opened view is a history entry holding these
 // parameters, and the page's first entry the view it opened on (none), so Back from the first breakdown returns to all
 // specs and only then leaves the page.
-const VIEW_KEYS = ['specView', 'specBuild', 'specRace', 'tSpecView', 'tSpecBuild', 'tSpecRace', 'hCmpView', 'apmView', 'tApmView', 'hApmView'];
-const STEP_KEYS = ['specView', 'tSpecView', 'hCmpView', 'apmView', 'tApmView', 'hApmView', 'cmpMode', 'tCmpMode', 'hCmpMode'];   // a change to one of these is a step of its own
+const VIEW_KEYS = ['specView', 'specBuild', 'specRace', 'tSpecView', 'tSpecBuild', 'tSpecRace', 'apmView', 'tApmView', 'h10View', 'h20View'];
+const STEP_KEYS = ['specView', 'tSpecView', 'apmView', 'tApmView', 'h10View', 'h20View', 'cmpMode', 'tCmpMode'];   // a change to one of these is a step of its own
 const snap = () => { const o = {}; for (const k of VIEW_KEYS.concat(STEP_KEYS)) o[k] = params[k] || ''; return o; };
 history.replaceState({ sims: snap() }, '', location.href);   // a reload starts on the page's default view, as before
 addEventListener('popstate', (e) => {
   const v = e.state && e.state.sims;
   Object.assign(params, v || Object.fromEntries(VIEW_KEYS.map((k) => [k, ''])));
+  // the tab the address names (it changes without a step of its own); another # (a box's id) leaves it alone
+  const t = location.hash.slice(1); if (!t || TABS.includes(t)) params.tab = t || 'dps';
   redraw();
 });
 const run = (fn) => { try { fn(); } catch (e) { console.error(e); } };
@@ -72,7 +106,7 @@ const redraw = () => { subs.forEach(run); stamp(); };
 addEventListener('DOMContentLoaded', stamp);
 window.dash = {
   colors: ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3b0', '#c9805b', '#8a8fd6'],
-  // like the dashboard: nested values reach the page as JSON text
+  // nested values reach the page as JSON text
   // The DPS and Tanks tabs' Gear switch (Dec 19, 2026): with Raid BiS picked (params.gear 'bis'), each dataset that has a
   // bis_ copy (the raid BiS sims: only the specs WoWSims has a raid set for) is read from it, and every calc built on them
   // is worked out again. `gear` reads one view whatever is picked (the BiS view's "over pre-raid" figures).
@@ -81,26 +115,24 @@ window.dash = {
     if (cache[key]) return cache[key];
     if (raw[src]) return cache[key] = { status: 'ok', data: raw[src].map((r) => { const o = {}; for (const k in r) o[k] = r[k] !== null && typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]; return o; }),
       columns: Object.keys(raw[src][0] || {}), meta: [], refreshing: false };
+    const f = fileOf(id);   // not in the page: asking for it loads its file, and the page is drawn again once it is here
+    if (f) { if (!state[f]) load(f); return { status: state[f] === 'error' ? 'error' : 'loading', data: [], meta: [] }; }
     const c = calcs[id]; if (!c) return { status: 'missing', data: [], meta: [] };
     return cache[key] = { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i, g).data)), meta: [] };
   },
   calc(id, o) { calcs[id] = o; },
-  loader() {},
+  retry(id) { load(fileOf(id)); redraw(); },
   onData(fn) { subs.push(fn); run(fn); },
   params() { return params; },
   // Opening a breakdown, or another from its menus, adds a history entry (above); a change within one (its build, race,
   // fight or view switch) updates the current entry, so Back goes to the previous breakdown, not the previous click.
   setParams(p) {
-    // Raid BiS's datasets aren't in the page (about 4.7 MB): the first pick of it loads /sims-bis.json, then switches
-    if (p.gear === 'bis' && !raw.__bis) {
-      if (bisWait) return; bisWait = true;
-      document.querySelectorAll('.lx-gear').forEach((e) => e.classList.add('lx-busy'));
-      fetch('/sims-bis.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-        Object.assign(raw, d); raw.__bis = true; bisWait = false;
-        document.querySelectorAll('.lx-gear').forEach((e) => e.classList.remove('lx-busy'));
-        dash.setParams(p);
-      }).catch((e) => { console.error(e); bisWait = false; document.querySelectorAll('.lx-gear').forEach((e) => e.classList.remove('lx-busy')); });
-      return;
+    // Raid BiS's datasets aren't in the page (about 4 MB): the first pick of it loads them, then switches
+    if (p.gear) {
+      bisWant = p.gear === 'bis' && state.bis !== 'ok' ? p : null;
+      if (bisWant) load('bis');
+      gearShow('');
+      if (bisWant) return;
     }
     const before = snap(); Object.assign(params, p); const after = snap();
     const url = p.tab ? (p.tab === 'dps' ? location.pathname + location.search : '#' + p.tab) : location.href;
@@ -108,8 +140,6 @@ window.dash = {
     if (step) history.pushState({ sims: after }, '', url); else history.replaceState({ sims: after }, '', url);
     redraw();
   },
-  resetParams() { Object.keys(params).forEach((k) => delete params[k]); Object.assign(params, window.__PARAMS); redraw(); },
-  setLink() {}, refresh() {},
 };
 let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(redraw, 150); });
 })();
@@ -118,9 +148,8 @@ let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) 
 CSS = """
 /* Verdana lookalike for devices without Verdana or Tahoma (Android, ChromeOS, Linux): DejaVu Sans, trimmed to the site's characters (fonts/). Every font list names it after Verdana and Tahoma, so a device that has them never downloads it. */
 @font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans"),local("DejaVuSans"),url(/fonts/dejavu-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"DejaVu Sans";src:local("DejaVu Sans Bold"),local("DejaVuSans-Bold"),url(/fonts/dejavu-sans-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
-:root{color-scheme:dark;--rem:1;
+:root{color-scheme:dark;
   --color-bg:#000000;--color-panel:#0d0d0f;--color-fg:#ffffff;--color-fg-muted:#a39a84;--color-border-line:#b8913f38;
-  --color-ok:#6dbb6a;--color-warn:#e0a83c;--color-bad:#e05a4f;
   --font-sans:Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;--font-serif:ui-serif,Georgia,"Times New Roman",serif;
   --ui-border:#6b6f86;--ui-chart-grid:#ffffff14;--ui-chart-axis:#ffffff;--ui-chart-muted:#5f5e5a;--ui-chart-reference:#97958d;--ui-chart-status-critical:#d03b3b;
   --ui-dur-slow:.45s;--ui-font-size-body:.875rem;--ui-font-size-caption:.75rem;--ui-font-size-heading:.9375rem;--ui-font-size-title:1.375rem;
@@ -128,14 +157,13 @@ CSS = """
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
   --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);
-  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c);--btn-iron:linear-gradient(180deg,#2c2d30,#18191b)}
+  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1200px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
 @media (max-width:600px){#dash-root{padding:26px 10px 52px}}   /* phones: the top clear of the iPhone's blurred status bar */
-/* the red WoW menu buttons of the main site's "Sims" / "Census" links (template2.html's .xp-link), in the page's bottom right
-   corner: "Home" back to the main site, and above it the other page (Census on the Sims page, Sims on the Census page),
-   stacked as the main site stacks them */
+/* the red WoW menu button of the main site (template2.html's .xp-link), in the page's bottom right
+   corner: "Home" back to the main site */
 .xp-quit{position:absolute;right:10px;bottom:8px;z-index:30;width:125px;height:19px;padding:0 0 2px;box-sizing:border-box;   /* the word 1px above the middle, as .xp-link */
   display:flex;align-items:center;justify-content:center;font:700 10px/1 Verdana,Tahoma,"DejaVu Sans",Geneva,sans-serif;
   color:#ffd100;text-decoration:none;border-radius:2px;background:var(--btn-red);border:1px solid #000;
@@ -150,7 +178,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .xp-quit:active{background:var(--btn-red);padding:2px 0 0}
 /* (Raid / Census / Sims buttons stacked above Home removed Dec 7, 2026: the top bar links to them) */
 #dash-root{padding-bottom:104px}
-@media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}.xp-quit.xp-up{bottom:72px}.xp-quit.xp-up2{bottom:98px}}   /* phones: centered above the stamp */
+@media (max-width:600px){#dash-root{padding-bottom:136px}.xp-quit{right:auto;left:50%;margin-left:-63px;bottom:46px}}   /* phones: centered above the stamp */
 /* the WoWSims build the sims ran on, in the page's bottom left corner like the main site's beta version (the WoW login screen) */
 body{position:relative;min-height:100vh}
 .xp-stamp{position:absolute;left:0;right:0;bottom:8px;z-index:30;font:11px/1.35 Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#ffd100;text-shadow:1px 1px 0 #000,-1px 0 0 #000,0 -1px 0 #000,0 0 3px #000;pointer-events:none;white-space:nowrap;text-align:left;padding-left:10px}
@@ -177,9 +205,9 @@ SKIN = """
 .rr-seg button[aria-pressed="true"],.hr-seg button[aria-pressed="true"],.cz-seg button[aria-pressed="true"]{background:var(--btn-red);color:var(--gold-text);
   box-shadow:inset 0 0 0 1px #b8913f59,inset 0 0 2px #000a,inset 0 1px 0 #ff7a5a33;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}   /* gold lettering outlined in black on the red */
 .rr-seg button[aria-pressed="true"]:hover,.hr-seg button[aria-pressed="true"]:hover,.cz-seg button[aria-pressed="true"]:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
-.rr-reset,.hr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
+.rr-reset{background:var(--btn-red);color:var(--gold-text);font-weight:700;border:1px solid #000;border-radius:2px;
   box-shadow:inset 0 0 2px #000a,0 0 0 1px #7a5618,0 0 0 2px #000;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000}
-.rr-reset:hover,.hr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+.rr-reset:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
 .rr select,.rr input[type="search"],.hr select,.hr input[type="search"],.cz input[type="search"]{background:#0c0d0f;color:#fff;border:1px solid #5b5f68;border-radius:2px;box-shadow:inset 0 1px 3px #000}
 .rr-spec:hover,.hr-spec:hover{background:#ffffff0f;border-color:#8a6a2a}.rr-legend button:hover,.hr-legend button:hover{background:#ffffff14;border-color:#ffffff30}.cz-fac button:hover{filter:brightness(1.3)}
 .rr-spec[aria-pressed="true"],.hr-spec[aria-pressed="true"]{border-color:#e6b540;box-shadow:inset 0 0 0 1px #e6b540,0 0 8px #ffd10055}
@@ -293,7 +321,7 @@ SKIN = """
 .lx-crumbdd{margin:0 0 0 .15em;padding:0 .2em;gap:0}   /* the breadcrumb's first part's arrow (the DPS / APM menu): apart from its name, as the build menu's arrow is from its */
 .lx-cmpmode{display:none!important}
 .rr-note,.hr-note{font:11px/1.45 Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}   /* the race x spec tables' footnote at the table's own size */
-.rr-sub,.rr-note,.hr-sub,.hr-note,.cz-note,.rc-bdn{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text), the raid sim's details line and the racial caveats stay grey */
+.rr-note,.hr-note{color:var(--color-fg)}   /* explanatory sentences in white, as the main site writes them; About the Data (white headings over grey text) stays grey */
 .rr-note.lx-gainnote,.hr-note.lx-gainnote{color:var(--color-fg-muted)}
 .lx-bdsum{color:#fff}.lx-bdcav{margin-left:10px;color:var(--color-fg-muted)}   /* ability breakdown's head line: "Total DPS: x" in white only (owner, 2026-12-07) */
 .lx-modemenu{top:100%;left:0;margin-top:4px;min-width:13rem}
@@ -320,6 +348,7 @@ SKIN = """
 .rr-card .rr-tools,.hr-card .hr-tools,.cz-gsegs{flex:1 1 100%;width:100%;margin-left:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
+.rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
@@ -462,7 +491,9 @@ def theme_buttons():
            '@media (max-width:820px){.xp-theme{position:fixed;bottom:auto;top:calc(3px + var(--sat,0px));left:16px;gap:5px;z-index:41}'
            '.xp-theme button{width:19px;height:19px;border-width:1px;border-radius:2px}.of-in{padding-left:90px}}'
            '@media (max-width:420px){.of-links a{margin:0 6px}}</style>')
-    html = m.group(0).replace('class="faction-pick"', 'class="xp-theme"')
+    # absolute picture addresses: a shared raid is shown at /raid/<id>
+    html = m.group(0).replace('class="faction-pick"', 'class="xp-theme"').replace('src="images/', 'src="/images/')
+    assert 'src="/images/icons/' in html and 'zamimg' not in html, html
     js = ('<script>(function(){const b=id=>document.getElementById(id);let bell=null;'
           'const set=(f,click)=>{const hw=f==="w",was=document.documentElement.classList.contains("hallow");'
           'document.documentElement.classList.toggle("hallow",hw);'
@@ -479,7 +510,97 @@ BUILD_NAMES = {'Fury (Pre-BiS)': 'Fury DW', 'Fury 2H (Pre-BiS)': 'Fury 2H', 'Arm
 BUILD_DEFAULT = {'Feral Bear': 'Bear', 'Feral Druid': 'Bear', 'Protection Paladin': 'Protection'}
 
 
-def build(head_extra=''):
+def trim(data):
+    """Leaves out what the page never reads (the source files keep it all), so it loads less."""
+    def drop(id, *keys):
+        for pre in ('', 'bis_'):
+            for r in data.get(pre + id, []):
+                for k in keys: r.pop(k, None)
+    # Sim Results by Build at 2 to 5 targets reads simsTargets / tankRunsTargets, which hold every race
+    for k in ('targets', 'tankTargets', 'bis_targets', 'bis_tankTargets'): data.pop(k, None)
+    drop('timeline', 'runs', 'timelineDps', 'setup'); drop('tankTimeline', 'runs', 'timelineDps', 'setup')
+    drop('tankRuns', 'death'); drop('tankRunsTargets', 'death'); drop('apm', 'fightOnly')
+    data['healRace'] = [r for r in data['healRace'] if r[6] >= 3]   # healing.js RACE_LEVELS: the two hardest damage levels
+    data['healTeam'] = [r for r in data['healTeam'] if (r['size'], r['n']) != (20, 2)]   # healing.js HEALER_COUNTS: 3 or 4 in a 20-man
+    # alone in a 20-man: only Sims vs Logs reads those rows (logs.js: the healing per second)
+    data['healSolo'] = [r if r['size'] != 20 else {k: r[k] for k in ('cls', 'size', 'enc', 'fight', 'level', 'dps', 'eff')} for r in data['healSolo']]
+    # Sims vs Logs: single-target bosses, 99th percentile (logs.js)
+    for z in data['logs']['zones']:
+        z['bosses'] = [{k: {p: v[p] for p in v if p == '99'} if k in ('dps', 'tank', 'heal') else v for k, v in b.items()} for b in z['bosses'] if b['profile'] == 'single']
+
+
+def used_icons(js, names):
+    """The embedded ability icons (ability_icons.js, apm_icons.js) less the ones no dataset's ability uses."""
+    maps = {}
+    for m in re.finditer(r'Object\.entries\((\{.*?\})\)\.map', js): maps.update(json.loads(m.group(1)))
+    files = {ic for n, ic in maps.items() if n in names}
+    return re.sub(r'(ABILITY_ICON_FILES(?: = |, ))(\{.*?\})(;|\);)', lambda m: m.group(1) + json.dumps({k: v for k, v in json.loads(m.group(2)).items() if k in files}, separators=(',', ':')) + m.group(3), js)
+
+
+# names the sims give an ability that the game calls something else
+ABILITY_ALIAS = {'Deep Wound': 'Deep Wounds', 'Hellfire Effect': 'Hellfire', 'Judgement of the Crusader': 'Seal of the Crusader'}
+# no ability behind them: their name shows the row's numbers
+NO_TIP = {'Melee', 'Melee (off hand)', 'Mana gained', 'Rage gained', 'Other'}
+
+
+def ability_tips(uses, talents, spells):
+    """window.ABILITY_TIPS: what each ability the page names is, for its tooltip (ability_icons.js). uses: {(name, class,
+    whether a pet's)}; talents and spells: build.py's data and spellbook, whose texts the other pages show. In order: the
+    hand-traced sources (experiment/ability_tips.json, sync_ability_tips.py) for that class, the class's own spells (top
+    rank), its talents (all points in), racials, the sources for any class, then other classes' spells and talents (a
+    Paladin's aura on a Druid). -> ({name or name#class or name#pet: {r: rank, f: item it comes from, m: cost / range /
+    cast / cooldown lines, t: text}}, names with none)"""
+    made = json.load(open('experiment/ability_tips.json', encoding='utf-8'))
+    racials = {t[0]: t for r in json.load(open('racials.json', encoding='utf-8')) for t in r['traits'] + r.get('priest', [])}
+    def source(key):
+        s = made.get(key)
+        if not s: return None
+        t = {'t': s['text']}
+        if s['from'].startswith('Enchant: '): t['r'] = 'Weapon enchant'
+        elif s['from'] != key.split('#')[0]: t['f'] = s['from']
+        return t
+    def spell(cls, name):
+        row = next((x for x in spells[cls]['spells'] if x[0] == name), None)
+        if not row: return None
+        _, _, text, m = row[7][-1] if len(row) > 7 and row[7] else (0, 0, row[5], {})
+        return {'r': row[4], 't': text, 'm': [[m.get('c', ''), m.get('r', '')], [m.get('t', ''), m.get('cd', '')]]}
+    def talent(cls, name):
+        for tr in talents[cls]['trees']:
+            for x in tr['t']:
+                if x[3] == name:
+                    lines = (talents[cls].get('tm', {}).get(name) or [[]])[-1]
+                    return {'r': f'Talent, rank {x[2]}' if x[2] > 1 else 'Talent', 't': x[9][-1] if x[9] else x[5], 'm': [[*l, ''][:2] for l in lines]}
+    def find(name, cls):
+        judge = re.match(r'Judgement of (?!the Crusader)(.+)', name)
+        for c in [cls] + [c for c in spells if c != cls and 'spells' in spells[c] and c in talents]:
+            t = spell(c, name) or (judge and spell(c, 'Seal of ' + judge.group(1))) or talent(c, name)
+            if t:
+                if judge or name == 'Seal of the Crusader':   # a Seal's second paragraph is what judging it does
+                    t = {'t': t['t'].split('\n\n')[-1]} if '\n\n' in t['t'] else t
+                return t
+            if c == cls:
+                if name in racials: return {'r': 'Racial', 't': racials[name][3], 'm': [[racials[name][2].replace(' · ', ', '), '']]}
+                if source(name): return source(name)
+    out, none = {}, set()
+    for name, cls, pet in sorted(uses):
+        base = name.split(' · ')[0]
+        if base in NO_TIP: continue
+        key = name + ('#pet' if pet else '#' + cls)
+        t = source(key) or (source(f'{base}#{cls}') if not pet else None) or find(ABILITY_ALIAS.get(base, base), cls)
+        if not t: none.add(name); continue
+        t['m'] = [m for m in t.get('m', []) if m[0] or m[1]]
+        out[key] = {k: v for k, v in t.items() if v}
+    # one copy under the plain name where every class's is the same
+    for name in {k.split('#')[0] for k in out}:
+        keys = [k for k in out if k.split('#')[0] == name]
+        if all(out[k] == out[keys[0]] for k in keys):
+            t = out[keys[0]]
+            for k in keys: del out[k]
+            out[name] = t
+    return out, sorted(none)
+
+
+def build(head_extra='', talents=None, spells=None):
     D = 'experiment/'
     # the main site's background (bg.jpg, which build.py embeds there too): along the top, 540px tall, repeated across
     bg = ''
@@ -510,24 +631,51 @@ def build(head_extra=''):
             for r in rows:
                 if r.get('role') == 'tank' and r.get('spec') == 'Feral Bear':
                     r['spec'] = 'Feral Druid'
-    # the Gear switch's Raid BiS copies (bis_<id>) go in their own file, ../web/sims-bis.json, loaded when it is first picked
-    bis = {k: data.pop(k) for k in [k for k in data if k.startswith('bis_')]}
+    # every ability a breakdown, timeline, press count or healer names (either gear), for used_icons
+    names, uses = {s[0] for r in data['healSolo'] for s in r['spells']}, set()
+    cls_of = lambda spec: spec.split()[-1].lower()
+    uses |= {(s[0], {'disc': 'priest', 'holy': 'priest'}.get(r['cls'], r['cls']), False) for r in data['healSolo'] for s in r['spells']}
+    for k, rows in data.items():
+        k = k.removeprefix('bis_')
+        if k in ('breakdown', 'tankBreakdown'): uses |= {(a[0], cls_of(r['spec']), bool(a[1])) for r in rows for a in r['abilities']}
+        elif k == 'apm': uses |= {(a[0], cls_of(r['spec']), False) for r in rows for a in r['presses']}
+        elif k in ('timeline', 'tankTimeline'): uses |= {(n, cls_of(r['spec']), False) for r in rows for n in [*r['names'], *(c[0] for c in r['casts'])]}
+        if k in ('breakdown', 'tankBreakdown'): names |= {a[0] for r in rows for a in r['abilities']}
+        elif k == 'apm': names |= {a[0] for r in rows for a in r['presses']}
+        elif k in ('timeline', 'tankTimeline'): names |= {n for r in rows for n in r['names']} | {c[0] for r in rows for f in ('casts', 'pre', 'damage') for c in r.get(f) or []}
+    tips, none = ability_tips(uses, talents, spells)
+    print('no tooltip for:', none)   # trace it, and add it to sync_ability_tips.py
+    trim(data)
+    # each build's talents, which Sim Results by Build links to: in the page, the rest of the setups loaded when opened
+    for k in ('setup', 'tankSetup', 'bis_setup', 'bis_tankSetup'):
+        if k in data: data[k.replace('setup', 'talents').replace('Setup', 'Talents')] = [{f: r[f] for f in ('spec', 'build', 'cls', 'points', 'talents')} for r in data[k]]
+    # the datasets loaded when first needed (dash.data), each file's address carrying its content's hash, so a page never
+    # reads an older cached copy
+    out = {'bis': {k: data.pop(k) for k in [k for k in data if k.startswith('bis_')]}}
+    for f, ids in LAZY.items(): out[f] = {k: data.pop(k) for k in ids}
+    files = {}
     os.makedirs('../web', exist_ok=True)
-    with open('../web/sims-bis.json', 'w', encoding='utf-8', newline='\n') as f:
-        f.write(json.dumps(bis, ensure_ascii=False, separators=(',', ':')))
-    # the dashboard runs the page's scripts once its markup is in place, each in its own scope; a script file loads once
+    for f, sets in out.items():
+        text = json.dumps(sets, ensure_ascii=False, separators=(',', ':'))
+        files[f] = {'url': f'/sims-{f}.json?v={hashlib.sha1(text.encode()).hexdigest()[:10]}', 'ids': list(sets)}
+        with open(f'../web/sims-{f}.json', 'w', encoding='utf-8', newline='\n') as h: h.write(text)
+    # the page's scripts run once its markup is in place, each in its own scope; a script file loads once
     scripts, seen = [], set()
     def take(m):
         src = re.search(r'src="([^"]+)"', m.group(1))
         if src:
             if src.group(1) not in seen:
-                seen.add(src.group(1)); scripts.append(open(D + src.group(1), encoding='utf-8').read())
+                seen.add(src.group(1)); js = open(D + src.group(1), encoding='utf-8').read()
+                if src.group(1) == 'ability_icons.js': js += '\nwindow.ABILITY_TIPS = ' + json.dumps(tips, ensure_ascii=False, separators=(',', ':')) + ';\n'
+                scripts.append(used_icons(js, names) if src.group(1) in ('ability_icons.js', 'apm_icons.js') else js)
         else:
             scripts.append(m.group(2))
         return ''
     markup = re.sub(r'<script([^>]*)>(.*?)</script>', take, page, flags=re.S)
     js = ''.join('<script>\n(() => {\n' + s.replace('</script', '<\\/script') + '\n})();\n</script>\n' for s in scripts)
-    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    # as a string for JSON.parse, which browsers read much faster than the same thing as code
+    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    for a, b in (('\\', '\\\\'), ("'", "\\'"), ('<', '\\x3c'), ('\u2028', '\\u2028'), ('\u2029', '\\u2029')): blob = blob.replace(a, b)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -559,7 +707,7 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 }};
 window.LX_SILVER = '#b8bcc4';
 window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' : '#3f7fd9');</script>
-<script>window.__PARAMS = {json.dumps(dict(PARAMS, **top_spec_params(data)))}; window.__DATA = {blob};</script>
+<script>window.__PARAMS = {json.dumps(dict(PARAMS, **top_spec_params(data)))}; window.__FILES = {json.dumps(files)}; window.__DATA = JSON.parse('{blob}');</script>
 <script>{RUNTIME}</script>
 {head_extra}</head>
 <body>
@@ -583,11 +731,11 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 # the Wayback Machine's copy of 16 May 2008 in images/oldsite/ (topnav-bg.gif / topnav-topbg.gif / topnav-div.gif: the
 # blue global bar, /shared/global/menu/topnav/; page-bg-top.jpg: the leather trim, spikes and studded iron under it, shown
 # down to the iron's edge (below that the image carries the Burning Crusade's fel-green band, left out); ironframe-bg.jpg:
-# the studded iron strip at the bottom; search-*.gif: the search box's frame; statue-full.jpg: the Burning Crusade statue, whole (the old site's statue-left.jpg, cut off on its right, is kept)
+# the studded iron strip at the bottom; search-*.gif: the search box's frame; statue-full.jpg: the Burning Crusade statue, whole (the old site's statue-left.jpg, cut off on its right, is kept),
 # left of the content). At the top, the blue bar with gold links, the iron under it with the search box on the spikes
 # (search this page, or pick another page to open it there in a new tab), the content starting right under the iron; at
-# the bottom, the iron strip over the version stamp, the red buttons and the old site's footer links (all three to the
-# 404 page), the statue standing on the strip left of the content on a window wide enough to keep it clear. Phones: the
+# the bottom, the iron strip over the version stamp, the red buttons and the old site's footer links (Online
+# Privacy Policy, Legal Documents, Policies: pageinfo.html's pages), the statue standing on the strip left of the content on a window wide enough to keep it clear. Phones: the
 # blue bar and its links only.
 OLDFRAME_CSS = """
 :root{--of-w:1000px;--sat:env(safe-area-inset-top,0px)}   /* the content's width, the top bar's and the search's with it; the old site's page was 981px */

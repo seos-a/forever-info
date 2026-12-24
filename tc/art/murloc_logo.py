@@ -7,7 +7,7 @@ Writes
   images/murloc-head.png    the head's 24 turning frames side by side (a sprite strip; the page steps through it)
 and prints the numbers template2.html's .site-banner rules use. Then make the Hallow's End copy:
   HALLOW_SRC=art/banner_title_io.png HALLOW_OUT=art/banner_hallow_io.png HALLOW_BAT3=1390,34 py art/hallow_logo.py
-and copy both to images/logo-io.png / images/logo-hallow-io.png.
+(the site stopped showing this logo; both stay here only, not in images/).
 
 The frames: Wowhead's 3D viewer (wow.zamimg.com/modelviewer/classic, display 441, the Murloc Forager), run inside a
 wowhead.com page (its files refuse other sites), idle animation frozen, camera turned 15 degrees at a time from the

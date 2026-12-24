@@ -5,7 +5,7 @@
 The work folder is the one the Sims page's last rerun used (README "Rerun" in race-sims-harness): <work>/sims is the
 WoWSims Forever checkout (protos generated, the harness's patches and Go files in place) and <work>/builds the DPS
 preset builds (gen_builds.py's IndividualSimSettings files and manifest.json). The tank builds come from the rerun's
-results/<date>-<commit>/tankdump/ (default: the newest one in the harness).
+results/<date>-<commit>/tankdump/ (default: the newest one in the harness, raid-gear "-bis" reruns left out).
 
 Writes:
 - simraid/builds.json: each DPS spec's top build (by average DPS over races at 3 min, from experiment/data/sims.json,
@@ -618,8 +618,8 @@ def write_names(sims_dir):
 
 def write_nohelp(sims_dir):
     """Each build's noHelp in simraid/builds.json: the buffs and debuffs the Raid page's sim can give that can't change
-    its damage (GO_NOHELP, run natively in the checkout: about 5 minutes). The page leaves those out of Missing Buffs and
-    the breakdown's buff comparison (Hunter's Mark for an Enhancement Shaman, Blood Pact for anyone but a tank...)."""
+    its damage (GO_NOHELP, run natively in the checkout: about 5 minutes). The page leaves those out of Missing Buffs
+    (Hunter's Mark for an Enhancement Shaman, Blood Pact for anyone but a tank...)."""
     pkg = os.path.join(sims_dir, 'sim', 'zznohelp')
     os.makedirs(pkg, exist_ok=True)
     with open(os.path.join(pkg, 'zz_nohelp_test.go'), 'w', encoding='utf-8', newline='\n') as f:
@@ -665,13 +665,14 @@ def main():
         return build_wasm(sims_dir)
     if a.nohelp_only:
         return write_nohelp(sims_dir)
-    tanks = a.tanks or sorted(glob.glob(os.path.join(HARNESS, 'results', '*', 'tankdump')), key=os.path.getmtime)[-1]
+    # the newest rerun's, never a "-bis" one: that is the raid gear, and the raid sim plays the pre-raid builds
+    tanks = a.tanks or sorted((d for d in glob.glob(os.path.join(HARNESS, 'results', '*', 'tankdump')) if not os.path.dirname(d).endswith('-bis')), key=os.path.getmtime)[-1]
+    print('tank builds from', tanks)
     commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
 
     sims = json.load(open('experiment/data/sims.json', encoding='utf-8'))
-    avg, races, page = collections.defaultdict(list), collections.defaultdict(dict), collections.defaultdict(dict)
+    avg, races = collections.defaultdict(list), collections.defaultdict(dict)
     for r in sims:
-        page[(r['spec'], r['build'], r['race'])][r['fight']] = r['dps']
         if r['fight'] == 180:
             avg[(r['spec'], r['build'])].append(r['dps'])
             races[(r['spec'], r['build'])][r['race']] = r['dps']
@@ -691,9 +692,7 @@ def main():
     for spec, (v, e, d) in sorted(best.items()):
         b = json.load(open(os.path.join(d, e['file']), encoding='utf-8'))
         fix_race(spec, b['player'], races.get((spec, e['build'])))
-        # the Sims page's DPS for this build and race at each fight length, for the breakdown's comparison
-        pd = page.get((spec, e['build'], next((r for r in races.get((spec, e['build']), {}) if 'Race' + r.replace(' ', '') == b['player'].get('race')), None)))
-        out[spec] = {'build': e['build'], 'tank': v is None, 'simDps': None if v is None else round(v, 1), 'pageDps': pd or None,
+        out[spec] = {'build': e['build'], 'tank': v is None,
                      'player': b['player'], 'raidBuffs': b.get('raidBuffs') or {}, 'partyBuffs': b.get('partyBuffs') or {}, 'debuffs': b.get('debuffs') or {}}
         print(f"{spec:22} {e['build']:22} {'tank' if v is None else round(v)}")
     os.makedirs('simraid', exist_ok=True)

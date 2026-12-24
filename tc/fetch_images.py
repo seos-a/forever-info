@@ -1,7 +1,8 @@
-"""Download any icon the site needs but the repo doesn't have yet (new talents or spells from a beta sync).
+"""Download any icon the site needs but the repo doesn't have yet (new talents or spells from a data sync).
 
 Run from inside tc/ after build.py:  py fetch_images.py
 Reads ../web/image-list.txt ("url|local path" lines) and fetches each missing file into the repo root.
+What can't be downloaded is also added to ../needs-a-look.md, which the daily job puts at the top of its pull request.
 """
 import os, urllib.request
 
@@ -22,6 +23,10 @@ def main():
     for p in got: print(f'new image: {p}')
     for p in failed: print(f'could not download: {p}')
     if not got and not failed: print('no new images')
+    if failed:
+        with open('../needs-a-look.md', 'a', encoding='utf-8', newline='\n') as f:
+            f.write('### Icons that could not be downloaded\nThe pages that use them show an empty slot until they are added.\n\n'
+                    + '\n'.join(f'- {p}' for p in failed) + '\n')
 
 if __name__ == '__main__':
     main()

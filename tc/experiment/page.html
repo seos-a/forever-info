@@ -6,183 +6,20 @@
   .rr-tabs button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
 
   /* Layout: header + filters, best-race-per-spec cards, then ranking, spec matrix, one spec's charts and its per-build table */
-  .rr { --rr-alliance: #3f7fd9; --rr-horde: #d2423b; --rr-gold: #e2b23c; --rr-up: #4a8fe0; --rr-down: #d2463f; display: flex; flex-direction: column; gap: var(--ui-gap-lg); font-family: var(--font-sans); color: var(--color-fg); }
-  .rr h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; text-wrap: balance; }
-  .rr h2 { font-size: var(--ui-font-size-heading); font-weight: var(--ui-font-weight-medium); margin: 0; text-wrap: balance; }
-  .rr p { margin: 0; }
-  .rr-head { display: flex; flex-direction: column; gap: var(--ui-gap-sm); }
-  .rr-take { font-size: var(--ui-font-size-body); max-width: 70ch; line-height: 1.5; }
-  .rr .rr-take b { font-weight: 600; }
-  .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
-  .rr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
-  .rr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
-  .rr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
-  .rr-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); overflow: hidden; }
-  .rr-seg button { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); background: var(--color-bg); color: var(--color-fg); border: 0; border-right: 1px solid var(--color-border-line); cursor: pointer; }
-  .rr-seg button:last-child { border-right: 0; }
-  .rr-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
-  .rr .rr-seg button:focus-visible, .hr .hr-seg button:focus-visible { outline-offset: -3px; }  /* inset: the group clips its corners */
-  .rr select, .rr input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); max-width: 100%; }
-  .rr button:focus-visible, .rr select:focus-visible, .rr input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  .rr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); padding: var(--ui-pad-lg); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
-  .rr-cardhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-gap-sm); }
   /* The title (a spec's name and the card's name) keeps to one line: the switches sit on its line when both fit, and
      otherwise move to a row of their own under it, right-aligned. The title wraps only if the card itself is narrower
      than it. Phones keep the switches under the title. */
-  @media (min-width: 761px) {
-    .rr-cardhead { align-items: flex-start; }
-    .rr-cardhead > .rr-title { flex: 1 0 auto; max-width: 100%; }
-    .rr-cardhead > .rr-tools { flex: 0 1 auto; margin-left: auto; justify-content: flex-end; }
-    /* Racial Bonus / Race Standings: the title wraps (its spec shortened first, fitSpecHead) rather than the switches dropping a row (owner, 2026-12-07) */
-    /* (the page's script puts the h2 in a .rr-title, so these match through it) */
-    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) { flex-wrap: nowrap; }
-    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) > .rr-title { flex: 1 1 auto; min-width: 0; }
-    .rr-cardhead:has(.lx-gainhead, .lx-lenhead) > .rr-tools { flex: none; flex-wrap: nowrap; }
-  }
   /* a card's title is a little larger, its line as tall as the switches beside it (their text line, padding and border), centred on them;
      the card's top padding a little less, as the taller title line already adds room above the text */
-  .rr-cardhead h2 { font-size: calc(var(--ui-font-size-heading) + 2px); line-height: calc(var(--ui-font-size-caption) * 1.45 + 2 * var(--ui-pad-xs) + 2px); }
-  .rr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
-  .rr-grid2 { display: flex; align-items: flex-start; }
-  .rr-grid2 > .rr-card { flex: 1 1 0; min-width: 280px; }
-  .rr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
-  .rr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
-  .rr-split:hover::after, .rr-split.drag::after { background: var(--color-fg-muted); }
-  .rr-split:focus-visible { outline: none; }
-  .rr-split:focus-visible::after { background: var(--color-fg); }
-  .rr-vgrip { height: 12px; margin: 0 calc(-1 * var(--ui-pad-lg)) calc(-1 * var(--ui-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
-  .rr-vgrip::after { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--color-border-line); }
-  .rr-vgrip:hover::after, .rr-vgrip.drag::after { background: var(--color-fg-muted); }
-  .rr-vgrip:focus-visible { outline: none; }
-  .rr-vgrip:focus-visible::after { background: var(--color-fg); }
-  .rr-vgrip, .hr-vgrip { display: none !important; }   /* the ranking boxes' drag handles are off: every box sizes itself */
-  @media (max-width: 760px) {
-    .rr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
-    .rr-grid2 > .rr-card { flex: none !important; min-width: 0; }
-    .rr-split { display: none; }
-  }
-  .rr-card { position: relative; }
-  .rr { position: relative; }
-  .rr-pick { font: inherit; display: inline-flex; align-items: center; padding: 0 .2em; margin: 0 -.2em; border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
-  .rr-pick:hover, .rr-pick[aria-expanded="true"] { background: color-mix(in srgb, var(--color-fg) 10%, transparent); }
-  .rr-pick2 { color: var(--color-fg); }
-  .rr-menu { position: absolute; z-index: 20; display: grid; min-width: 12rem; max-height: 24rem; overflow: auto; overscroll-behavior: contain; padding: 4px; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); }
-  .rr-menu button { font: inherit; font-size: var(--ui-font-size-body); text-align: left; padding: var(--ui-pad-xs) var(--ui-pad-sm); border: 0; border-radius: var(--ui-radius); background: none; cursor: pointer; }
-  .rr-menu button:hover, .rr-menu button:focus-visible { background: color-mix(in srgb, var(--color-fg) 10%, transparent); outline: none; }
-  .rr-menu button[aria-checked="true"] { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
-  .rr tr.group td { background-image: linear-gradient(var(--color-fg-muted), var(--color-fg-muted)); background-size: 100% 2px; background-repeat: no-repeat; }   /* the line between groups, drawn inside the row so every row is equally tall (the long tables scroll a row at a time) */
-  .rr-tools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm); align-items: center; }
-  .rr-title { display: flex; align-items: center; gap: var(--ui-gap-xs); min-width: 0; }
-  .rr-fold { flex: none; width: 1.5rem; height: 1.5rem; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--ui-radius); background: none; color: var(--color-fg-muted); cursor: pointer; }
-  .rr-fold:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-fg) 8%, transparent); }
-  .rr-fold::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
-  .rr-card.lx-bestcard { align-self: center; width: fit-content; max-width: 100%; } /* only as wide as its cards */
-  .rr-card.lx-bestcard.collapsed { align-self: stretch; width: auto; } /* folded: full width, like the other folded boxes */
-  .rr .lx-matrix th:first-child { width: 1%; } /* the Race column fits its names */
-  .rr-card.collapsed .rr-fold::before { transform: rotate(-45deg); }
-  .rr-card.collapsed > :not(.rr-cardhead):not(.rr-title) { display: none; }
-  .rr-card.collapsed .rr-cardhead > :not(.rr-title) { display: none; }
-  .rr-specs { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-gap-sm); }
-  .rr-spec { font: inherit; text-align: left; flex: 0 0 11rem; height: 3.75rem; overflow: hidden; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: 0; align-items: center; align-content: center; padding: 6px 8px 6px 7px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); cursor: pointer; }
-  .rr-spec:hover { border-color: var(--color-fg-muted); }
-  .rr-spec[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
-  .rr-spec .pic { grid-row: 1 / span 2; position: relative; width: 1.9rem; height: 1.9rem; }
-  .rr-spec .l:empty { display: none; }
-  .rr-spec .pic img { display: block; width: 100%; height: 100%; }
-  .rr-spec .pic .rr-sicon { border-radius: 5px; }
-  .rr-spec .pic .rr-ricon { position: absolute; right: -6px; bottom: -6px; width: 1.25rem; height: 1.25rem; border-radius: 4px; outline: 2px solid var(--color-panel); }
-  .rr-sicon { border-radius: 3px; }
-  .rr-spec .s { font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rr-spec .r { font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rr-ricon { border-radius: 4px; box-shadow: 0 0 0 1.5px var(--rr-alliance); }
-  .rr-ricon[data-fa2="Horde"] { box-shadow: 0 0 0 1.5px var(--rr-horde); }
-  .rr-ricon[data-fa2="Tie"] { box-shadow: 0 0 0 1.5px var(--color-border-line); }
-  .rr-spec .l { font-size: 11px; line-height: 1.25; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
-  .rr [data-fa]::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .4rem; vertical-align: .05em; background: var(--rr-alliance); }
-  .rr [data-fa="Horde"]::before { background: var(--rr-horde); }
-  .rr-scroll { overflow: auto; max-width: 100%; }
-  .rr-scroll.tall { max-height: 32rem; max-width: none; }
-  .rr-scroll.tall.sbv { width: calc(100% + 10px); margin-right: -10px; }   /* the long tables: their scrollbar out at the box's right edge, only while they show one (sbv, set by experiment.py's fit; with none the rows ended 7px from the right edge, 17px from the left: owner, 2026-12-14) */
-  .rr table { border-collapse: collapse; width: 100%; font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; }
-  .rr th { position: sticky; top: 0; background: var(--color-panel); text-align: right; font-weight: var(--ui-font-weight-medium); padding: 0; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; z-index: 1; }
-  .rr th.t, .rr td.t { text-align: left; }
-  .rr .lx-matrix th:not(.t), .rr .lx-matrix td:not(.t) { text-align: center; }
-  .rr .lx-matrix td.lx-pickrace { cursor: pointer; }
-  .rr .lx-matrix td.lx-pickrace:hover { text-decoration: underline; }
-  .rr .lx-matrix td.lx-pickrace.picked { font-weight: 700; box-shadow: inset 2px 0 0 var(--color-fg); }
-  .rr .lx-matrix td.lx-pickrace.picked::after { content: ' ▸'; color: var(--color-fg-muted); }
-  .rr th button { font: inherit; color: var(--color-fg-muted); background: none; border: 0; padding: var(--ui-pad-xs) var(--ui-pad-sm); cursor: pointer; width: 100%; text-align: inherit; white-space: nowrap; }
-  .rr th button:hover, .rr th[aria-sort] button { color: var(--color-fg); }
   /* every heading keeps room for its arrow, so sorting by another column doesn't shift the columns (2026-12-13) */
-  .rr th button::after { content: " ▼"; font-size: .7em; visibility: hidden; }
-  .rr th[aria-sort="ascending"] button::after { content: " ▲"; visibility: visible; }
-  .rr th[aria-sort="descending"] button::after { visibility: visible; }
-  .rr td { text-align: right; padding: var(--ui-pad-xs) var(--ui-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
   /* (row hover: experiment.HOVER_JS lights the cell, its name and heading instead) */
-  .rr td.bar { position: relative; min-width: 7rem; }
-  .rr td.bar i { position: absolute; left: var(--ui-pad-sm); top: 25%; height: 50%; opacity: .28; }
-  .rr td.bar span { position: relative; }
-  .rr td.top { font-weight: 600; }
-  .rr td.best { box-shadow: inset 3px 0 0 var(--rr-gold); }
   .rr table[data-source="matrix"] td.best { box-shadow: inset 2px 0 0 var(--rr-gold); }   /* the DPS table's cells are narrow: a slimmer edge */
-  .rr td.na { color: var(--color-fg-muted); }
-  .rr .pill { display: inline-block; padding: 0 .4rem; border-radius: 999px; font-size: .85em; border: 1px solid var(--color-border-line); }
-  .rr .pill.best { border-color: currentColor; font-weight: 600; }
-  .rr-chart { position: relative; min-height: 260px; flex: 1 1 auto; }
-  .rr-chart svg { display: block; overflow: visible; touch-action: pan-y; }   /* one finger scrolls the page; two zoom */
-  /* the grab hand only where dragging does something: the Race Standings charts, which zoom and pan */
-  .rr-chart.lx-lines svg { cursor: grab; }
-  .rr-chart.lx-lines svg:active { cursor: grabbing; }
-  .rr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
   /* The spec breakdown's breadcrumb title: "Damage Per Second › Combat Rogue", the first part going back to all specs */
-  .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
-  .rr-crumb:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
-  .rr-crumbtxt { color: var(--color-fg); }   /* a breadcrumb part that is no menu (a spec's only build) */
-  .rr-crumbsep { color: var(--color-fg-muted); margin: 0 .35em; font-weight: 400; font-size: 1.4em; line-height: 1; vertical-align: -.06em; }
-  .rr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
-  .rr-chart .lab { fill: var(--color-fg); }
-  .rr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
-  .rr-chart .fade { opacity: .15; }
-  .rr-tip { position: absolute; pointer-events: none; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); padding: var(--ui-pad-xs) var(--ui-pad-sm); font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
-  .rr-tip .h { color: var(--color-fg); font-weight: 600; font-size: .8125rem; margin-bottom: 3px; }
   /* An ability's tooltip: its icon and name over a line, then its numbers in groups. */
-  .rr-tip .h.ab { display: flex; align-items: center; gap: 6px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid #ffffff14; }
-  .rr-tip .h.ab img { width: 20px; height: 20px; border-radius: 3px; }
-  .rr-tip .sep { height: 1px; background: #ffffff14; margin: 4px 0; }
-  .rr-tip .row { display: flex; gap: .5rem; align-items: center; }
-  .rr-tip .row > span { color: var(--color-fg-muted); }
-  .rr-tip .row b { margin-left: auto; padding-left: .75rem; font-weight: 500; color: var(--color-fg); }
-  .rr-sw { width: .6rem; height: .6rem; border-radius: 2px; flex: none; }
-  .rr-legend { display: flex; flex-wrap: wrap; gap: var(--ui-gap-xs) var(--ui-gap-sm); }
-  .rr-legend button { font: inherit; font-size: var(--ui-font-size-caption); display: inline-flex; gap: .35rem; align-items: center; background: none; border: 1px solid transparent; border-radius: var(--ui-radius); padding: 1px .35rem; color: var(--color-fg); cursor: pointer; }
-  .rr-legend button[aria-pressed="true"] { border-color: var(--color-fg-muted); }
   /* auto-fit: however many notes there are, they share the box's whole width (auto-fill left empty columns after two notes) */
-  .rr-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ui-gap-md) var(--ui-gap-lg); font-size: var(--ui-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
-  .rr-notes b { display: block; color: var(--color-fg); font-weight: 600; }
-  .rr-notes p { margin: 0; }
-  .rr-notes a.rr-jump { color: inherit; text-decoration: underline; }
-  .rr-notes a.rr-jump:hover { color: var(--color-fg); }
   .rr-notes a.rr-ext, .hr-notes a.rr-ext, .hr-notes a.rr-jump { color: inherit; text-decoration: underline; } .rr-notes a.rr-ext:hover, .hr-notes a.rr-ext:hover, .hr-notes a.rr-jump:hover { color: var(--color-fg); }
-  .rr [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--ui-dur-slow); }
-  .rr-chart.lx-speccmp, .rr-chart.lx-gains { min-height: 0; }
-  .rr-chart.lx-speccmp svg { cursor: default; }
-  .rr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
-  .rr-bdbar .rr-bdlegend { flex: 1 1 auto; margin-bottom: 0; }
-  .rr-bdbar .rr-seg { margin-left: 0; }
-  .rr-bdbar .rr-bdlegend.rr-bdrow { flex-basis: 100%; }
-  .rr-bdtot { margin-left: auto; white-space: nowrap; font-size: .8125rem; }
   .rr-bdtot span { color: var(--gold-text, #ffd100); }   /* "Total DPS:" in the site's gold, the number white (owner, 2026-12-11) */
   /* a phone: the view switch (Abilities / Timeline / Casts / Setup) first, across the box, above the legend */
-  @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
-  .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
-  .rr-bdkey { display: inline-flex; align-items: center; gap: 6px; }
-  .rr-bdsep { width: 1px; align-self: stretch; background: var(--color-border-line); }
-  .rr-bdsw { width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
-  .rr-bdsw[data-kind="dot"] { background: repeating-linear-gradient(45deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 35%, transparent) 3px 6px); }
-  .rr-bdsw[data-kind="channel"] { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 8px); }
-  .rr-bdsw[data-kind="auto"] { background: color-mix(in srgb, var(--c) 18%, #ffffff); }
-  .rr-bdsw[data-kind="proc"] { background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
-  .rr-bdsw[data-kind="resource"] { background: var(--color-fg-muted); opacity: .5; }
   /* Setup: the gear, talents, consumables and buffs a spec's breakdown was simmed with. */
   .su { display: flex; flex-direction: column; gap: var(--ui-gap-md); font-size: .75rem; }
   .su > .su-cols { flex: 1 1 auto; }   /* the columns run to the box's foot, so Settings can sit at it */
@@ -211,7 +48,6 @@
   .su-opt[title] { cursor: help; }
   .su-opt[title] span { text-decoration: underline dotted #ffffff40; text-underline-offset: 3px; }
   .su-ench { font-size: 10px; color: #1eff00; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .su-tag { font-size: .625rem; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 3px; padding: 0 3px; margin-left: 4px; vertical-align: 1px; }
   .su-chips { display: flex; flex-wrap: wrap; gap: 4px; }
   .su-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 6px 1px 1px; border: 1px solid var(--color-border-line); border-radius: 4px; color: var(--color-fg); text-decoration: none; font-size: 11px; line-height: 1.2; }
   .su-chip img { width: 17px; height: 17px; border-radius: 3px; background: #000; }
@@ -225,14 +61,14 @@
   .su-stat b { font-weight: 500; }
   .su-congrp { display: grid; gap: 4px; }  /* its label above its chips, so they start at the left edge like the buffs' */
   .su-congrp + .su-congrp { margin-top: 5px; }
-  .su-cols { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--ui-gap-md) 0; align-items: start; }
+  .su-cols { display: grid; grid-template-columns: minmax(0, var(--su-first, 1.05fr)) minmax(0, 1fr) minmax(0, 1fr); gap: var(--ui-gap-md) 0; align-items: start; }
   .su-cols > div { min-width: 0; padding: 0 18px; }
   .su-cols > div:first-child { padding-left: 0; }
   .su-cols > div:last-child { padding-right: 0; }
   .su-cols > div + div { border-left: 1px solid #ffffff12; }
   .su-col { display: grid; gap: 12px; align-content: start; }
   .su-col > div + div { border-top: 1px solid #ffffff12; padding-top: 10px; }
-  @media (max-width: 899px) { .su-cols { grid-template-columns: minmax(0, 1fr); } .su-cols > div { padding: 0; } .su-cols > div + div { border-left: 0; border-top: 1px solid #ffffff12; padding-top: var(--ui-gap-md); } }   /* phones: one column again */
+  @media (max-width: 899px) { .su-cols { grid-template-columns: minmax(0, 1fr); } .su-stats .su-stat span { white-space: normal; } .su-cols > div { padding: 0; } .su-cols > div + div { border-left: 0; border-top: 1px solid #ffffff12; padding-top: var(--ui-gap-md); } }   /* phones: one column again */
   .su-congrp .su-statgh { margin: 0; padding-bottom: 0; border-bottom: 0; }   /* the grid's gap spaces it from its chips; no rule under Before the pull / During the fight (owner, 2026-12-04) */
   .su-stat.su-hasbd { cursor: help; }
   .su-stat.su-hasbd:hover { background: #ffffff08; }
@@ -241,12 +77,8 @@
   .su-opts b { color: var(--color-fg); font-weight: 500; white-space: normal; overflow-wrap: anywhere; min-width: 0; }   /* a long value (the raid, the role) wraps onto more lines instead of running off a phone screen */
   .su-opts .su-stat span { flex: none; }
   /* Settings sit to the right of the stats (a column of their own), wrapping below them on narrow screens. */
-  .su-pair { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md) var(--ui-gap-lg); align-items: start; }
-  .su-pair > div { min-width: 0; }
-  .su-pair > div + div { flex: 1 1 200px; border-left: 1px solid #ffffff12; padding-left: var(--ui-gap-lg); }
-  .su-pair .su-opts { flex-direction: column; }
   /* Setup without its thin dividers: between gear and stats, the columns, the stat rows and headings, buffs and debuffs (owner, 2026-12-11) */
-  .su > div + div, .su-col > div + div, .su-cols > div + div, .su-pair > div + div, .su-statgh, .su-stat, .su-cols .su-stat { border: 0 !important; }
+  .su > div + div, .su-col > div + div, .su-cols > div + div, .su-statgh, .su-stat, .su-cols .su-stat { border: 0 !important; }
   .su-note { margin-top: var(--ui-gap-xs); color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); }
   /* Casts (a table and a timeline of one run) and Timeline (damage over time), like Warcraft Logs' cast and damage views. */
   .tl { display: grid; gap: var(--ui-gap-md); font-size: .8125rem; }
@@ -263,7 +95,8 @@
   .rr .tl-table th[aria-sort="ascending"]::after { content: ' ▲'; visibility: visible; }
   .rr .tl-table th[aria-sort="descending"]::after { visibility: visible; }
   .rr .tl-table th:focus:not(:focus-visible) { outline: none; }
-  .tl-wh { display: inline-flex; line-height: 0; }
+  .tl-name.has-tip:hover { text-decoration: underline; }
+  .tl-name.has-tip:hover img { filter: brightness(1.2); }
   .tl-table tr:hover td { background: #ffffff08; }
   .tl-name { display: flex; align-items: center; gap: 8px; }
   .tl-name img { width: 20px; height: 20px; border-radius: 3px; background: #000; }
@@ -301,10 +134,7 @@
   .hr h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; text-wrap: balance; }
   .hr h2 { font-size: var(--ui-font-size-heading); font-weight: var(--ui-font-weight-medium); margin: 0; text-wrap: balance; }
   .hr p { margin: 0; }
-  .hr-head { display: flex; flex-direction: column; gap: var(--ui-gap-sm); }
-  .hr-take { font-size: var(--ui-font-size-body); max-width: 72ch; line-height: 1.5; }
-  .hr .hr-take b { font-weight: 600; }
-  .hr-sub, .hr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
+  .hr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
   .hr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
   .hr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
   .hr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
@@ -330,20 +160,9 @@
   .hr-card { padding-top: calc(var(--ui-pad-lg) - 4px); }
   .hr-grid2 { display: flex; align-items: flex-start; gap: var(--ui-gap-md); }   /* the DPS tab's two boxes have its drag handle between them, this wide */
   .hr-grid2 > .hr-card { flex: 1 1 0; min-width: 280px; }
-  .hr-split { flex: none; position: relative; width: var(--ui-gap-md); cursor: ew-resize; touch-action: none; }
-  .hr-split::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 50%; width: 3px; transform: translateX(-50%); border-radius: 2px; }
-  .hr-split:hover::after, .hr-split.drag::after { background: var(--color-fg-muted); }
-  .hr-split:focus-visible { outline: none; }
-  .hr-split:focus-visible::after { background: var(--color-fg); }
-  .hr-vgrip { height: 12px; margin: 0 calc(-1 * var(--ui-pad-lg)) calc(-1 * var(--ui-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
-  .hr-vgrip::after { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--color-border-line); }
-  .hr-vgrip:hover::after, .hr-vgrip.drag::after { background: var(--color-fg-muted); }
-  .hr-vgrip:focus-visible { outline: none; }
-  .hr-vgrip:focus-visible::after { background: var(--color-fg); }
   .hr-bdbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-sm); margin-bottom: var(--ui-gap-sm); }
   .hr-bdbar > .hr-seg { margin-left: var(--ui-gap-sm); }   /* the Abilities / Setup switch after the button, as the DPS tab's */
   @media (max-width: 600px) { .hr-bdbar > .hr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .hr-bdbar > .hr-seg button { flex: 1 1 0; } }
-  .hr-bdtitle { font-weight: 600; margin-right: auto; }
   .hr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .hr-bdkey { display: inline-flex; align-items: center; gap: 6px; }
   .hr-bdsw { width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
@@ -354,7 +173,6 @@
   @media (max-width: 760px) {
     .hr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
     .hr-grid2 > .hr-card { flex: none !important; min-width: 0; }
-    .hr-split { display: none; }
   }
   .hr-card { position: relative; }
   .hr { position: relative; }
@@ -433,7 +251,6 @@
   .hr-chart svg { display: block; overflow: visible; }
   .hr-chart.lx-lines svg { touch-action: pan-y; cursor: grab; }
   .hr-chart.lx-lines svg:active { cursor: grabbing; }
-  .hr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
   .hr-chart text { font-size: var(--ui-font-size-caption); fill: var(--ui-chart-axis); }
   .hr-chart .lab { fill: var(--color-fg); }
   .hr-chart path.ln { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s; }
@@ -458,10 +275,7 @@
   .rr h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; text-wrap: balance; }
   .rr h2 { font-size: var(--ui-font-size-heading); font-weight: var(--ui-font-weight-medium); margin: 0; text-wrap: balance; }
   .rr p { margin: 0; }
-  .rr-head { display: flex; flex-direction: column; gap: var(--ui-gap-sm); }
-  .rr-take { font-size: var(--ui-font-size-body); max-width: 70ch; line-height: 1.5; }
-  .rr .rr-take b { font-weight: 600; }
-  .rr-sub, .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
+  .rr-note { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); line-height: 1.45; }
   .rr-filters { display: flex; flex-wrap: wrap; gap: var(--ui-gap-md); align-items: end; }
   .rr-filter { display: flex; flex-direction: column; gap: var(--ui-gap-xs); min-width: 0; }
   .rr-filter > span { font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
@@ -499,11 +313,6 @@
   .rr-split:hover::after, .rr-split.drag::after { background: var(--color-fg-muted); }
   .rr-split:focus-visible { outline: none; }
   .rr-split:focus-visible::after { background: var(--color-fg); }
-  .rr-vgrip { height: 12px; margin: 0 calc(-1 * var(--ui-pad-lg)) calc(-1 * var(--ui-pad-lg)); position: relative; cursor: ns-resize; touch-action: none; }
-  .rr-vgrip::after { content: ""; position: absolute; left: 50%; top: 4px; width: 48px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--color-border-line); }
-  .rr-vgrip:hover::after, .rr-vgrip.drag::after { background: var(--color-fg-muted); }
-  .rr-vgrip:focus-visible { outline: none; }
-  .rr-vgrip:focus-visible::after { background: var(--color-fg); }
   @media (max-width: 760px) {
     .rr-grid2 { flex-direction: column; gap: var(--ui-gap-md); }
     .rr-grid2 > .rr-card { flex: none !important; min-width: 0; }
@@ -573,13 +382,8 @@
   .rr td.top { font-weight: 600; }
   .rr td.best { box-shadow: inset 3px 0 0 var(--rr-gold); }
   .rr td.na { color: var(--color-fg-muted); }
-  .rr .pill { display: inline-block; padding: 0 .4rem; border-radius: 999px; font-size: .85em; border: 1px solid var(--color-border-line); }
-  .rr .pill.best { border-color: currentColor; font-weight: 600; }
   .rr-chart { position: relative; min-height: 260px; flex: 1 1 auto; }
   .rr-chart svg { display: block; overflow: visible; touch-action: pan-y; }   /* one finger scrolls the page; two zoom */
-  /* the grab hand only where dragging does something: the Race Standings charts, which zoom and pan */
-  .rr-chart.lx-lines svg { cursor: grab; }
-  .rr-chart.lx-lines svg:active { cursor: grabbing; }
   .rr-reset { font: inherit; font-size: var(--ui-font-size-caption); padding: 2px var(--ui-pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
   /* The spec breakdown's breadcrumb title: "Damage Per Second › Combat Rogue", the first part going back to all specs */
   .rr-crumb { font: inherit; border: 0; background: none; padding: 0; color: var(--color-fg-muted); cursor: pointer; }
@@ -620,22 +424,20 @@
   @media (max-width: 600px) { .rr-bdbar .rr-seg { order: -1; margin-left: 0; width: 100%; display: flex; } .rr-bdbar .rr-seg button { flex: 1 1 0; } }
   .rr-bdlegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-bottom: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .rr-bdkey { display: inline-flex; align-items: center; gap: 6px; }
-  .rr-bdsep { width: 1px; align-self: stretch; background: var(--color-border-line); }
   .rr-bdsw { width: 18px; height: 10px; border-radius: 2px; background: var(--c); }
   .rr-bdsw[data-kind="dot"] { background: repeating-linear-gradient(45deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 35%, transparent) 3px 6px); }
   .rr-bdsw[data-kind="channel"] { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 8px); }
   .rr-bdsw[data-kind="auto"] { background: color-mix(in srgb, var(--c) 18%, #ffffff); }
   .rr-bdsw[data-kind="proc"] { background: color-mix(in srgb, var(--c) 25%, transparent); box-shadow: inset 0 0 0 1.5px var(--c); }
+  .rr-bdsw.rr-bdpet { background: none; box-shadow: inset 0 0 0 2px #5aaab4; }   /* PET_COLOR */
   .rr-bdsw[data-kind="resource"] { background: var(--color-fg-muted); opacity: .5; }
   /* Ranking boxes: the DPS / APM switch shows the Actions per Minute chart (apm.js) in place of the ranking */
   .lx-apm, .lx-apmnote { display: none; }
   .apm-on .lx-apm, .apm-on .lx-apmnote:not([hidden]) { display: block; }
-  .apm-on .lx-speccmp, .apm-on .lx-specnote, .apm-on .lx-cmpgrip { display: none !important; }
+  .apm-on .lx-speccmp, .apm-on .lx-specnote { display: none !important; }
   .apm-on:not(.apm-tgt) .lx-targets { display: none !important; }   /* the target buttons in the APM view only once the apm dataset has 2 to 5 target rows (apm.js) */
-  /* the APM view's own drag handle, and the race/spec tables' text size (--mz, set to fit their box: matrix_fit.js) */
-  .lx-apmgrip { display: none; }
+  /* the race/spec tables' cell spacing: --mz, set to fit their box (matrix_fit.js) */
   .rr-chart.lx-apm, .hr-chart.lx-apm { min-height: 0; }   /* as tall as its bars, not the ranking's minimum */
-  .apm-on .lx-apmgrip { display: block; }
   .rr .lx-matrix, .hr .lx-matrix { font-size: var(--ui-font-size-caption); }   /* the text stays this size; only the cells' spacing grows to fill the box */
   .rr .lx-matrix td, .hr .lx-matrix td { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }   /* rows at least 5px above and below the text, however tight the columns get */
   .rr .lx-matrix th button, .hr .lx-matrix th button { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }
@@ -703,7 +505,6 @@
   /* phones: slimmer boxes, and the Top Race cards two to a row */
   @media (max-width: 600px) {
     .rr-card, .hr-card { padding: 10px; }
-    .rr-vgrip, .hr-vgrip { margin: 0 -10px -10px; }   /* the drag handles follow the slimmer padding */
     .rr-specs .rr-spec, .hr-specs .hr-spec { flex: 1 1 calc(50% - var(--ui-gap-sm)); }
     .lx-wide .rr-spec, .lx-wide .hr-spec { flex-basis: 100%; }
   }
@@ -739,6 +540,11 @@
   .rr-tip .sub, .hr-tip .sub { font-weight: 600; color: #fff; }
   .rr-tip .h:has(+ .about), .hr-tip .h:has(+ .about) { font-size: 10.5px; }   /* a title over an explanation: about its text's size */
   .rr-tip .about, .hr-tip .about { color: #ffd100; font-size: 10px; max-width: 220px; white-space: normal; margin: 0 0 3px; padding-bottom: 0; border-bottom: 0; }
+  /* an ability's own tooltip (fillAbilityTip), as the talent and spellbook pages': rank at the right, cost and range, then its text */
+  .rr-tip .ab-rank, .hr-tip .ab-rank { margin-left: auto; padding-left: 1rem; font-weight: 400; color: #9d9d9d; white-space: nowrap; }
+  .rr-tip .ab-from, .hr-tip .ab-from { color: #9d9d9d; margin: 0 0 2px; }
+  .rr-tip .ab-meta, .hr-tip .ab-meta { display: flex; justify-content: space-between; gap: 1.5rem; color: #fff; white-space: nowrap; }
+  .rr-tip .ab-text, .hr-tip .ab-text { max-width: 280px; margin-top: 3px; }
   .rr-tip .about:last-child, .hr-tip .about:last-child { margin-bottom: 0; }
   .rr-tip .row, .hr-tip .row { display: flex; gap: .5rem; align-items: center; padding: 0; }
   .rr-tip .row > span, .hr-tip .row > span { color: #fff; }
@@ -748,7 +554,6 @@
   .rr-tip .fa-Alliance, .hr-tip .fa-Alliance { color: #74a9ff; }
   .rr-tip .fa-Horde, .hr-tip .fa-Horde { color: #ff6d5f; }
   /* the Racial Bonus "Below zero" note: each race's explanation on its own line */
-  .lx-gnext { display: block; margin-top: 2px; }
   .rr-card .lx-gainnote, .hr-card .lx-gainnote { line-height: 1.3; }
   #notes h2, #t-notes h2, #h-notes h2, #detail h2, #t-detail h2 { cursor: pointer; user-select: none; }   /* the title folds the box, as its arrow */
   /* About the Data: its headings the size of the box's own title (10px), not larger (owner, 2026-12-06) */
@@ -785,7 +590,10 @@
   .rr-spec .r, .hr-spec .r { line-height: 1.1; align-self: start; }
 /* the Gear switch while Raid BiS's datasets load (experiment.py) */
 .lx-gear.lx-busy { cursor: progress; opacity: .6; }
-.lx-gear.lx-busy button { pointer-events: none; }
+/* a view whose data is still loading, or couldn't be (xzoom.js's lxWait), and the Gear switch's message */
+.lx-wait { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; font-size: 11px; color: var(--color-fg-muted); }
+.lx-wait .rr-reset { padding: 1px 9px; font-size: 10px; line-height: 14px; }
+.lx-gearmsg { font-size: 11px; color: var(--color-fg-muted); } .lx-gearmsg:empty { display: none; }
 </style>
 
 <div class="rr-top">
@@ -821,25 +629,23 @@ rrTitleSet();
       <div class="rr-tools">
         <div class="rr-seg lx-gear" role="group" aria-label="Gear"><button type="button" data-v="pre" title="Each build in its WoWSims pre-raid gear">Pre-raid</button><button type="button" data-v="bis" title="Each build in its WoWSims raid best-in-slot gear (the specs WoWSims has a raid set for)">Raid BiS</button></div>
         <div class="rr-seg lx-cmpmode" role="group" aria-label="Show"><button type="button" data-v="rank" title="Damage Per Second">DPS</button><button type="button" data-v="apm" title="Actions Per Minute">APM</button></div>
-        <div class="rr-seg lx-targets" role="group" aria-label="Targets" data-source="targets">
+        <div class="rr-seg lx-targets" role="group" aria-label="Targets">
           <button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
         </div>
         <div class="rr-seg lx-fight" data-p="specFight" role="group" aria-label="Fight length"></div>
       </div>
     </div>
-    <p class="rr-note lx-specnote" data-source="breakdown"></p>
-    <div class="rr-chart lx-speccmp" data-source="scoped"></div>
+    <p class="rr-note lx-specnote"></p>
+    <div class="rr-chart lx-speccmp"></div>
     <p class="rr-note lx-apmnote" hidden></p>
-    <div class="rr-chart lx-apm" data-source="apm"></div>
-    <div class="rr-vgrip lx-apmgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
-    <div class="rr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
+    <div class="rr-chart lx-apm"></div>
   </section>
 
   <section class="rr-card lx-bestcard" id="best">
     <div class="rr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="rr-tools"><div class="rr-seg lx-btargets" data-p="bestTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
     </div>
-    <div class="rr-specs lx-cards" data-source="bestBySpec"></div>
+    <div class="rr-specs lx-cards"></div>
   </section>
 
   <div class="rr-grid2" id="spec">
@@ -848,7 +654,7 @@ rrTitleSet();
         <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div></div>
       </div>
       <p class="rr-note">DPS each race adds over the same builds run with no race at all, stat differences included. Hover a race marked * for a note on its result.</p>
-      <div class="rr-chart lx-gains" data-source="bySpec"></div>
+      <div class="rr-chart lx-gains"></div>
       <p class="rr-note lx-gainnote" hidden></p>
     </section>
     <section class="rr-card">
@@ -857,7 +663,7 @@ rrTitleSet();
       </div>
       <p class="rr-note">How close each race comes to the top race (100%) at each fight length, averaged across this spec's builds.</p>
       <div class="rr-legend lx-legend"></div>
-      <div class="rr-chart lx-lines" data-source="bySpec"></div>
+      <div class="rr-chart lx-lines"></div>
     </section>
   </div>
 
@@ -871,18 +677,18 @@ rrTitleSet();
         <div class="rr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
       </div>
     </div>
-    <div class="rr-scroll"><table class="lx-matrix" data-source="matrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <div class="rr-scroll"><table class="lx-matrix" data-source="matrix"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="detail" data-fold>
     <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build <span id="lx-build" class="lx-build" hidden></span></h2>
       <div class="rr-filters">
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
-        <div id="lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets" data-source="targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+        <div id="lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
         <div class="rr-seg lx-dmetric" role="group" aria-label="Measure"></div>
       </div>
     </div>
-    <div class="rr-scroll tall"><table class="lx-detail" data-source="scoped" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <div class="rr-scroll tall"><table class="lx-detail"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="logs" data-fold data-logs="dps" data-label="Sims vs Logs">
@@ -926,7 +732,7 @@ rrTitleSet();
       </div>
     </div>
     <p class="hr-note lx-boxnote"></p>
-    <div class="hr-chart lx-boxchart" data-source="healSoloStats"></div>
+    <div class="hr-chart lx-boxchart"></div>
   </section>
 
   <section class="hr-card lx-bestcard lx-wide" id="h-best">
@@ -936,7 +742,7 @@ rrTitleSet();
         <div class="hr-seg lx-rlen" role="group" aria-label="Fight length"><button type="button" data-v="60">1 min</button><button type="button" data-v="120">2</button><button type="button" data-v="180">3</button><button type="button" data-v="300">5</button><button type="button" data-v="all">All</button></div>
       </div>
     </div>
-    <div class="hr-specs lx-cards" data-source="healRaceCells"></div>
+    <div class="hr-specs lx-cards"></div>
   </section>
 
   <!-- One healer's races (owner, 2026-12-03): picked from a Best Race card, a Race Table header or the title's healer menu.
@@ -946,13 +752,13 @@ rrTitleSet();
     <section class="hr-card" id="h-gains">
       <div class="hr-cardhead"><h2 class="lx-gainhead">Racial Bonus</h2></div>
       <p class="hr-note lx-gainabout"></p>
-      <div class="hr-chart lx-gains" data-source="healRace"></div>
+      <div class="hr-chart lx-gains"></div>
     </section>
     <section class="hr-card" id="h-lines">
       <div class="hr-cardhead"><h2 class="lx-lenhead">Race Standings over Time</h2></div>
       <p class="hr-note lx-linesabout"></p>
       <div class="hr-legend lx-legend"></div>
-      <div class="hr-chart lx-lines" data-source="healRace"></div>
+      <div class="hr-chart lx-lines"></div>
     </section>
   </div>
 
@@ -962,7 +768,7 @@ rrTitleSet();
         <button type="button" data-v="pct">% of best</button><button type="button" data-v="gain">Gain over no racials</button><button type="button" data-v="gap">HPS behind best</button>
       </div>
     </div>
-    <div class="hr-scroll"><table class="lx-matrix lx-racetable" data-source="healRaceCells"><thead></thead><tbody></tbody></table></div>
+    <div class="hr-scroll"><table class="lx-matrix lx-racetable"><thead></thead><tbody></tbody></table></div>
     <p class="hr-note lx-racenote"></p>
   </section>
 
@@ -998,7 +804,7 @@ rrTitleSet();
       <div><b>Racials</b><ul>
         <li>Each spec simmed alone as each of its races and once with no racials, at Heavy and Extreme damage only (below that, race hardly matters).</li>
         <li>Racial abilities used on cooldown (Eureka! saved for Prayer of Healing).</li>
-        <li>Haste racials (Skyborne, Troll) show no gain: the sim's 0.05 second steps round a 2% haste bonus away.</li>
+        <li>Skyborne's 2% haste itself shows no gain: the sim's 0.05 second steps round it away.</li>
       </ul></div>
       <div><b>Logs</b><ul>
         <li><a class="rr-jump" href="#h-logs">Sims vs Logs</a> uses <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>' Forever parses (99th percentile, single-target bosses, the two weeks before each refresh), against each healer's solo HPS at the raid's size.</li>
@@ -1024,7 +830,7 @@ rrTitleSet();
       <div class="rr-tools">
         <div class="rr-seg lx-gear" role="group" aria-label="Gear"><button type="button" data-v="pre" title="Each build in its WoWSims pre-raid gear">Pre-raid</button><button type="button" data-v="bis" title="Each build in its WoWSims raid best-in-slot gear (the specs WoWSims has a raid set for)">Raid BiS</button></div>
         <div class="rr-seg lx-cmpmode" role="group" aria-label="Show"><button type="button" data-v="rank" title="Tank ranking (threat, damage taken, spikes or DPS)">Ranking</button><button type="button" data-v="apm" title="Actions Per Minute">APM</button></div>
-        <div class="rr-seg lx-targets" role="group" aria-label="Targets" data-source="tankTargets">
+        <div class="rr-seg lx-targets" role="group" aria-label="Targets">
           <button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button>
         </div>
         <div class="rr-seg lx-fight" data-p="specFight" role="group" aria-label="Fight length"></div>
@@ -1033,19 +839,17 @@ rrTitleSet();
         </div>
       </div>
     </div>
-    <p class="rr-note lx-specnote" data-source="tankBreakdown"></p>
-    <div class="rr-chart lx-speccmp" data-source="tankScoped"></div>
+    <p class="rr-note lx-specnote"></p>
+    <div class="rr-chart lx-speccmp"></div>
     <p class="rr-note lx-apmnote" hidden></p>
-    <div class="rr-chart lx-apm" data-source="apm"></div>
-    <div class="rr-vgrip lx-apmgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
-    <div class="rr-vgrip lx-cmpgrip" role="separator" aria-orientation="horizontal" aria-label="Resize the box" tabindex="0" title="Drag to make the box taller or shorter; double-click to reset"></div>
+    <div class="rr-chart lx-apm"></div>
   </section>
 
   <section class="rr-card lx-bestcard lx-wide" id="t-best">
     <div class="rr-cardhead"><h2>Top Race for Each Spec</h2>
       <div class="rr-tools"><div class="rr-seg lx-measure" data-p="bestMeasure" role="group" aria-label="Measure"><button type="button" data-v="dps">DPS</button><button type="button" data-v="tps">Threat</button><button type="button" data-v="dtps">Damage taken</button><button type="button" data-v="tmi">Spikes</button></div><div class="rr-seg lx-btargets" data-p="bestTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="bestFight" role="group" aria-label="Fight length"></div></div>
     </div>
-    <div class="rr-specs lx-cards" data-source="tankBest"></div>
+    <div class="rr-specs lx-cards"></div>
   </section>
 
   <div class="rr-grid2" id="t-spec">
@@ -1054,7 +858,7 @@ rrTitleSet();
         <div class="rr-tools"><div class="rr-seg lx-gtargets" data-p="gainTargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div><div class="rr-seg lx-fight" data-p="gainFight" role="group" aria-label="Fight length"></div></div>
       </div>
       <p class="rr-note lx-gainabout"></p>
-      <div class="rr-chart lx-gains" data-source="tankBySpec"></div>
+      <div class="rr-chart lx-gains"></div>
       <p class="rr-note lx-gainnote" hidden></p>
     </section>
     <section class="rr-card">
@@ -1063,7 +867,7 @@ rrTitleSet();
       </div>
       <p class="rr-note lx-lineabout"></p>
       <div class="rr-legend lx-legend"></div>
-      <div class="rr-chart lx-lines" data-source="tankBySpec"></div>
+      <div class="rr-chart lx-lines"></div>
     </section>
   </div>
 
@@ -1076,18 +880,18 @@ rrTitleSet();
         <div class="rr-seg lx-fight" data-p="matrixFight" role="group" aria-label="Fight length"></div>
       </div>
     </div>
-    <div class="rr-scroll"><table class="lx-matrix" data-source="tankMatrix" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <div class="rr-scroll"><table class="lx-matrix"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="t-detail" data-fold>
     <div class="rr-cardhead"><h2 class="lx-dethead">Sim Results by Build <span id="t-lx-build" class="lx-build" hidden></span></h2>
       <div class="rr-filters">
         <a class="lx-dtal" target="_blank" rel="noopener" title="Open these talents in the talent calculator" hidden></a>
-        <div id="t-lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets" data-source="tankTargets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+        <div id="t-lx-dtargets" class="rr-seg lx-dtargets" role="group" aria-label="Targets"><button type="button" data-v="1">1 target</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
         <div class="rr-seg lx-dmetric" role="group" aria-label="Measure"></div>
       </div>
     </div>
-    <div class="rr-scroll tall"><table class="lx-detail" data-source="tankScoped" data-row-key="key"><thead></thead><tbody></tbody></table></div>
+    <div class="rr-scroll tall"><table class="lx-detail"><thead></thead><tbody></tbody></table></div>
   </section>
 
   <section class="rr-card" id="t-logs" data-fold data-logs="tank" data-label="Sims vs Logs">
@@ -1210,12 +1014,12 @@ nav.addEventListener('click', (e) => {
   // ("Damage Per Second") or the Healing tab's "All healers" button does.
   const cur = TABS.includes(dash.params().tab) ? dash.params().tab : 'dps';
   if (b.dataset.tab === cur) { const home = document.querySelector(`[data-tab-panel="${cur}"]`).querySelector('.rr-crumb, .hr-back'); if (home) home.click(); return; }
-  dash.setParams({ tab: b.dataset.tab }); dash.setLink(b.dataset.tab);
+  dash.setParams({ tab: b.dataset.tab });
 });
 nav.addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
   const i = TABS.indexOf(dash.params().tab || 'dps'), next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
-  dash.setParams({ tab: next }); dash.setLink(next); nav.querySelector(`[data-tab="${next}"]`).focus();
+  dash.setParams({ tab: next }); nav.querySelector(`[data-tab="${next}"]`).focus();
 });
 dash.onData(() => {
   const t = TABS.includes(dash.params().tab) ? dash.params().tab : 'dps';
@@ -1223,11 +1027,10 @@ dash.onData(() => {
   for (const b of nav.querySelectorAll('button[data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === t)); b.tabIndex = b.dataset.tab === t ? 0 : -1; }
   requestAnimationFrame(facShow); // after the tabs have marked their own faction buttons
 });
-if (TABS.includes(location.hash.slice(1))) dash.setParams({ tab: location.hash.slice(1) });
 </script>
 <script>
 const ROOT = document.querySelector('[data-tab-panel="dps"]');
-const SETUP_ID = 'setup';   // the builds' setups
+const TALENTS = 'talents';   // each build's talents (the whole setups load with the breakdowns)
 
 // The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page.
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
@@ -1259,8 +1062,6 @@ function fitNames(box) {
 const tgt = (r) => +r.targets || 1;
 dash.calc('scoped', {
   inputs: ['sims'],
-  title: 'Each sim vs the best race',
-  description: 'Each race’s DPS as a share of the best race on the same build and fight length, among all races or within one faction, with its gain over no racials.',
   fn: (sims) => scopeSims(sims),
 });
 function scopeSims(sims) {
@@ -1292,8 +1093,6 @@ function scopeSims(sims) {
 
 dash.calc('bySpec', {
   inputs: ['scoped'],
-  title: 'Race averages per spec',
-  description: 'Each race’s average over a spec’s builds, per fight length and over all four lengths (all), and how many build and length runs it was best on.',
   fn: (scoped) => specAverages(scoped),
 });
 function specAverages(scoped) {
@@ -1314,8 +1113,6 @@ function specAverages(scoped) {
 // were simmed at each count).
 dash.calc('gainsByTargets', {
   inputs: ['sims', 'simsTargets'],
-  title: 'Race averages per spec and target count',
-  description: 'Each race’s average over a spec’s builds at 1 to 5 targets, per fight length and over all four lengths (all), with its gain over no racials at the same target count.',
   fn: (sims, simsTargets) => specAverages(scopeSims(sims.concat(simsTargets))),
 });
 
@@ -1323,8 +1120,6 @@ dash.calc('gainsByTargets', {
 const tk = (r) => (r.targets > 1 ? [r.targets] : []);
 dash.calc('overall', {
   inputs: ['gainsByTargets'],
-  title: 'Overall race ranking',
-  description: 'Each race’s per-spec averages averaged again over the specs it can play, and the number of specs where it has the highest average (a tie counts for each race).',
   fn: (bySpec) => {
     const top = new Map();
     for (const r of bySpec) {
@@ -1346,8 +1141,6 @@ dash.calc('overall', {
 
 dash.calc('matrix', {
   inputs: ['gainsByTargets'],
-  title: 'Race by spec table',
-  description: 'The per-spec averages laid out as one row per race and one column per spec, for each measure.',
   fn: (bySpec) => {
     const rows = new Map();
     for (const r of bySpec) {
@@ -1363,8 +1156,6 @@ dash.calc('matrix', {
 
 dash.calc('bestBySpec', {
   inputs: ['gainsByTargets'],
-  title: 'Best race per spec',
-  description: 'For each spec, the race with the highest average share of the best race, the runner-up, and the lead in percentage points and in the measure itself; a tie between the two Skyborne races counts as one race, Skyborne.',
   fn: (bySpec) => {
     const groups = new Map();
     for (const r of bySpec) {
@@ -1396,7 +1187,6 @@ const UNIT = () => 'DPS';
 // spec and race, or spec, measure and race for the tank tab. Others get a sentence built from the base stats.
 // The two Skyborne share their stats and Wind Blessed, so a note about either names them as one (and shows once).
 const SKY = (race) => race.replace(/^(Alliance|Horde) Skyborne$/, 'Skyborne');
-const WEAVE_NOTE = (spec, gain, loss) => `Skyborne’s 2% haste is worth ${gain} on the other ${spec} builds, but WoWSims’ melee-weave rotation loses ${loss} when Auto Shot speeds up, and that pulls the average down. It’s a quirk of the sim’s weave timing, not a real cost.`;
 const BASE_DIFF = { Orc: '−3 Agility, −3 Intellect', Dwarf: '−4 Agility', Undead: '−2 Agility, −2 Intellect', Tauren: '−5 Agility, −5 Intellect', Troll: '−4 Intellect', Gnome: '−5 Strength', 'Night Elf': '−3 Strength', '(A) Skyborne': '−1 Strength, −1 Stamina', '(H) Skyborne': '−1 Strength, −1 Stamina' };
 const BELOW = {
   'Feral Druid|Tauren': 'Tauren racials provide no value to Feral DPS. Its innate −5 Agility outweighs its +5 Strength, and that is all that shows.',
@@ -1406,46 +1196,30 @@ const BELOW = {
   'Beast Mastery Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
   'Marksmanship Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
   'Survival Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
-  // WoWSims' melee-weave Hunter rotations lose damage when Wind Blessed speeds up Auto Shot (in the preset gear only).
-  'Marksmanship Hunter|(A) Skyborne': WEAVE_NOTE('Marksmanship', 'about 1%', 'about 0.7%'),
-  'Marksmanship Hunter|(H) Skyborne': WEAVE_NOTE('Marksmanship', 'about 1%', 'about 0.7%'),
-  'Survival Hunter|(A) Skyborne': WEAVE_NOTE('Survival', 'about 1%', '1.5 to 2.5%'),
-  'Survival Hunter|(H) Skyborne': WEAVE_NOTE('Survival', 'about 1%', '1.5 to 2.5%'),
-  'Beast Mastery Hunter|Dwarf': 'Its innate −4 Agility takes back what its 1% hit racial adds here.',
-  'Shadow Priest|Troll': 'Troll’s innate −4 Intellect costs a little spell crit. Berserking (10% faster casting for 10 sec) only about makes up for it, so Troll lands around zero, just below on 1 minute fights.',
+  'Shadow Priest|Troll': 'Troll’s innate −4 Intellect costs a little spell crit. Berserking (10% faster casting for 10 sec) only about makes up for it, so Troll lands around zero.',
   // At 2 to 5 targets (the Racial Bonus box's target switch): Chain Lightning runs Elemental's mana down after the first minute.
   'Elemental Shaman|Tauren|aoe': 'Tauren racials provide no value to Elemental DPS. At more targets Chain Lightning runs the mana pool down on fights of 2 minutes or more, so its innate −5 Intellect (less mana, a sliver of spell crit) costs more than on one target.',
   // SV Weave at 2 to 5 targets: Troll at 2 min, 4 targets: Explosive Trap 205 -> 172 DPS, the trap's hits 148 -> 123 (Dec 12).
   'Survival Hunter|Troll|aoe': 'At more targets WoWSims’ melee-weave rotation drops Explosive Trap at the Hunter’s feet while weaving in and out. With Berserking speeding up the weave, more of those traps land out of reach and never go off, which costs more than Berserking adds. It’s a quirk of the sim’s weave timing, not a real cost.',
-  'Elemental Shaman|Troll|aoe': 'Troll’s innate −4 Intellect means less mana, and at more targets Chain Lightning runs the pool down on fights of 2 minutes or more. Berserking (10% faster casting for 10 sec) doesn’t make that up there.',
-  'Feral Druid|dtps|Tauren': 'Tauren racials provide no value to damage taken: Endurance’s extra health shrinks spikes but doesn’t lower damage taken. Its innate −5 Agility (a little less dodge) is all that shows.',
-  'Protection Warrior|dtps|Tauren': 'Tauren racials provide no value to damage taken: Endurance’s extra health shrinks spikes but doesn’t lower damage taken. Its innate −5 Agility (a little less dodge) is all that shows.',
-  'Protection Paladin|dtps|Dwarf': 'Stoneform (10% less physical damage for 8 sec, every 3 min) covers 8 of every 180 seconds; on 3 minute fights its one use (once Templar’s Bulwark drops) doesn’t quite make up for Dwarf’s innate −4 Agility (slightly less dodge).',
-  'Protection Warrior|dtps|Orc': 'Orc racials provide no value to damage taken, and its innate −3 Agility (slightly less dodge) is all that shows.',
-  'Protection Warrior|dtps|Undead': 'Undead racials provide no value to damage taken: Touch of the Grave heals a little but doesn’t reduce damage taken. Its innate −2 Agility (slightly less dodge) is all that shows.',
-  'Protection Paladin|dtps|Undead': 'Undead racials provide no value to damage taken: Touch of the Grave heals a little but doesn’t reduce damage taken. Its innate −2 Agility (slightly less dodge) is all that shows.',
-  'Protection Paladin|tmi|Undead': 'Undead racials provide no value to spikes, and its innate −2 Agility (slightly less dodge) is all that shows, mostly on 1 minute fights.',
-  'Protection Warrior|tmi|(A) Skyborne': 'Skyborne racials provide no value to spikes (its haste doesn’t reduce damage), and its innate −1 Stamina (slightly less health) is all that shows.',
-  'Protection Warrior|tmi|(H) Skyborne': 'Skyborne racials provide no value to spikes (its haste doesn’t reduce damage), and its innate −1 Stamina (slightly less health) is all that shows.',
 };
-const belowNote = (p, race) => (p.targets > 1 && BELOW[`${p.spec}|${race}|aoe`]) || BELOW[`${p.spec}|${p.measure}|${race}`] || BELOW[`${p.spec}|${race}`]
-  || `${SKY(race)} racials gain too little value here to make up for its innate ${BASE_DIFF[race] || 'base stat differences'}, and that is what shows.`;
+// (a loss of 1% or more is more than those few stats explain, and Human's are the baseline's: then the note names no cause)
+const belowNote = (p, race, gain) => (p.targets > 1 && BELOW[`${p.spec}|${race}|aoe`]) || BELOW[`${p.spec}|${p.measure}|${race}`] || BELOW[`${p.spec}|${race}`]
+  || (BASE_DIFF[race] && gain > -1 ? `${SKY(race)} racials gain too little value here to make up for its innate ${BASE_DIFF[race]}, and that is what shows.`
+    : `${SKY(race)} comes out behind no racials here. These sims don’t show why.`);
 const FIGHT = { all: 'all fight lengths', 60: '1 minute fights', 120: '2 minute fights', 180: '3 minute fights', 300: '5 minute fights' };
-const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde races' };
 // WoW class colours; Priest uses the page's text colour so it reads on a light theme too.
-const CLASS_OF = { 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warrior': 'warrior', 'Fury Warrior': 'warrior', 'Elemental Shaman': 'shaman', 'Enhancement Shaman': 'shaman', 'Beast Mastery Hunter': 'hunter', 'Marksmanship Hunter': 'hunter', 'Survival Hunter': 'hunter', 'Arcane Mage': 'mage', 'Fire Mage': 'mage', 'Frost Mage': 'mage', 'Retribution Paladin': 'paladin', 'Assassination Rogue': 'rogue', 'Combat Rogue': 'rogue', 'Subtlety Rogue': 'rogue', 'Shadow Priest': 'priest', 'Smite Priest': 'priest', 'Affliction Warlock': 'warlock', 'Demonology Warlock': 'warlock', 'Destruction Warlock': 'warlock' };
+const CLASS_OF = { 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warrior': 'warrior', 'Fury Warrior': 'warrior', 'Elemental Shaman': 'shaman', 'Enhancement Shaman': 'shaman', 'Beast Mastery Hunter': 'hunter', 'Marksmanship Hunter': 'hunter', 'Survival Hunter': 'hunter', 'Arcane Mage': 'mage', 'Fire Mage': 'mage', 'Frost Mage': 'mage', 'Retribution Paladin': 'paladin', 'Assassination Rogue': 'rogue', 'Combat Rogue': 'rogue', 'Subtlety Rogue': 'rogue', 'Shadow Priest': 'priest', 'Affliction Warlock': 'warlock', 'Demonology Warlock': 'warlock', 'Destruction Warlock': 'warlock' };
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
 const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
-const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
-const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
+const SHORT = { 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
   pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', cell: (v) => fx(v, 2), unit: '%', high: true, note: 'Share of the best race’s DPS for each spec, averaged over its builds.' },
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', cell: (v) => sign(v, 2), unit: '%', high: true, note: 'DPS gained over the same builds with no race, as a percentage.' },
   gapDps: { label: 'DPS behind best', fmt: (v) => fx(v, 1), unit: 'DPS', high: false, note: 'Average DPS behind the best race on each build. 0 is the best race.' },
 };
-const P = () => Object.assign({ faction: 'All', gear: 'pre', bestFight: 'all', bestTargets: '1', rankFight: 'all', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailMetric: 'val', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
+const P = () => Object.assign({ faction: 'All', gear: 'pre', bestFight: 'all', bestTargets: '1', matrixFight: 'all', specFight: 'all', specTargets: '1', specView: '', specTab: 'abilities', specBuild: '', specRace: '', gainFight: 'all', gainTargets: '1', lineTargets: '1', matrixTargets: '1', detailFight: 'all', detailTargets: '1', detailMetric: 'val', lineSpec: 'Beast Mastery Hunter', gainSpec: 'Beast Mastery Hunter', detailSpec: 'Beast Mastery Hunter', metric: 'pct', build: 'all' }, dash.params());
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
-let hl = null, query = '';
+let hl = null;
 
 // Filters
 const seg = (sel, name) => {
@@ -1580,7 +1354,6 @@ function table(tbl, cols, rows, sort, onSort, cell) {
   const tr = el('tr');
   for (const c of cols) {
     const th = el('th', c.num ? '' : 't');
-    th.dataset.field = c.field;
     if (c.source) th.dataset.source = c.source;
     if (sort.field === c.field) th.setAttribute('aria-sort', sort.dir === 'asc' ? 'ascending' : 'descending');
     const b = el('button', null, c.label);
@@ -1630,7 +1403,6 @@ const raceIcon = (race, faction) => {
   img.alt = ''; img.dataset.fa2 = faction; img.dataset.raceIcon = race; // race_icons.js fills it in if it loads later
   return img;
 };
-const accent = () => dash.colors[0];
 
 // The race picked in the grid's Race column; its results order the columns.
 let colRace = null;
@@ -1699,10 +1471,8 @@ function drawCards(p, rows, specs) {
     const sn = el('span', 's', s.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '')), pic = el('span', 'pic'); sn.style.color = specColor(s);
     b.append(pic, sn);
     if (!r) { pic.append(specIcon(s)); b.append(el('span', 'l', 'No race of this faction')); b.disabled = true; return b; }
-    const where = 'key=' + encodeURIComponent(r.key);
     pic.append(specIcon(s), raceIcon(r.best === 'Skyborne' ? '(H) Skyborne' : r.best, r.faction)); // the two Skyborne tied get a plain border
     const best = el('span', 'r', r.best); // short enough for the card
-    best.dataset.source = 'bestBySpec'; best.dataset.field = 'best'; best.dataset.where = where;
     // Alliance a light blue; Horde the red of the Racial Bonus box's negative bars
     if (r.faction === 'Alliance') best.style.color = 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)';
     else if (r.faction === 'Horde') best.style.color = 'var(--rr-down)';
@@ -1828,7 +1598,7 @@ const tradeGets = ([amt, stat]) => (stat === 'agi' || stat === 'str' ? `${fx(14 
 function tradeLine(p, plain, cls) {
   const builds = Object.keys(tradeMap(p)).filter((k) => k.startsWith(p.spec + '|')).map((k) => k.split('|')[1]);
   if (!builds.length || !plain.some((r) => r.race === 'Dwarf')) return null;
-  // Builds trading the same amount for the same stat share a sentence (Survival: SV and SV Weave Agility, SV Melee attack power).
+  // Builds trading the same amount for the same stat share a sentence (Survival: SV and SV Weave Agility, SV Melee crit).
   const groups = new Map();
   for (const b of builds) {
     const t = tradeMap(p)[`${p.spec}|${b}`], k = t.join();
@@ -1853,7 +1623,7 @@ function drawGains(p, rows) {
   // marked with an asterisk (owner, 2026-12-06: no longer a note under the chart)
   const note = $('.lx-gainnote'), why = new Map(), dwarf = tradeLine(p, plain, null);
   note.hidden = true;
-  for (const r of plain) if (r.gain < 0) why.set(r.race, [belowNote(p, r.race)]);
+  for (const r of plain) if (r.gain < 0) why.set(r.race, [belowNote(p, r.race, r.gain)]);
   if (dwarf) why.set('Dwarf', [...(why.get('Dwarf') || []), dwarf.textContent.replace(/^Dwarf: its /, 'Its ')]);
   const list = plain;
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
@@ -1924,7 +1694,7 @@ function drawGains(p, rows) {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
         line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(why.get(r.race) || []).map((t) => el('div', 'about', t)));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
+      const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
@@ -1979,7 +1749,7 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 // About the Data (every tab) and Sim Results by Build: the title folds the box too, as its arrow (owner, 2026-12-12; the
 // breadcrumb's menus excepted); added once, in the DPS tab's script
 document.addEventListener('click', (e) => { const h = e.target.closest && !e.target.closest('button, a') && e.target.closest('#notes h2, #t-notes h2, #h-notes h2, #detail h2, #t-detail h2'); if (h) h.closest('section').querySelector('.rr-fold, .hr-fold').click(); });
-const pickSpec = (s, scroll = true) => { unfold('#spec'); dash.setParams({ lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' }); if (scroll) $('#spec').scrollIntoView({ behavior: 'smooth', block: 'start' }); dash.setLink('spec'); };
+const pickSpec = (s, scroll = true) => { unfold('#spec'); dash.setParams({ lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' }); if (scroll) $('#spec').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 // Spec comparison: every spec at its best race, ranked. The bar is solid up to the spec's weakest race and
 // lighter beyond it, so the lighter end shows how much race choice matters next to the gaps between specs.
@@ -1990,6 +1760,7 @@ const BD_KEY = () => 'dps';
 // WoW's combat-log school colours (what Details! and Warcraft Logs use), softened a little for a dark page.
 const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680',   // Physical in a tan (the Warrior's class colour) rather than a yellow next to Holy's (owner, 2026-12-04)
   Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
+const PET_COLOR = '#5aaab4';   // round a pet's bar: Warcraft Logs' own pet color (owner, 2026-12-24)
 const KIND_LABEL = { direct: 'Direct', dot: 'Over time', channel: 'Channel', auto: 'Auto attack', proc: 'Proc', resource: 'Resource gained' };
 // Physical damage over time is a bleed: it ignores armor (so armor debuffs don't raise it), and some bosses are immune.
 const kindLabel = (a) => (a.kind === 'dot' && a.school === 'Physical' ? 'Bleed' : KIND_LABEL[a.kind]);
@@ -2003,15 +1774,21 @@ function raceRows(p, item, list) {
   const race = races.includes(item.best) ? item.best : races.find((r) => want === 'All' || fa(r) === want) || races[0];
   return list.filter((r) => r.race === race);
 }
-function drawBreakdown(p, item, data, fitH) {
+function drawBreakdown(p, item, res, fitH) {
   const box = $('.lx-speccmp'), key = BD_KEY(p), unit = key === 'tps' ? 'TPS' : 'DPS';
   box.replaceChildren();
   const bar = el('div', 'rr-bdbar');
-  const rows = raceRows(p, item, data.filter((r) => r.spec === item.key && r.build === item.build && +r.targets === +p.targets && (p.fight === 'all' || String(r.fight) === p.fight)));
+  const rows = raceRows(p, item, res.data.filter((r) => r.spec === item.key && r.build === item.build && +r.targets === +p.targets && (p.fight === 'all' || String(r.fight) === p.fight)));
   // The card's title becomes a breadcrumb: its name goes back to all specs, the spec's name opens the spec menu.
   const h2 = $('.lx-cmptitle'), back = el('button', 'rr-crumb', h2.dataset.base);
   back.type = 'button'; back.title = 'Back to all specs';
   back.addEventListener('click', () => dash.setParams({ specView: '', specBuild: '', specRace: '' }));
+  // Raid BiS and a spec WoWSims has no raid set for: its name and that, as its row in the ranking says
+  if (item.missing) {
+    if (p.cmpMode !== 'apm') h2.replaceChildren(back, el('span', 'rr-crumbsep', '›'), specPicker(item.key, 'specView'));
+    $('.lx-specnote').textContent = ''; box.append(el('div', 'lx-wait', 'No raid set from WoWSims yet'));
+    return;
+  }
   if (p.cmpMode !== 'apm') {
     // Then the build, a menu of the spec's others (best first): picking one pins it, as a row of the builds table does.
     // The race is the one the breakdown was simmed with (each build's best race in each faction), so it's no menu.
@@ -2035,9 +1812,7 @@ function drawBreakdown(p, item, data, fitH) {
   const legend = el('div', 'rr-bdlegend');
   bar.append(tabs, legend);
   box.append(bar);
-  // Setup and Casts are as tall as what they list, so the box's drag handle has nothing to resize there.
-  $('.lx-cmpgrip').style.display = p.specTab === 'setup' || p.specTab === 'casts' ? 'none' : '';
-  // Setup's line naming the build, race, gear and talents takes the legend's place, beside the view switch.
+  if (res.status !== 'ok' && p.specTab !== 'casts' && p.specTab !== 'dot') { legend.remove(); lxWait(box, res, 'breakdown', fitH - bar.offsetHeight); return; }
   if (p.specTab === 'setup') { legend.replaceChildren(); drawSetup(p, item, rows.length ? rows[0].race : item.best, fitH - bar.offsetHeight, legend); return; }
   if (p.specTab === 'casts' || p.specTab === 'dot') { legend.remove(); drawTimeline(p, item, fitH - bar.offsetHeight); return; }
   if (!rows.length) { $('.lx-specnote').textContent = `No ability breakdown for ${item.name} (${item.build}) here.`; return; }
@@ -2075,13 +1850,13 @@ function drawBreakdown(p, item, data, fitH) {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
       const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
-    }), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
+    }), ...(list.some((a) => a.pet) ? [key2(el('span', 'rr-bdsw rr-bdpet'), 'Pet')] : []), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
   legend.classList.add('rr-bdrow');   // a row of its own under the view switch
-  // As tall as the spec ranking it replaces (fitH: its note and chart), so the page doesn't move: the bars grow
-  // to fill it, or shrink to no less than 16 px a row when there are more abilities than specs.
+  // As tall as the spec ranking it replaces (fitH: its note and chart), so the page doesn't move; rows are no shorter than
+  // 26 px (the APM breakdown's), the box growing to fit a long list, never squeezing it (owner, 2026-12-12 and 24).
   const W = Math.max(280, box.clientWidth), outer = (e) => e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom || 0), barH = outer(bar) + outer(legend);
   // Rows are at most 30 px apart (22 px bars) unless the box has been dragged taller, so a short list leaves the box shorter.
-  const slot = Math.max(16, Math.min(cmpUserH ? Infinity : 30, (fitH - $('.lx-specnote').offsetHeight - barH - 22) / list.length)), bh = Math.min(cmpUserH ? 56 : 22, slot * 0.75), gap = slot - bh, H = list.length * slot + 22;
+  const slot = Math.max(26, Math.min(30, (fitH - $('.lx-specnote').offsetHeight - barH - 22) / list.length)), bh = Math.min(22, slot * 0.75), gap = slot - bh, H = list.length * slot + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
@@ -2095,8 +1870,9 @@ function drawBreakdown(p, item, data, fitH) {
   const mr = Math.max(...list.map((a) => a.vw)) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, list[0].v], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
-  svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
+  const nt = narrow ? (W - mr - ml < 120 ? 2 : 3) : 5;   // a phone's axis: fewer numbers, so they don't run together
+  svg.append('g').selectAll('line').data(x.ticks(nt)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
+  svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   // One stripe pattern per school shown, for damage over time.
   const defs = svg.append('defs'), uid = Math.random().toString(36).slice(2), stripe = (sc) => `rr-stripe-${uid}-${sc}`;
   for (const sc of schools) {
@@ -2110,39 +1886,40 @@ function drawBreakdown(p, item, data, fitH) {
   const col = (a) => SCHOOL_COLOR[a.school] || SCHOOL_COLOR.Physical;
   const fill = (a) => (a.kind === 'resource' ? 'var(--color-fg-muted)' : a.kind === 'dot' ? `url(#${stripe(a.school)})` : a.kind === 'channel' ? `url(#${stripe(a.school)}-ch)` : a.kind === 'auto' ? `color-mix(in srgb, ${col(a)} 18%, #ffffff)` : col(a));
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (a, i) => `translate(0,${i * (bh + gap) + 2})`);
-  const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
-  g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
-  window.abilityLinks(box, abIcons.nodes(), (a) => [a.name]);
+  g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(label);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
-    .style('stroke', (a) => (a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
+    .style('stroke', (a) => (a.pet ? PET_COLOR : a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', (a) => (a.pet ? 2 : 1.5));
   g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
-  // Hovering the bar (or its value) shows its numbers; the icon has Wowhead's tooltip of its own.
+  // Hovering the bar (or its value) shows its numbers; its icon and name, what the ability is.
+  const show = (ev, a) => {
+    const secs = p.fight === 'all' ? null : +p.fight;
+    // The ability's icon and name, then three groups: its share, what kind of damage it is (the school in its colour),
+    // and how it hit.
+    const head = el('div', 'h ab'), src = (window.ABILITY_ICONS || {})[a.name];
+    if (src) { const i = el('img'); i.alt = ''; i.src = src; head.append(i); }
+    head.append(label(a));
+    const school = line('School', a.school);
+    school.lastChild.style.color = col(a);
+    const more = [...(key === 'tps' ? [line('DPS', fx(a.dps, 1))] : []),
+      ...(a.casts >= 0.05 ? [line('Casts per fight', fx(a.casts, 1))] : []),
+      ...(secs && a.casts >= 0.5 ? [line(`${key === 'tps' ? 'Threat' : 'Damage'} per cast`, d3.format(',')(Math.round((a.v * secs) / a.casts)))] : []),
+      ...(a.crit != null ? [line('Crit rate', fx(a.crit, 1) + '%' + (a.name.startsWith('Melee') ? ' (glancing blows left out)' : ''))] : [])];
+    tip.replaceChildren(head, line(unit, fx(a.v, 1)), line('Share', fx((a.v / total) * 100, 1) + '%'),
+      ...(a.kind === 'resource' ? [] : [el('div', 'sep'), school, line('Type', kindLabel(a) === 'Bleed' ? 'Bleed (ignores armor)' : a.kind === 'channel' ? 'Channel (holds the caster)' : kindLabel(a))]),
+      ...(more.length ? [el('div', 'sep'), ...more] : []));
+    tip.hidden = false;
+    const [mx, my] = d3.pointer(ev, box);
+    tipAt(tip, box, mx, my);
+  };
   g.append('rect').attr('x', x(0)).attr('y', -gap / 2).attr('width', (a) => Math.max(1, x(a.v) - x(0)) + 6 + a.vw).attr('height', bh + gap).attr('fill', 'transparent')
-    .on('mousemove', (ev, a) => {
-      const secs = p.fight === 'all' ? null : +p.fight;
-      // The ability's icon and name, then three groups: its share, what kind of damage it is (the school in its colour),
-      // and how it hit.
-      const head = el('div', 'h ab'), src = (window.ABILITY_ICONS || {})[a.name];
-      if (src) { const i = el('img'); i.alt = ''; i.src = src; head.append(i); }
-      head.append(label(a));
-      const school = line('School', a.school);
-      school.lastChild.style.color = col(a);
-      const more = [...(key === 'tps' ? [line('DPS', fx(a.dps, 1))] : []),
-        ...(a.casts >= 0.05 ? [line('Casts per fight', fx(a.casts, 1))] : []),
-        ...(secs && a.casts >= 0.5 ? [line(`${key === 'tps' ? 'Threat' : 'Damage'} per cast`, d3.format(',')(Math.round((a.v * secs) / a.casts)))] : []),
-        ...(a.crit != null ? [line('Crit rate', fx(a.crit, 1) + '%' + (a.name.startsWith('Melee') ? ' (glancing blows left out)' : ''))] : [])];
-      tip.replaceChildren(head, line(unit, fx(a.v, 1)), line('Share', fx((a.v / total) * 100, 1) + '%'),
-        ...(a.kind === 'resource' ? [] : [el('div', 'sep'), school, line('Type', kindLabel(a) === 'Bleed' ? 'Bleed (ignores armor)' : a.kind === 'channel' ? 'Channel (holds the caster)' : kindLabel(a))]),
-        ...(more.length ? [el('div', 'sep'), ...more] : []));
-      tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tipAt(tip, box, mx, my);
-    })
+    .on('mousemove', show)
     .on('mouseleave', () => { tip.hidden = true; });
+  window.abilityHover(g, { box, tip, show, w: x(0), y: -gap / 2, h: bh + gap, spec: item.key, name: (a) => a.name, label, src: (a) => (window.ABILITY_ICONS || {})[a.name] });
 }
 
 // Timeline (damage over time) and Casts: from the `timeline` dataset:
@@ -2158,6 +1935,7 @@ const tlIcon = (name) => (window.ABILITY_ICONS || {})[name] || null;
 const mmss = (t) => `${t < 0 ? '-' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.floor(Math.abs(t) % 60)).padStart(2, '0')}`;
 function drawTimeline(p, item, minH) {
   const box = $('.lx-speccmp'), T = rrData(dash.data(TL_DATA));
+  if (T.status !== 'ok') { lxWait(box, T, TL_DATA, minH); return; }
   const fight = p.fight === 'all' ? 180 : +p.fight;
   const r = T.status === 'ok' && raceRows(p, item, T.data.filter((x) => x.spec === item.key && x.build === item.build && +x.fight === fight))[0];
   $('.lx-specnote').textContent = r ? '' : `No combat logs for ${item.name} (${item.build}) here.`;
@@ -2178,6 +1956,7 @@ function drawTimeline(p, item, minH) {
   const notes = [];
   // (no "Before the pull: Aspect of the Hawk." line: an aspect or aura is simply on; owner, 2026-12-11)
   if (item.pinned && r.race !== item.best) notes.push(`The combat logs were run only with each build's best race in each faction, so this is ${r.race}, not ${item.best}.`);
+  if (+p.targets > 1) notes.push('The combat logs are 1-target runs.');
   if (notes.length) wrap.append(el('div', 'tl-note', notes.join(' ')));
   box.append(wrap);
   const W = Math.max(280, box.clientWidth);
@@ -2188,7 +1967,7 @@ function drawTimeline(p, item, minH) {
     const series = damage.map(([name, pet, vals], i) => ({ name: pet ? `${name} (${pet})` : name, raw: name, vals: smooth(vals), color: name === 'Other' ? '#6b6a64' : TL_COLORS[i % TL_COLORS.length] }));
     const pts = d3.range(n).map((i) => { const o = { t: i * step }; series.forEach((s, k) => { o[k] = s.vals[i] || 0; }); return o; });
     const stack = d3.stack().keys(series.map((_, k) => k))(pts);
-    const H = Math.max(220, cmpUserH ? minH - 120 : Math.min(380, minH - 120)), m = { l: 48, r: 12, t: 8, b: 22 };
+    const H = Math.max(220, Math.min(380, minH - 120)), m = { l: 48, r: 12, t: 8, b: 22 };
     const x = d3.scaleLinear([0, fight], [m.l, W - m.r]), y = d3.scaleLinear([0, d3.max(stack[stack.length - 1], (d) => d[1]) * 1.05], [H - m.b, m.t]).nice();
     const chart = el('div', 'tl-chart');
     wrap.append(chart);
@@ -2223,15 +2002,20 @@ function drawTimeline(p, item, minH) {
   // Click a column's header to sort by it (again for the other way).
   const table = el('table', 'tl-table'), head = el('tr'), total = casts.reduce((a, c) => a + c[1], 0), top = Math.max(...casts.map((c) => c[1]));
   const COLS = [['Ability', null, (c) => c[0]], ['Casts', 'n', (c) => c[1]], ['Share', null, (c) => c[1]], ['Per minute', 'n', (c) => c[1]], ['Uptime', 'n', (c) => (c[2] == null ? -1 : c[2])]];
-  const tbody = el('tbody');
+  const tbody = el('tbody'), nameTip = el('div', 'rr-tip'); nameTip.hidden = true; box.append(nameTip);
   const fillRows = () => {
     const by = COLS[tlSort.i][2];
     const list = casts.slice().sort((a, b) => { const u = by(a), v = by(b); return (typeof u === 'string' ? u.localeCompare(v) : u - v) * tlSort.dir || rk(a[0]) - rk(b[0]); });
     tbody.replaceChildren(...list.map(([name, n, up]) => {
       const tr = el('tr'), nm = el('td'), d = el('div', 'tl-name'), ic = el('img'), amt = el('td'), a = el('div', 'tl-amt'), bar = el('i');
       ic.alt = ''; const src = tlIcon(name); if (src) ic.src = src;
-      const wh = (window.ABILITY_LINKS || {})[name];  // the icon shows Wowhead's tooltip
-      if (wh) { const a = el('a', 'tl-wh'); a.href = 'https://www.wowhead.com/forever/' + wh; a.target = '_blank'; a.rel = 'noopener'; a.append(ic); d.append(a, name); } else d.append(ic, name);
+      d.append(ic, name);
+      const about = window.abilityTip(name, item.key);
+      if (about) {
+        d.classList.add('has-tip');
+        d.addEventListener('mousemove', (ev) => { window.fillAbilityTip(nameTip, name, src, about); nameTip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(nameTip, box, mx, my); });
+        d.addEventListener('mouseleave', () => { nameTip.hidden = true; });
+      }
       nm.append(d);
       bar.style.width = Math.max(1, (n / top) * 120) + 'px'; bar.style.background = specColor(item.key); a.append(el('span', null, fx((n / total) * 100, 1) + '%'), bar); amt.append(a);
       tr.append(nm, el('td', 'n', fx(n, 1)), amt, el('td', 'n', fx(n / (fight / 60), 1)), el('td', 'n', up == null ? '–' : fx(up, 1) + '%'));
@@ -2285,7 +2069,7 @@ function drawTimeline(p, item, minH) {
       const g = rows.append('g').attr('transform', `translate(0,${i * rowH})`);
       g.append('rect').attr('x', 0).attr('width', TW).attr('height', rowH).attr('fill', i % 2 ? '#ffffff05' : 'transparent');
       g.append('image').attr('href', tlIcon(name)).attr('x', 4).attr('y', (rowH - 16) / 2).attr('width', 16).attr('height', 16);
-      g.append('text').attr('class', 'lab').attr('x', 26).attr('y', rowH / 2 + 4).text(name.length > 18 ? name.slice(0, 17) + '…' : name).append('title').text(name);
+      g.append('text').attr('class', 'lab').attr('x', 26).attr('y', rowH / 2 + 4).text(name.length > 18 ? name.slice(0, 17) + '…' : name).attr('data-hl-label', 'tl' + i).append('title').text(name);
     });
     // Pre-pull: one flat shade over the row stripes, so it reads as a single stretch before the pull.
     if (start < 0) for (const f of ['var(--color-panel, #141413)', '#ffffff08'])
@@ -2316,7 +2100,7 @@ function drawTimeline(p, item, minH) {
               return [...(dmg - tick >= 1 ? [line('Direct hit', fmtN(dmg - tick))] : []), row, line('Total', fmtN(dmg))];
             })() : dmg ? [line('Damage', fmtN(dmg))] : []), ...(out ? [line('Result', out)] : []));
           tip.hidden = false;
-          const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
+          const [mx, my] = d3.pointer(ev, box);
           tipAt(tip, box, mx, my);
         })
         .on('mouseleave', () => { tip.hidden = true; });
@@ -2326,6 +2110,15 @@ function drawTimeline(p, item, minH) {
     const labels = d3.select(strip).insert('svg', ':first-child').attr('class', 'tl-svg tl-labels').attr('width', lw - 4).attr('height', TH);
     labels.append('rect').attr('width', lw - 4).attr('height', TH).attr('fill', 'var(--color-panel, #141413)');
     labels.node().append(...rows.selectAll(':scope > g').filter(function () { return this.querySelector('text.lab'); }).nodes().map((g) => { const c = g.cloneNode(true); c.querySelector('rect').setAttribute('width', lw - 4); return c; }).map((c) => { const h = document.createElementNS('http://www.w3.org/2000/svg', 'g'); h.setAttribute('transform', 'translate(0,20)'); h.append(c); return h; }));
+    // hovering a name shows what the ability is, as the breakdown's names
+    labels.selectAll('text.lab').select(function () { return this.parentNode; }).each(function (_, i) {
+      const name = names[i], about = window.abilityTip(name, item.key), g = d3.select(this);
+      if (!about) return;
+      g.select('title').remove();
+      g.append('rect').attr('data-hl', 'tl' + i).attr('width', lw - 4).attr('height', rowH).attr('fill', 'transparent')
+        .on('mousemove', (ev) => { window.fillAbilityTip(tip, name, tlIcon(name), about); tip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(tip, box, mx, my); })
+        .on('mouseleave', () => { tip.hidden = true; });
+    });
     zOut.disabled = pps <= fit + 1e-6; zIn.disabled = pps >= maxPps - 1e-6; zFit.disabled = zOut.disabled;
   };
   // Zoom to a new scale, keeping the moment under the pointer (or the middle of the view) where it is.
@@ -2439,7 +2232,7 @@ function drawSetup(p, item, race, minH, headTo) {
         row.addEventListener('mousemove', (ev) => {
           tip.replaceChildren(el('div', 'h', `${k}: ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
           tip.hidden = false;
-          const bx = box.getBoundingClientRect(), tw = tip.offsetWidth, mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
+          const bx = box.getBoundingClientRect(), mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
           tipAt(tip, box, mx, my);
         });
         row.addEventListener('mouseleave', () => { tip.hidden = true; });
@@ -2478,13 +2271,12 @@ function drawSetup(p, item, race, minH, headTo) {
   // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
   const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
   if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
-  if (statSec && statSec.dataset.groups > 2) cols.style.gridTemplateColumns = 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)';   // a tank's three stat groups (general, melee, defense) need more room
+  if (statSec && statSec.dataset.groups > 2) cols.style.setProperty('--su-first', '1.7fr');   // a tank's three stat groups (general, melee, defense) need more room
   c1.append(...[statSec, setSec, profSec].filter(Boolean)); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
   box.append(wrap);
 }
 
-const CMP_MIN_H = () => 0;
-let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the spec ranking's drawn height
+const CMP_MIN_H = 0;
 // Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
 // and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
 function addPreRaid(sp, items, scoped, targets) {
@@ -2498,7 +2290,6 @@ function addPreRaid(sp, items, scoped, targets) {
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
-  const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
   $('.lx-specnote').textContent = note || (items.length > 1 && !up ? 'Lower is better.' : '');   // (no "Solid bar..." line: the hover shows the numbers)
   if (!items.length) return;
   items.sort((a, b) => (a.missing ? 1 : 0) - (b.missing ? 1 : 0) || (up ? b.top - a.top : a.top - b.top));
@@ -2509,13 +2300,11 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   // DPS: taller rows on a phone only (owner, 2026-12-04), so its framed spec icons are larger and less busy; desktop keeps 20 px
   // (24 px was a little too tall, 22 px since the same day)
   let bh = narrowChart(Math.max(280, box.clientWidth)) ? 22 : 20, gap = bh > 20 ? 5 : 4;
-  const minH = Math.max(CMP_MIN_H(), cmpUserH);
-  if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
+  const minH = CMP_MIN_H;
+  if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.
   const iz = Math.min(30, Math.max(18, bh)), W = Math.max(280, box.clientWidth), H = items.length * (bh + gap) + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  cmpDrawnH = svg.node().getBoundingClientRect().height;
-  $('.lx-cmpgrip').style.display = '';
   const probe = svg.append('text').attr('class', 'lab rk');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
@@ -2573,7 +2362,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
         ...(d.pre != null ? [line('Pre-raid', `${fmt(d.pre)} ${unit}${d.preBuild && d.preBuild !== d.build ? ` (${d.preBuild})` : ''}`),
           line(up ? 'Raid BiS adds' : 'Raid BiS change', `${sign(top - d.pre, unit === 'TMI' ? 2 : 1)} ${unit} (${sign((top / d.pre - 1) * 100, 1)}%)`)] : []));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
+      const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; })
@@ -2582,9 +2371,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
 
 // The builds table's value column and its decimals (the Tanks tab shows its chosen measure instead of DPS).
 const DETAIL_VAL = 'dps', DETAIL_DEC = () => 1;
-const DETAIL_GAINED = (p) => UNIT(p) + ' gained';
 function drawDetail(p, rows, trows) {
-  // A grid: one row per race (2 to 5 targets: per build, each run with one race), one column per fight length.
+  // A grid: one row per race (2 to 5 targets: per build, with its best race at that many targets among the faction picked's), one column per fight length.
   const nT = ['1', '2', '3', '4', '5'].includes(String(p.detailTargets)) ? +p.detailTargets : 1, multi = nT > 1;
   const up = HIGHER(p), dec = DETAIL_DEC(p), unit = UNIT(p), fights = Object.keys(FIGHT).filter((k) => k !== 'all').map(Number);
   const better = (a, b) => (up ? a > b : a < b);
@@ -2601,7 +2389,7 @@ function drawDetail(p, rows, trows) {
   sel.hidden = multi || !build;   // 2 to 5 targets: the table's rows are the builds
   $('.lx-dtargets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === nT)));
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
-  const SU = rrData(dash.data(SETUP_ID)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
+  const SU = rrData(dash.data(TALENTS)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
   const tal = $('.lx-dtal');
   tal.hidden = multi || !su;
   if (su) { tal.replaceChildren('Talents ', el('b', null, [...suJson(su.points), 0, 0].slice(0, 3).join('/'))); tal.href = `/${su.cls}?${su.talents}`; }   // a small iron button, as the switches (owner, 2026-12-12)
@@ -2619,11 +2407,14 @@ function drawDetail(p, rows, trows) {
     for (const row of list) for (const f of fights) { const r = row.c[f]; row['f' + f] = r ? +r.pct : null; }
     label = { field: 'race', label: 'Race' };
   } else {
-    const one = new Map(trows.filter((r) => +r.targets === 1).map((r) => [[r.spec, r.build, r.race, r.fight].join('|'), +r[DETAIL_VAL]]));
+    const key = (r) => [r.build, r.race, r.fight].join('|'), one = new Map(forSpec.map((r) => [key(r), +r[DETAIL_VAL]]));
+    // each build's best race at this many targets (as the ranking's), among the faction picked's races
+    const at = trows.filter((r) => r.spec === p.spec && +r.targets === nT && (p.faction === 'All' || r.faction === p.faction)).map((r) => ({ ...r, scope: p.faction }));
+    const race = new Map(builds.map((b) => [b, buildRaces({ ...p, fight: 'all' }, at, p.spec, b)[0]]));
     const byBuild = new Map();
-    for (const r of trows) if (r.spec === p.spec && +r.targets === nT) {
+    for (const r of at) if (r.race === race.get(r.build)) {
       if (!byBuild.has(r.build)) byBuild.set(r.build, { key: r.build, build: r.build, race: r.race, faction: r.faction, c: {} });
-      const v = +r[DETAIL_VAL], base = one.get([r.spec, r.build, r.race, r.fight].join('|'));
+      const v = +r[DETAIL_VAL], base = one.get(key(r));
       byBuild.get(r.build).c[r.fight] = { [DETAIL_VAL]: v, se: +r.se, vsOne: base ? (v / base - 1) * 100 : null, addOne: base ? v - base : null };
     }
     list = [...byBuild.values()];
@@ -2708,7 +2499,7 @@ function draw() {
   // Race Standings at 1 to 5 targets: the same race averages as the Racial Bonus box's target switch
   const lt = +p.lineTargets || 1;
   drawLines({ ...p, spec: p.lineSpec }, GT.status === 'ok' ? GT.data.filter((r) => (r.targets || 1) === lt) : lt === 1 ? d.bySpec.data : []);
-  const DT = rrData(dash.data('targets'));
+  const DT = rrData(dash.data('simsTargets'));
   drawDetail({ ...p, spec: p.detailSpec, fight: p.detailFight }, d.scoped.data, DT.status === 'ok' ? DT.data : []);
   {
     // Spec comparison: every race at the target count picked (1 to 5), within the faction picked.
@@ -2718,19 +2509,19 @@ function draw() {
     if (tOk) for (const it of items) it.scale = targetScale(sp, d.scoped.data, ST.data, it.key, it.build, it.best);
     addPreRaid(sp, items, (g) => rrData(dash.data('scoped', g)).data, (g) => rrData(dash.data('simsTargets', g)));
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
-    const B = rrData(dash.data('breakdown'));
-    let view = p.specView && B.status === 'ok' && items.find((it) => it.key === p.specView);
-    // A row clicked in the builds table pins its build and race (specBuild is "spec|build").
-    if (view && p.specBuild && p.specBuild.startsWith(view.key + '|')) {
-      // A picked build shows its own best race.
-      const build = p.specBuild.slice(view.key.length + 1);
-      view = { ...view, build, best: buildRaces(sp, SCOPED, view.key, build)[0] || view.best, pinned: true };
-    }
+    let view = p.specView && items.find((it) => it.key === p.specView);
     // The breadcrumb's build menu: the spec's builds, best first.
-    if (view) {
+    if (view && !view.missing) {
       const bs = new Map();
       for (const r of SCOPED) if (r.scope === 'All' && r.spec === view.key && (!r.measure || r.measure === p.measure) && (sp.fight === 'all' || String(r.fight) === sp.fight)) bs.set(r.build, Math.max(bs.get(r.build) ?? -Infinity, HIGHER(p) ? VAL(r) : -VAL(r)));
       view.builds = [...bs].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    }
+    // A row clicked in the builds table pins its build and race (specBuild is "spec|build").
+    // One the spec doesn't have (an old link, or no raid set for it) is left out: the spec's best build shows.
+    if (view && view.builds && p.specBuild && view.builds.includes(p.specBuild.slice(view.key.length + 1)) && p.specBuild.startsWith(view.key + '|')) {
+      // A picked build shows its own best race.
+      const build = p.specBuild.slice(view.key.length + 1);
+      view = { ...view, build, best: buildRaces(sp, SCOPED, view.key, build)[0] || view.best, pinned: true };
     }
     drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => dash.setParams(SPEC_SYNC(k)), '');   // no how-to line over the chart (owner, 2026-12-07)
     // The card's title (apm.js names it, in dataset.base): a breadcrumb while a spec's breakdown is open (drawBreakdown),
@@ -2739,7 +2530,7 @@ function draw() {
     h2.dataset.base ||= h2.textContent;
     if (p.cmpMode !== 'apm' && !view && h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
     // The breakdown is drawn over the ranking, at the ranking's height.
-    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, B.data, $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
+    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, rrData(dash.data('breakdown')), $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
   }
 }
 
@@ -2759,24 +2550,6 @@ function redraw() {
 }
 dash.onData(redraw);
 
-// Dragging the handle under the spec ranking (or arrow keys on it) sets the box's height; double-click resets it.
-{
-  const grip = $('.lx-cmpgrip');
-  let start = null;
-  const setH = (h) => { cmpUserH = h > 0 ? Math.round(Math.max(120, Math.min(2400, h))) : 0; queueDraw(); };
-  grip.addEventListener('pointerdown', (e) => { start = { y: e.clientY, h: cmpDrawnH }; grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); e.preventDefault(); });
-  grip.addEventListener('pointermove', (e) => { if (start) setH(start.h + e.clientY - start.y); });
-  const end = () => { start = null; grip.classList.remove('drag'); };
-  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
-  grip.addEventListener('dblclick', () => setH(0));
-  grip.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const cur = cmpUserH || cmpDrawnH;
-    setH(cur + (e.key === 'ArrowDown' ? 40 : -40));
-  });
-}
-
 // Collapsible cards: the arrow before the title of the builds table and the notes folds the card down to its header.
 let drawQueued = false;
 const queueDraw = () => { if (!drawQueued) { drawQueued = true; requestAnimationFrame(() => { drawQueued = false; redraw(); }); } };
@@ -2791,12 +2564,10 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
     fold.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
     if (open) queueDraw();
   });
-  // Only the cards that start folded (data-collapsed) or are marked data-fold can fold; the others always stay open, with no arrow.
-  const foldable = card.hasAttribute('data-collapsed') || card.hasAttribute('data-fold');   // data-fold: foldable, open at first
+  // Only the cards marked data-fold can fold (open at first); the others have no arrow.
+  const foldable = card.hasAttribute('data-fold');
   if (h2) { h2.replaceWith(title); title.append(fold, h2); } else if (foldable) { title.append(fold); card.querySelector('.rr-cardhead').prepend(title); }
   if (!foldable) fold.remove();
-  // Cards marked data-collapsed start folded (the builds table and the notes).
-  if (card.hasAttribute('data-collapsed')) { card.classList.add('collapsed'); fold.setAttribute('aria-expanded', 'false'); fold.setAttribute('aria-label', 'Expand ' + label); }
 }
 // The two spec charts share a row: drag the border between them to give one more width (arrow keys work too;
 // double-click to even them out). Both charts redraw to fit, so a wider chart is also a taller, easier to read one.
@@ -2846,7 +2617,7 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
 <script src="apm.js"></script>
 <script>
 const ROOT = document.querySelector('[data-tab-panel="tanks"]');
-const SETUP_ID = 'tankSetup';
+const TALENTS = 'tankTalents';
 // The bear tank is named Feral Druid here (experiment.py renames the sims' "Feral Bear"), drawn with the bear's icon.
 const TANK_ICON = { 'Feral Druid': 'Feral Bear' };
 
@@ -2880,8 +2651,6 @@ function fitNames(box) {
 const tgt = (r) => +r.targets || 1;
 dash.calc('tankScoped', {
   inputs: ['tankRuns'],
-  title: 'Each tank sim vs the best race',
-  description: 'Each race’s threat, damage taken, spikes (TMI) and DPS as a share of the best race on the same build and fight length (for damage taken and spikes the lowest is best), among all races or within one faction, with its gain over no racials (positive is better).',
   fn: (sims) => scopeTanks(sims),
 });
 function scopeTanks(sims) {
@@ -2914,8 +2683,6 @@ function scopeTanks(sims) {
 
 dash.calc('tankBySpec', {
   inputs: ['tankScoped'],
-  title: 'Race averages per spec',
-  description: 'Each race’s average over a spec’s builds, per fight length and over all four lengths (all), and how many build and length runs it was best on.',
   fn: (scoped) => tankAverages(scoped),
 });
 function tankAverages(scoped) {
@@ -2936,15 +2703,11 @@ function tankAverages(scoped) {
 // were simmed at each count; each extra target is trash hitting the tank for 30% of the boss's damage, healed to match).
 dash.calc('tankGainsByTargets', {
   inputs: ['tankRuns', 'tankRunsTargets'],
-  title: 'Race averages per spec and target count',
-  description: 'Each race’s average over a spec’s builds at 1 to 5 targets, per measure and fight length and over all four lengths (all), with its gain over no racials at the same target count.',
   fn: (sims, simsTargets) => tankAverages(scopeTanks(sims.concat(simsTargets))),
 });
 
 dash.calc('tankOverall', {
   inputs: ['tankBySpec'],
-  title: 'Overall race ranking',
-  description: 'Each race’s per-spec averages averaged again over the specs it can play, and the number of specs where it has the highest average (a tie counts for each race).',
   fn: (bySpec) => {
     const top = new Map();
     for (const r of bySpec) {
@@ -2966,8 +2729,6 @@ dash.calc('tankOverall', {
 
 dash.calc('tankMatrix', {
   inputs: ['tankBySpec'],
-  title: 'Race by spec table',
-  description: 'The per-spec averages laid out as one row per race and one column per spec, for each measure.',
   fn: (bySpec) => {
     const rows = new Map();
     for (const r of bySpec) {
@@ -2983,8 +2744,6 @@ dash.calc('tankMatrix', {
 
 dash.calc('tankBest', {
   inputs: ['tankGainsByTargets'],
-  title: 'Best race per spec',
-  description: 'For each spec, the race with the highest average share of the best race, the runner-up, and the lead in percentage points and in the measure itself; a tie between the two Skyborne races counts as one race, Skyborne.',
   fn: (bySpec) => {
     const groups = new Map();
     for (const r of bySpec) {
@@ -3016,26 +2775,10 @@ const UNIT = (p) => MEASURE[p.measure].label;
 // spec and race, or spec, measure and race for the tank tab. Others get a sentence built from the base stats.
 // The two Skyborne share their stats and Wind Blessed, so a note about either names them as one (and shows once).
 const SKY = (race) => race.replace(/^(Alliance|Horde) Skyborne$/, 'Skyborne');
-const WEAVE_NOTE = (spec, gain, loss) => `Skyborne’s 2% haste is worth ${gain} on the other ${spec} builds, but WoWSims’ melee-weave rotation loses ${loss} when Auto Shot speeds up, and that pulls the average down. It’s a quirk of the sim’s weave timing, not a real cost.`;
 const BASE_DIFF = { Orc: '−3 Agility, −3 Intellect', Dwarf: '−4 Agility', Undead: '−2 Agility, −2 Intellect', Tauren: '−5 Agility, −5 Intellect', Troll: '−4 Intellect', Gnome: '−5 Strength', 'Night Elf': '−3 Strength', '(A) Skyborne': '−1 Strength, −1 Stamina', '(H) Skyborne': '−1 Strength, −1 Stamina' };
 const BELOW = {
-  'Feral Druid|Tauren': 'Tauren racials provide no value to Feral DPS. Its innate −5 Agility outweighs its +5 Strength, and that is all that shows.',
-  'Balance Druid|Tauren': 'Tauren racials provide no value to Balance DPS, and its innate −5 Intellect (a little spell crit) is all that shows.',
-  'Enhancement Shaman|Tauren': 'Tauren racials provide no value to Enhancement DPS. Its innate −5 Agility costs crit that its +5 Strength doesn’t make up, and that is all that shows.',
-  'Elemental Shaman|Tauren': 'Tauren racials provide no value to Elemental DPS, and its innate −5 Intellect (a sliver of spell crit) is all that shows, about as small as these sims can measure.',
-  'Beast Mastery Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
-  'Marksmanship Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
-  'Survival Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
-  // WoWSims' melee-weave Hunter rotations lose damage when Wind Blessed speeds up Auto Shot (in the preset gear only).
-  'Marksmanship Hunter|(A) Skyborne': WEAVE_NOTE('Marksmanship', 'about 1%', 'about 0.7%'),
-  'Marksmanship Hunter|(H) Skyborne': WEAVE_NOTE('Marksmanship', 'about 1%', 'about 0.7%'),
-  'Survival Hunter|(A) Skyborne': WEAVE_NOTE('Survival', 'about 1%', '1.5 to 2.5%'),
-  'Survival Hunter|(H) Skyborne': WEAVE_NOTE('Survival', 'about 1%', '1.5 to 2.5%'),
-  'Beast Mastery Hunter|Dwarf': 'Its innate −4 Agility takes back what its 1% hit racial adds here.',
-  'Shadow Priest|Troll': 'Troll’s innate −4 Intellect costs a little spell crit. Berserking (10% faster casting for 10 sec) only about makes up for it, so Troll lands around zero, just below on 1 minute fights.',
   'Feral Druid|dtps|Tauren': 'Tauren racials provide no value to damage taken: Endurance’s extra health shrinks spikes but doesn’t lower damage taken. Its innate −5 Agility (a little less dodge) is all that shows.',
   'Protection Warrior|dtps|Tauren': 'Tauren racials provide no value to damage taken: Endurance’s extra health shrinks spikes but doesn’t lower damage taken. Its innate −5 Agility (a little less dodge) is all that shows.',
-  'Protection Paladin|dtps|Dwarf': 'Stoneform (10% less physical damage for 8 sec, every 3 min) covers 8 of every 180 seconds; on 3 minute fights its one use (once Templar’s Bulwark drops) doesn’t quite make up for Dwarf’s innate −4 Agility (slightly less dodge).',
   'Protection Warrior|dtps|Orc': 'Orc racials provide no value to damage taken, and its innate −3 Agility (slightly less dodge) is all that shows.',
   'Protection Warrior|dtps|Undead': 'Undead racials provide no value to damage taken: Touch of the Grave heals a little but doesn’t reduce damage taken. Its innate −2 Agility (slightly less dodge) is all that shows.',
   'Protection Paladin|dtps|Undead': 'Undead racials provide no value to damage taken: Touch of the Grave heals a little but doesn’t reduce damage taken. Its innate −2 Agility (slightly less dodge) is all that shows.',
@@ -3043,17 +2786,16 @@ const BELOW = {
   'Protection Warrior|tmi|(A) Skyborne': 'Skyborne racials provide no value to spikes (its haste doesn’t reduce damage), and its innate −1 Stamina (slightly less health) is all that shows.',
   'Protection Warrior|tmi|(H) Skyborne': 'Skyborne racials provide no value to spikes (its haste doesn’t reduce damage), and its innate −1 Stamina (slightly less health) is all that shows.',
 };
-const belowNote = (p, race) => BELOW[`${p.spec}|${p.measure}|${race}`] || BELOW[`${p.spec}|${race}`]
-  || `${SKY(race)} racials gain too little value here to make up for its innate ${BASE_DIFF[race] || 'base stat differences'}, and that is what shows.`;
+// (a loss of 1% or more is more than those few stats explain, and Human's are the baseline's: then the note names no cause)
+const belowNote = (p, race, gain) => BELOW[`${p.spec}|${p.measure}|${race}`] || BELOW[`${p.spec}|${race}`]
+  || (BASE_DIFF[race] && gain > -1 ? `${SKY(race)} racials gain too little value here to make up for its innate ${BASE_DIFF[race]}, and that is what shows.`
+    : `${SKY(race)} comes out behind no racials here. These sims don’t show why.`);
 const MEASURE = { tps: { label: 'TPS', name: 'threat per second' }, dtps: { label: 'DTPS', name: 'damage taken per second' }, tmi: { label: 'TMI', name: 'spikes' }, dps: { label: 'DPS', name: 'damage per second' } };
 const FIGHT = { all: 'all fight lengths', 60: '1 minute fights', 120: '2 minute fights', 180: '3 minute fights', 300: '5 minute fights' };
-const SCOPE = { All: 'all races', Alliance: 'Alliance races', Horde: 'Horde races' };
 // WoW class colours; Priest uses the page's text colour so it reads on a light theme too.
-const CLASS_OF = { 'Protection Warrior': 'warrior', 'Protection Paladin': 'paladin', 'Feral Bear': 'druid', 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warrior': 'warrior', 'Fury Warrior': 'warrior', 'Elemental Shaman': 'shaman', 'Enhancement Shaman': 'shaman', 'Beast Mastery Hunter': 'hunter', 'Marksmanship Hunter': 'hunter', 'Survival Hunter': 'hunter', 'Arcane Mage': 'mage', 'Fire Mage': 'mage', 'Frost Mage': 'mage', 'Retribution Paladin': 'paladin', 'Assassination Rogue': 'rogue', 'Combat Rogue': 'rogue', 'Subtlety Rogue': 'rogue', 'Shadow Priest': 'priest', 'Smite Priest': 'priest', 'Affliction Warlock': 'warlock', 'Demonology Warlock': 'warlock', 'Destruction Warlock': 'warlock' };
+const CLASS_OF = { 'Protection Warrior': 'warrior', 'Protection Paladin': 'paladin', 'Feral Bear': 'druid', 'Balance Druid': 'druid', 'Feral Druid': 'druid', 'Arms Warrior': 'warrior', 'Fury Warrior': 'warrior', 'Elemental Shaman': 'shaman', 'Enhancement Shaman': 'shaman', 'Beast Mastery Hunter': 'hunter', 'Marksmanship Hunter': 'hunter', 'Survival Hunter': 'hunter', 'Arcane Mage': 'mage', 'Fire Mage': 'mage', 'Frost Mage': 'mage', 'Retribution Paladin': 'paladin', 'Assassination Rogue': 'rogue', 'Combat Rogue': 'rogue', 'Subtlety Rogue': 'rogue', 'Shadow Priest': 'priest', 'Affliction Warlock': 'warlock', 'Demonology Warlock': 'warlock', 'Destruction Warlock': 'warlock' };
 const CLASS_COLOR = { druid: '#FF7C0A', hunter: '#AAD372', mage: '#3FC7EB', paladin: '#F48CBA', rogue: '#FFF468', shaman: '#0070DD', warlock: '#8788EE', warrior: '#C69B6D' };
 const specColor = (s) => { if (CLASS_OF[s] === 'priest') return '#FFFFFF'; const c = CLASS_COLOR[CLASS_OF[s]]; return c ? `color-mix(in srgb, ${c} 85%, var(--color-fg))` : 'var(--color-fg)'; };
-const specSpan = (s) => { const e = el('span', null, s); e.style.color = specColor(s); return e; };
-const SHORT = { 'Protection Warrior': 'Prot Warrior', 'Protection Paladin': 'Prot Paladin', 'Feral Bear': 'Bear', 'Balance Druid': 'Balance', 'Feral Druid': 'Feral', 'Arms Warrior': 'Arms', 'Fury Warrior': 'Fury', 'Elemental Shaman': 'Elemental', 'Enhancement Shaman': 'Enhance', 'Beast Mastery Hunter': 'BM', 'Marksmanship Hunter': 'MM', 'Survival Hunter': 'SV', 'Arcane Mage': 'Arcane', 'Fire Mage': 'Fire', 'Frost Mage': 'Frost', 'Retribution Paladin': 'Ret', 'Assassination Rogue': 'Assa', 'Combat Rogue': 'Combat', 'Subtlety Rogue': 'Subtlety', 'Shadow Priest': 'Shadow', 'Smite Priest': 'Smite', 'Affliction Warlock': 'Affliction', 'Demonology Warlock': 'Demo', 'Destruction Warlock': 'Destro' };
 const METRIC = {
   pct: { label: '% of best', fmt: (v) => fx(v, 2) + '%', cell: (v) => fx(v, 2), unit: '%', high: true, note: 'Each race against the best race for each spec, averaged over its builds (for damage taken and spikes, the lowest value counts as 100%).' },
   gain: { label: 'Gain over no racials', fmt: (v) => sign(v, 2) + '%', cell: (v) => sign(v, 2), unit: '%', high: true, note: 'Improvement over the same builds with no race, as a percentage (for damage taken and spikes, a drop counts as a gain).' },
@@ -3065,14 +2807,14 @@ const P = () => {
   // Bonus and Race Standings boxes included.
   return { gear: q.gear ?? 'pre', faction: q.tFaction ?? 'All', metric: q.tMetric ?? 'pct', measure: q.tMeasure ?? 'dps', build: q.tBuild ?? 'all',
     bestMeasure: q.tBestMeasure ?? 'dps', gainMeasure: q.tMeasure ?? 'dps', lineMeasure: q.tMeasure ?? 'dps',
-    bestFight: q.tBestFight ?? 'all', bestTargets: q.tBestTargets ?? '1', rankFight: q.tRankFight ?? 'all', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
+    bestFight: q.tBestFight ?? 'all', bestTargets: q.tBestTargets ?? '1', matrixFight: q.tMatrixFight ?? 'all', specFight: q.tSpecFight ?? 'all', specTargets: q.tSpecTargets ?? '1', specView: q.tSpecView ?? '', specTab: q.tSpecTab ?? 'abilities', specBuild: q.tSpecBuild ?? '', specRace: q.tSpecRace ?? '', gainFight: q.tGainFight ?? 'all', gainTargets: q.tGainTargets ?? '1', lineTargets: q.tLineTargets ?? '1',
     detailFight: q.tDetailFight ?? 'all', detailTargets: q.tDetailTargets ?? '1', detailMetric: q.tDetailMetric ?? 'val',
     lineSpec: q.tLineSpec ?? d, gainSpec: q.tGainSpec ?? d, detailSpec: q.tDetailSpec ?? d };
 };
 // This tab's filters carry a t prefix (tFaction, tLineSpec...) so they don't clash with the other tabs'.
 const setP = (o) => dash.setParams(Object.fromEntries(Object.entries(o).map(([k, v]) => ['t' + k[0].toUpperCase() + k.slice(1), v])));
 const sorts = { overall: { field: 'pct', dir: 'desc' }, matrix: { field: null, dir: 'desc' }, detail: { field: null, dir: 'desc' } };
-let hl = null, query = '';
+let hl = null;
 
 // Filters
 const seg = (sel, name) => {
@@ -3207,7 +2949,6 @@ function table(tbl, cols, rows, sort, onSort, cell) {
   const tr = el('tr');
   for (const c of cols) {
     const th = el('th', c.num ? '' : 't');
-    th.dataset.field = c.field;
     if (c.source) th.dataset.source = c.source;
     if (sort.field === c.field) th.setAttribute('aria-sort', sort.dir === 'asc' ? 'ascending' : 'descending');
     const b = el('button', null, c.label);
@@ -3257,7 +2998,6 @@ const raceIcon = (race, faction) => {
   img.alt = ''; img.dataset.fa2 = faction; img.dataset.raceIcon = race; // race_icons.js fills it in if it loads later
   return img;
 };
-const accent = () => dash.colors[0];
 
 // The race picked in the grid's Race column; its results order the columns.
 let colRace = null;
@@ -3309,17 +3049,6 @@ function drawMatrix(p, rows, specs, overall) {
   body.onkeydown = (e) => { const td = e.target.closest('td.lx-pickrace'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(td); } };
 }
 
-// The runner-up and the top race's lead over it, in points of "% of best" (its lead in the measure on hover).
-const runnerUp = (r, unit) => {
-  const l = el('span', 'l');
-  if (!r.second) return l;
-  const who = el('span', 'ru', r.second);
-  // Horde red, Alliance blue; the two Skyborne tied keep the plain text colour.
-  if (r.secondFaction !== 'Tie') who.style.color = r.secondFaction === 'Horde' ? 'var(--rr-down)' : 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)';
-  l.append(r.lead > 0 ? `+${r.lead.toFixed(2)}% over ` : 'Tied with ', who);
-  l.title = `${r.leadAmt} ${unit} ahead of ${r.second}`;
-  return l;
-};
 function drawCards(p, rows, specs) {
   const box = $('.lx-cards');
   box.replaceChildren(...specs.map((s) => {
@@ -3330,10 +3059,8 @@ function drawCards(p, rows, specs) {
     const sn = el('span', 's', s), pic = el('span', 'pic'); sn.style.color = specColor(s); // the full name: these cards are wide
     b.append(pic, sn);
     if (!r) { pic.append(specIcon(s)); b.append(el('span', 'l', 'No race of this faction')); b.disabled = true; return b; }
-    const where = 'key=' + encodeURIComponent(r.key);
     pic.append(specIcon(s), raceIcon(r.best === 'Skyborne' ? '(H) Skyborne' : r.best, r.faction)); // the two Skyborne tied get a plain border
     const best = el('span', 'r', r.best); // short enough for the card
-    best.dataset.source = 'tankBest'; best.dataset.field = 'best'; best.dataset.where = where;
     // Alliance a light blue; Horde the red of the Racial Bonus box's negative bars
     if (r.faction === 'Alliance') best.style.color = 'color-mix(in srgb, var(--rr-alliance) 70%, #fff)';
     else if (r.faction === 'Horde') best.style.color = 'var(--rr-down)';
@@ -3466,7 +3193,7 @@ function drawGains(p, rows) {
   const list = hasRegear(p) ? withRegear(p, plain) : plain;
   // Explain each race that lands below "no racials" in this view (the re-geared Dwarf's own tooltip explains it); hidden when none does.
   // In that race's tooltip, its name marked with an asterisk (owner, 2026-12-06: no longer a note under the chart).
-  const note = $('.lx-gainnote'), why = new Map(list.filter((r) => r.gain < 0 && !r.regear).map((r) => [r.race, belowNote(p, r.race)]));
+  const note = $('.lx-gainnote'), why = new Map(list.filter((r) => r.gain < 0 && !r.regear).map((r) => [r.race, belowNote(p, r.race, r.gain)]));
   note.hidden = true;
   // A fixed height, room for the 10 races the most a spec can have, so the box keeps its size from spec to spec;
   // a note below the bars takes its room from the bars.
@@ -3534,7 +3261,7 @@ function drawGains(p, rows) {
       tip.replaceChildren(el('div', 'h fa-' + r.faction, r.race), line('Average ' + unit, fx(r.dps, 1)), line('Over no racials', `${sign(r.gainDps, 1)} ${unit} (${sign(r.gain, 2)}%)`),
         line('Behind the best race', `${fx(r.gapDps, 1)} ${unit}`), ...(r.regear ? [el('div', 'about', p.gear === 'bis' ? REGEAR_TIP_BIS : REGEAR_TIP)] : why.has(r.race) ? [el('div', 'about', why.get(r.race))] : []));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
+      const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; });
@@ -3584,7 +3311,7 @@ const targetScale = (p, one, rows, spec, build, race) => [1, 2, 3, 4, 5].map((n)
 });
 // Picking a spec opens its two charts if they were folded.
 const unfold = (sel) => $(sel).querySelectorAll('.collapsed > .rr-cardhead .rr-fold').forEach((f) => f.click());
-const pickSpec = (s, scroll = true) => { unfold('#t-spec'); setP({ lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' }); if (scroll) $('#t-spec').scrollIntoView({ behavior: 'smooth', block: 'start' }); dash.setLink('t-spec'); };
+const pickSpec = (s, scroll = true) => { unfold('#t-spec'); setP({ lineSpec: s, gainSpec: s, detailSpec: s, build: 'all' }); if (scroll) $('#t-spec').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
 // Spec comparison: every spec at its best race, ranked. The bar is solid up to the spec's weakest race and
 // lighter beyond it, so the lighter end shows how much race choice matters next to the gaps between specs.
@@ -3595,6 +3322,7 @@ const BD_KEY = (p) => (p.measure === 'dps' ? 'dps' : 'tps');
 // WoW's combat-log school colours (what Details! and Warcraft Logs use), softened a little for a dark page.
 const SCHOOL_COLOR = { Physical: '#c79c6e', Holy: '#ffe680',   // Physical in a tan (the Warrior's class colour) rather than a yellow next to Holy's (owner, 2026-12-04)
   Fire: '#ff8a1f', Nature: '#5fd35f', Frost: '#7fdcff', Shadow: '#9d8cff', Arcane: '#ff8cf2' };
+const PET_COLOR = '#5aaab4';   // round a pet's bar: Warcraft Logs' own pet color (owner, 2026-12-24)
 const KIND_LABEL = { direct: 'Direct', dot: 'Over time', channel: 'Channel', auto: 'Auto attack', proc: 'Proc', resource: 'Resource gained' };
 // Physical damage over time is a bleed: it ignores armor (so armor debuffs don't raise it), and some bosses are immune.
 const kindLabel = (a) => (a.kind === 'dot' && a.school === 'Physical' ? 'Bleed' : KIND_LABEL[a.kind]);
@@ -3608,15 +3336,21 @@ function raceRows(p, item, list) {
   const race = races.includes(item.best) ? item.best : races.find((r) => want === 'All' || fa(r) === want) || races[0];
   return list.filter((r) => r.race === race);
 }
-function drawBreakdown(p, item, data, fitH) {
+function drawBreakdown(p, item, res, fitH) {
   const box = $('.lx-speccmp'), key = BD_KEY(p), unit = key === 'tps' ? 'TPS' : 'DPS';
   box.replaceChildren();
   const bar = el('div', 'rr-bdbar');
-  const rows = raceRows(p, item, data.filter((r) => r.spec === item.key && r.build === item.build && +r.targets === +p.targets && (p.fight === 'all' || String(r.fight) === p.fight)));
+  const rows = raceRows(p, item, res.data.filter((r) => r.spec === item.key && r.build === item.build && +r.targets === +p.targets && (p.fight === 'all' || String(r.fight) === p.fight)));
   // The card's title becomes a breadcrumb: its name goes back to all specs, the spec's name opens the spec menu.
   const h2 = $('.lx-cmptitle'), back = el('button', 'rr-crumb', h2.dataset.base);
   back.type = 'button'; back.title = 'Back to all specs';
   back.addEventListener('click', () => setP({ specView: '', specBuild: '', specRace: '' }));
+  // Raid BiS and a spec WoWSims has no raid set for: its name and that, as its row in the ranking says
+  if (item.missing) {
+    if (dash.params().tCmpMode !== 'apm') h2.replaceChildren(back, el('span', 'rr-crumbsep', '›'), specPicker(item.key, 'specView'));
+    $('.lx-specnote').textContent = ''; box.append(el('div', 'lx-wait', 'No raid set from WoWSims yet'));
+    return;
+  }
   if (dash.params().tCmpMode !== 'apm') {
     // Then the build, a menu of the spec's others (best first): picking one pins it, as a row of the builds table does.
     // The race is the one the breakdown was simmed with (each build's best race in each faction), so it's no menu.
@@ -3640,9 +3374,7 @@ function drawBreakdown(p, item, data, fitH) {
   const legend = el('div', 'rr-bdlegend');
   bar.append(tabs, legend);
   box.append(bar);
-  // Setup and Casts are as tall as what they list, so the box's drag handle has nothing to resize there.
-  $('.lx-cmpgrip').style.display = p.specTab === 'setup' || p.specTab === 'casts' ? 'none' : '';
-  // Setup's line naming the build, race, gear and talents takes the legend's place, beside the view switch.
+  if (res.status !== 'ok' && p.specTab !== 'casts' && p.specTab !== 'dot') { legend.remove(); lxWait(box, res, 'tankBreakdown', fitH - bar.offsetHeight); return; }
   if (p.specTab === 'setup') { legend.replaceChildren(); drawSetup(p, item, rows.length ? rows[0].race : item.best, fitH - bar.offsetHeight, legend); return; }
   if (p.specTab === 'casts' || p.specTab === 'dot') { legend.remove(); drawTimeline(p, item, fitH - bar.offsetHeight); return; }
   if (!rows.length) { $('.lx-specnote').textContent = `No ability breakdown for ${item.name} (${item.build}) here.`; return; }
@@ -3680,15 +3412,13 @@ function drawBreakdown(p, item, data, fitH) {
       if (k !== 'dot') return [key2(swatch(schools[0], k), KIND_LABEL[k])];
       const dots = list.filter((a) => a.kind === 'dot'), magic = dots.find((a) => a.school !== 'Physical');
       return [...(dots.some((a) => a.school === 'Physical') ? [key2(swatch('Physical', 'dot'), 'Bleed')] : []), ...(magic ? [key2(swatch(magic.school, 'dot'), 'Over time')] : [])];
-    }), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
+    }), ...(list.some((a) => a.pet) ? [key2(el('span', 'rr-bdsw rr-bdpet'), 'Pet')] : []), (() => { const b = el('b', 'lx-bdsum rr-bdtot'); b.append(el('span', null, `Total ${unit}:`), ` ${fx(sum, 1)}`); return b; })());
   legend.classList.add('rr-bdrow');   // a row of its own under the view switch
-  // As tall as the spec ranking it replaces (fitH: its note and chart), so the page doesn't move: the bars grow
-  // to fill it, or shrink to no less than 16 px a row when there are more abilities than specs.
+  // As tall as the spec ranking it replaces (fitH: its note and chart), so the page doesn't move; rows are no shorter than
+  // 26 px (the APM breakdown's), the box growing to fit a long list, never squeezing it (owner, 2026-12-12 and 24).
   const W = Math.max(280, box.clientWidth), outer = (e) => e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom || 0), barH = outer(bar) + outer(legend);
   // Rows are at most 30 px apart (22 px bars) unless the box has been dragged taller, so a short list leaves the box shorter.
-  // Tanks: rows no shorter than 26 px (the APM breakdown's), the box growing to fit: the three-tank ranking it replaces is only
-  // about 140 px tall, which squeezed every row to 16 px (owner, 2026-12-12).
-  const slot = Math.max(26, Math.min(cmpUserH ? Infinity : 30, (fitH - $('.lx-specnote').offsetHeight - barH - 22) / list.length)), bh = Math.min(cmpUserH ? 56 : 22, slot * 0.75), gap = slot - bh, H = list.length * slot + 22;
+  const slot = Math.max(26, Math.min(30, (fitH - $('.lx-specnote').offsetHeight - barH - 22) / list.length)), bh = Math.min(22, slot * 0.75), gap = slot - bh, H = list.length * slot + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
   const probe = svg.append('text').attr('class', 'lab');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
@@ -3702,8 +3432,9 @@ function drawBreakdown(p, item, data, fitH) {
   const mr = Math.max(...list.map((a) => a.vw)) + 12;
   probe.remove();
   const x = d3.scaleLinear([0, list[0].v], [ml, W - mr]);
-  svg.append('g').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
-  svg.append('g').selectAll('text').data(x.ticks(5)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
+  const nt = narrow ? (W - mr - ml < 120 ? 2 : 3) : 5;   // a phone's axis: fewer numbers, so they don't run together
+  svg.append('g').selectAll('line').data(x.ticks(nt)).join('line').attr('x1', x).attr('x2', x).attr('y1', 0).attr('y2', H - 18).attr('stroke', 'var(--ui-chart-grid)');
+  svg.append('g').selectAll('text').data(x.ticks(nt)).join('text').attr('x', x).attr('y', H - 4).attr('text-anchor', 'middle').text((t) => d3.format(',')(t));
   // One stripe pattern per school shown, for damage over time.
   const defs = svg.append('defs'), uid = Math.random().toString(36).slice(2), stripe = (sc) => `rr-stripe-${uid}-${sc}`;
   for (const sc of schools) {
@@ -3717,39 +3448,40 @@ function drawBreakdown(p, item, data, fitH) {
   const col = (a) => SCHOOL_COLOR[a.school] || SCHOOL_COLOR.Physical;
   const fill = (a) => (a.kind === 'resource' ? 'var(--color-fg-muted)' : a.kind === 'dot' ? `url(#${stripe(a.school)})` : a.kind === 'channel' ? `url(#${stripe(a.school)}-ch)` : a.kind === 'auto' ? `color-mix(in srgb, ${col(a)} 18%, #ffffff)` : col(a));
   const g = svg.append('g').selectAll('g').data(list).join('g').attr('transform', (a, i) => `translate(0,${i * (bh + gap) + 2})`);
-  const abIcons = g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
+  g.append('image').attr('href', (a) => (window.ABILITY_ICONS || {})[a.name] || null).attr('x', 0).attr('y', (bh - iz) / 2).attr('width', iz).attr('height', iz);
   window.lxFrame(g, 0, (bh - iz) / 2, iz, window.LX_SILVER);
-  g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', (a) => (a.pet ? 'var(--color-fg-muted)' : null)).text(label);
-  window.abilityLinks(box, abIcons.nodes(), (a) => [a.name]);
+  g.append('text').attr('class', 'lab').attr('x', iz + 10).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).text(label);
   g.append('rect').attr('x', x(0)).attr('height', bh).attr('width', (a) => Math.max(1, x(a.v) - x(0)))
     .style('fill', fill).attr('fill-opacity', (a) => (a.kind === 'proc' ? 0.25 : a.kind === 'resource' ? 0.5 : 0.9))
-    .style('stroke', (a) => (a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', 1.5);
+    .style('stroke', (a) => (a.pet ? PET_COLOR : a.kind === 'proc' ? col(a) : 'none')).attr('stroke-width', (a) => (a.pet ? 2 : 1.5));
   g.append('text').attr('x', (a) => x(a.v) + 6).attr('y', bh / 2).attr('dominant-baseline', 'central').style('font-size', fs).style('fill', '#fff').text(valText);
   const tip = el('div', 'rr-tip'); tip.hidden = true; box.append(tip);
   const line = (k, v) => { const row = el('div', 'row'); row.append(el('span', null, k), el('b', null, v)); return row; };
-  // Hovering the bar (or its value) shows its numbers; the icon has Wowhead's tooltip of its own.
+  // Hovering the bar (or its value) shows its numbers; its icon and name, what the ability is.
+  const show = (ev, a) => {
+    const secs = p.fight === 'all' ? null : +p.fight;
+    // The ability's icon and name, then three groups: its share, what kind of damage it is (the school in its colour),
+    // and how it hit.
+    const head = el('div', 'h ab'), src = (window.ABILITY_ICONS || {})[a.name];
+    if (src) { const i = el('img'); i.alt = ''; i.src = src; head.append(i); }
+    head.append(label(a));
+    const school = line('School', a.school);
+    school.lastChild.style.color = col(a);
+    const more = [...(key === 'tps' ? [line('DPS', fx(a.dps, 1))] : a.tps ? [line('Threat per second', fx(a.tps, 1))] : []),
+      ...(a.casts >= 0.05 ? [line('Casts per fight', fx(a.casts, 1))] : []),
+      ...(secs && a.casts >= 0.5 ? [line(`${key === 'tps' ? 'Threat' : 'Damage'} per cast`, d3.format(',')(Math.round((a.v * secs) / a.casts)))] : []),
+      ...(a.crit != null ? [line('Crit rate', fx(a.crit, 1) + '%' + (a.name.startsWith('Melee') ? ' (glancing blows left out)' : ''))] : [])];
+    tip.replaceChildren(head, line(unit, fx(a.v, 1)), line('Share', fx((a.v / total) * 100, 1) + '%'),
+      ...(a.kind === 'resource' ? [] : [el('div', 'sep'), school, line('Type', kindLabel(a) === 'Bleed' ? 'Bleed (ignores armor)' : a.kind === 'channel' ? 'Channel (holds the caster)' : kindLabel(a))]),
+      ...(more.length ? [el('div', 'sep'), ...more] : []));
+    tip.hidden = false;
+    const [mx, my] = d3.pointer(ev, box);
+    tipAt(tip, box, mx, my);
+  };
   g.append('rect').attr('x', x(0)).attr('y', -gap / 2).attr('width', (a) => Math.max(1, x(a.v) - x(0)) + 6 + a.vw).attr('height', bh + gap).attr('fill', 'transparent')
-    .on('mousemove', (ev, a) => {
-      const secs = p.fight === 'all' ? null : +p.fight;
-      // The ability's icon and name, then three groups: its share, what kind of damage it is (the school in its colour),
-      // and how it hit.
-      const head = el('div', 'h ab'), src = (window.ABILITY_ICONS || {})[a.name];
-      if (src) { const i = el('img'); i.alt = ''; i.src = src; head.append(i); }
-      head.append(label(a));
-      const school = line('School', a.school);
-      school.lastChild.style.color = col(a);
-      const more = [...(key === 'tps' ? [line('DPS', fx(a.dps, 1))] : a.tps ? [line('Threat per second', fx(a.tps, 1))] : []),
-        ...(a.casts >= 0.05 ? [line('Casts per fight', fx(a.casts, 1))] : []),
-        ...(secs && a.casts >= 0.5 ? [line(`${key === 'tps' ? 'Threat' : 'Damage'} per cast`, d3.format(',')(Math.round((a.v * secs) / a.casts)))] : []),
-        ...(a.crit != null ? [line('Crit rate', fx(a.crit, 1) + '%' + (a.name.startsWith('Melee') ? ' (glancing blows left out)' : ''))] : [])];
-      tip.replaceChildren(head, line(unit, fx(a.v, 1)), line('Share', fx((a.v / total) * 100, 1) + '%'),
-        ...(a.kind === 'resource' ? [] : [el('div', 'sep'), school, line('Type', kindLabel(a) === 'Bleed' ? 'Bleed (ignores armor)' : a.kind === 'channel' ? 'Channel (holds the caster)' : kindLabel(a))]),
-        ...(more.length ? [el('div', 'sep'), ...more] : []));
-      tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
-      tipAt(tip, box, mx, my);
-    })
+    .on('mousemove', show)
     .on('mouseleave', () => { tip.hidden = true; });
+  window.abilityHover(g, { box, tip, show, w: x(0), y: -gap / 2, h: bh + gap, spec: item.key, name: (a) => a.name, label, src: (a) => (window.ABILITY_ICONS || {})[a.name] });
 }
 
 // Timeline (damage over time) and Casts: from the `timeline` dataset (tankTimeline here):
@@ -3765,6 +3497,7 @@ const tlIcon = (name) => (window.ABILITY_ICONS || {})[name] || null;
 const mmss = (t) => `${t < 0 ? '-' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.floor(Math.abs(t) % 60)).padStart(2, '0')}`;
 function drawTimeline(p, item, minH) {
   const box = $('.lx-speccmp'), T = rrData(dash.data(TL_DATA));
+  if (T.status !== 'ok') { lxWait(box, T, TL_DATA, minH); return; }
   const fight = p.fight === 'all' ? 180 : +p.fight;
   const r = T.status === 'ok' && raceRows(p, item, T.data.filter((x) => x.spec === item.key && x.build === item.build && +x.fight === fight))[0];
   $('.lx-specnote').textContent = r ? '' : `No combat logs for ${item.name} (${item.build}) here.`;
@@ -3785,6 +3518,7 @@ function drawTimeline(p, item, minH) {
   const notes = [];
   // (no "Before the pull: Aspect of the Hawk." line: an aspect or aura is simply on; owner, 2026-12-11)
   if (item.pinned && r.race !== item.best) notes.push(`The combat logs were run only with each build's best race in each faction, so this is ${r.race}, not ${item.best}.`);
+  if (+p.targets > 1) notes.push('The combat logs are 1-target runs.');
   if (notes.length) wrap.append(el('div', 'tl-note', notes.join(' ')));
   box.append(wrap);
   const W = Math.max(280, box.clientWidth);
@@ -3795,7 +3529,7 @@ function drawTimeline(p, item, minH) {
     const series = damage.map(([name, pet, vals], i) => ({ name: pet ? `${name} (${pet})` : name, raw: name, vals: smooth(vals), color: name === 'Other' ? '#6b6a64' : TL_COLORS[i % TL_COLORS.length] }));
     const pts = d3.range(n).map((i) => { const o = { t: i * step }; series.forEach((s, k) => { o[k] = s.vals[i] || 0; }); return o; });
     const stack = d3.stack().keys(series.map((_, k) => k))(pts);
-    const H = Math.max(220, cmpUserH ? minH - 120 : Math.min(380, minH - 120)), m = { l: 48, r: 12, t: 8, b: 22 };
+    const H = Math.max(220, Math.min(380, minH - 120)), m = { l: 48, r: 12, t: 8, b: 22 };
     const x = d3.scaleLinear([0, fight], [m.l, W - m.r]), y = d3.scaleLinear([0, d3.max(stack[stack.length - 1], (d) => d[1]) * 1.05], [H - m.b, m.t]).nice();
     const chart = el('div', 'tl-chart');
     wrap.append(chart);
@@ -3830,15 +3564,20 @@ function drawTimeline(p, item, minH) {
   // Click a column's header to sort by it (again for the other way).
   const table = el('table', 'tl-table'), head = el('tr'), total = casts.reduce((a, c) => a + c[1], 0), top = Math.max(...casts.map((c) => c[1]));
   const COLS = [['Ability', null, (c) => c[0]], ['Casts', 'n', (c) => c[1]], ['Share', null, (c) => c[1]], ['Per minute', 'n', (c) => c[1]], ['Uptime', 'n', (c) => (c[2] == null ? -1 : c[2])]];
-  const tbody = el('tbody');
+  const tbody = el('tbody'), nameTip = el('div', 'rr-tip'); nameTip.hidden = true; box.append(nameTip);
   const fillRows = () => {
     const by = COLS[tlSort.i][2];
     const list = casts.slice().sort((a, b) => { const u = by(a), v = by(b); return (typeof u === 'string' ? u.localeCompare(v) : u - v) * tlSort.dir || rk(a[0]) - rk(b[0]); });
     tbody.replaceChildren(...list.map(([name, n, up]) => {
       const tr = el('tr'), nm = el('td'), d = el('div', 'tl-name'), ic = el('img'), amt = el('td'), a = el('div', 'tl-amt'), bar = el('i');
       ic.alt = ''; const src = tlIcon(name); if (src) ic.src = src;
-      const wh = (window.ABILITY_LINKS || {})[name];  // the icon shows Wowhead's tooltip
-      if (wh) { const a = el('a', 'tl-wh'); a.href = 'https://www.wowhead.com/forever/' + wh; a.target = '_blank'; a.rel = 'noopener'; a.append(ic); d.append(a, name); } else d.append(ic, name);
+      d.append(ic, name);
+      const about = window.abilityTip(name, item.key);
+      if (about) {
+        d.classList.add('has-tip');
+        d.addEventListener('mousemove', (ev) => { window.fillAbilityTip(nameTip, name, src, about); nameTip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(nameTip, box, mx, my); });
+        d.addEventListener('mouseleave', () => { nameTip.hidden = true; });
+      }
       nm.append(d);
       bar.style.width = Math.max(1, (n / top) * 120) + 'px'; bar.style.background = specColor(item.key); a.append(el('span', null, fx((n / total) * 100, 1) + '%'), bar); amt.append(a);
       tr.append(nm, el('td', 'n', fx(n, 1)), amt, el('td', 'n', fx(n / (fight / 60), 1)), el('td', 'n', up == null ? '–' : fx(up, 1) + '%'));
@@ -3892,7 +3631,7 @@ function drawTimeline(p, item, minH) {
       const g = rows.append('g').attr('transform', `translate(0,${i * rowH})`);
       g.append('rect').attr('x', 0).attr('width', TW).attr('height', rowH).attr('fill', i % 2 ? '#ffffff05' : 'transparent');
       g.append('image').attr('href', tlIcon(name)).attr('x', 4).attr('y', (rowH - 16) / 2).attr('width', 16).attr('height', 16);
-      g.append('text').attr('class', 'lab').attr('x', 26).attr('y', rowH / 2 + 4).text(name.length > 18 ? name.slice(0, 17) + '…' : name).append('title').text(name);
+      g.append('text').attr('class', 'lab').attr('x', 26).attr('y', rowH / 2 + 4).text(name.length > 18 ? name.slice(0, 17) + '…' : name).attr('data-hl-label', 'tl' + i).append('title').text(name);
     });
     // Pre-pull: one flat shade over the row stripes, so it reads as a single stretch before the pull.
     if (start < 0) for (const f of ['var(--color-panel, #141413)', '#ffffff08'])
@@ -3923,7 +3662,7 @@ function drawTimeline(p, item, minH) {
               return [...(dmg - tick >= 1 ? [line('Direct hit', fmtN(dmg - tick))] : []), row, line('Total', fmtN(dmg))];
             })() : dmg ? [line('Damage', fmtN(dmg))] : []), ...(out ? [line('Result', out)] : []));
           tip.hidden = false;
-          const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
+          const [mx, my] = d3.pointer(ev, box);
           tipAt(tip, box, mx, my);
         })
         .on('mouseleave', () => { tip.hidden = true; });
@@ -3933,6 +3672,15 @@ function drawTimeline(p, item, minH) {
     const labels = d3.select(strip).insert('svg', ':first-child').attr('class', 'tl-svg tl-labels').attr('width', lw - 4).attr('height', TH);
     labels.append('rect').attr('width', lw - 4).attr('height', TH).attr('fill', 'var(--color-panel, #141413)');
     labels.node().append(...rows.selectAll(':scope > g').filter(function () { return this.querySelector('text.lab'); }).nodes().map((g) => { const c = g.cloneNode(true); c.querySelector('rect').setAttribute('width', lw - 4); return c; }).map((c) => { const h = document.createElementNS('http://www.w3.org/2000/svg', 'g'); h.setAttribute('transform', 'translate(0,20)'); h.append(c); return h; }));
+    // hovering a name shows what the ability is, as the breakdown's names
+    labels.selectAll('text.lab').select(function () { return this.parentNode; }).each(function (_, i) {
+      const name = names[i], about = window.abilityTip(name, item.key), g = d3.select(this);
+      if (!about) return;
+      g.select('title').remove();
+      g.append('rect').attr('data-hl', 'tl' + i).attr('width', lw - 4).attr('height', rowH).attr('fill', 'transparent')
+        .on('mousemove', (ev) => { window.fillAbilityTip(tip, name, tlIcon(name), about); tip.hidden = false; const [mx, my] = d3.pointer(ev, box); tipAt(tip, box, mx, my); })
+        .on('mouseleave', () => { tip.hidden = true; });
+    });
     zOut.disabled = pps <= fit + 1e-6; zIn.disabled = pps >= maxPps - 1e-6; zFit.disabled = zOut.disabled;
   };
   // Zoom to a new scale, keeping the moment under the pointer (or the middle of the view) where it is.
@@ -4044,7 +3792,7 @@ function drawSetup(p, item, race, minH, headTo) {
         row.addEventListener('mousemove', (ev) => {
           tip.replaceChildren(el('div', 'h', `${k}: ${v}`), ...parts.map(([a, b]) => line(a, b)), ...(STAT_TIPS[k] ? [el('div', 'su-tipnote', STAT_TIPS[k])] : []));
           tip.hidden = false;
-          const bx = box.getBoundingClientRect(), tw = tip.offsetWidth, mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
+          const bx = box.getBoundingClientRect(), mx = ev.clientX - bx.left, my = ev.clientY - bx.top;
           tipAt(tip, box, mx, my);
         });
         row.addEventListener('mouseleave', () => { tip.hidden = true; });
@@ -4083,15 +3831,14 @@ function drawSetup(p, item, race, minH, headTo) {
   // under the gear, side by side so the whole setup fits on one screen: stats and settings | consumables | buffs and debuffs
   const cols = el('div', 'su-cols'), c1 = el('div', 'su-col'), c2 = el('div', 'su-col'), c3 = el('div', 'su-col');
   if (statSec) statSec.replaceWith(cols); else conSec.before(cols);
-  if (statSec && statSec.dataset.groups > 2) cols.style.gridTemplateColumns = 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)';   // a tank's three stat groups (general, melee, defense) need more room
+  if (statSec && statSec.dataset.groups > 2) cols.style.setProperty('--su-first', '1.7fr');   // a tank's three stat groups (general, melee, defense) need more room
   c1.append(...[statSec, setSec, profSec].filter(Boolean)); c2.append(conSec); c3.append(buffSec, debSec); cols.append(c1, c2, c3);
   box.append(wrap);
 }
 
 // The three bars at 28 px, 40 px apart (owner, 2026-12-11): until then spread to a tank's ability breakdown's height,
 // then for a moment as small as the DPS tab's 20 px.
-const CMP_MIN_H = () => 3 * 40 + 22;
-let cmpUserH = 0, cmpDrawnH = 0;  // the box height set by its drag handle; the spec ranking's drawn height
+const CMP_MIN_H = 3 * 40 + 22;
 // Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
 // and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
 function addPreRaid(sp, items, scoped, targets) {
@@ -4105,7 +3852,6 @@ function addPreRaid(sp, items, scoped, targets) {
 function drawSpecCompare(p, items, up, unit, onPick, note) {
   const box = $('.lx-speccmp');
   box.replaceChildren();
-  const hint = touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for details, click for the ability breakdown.';
   $('.lx-specnote').textContent = note || (items.length > 1 && !up ? `${p.measure === 'tmi' ? 'How spiky a tank’s incoming damage is. ' : ''}Lower is better.` : '');
   if (!items.length) return;
   items.sort((a, b) => (a.missing ? 1 : 0) - (b.missing ? 1 : 0) || (up ? b.top - a.top : a.top - b.top));
@@ -4114,13 +3860,11 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
   // Rows are 20 px bars (as the Census page's) with 4 px gaps, spread out to CMP_MIN_H when that is taller (the Tanks tab, whose three
   // bars would otherwise be much shorter than a tank's ability breakdown, which is drawn at this box's height).
   let bh = 20, gap = 4;
-  const minH = Math.max(CMP_MIN_H(), cmpUserH);
-  if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(cmpUserH ? 64 : 40, slot * 0.7); gap = slot - bh; }
+  const minH = CMP_MIN_H;
+  if (items.length * (bh + gap) + 22 < minH) { const slot = (minH - 22) / items.length; bh = Math.min(40, slot * 0.7); gap = slot - bh; }
   // Icons grow with the bars (the Tanks tab's three bars are spread taller), as the healers' do, up to 30 px.
   const iz = Math.min(30, Math.max(18, bh)), W = Math.max(280, box.clientWidth), H = items.length * (bh + gap) + 22;
   const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  cmpDrawnH = svg.node().getBoundingClientRect().height;
-  $('.lx-cmpgrip').style.display = '';
   const probe = svg.append('text').attr('class', 'lab rk');
   const textW = (t) => { probe.text(t); return probe.node().getComputedTextLength(); };
   // A phone: short spec names, so the bars keep room. No race name after the bar on any screen: its portrait shows it.
@@ -4178,7 +3922,7 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
         ...(d.pre != null ? [line('Pre-raid', `${fmt(d.pre)} ${unit}${d.preBuild && d.preBuild !== d.build ? ` (${d.preBuild})` : ''}`),
           line(up ? 'Raid BiS adds' : 'Raid BiS change', `${sign(top - d.pre, unit === 'TMI' ? 2 : 1)} ${unit} (${sign((top / d.pre - 1) * 100, 1)}%)`)] : []));
       tip.hidden = false;
-      const [mx, my] = d3.pointer(ev, box), tw = tip.offsetWidth;
+      const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
     })
     .on('mouseleave', () => { tip.hidden = true; })
@@ -4187,9 +3931,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
 
 // The builds table's value column and its decimals (the Tanks tab shows its chosen measure instead of DPS).
 const DETAIL_VAL = 'value', DETAIL_DEC = (p) => (p.measure === 'tmi' ? 2 : 1);
-const DETAIL_GAINED = (p) => 'Change in ' + UNIT(p);
 function drawDetail(p, rows, trows) {
-  // A grid: one row per race (2 to 5 targets: per build, each run with one race), one column per fight length.
+  // A grid: one row per race (2 to 5 targets: per build, with its best race at that many targets among the faction picked's), one column per fight length.
   const nT = ['1', '2', '3', '4', '5'].includes(String(p.detailTargets)) ? +p.detailTargets : 1, multi = nT > 1;
   const up = HIGHER(p), dec = DETAIL_DEC(p), unit = UNIT(p), fights = Object.keys(FIGHT).filter((k) => k !== 'all').map(Number);
   const better = (a, b) => (up ? a > b : a < b);
@@ -4206,7 +3949,7 @@ function drawDetail(p, rows, trows) {
   sel.hidden = multi || !build;   // 2 to 5 targets: the table's rows are the builds
   $('.lx-dtargets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === nT)));
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
-  const SU = rrData(dash.data(SETUP_ID)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
+  const SU = rrData(dash.data(TALENTS)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
   const tal = $('.lx-dtal');
   tal.hidden = multi || !su;
   if (su) { tal.replaceChildren('Talents ', el('b', null, [...suJson(su.points), 0, 0].slice(0, 3).join('/'))); tal.href = `/${su.cls}?${su.talents}`; }   // a small iron button, as the switches (owner, 2026-12-12)
@@ -4224,11 +3967,14 @@ function drawDetail(p, rows, trows) {
     for (const row of list) for (const f of fights) { const r = row.c[f]; row['f' + f] = r ? +r.pct : null; }
     label = { field: 'race', label: 'Race' };
   } else {
-    const one = new Map(trows.filter((r) => +r.targets === 1).map((r) => [[r.spec, r.build, r.race, r.fight].join('|'), +r[DETAIL_VAL]]));
+    const key = (r) => [r.build, r.race, r.fight].join('|'), one = new Map(forSpec.map((r) => [key(r), +r[DETAIL_VAL]]));
+    // each build's best race at this many targets (as the ranking's), among the faction picked's races
+    const at = trows.filter((r) => r.spec === p.spec && +r.targets === nT && (p.faction === 'All' || r.faction === p.faction)).map((r) => ({ ...r, scope: p.faction }));
+    const race = new Map(builds.map((b) => [b, buildRaces({ ...p, fight: 'all' }, at, p.spec, b)[0]]));
     const byBuild = new Map();
-    for (const r of trows) if (r.spec === p.spec && +r.targets === nT) {
+    for (const r of at) if (r.race === race.get(r.build)) {
       if (!byBuild.has(r.build)) byBuild.set(r.build, { key: r.build, build: r.build, race: r.race, faction: r.faction, c: {} });
-      const v = +r[DETAIL_VAL], base = one.get([r.spec, r.build, r.race, r.fight].join('|'));
+      const v = +r[DETAIL_VAL], base = one.get(key(r));
       byBuild.get(r.build).c[r.fight] = { [DETAIL_VAL]: v, se: +r.se, vsOne: base ? (v / base - 1) * 100 : null, addOne: base ? v - base : null };
     }
     list = [...byBuild.values()];
@@ -4310,33 +4056,17 @@ function draw() {
   const M = (rows, m = p.measure) => rows.filter((r) => r.measure === m);
   // Top Race's target switch: every measure (since Dec 8, 2026 the extra targets hit the tank, so damage taken and
   // spikes change with the count too; before, they were threat and DPS only)
-  const bestPer = true;
-  $('.lx-btargets').title = bestPer ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
-  ROOT.querySelectorAll('.lx-btargets button').forEach((b) => {
-    b.disabled = !bestPer;
-    if (!bestPer) b.setAttribute('aria-pressed', String(b.dataset.v === '1'));
-  });
-  drawCards({ ...p, fight: p.bestFight, measure: p.bestMeasure, targets: bestPer ? +p.bestTargets || 1 : 1 }, M(d.best.data, p.bestMeasure), specs);
+  drawCards({ ...p, fight: p.bestFight, measure: p.bestMeasure, targets: +p.bestTargets || 1 }, M(d.best.data, p.bestMeasure), specs);
   drawMatrix({ ...p, fight: p.matrixFight }, M(d.matrix.data), specs, M(d.overall.data));
   // the target switch: every measure, as Top Race's
-  const GT = rrData(dash.data('tankGainsByTargets')), perTarget = true;
-  $('.lx-gtargets').title = perTarget ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
-  ROOT.querySelectorAll('.lx-gtargets button').forEach((b) => {
-    b.disabled = !perTarget;
-    if (!perTarget) b.setAttribute('aria-pressed', String(b.dataset.v === '1'));
-  });
-  const gainRows = M(GT.status === 'ok' ? GT.data : d.bySpec.data, p.gainMeasure).filter((r) => perTarget || (r.targets || 1) === 1);
-  drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, measure: p.gainMeasure, targets: perTarget ? +p.gainTargets || 1 : 1 }, gainRows);
+  const GT = rrData(dash.data('tankGainsByTargets'));
+  const gainRows = M(GT.status === 'ok' ? GT.data : d.bySpec.data, p.gainMeasure);
+  drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, measure: p.gainMeasure, targets: +p.gainTargets || 1 }, gainRows);
   // Race Standings' target switch, like the Racial Bonus box's: every measure
-  const linePer = true, lt = linePer ? +p.lineTargets || 1 : 1;
-  $('.lx-ltargets').title = linePer ? '' : 'Only the first target attacks, so damage taken and spikes are the same at any number of targets';
-  ROOT.querySelectorAll('.lx-ltargets button').forEach((b) => {
-    b.disabled = !linePer;
-    if (!linePer) b.setAttribute('aria-pressed', String(b.dataset.v === '1'));
-  });
+  const lt = +p.lineTargets || 1;
   const lineRows = GT.status === 'ok' ? M(GT.data, p.lineMeasure).filter((r) => (r.targets || 1) === lt) : lt === 1 ? M(d.bySpec.data, p.lineMeasure) : [];
   drawLines({ ...p, spec: p.lineSpec, measure: p.lineMeasure }, lineRows);
-  const DT = rrData(dash.data('tankTargets'));
+  const DT = rrData(dash.data('tankRunsTargets'));
   drawDetail({ ...p, spec: p.detailSpec, fight: p.detailFight }, M(d.scoped.data), DT.status === 'ok' ? M(DT.data) : []);
   {
     // Spec comparison: every race at the target count picked (1 to 5), within the faction picked.
@@ -4346,19 +4076,19 @@ function draw() {
     if (tOk) for (const it of items) it.scale = targetScale(sp, M(d.scoped.data), M(ST.data), it.key, it.build, it.best);
     addPreRaid(sp, items, (g) => M(rrData(dash.data('tankScoped', g)).data), (g) => { const t = rrData(dash.data('tankRunsTargets', g)); return t && t.status === 'ok' ? { ...t, data: M(t.data) } : t; });
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
-    const B = rrData(dash.data('tankBreakdown'));
-    let view = p.specView && B.status === 'ok' && items.find((it) => it.key === p.specView);
-    // A row clicked in the builds table pins its build and race (specBuild is "spec|build").
-    if (view && p.specBuild && p.specBuild.startsWith(view.key + '|')) {
-      // A picked build shows its own best race.
-      const build = p.specBuild.slice(view.key.length + 1);
-      view = { ...view, build, best: buildRaces(sp, SCOPED, view.key, build)[0] || view.best, pinned: true };
-    }
+    let view = p.specView && items.find((it) => it.key === p.specView);
     // The breadcrumb's build menu: the spec's builds, best first.
-    if (view) {
+    if (view && !view.missing) {
       const bs = new Map();
       for (const r of SCOPED) if (r.scope === 'All' && r.spec === view.key && (!r.measure || r.measure === p.measure) && (sp.fight === 'all' || String(r.fight) === sp.fight)) bs.set(r.build, Math.max(bs.get(r.build) ?? -Infinity, HIGHER(p) ? VAL(r) : -VAL(r)));
       view.builds = [...bs].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    }
+    // A row clicked in the builds table pins its build and race (specBuild is "spec|build").
+    // One the spec doesn't have (an old link, or no raid set for it) is left out: the spec's best build shows.
+    if (view && view.builds && p.specBuild && view.builds.includes(p.specBuild.slice(view.key.length + 1)) && p.specBuild.startsWith(view.key + '|')) {
+      // A picked build shows its own best race.
+      const build = p.specBuild.slice(view.key.length + 1);
+      view = { ...view, build, best: buildRaces(sp, SCOPED, view.key, build)[0] || view.best, pinned: true };
     }
     drawSpecCompare(sp, items, HIGHER(p), UNIT(p), (k) => setP(SPEC_SYNC(k)), sp.targets === 1 ? '' : `Each extra mob is trash hitting the tank for 30% of the boss's damage, healed to match. ${touchScreen() ? 'Tap a spec for its ability breakdown.' : 'Hover for every target count, click for the ability breakdown.'}`);
     // The card's title (apm.js names it, in dataset.base): a breadcrumb while a spec's breakdown is open (drawBreakdown),
@@ -4367,7 +4097,7 @@ function draw() {
     h2.dataset.base ||= h2.textContent;
     if (dash.params().tCmpMode !== 'apm' && !view && h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
     // The breakdown is drawn over the ranking, at the ranking's height.
-    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, B.data, $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
+    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, rrData(dash.data('tankBreakdown')), $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
   }
 }
 
@@ -4387,24 +4117,6 @@ function redraw() {
 }
 dash.onData(redraw);
 
-// Dragging the handle under the spec ranking (or arrow keys on it) sets the box's height; double-click resets it.
-{
-  const grip = $('.lx-cmpgrip');
-  let start = null;
-  const setH = (h) => { cmpUserH = h > 0 ? Math.round(Math.max(120, Math.min(2400, h))) : 0; queueDraw(); };
-  grip.addEventListener('pointerdown', (e) => { start = { y: e.clientY, h: cmpDrawnH }; grip.setPointerCapture(e.pointerId); grip.classList.add('drag'); e.preventDefault(); });
-  grip.addEventListener('pointermove', (e) => { if (start) setH(start.h + e.clientY - start.y); });
-  const end = () => { start = null; grip.classList.remove('drag'); };
-  grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
-  grip.addEventListener('dblclick', () => setH(0));
-  grip.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const cur = cmpUserH || cmpDrawnH;
-    setH(cur + (e.key === 'ArrowDown' ? 40 : -40));
-  });
-}
-
 // Collapsible cards: the arrow before the title of the builds table and the notes folds the card down to its header.
 let drawQueued = false;
 const queueDraw = () => { if (!drawQueued) { drawQueued = true; requestAnimationFrame(() => { drawQueued = false; redraw(); }); } };
@@ -4419,12 +4131,10 @@ for (const card of ROOT.querySelectorAll('.rr-card')) {
     fold.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
     if (open) queueDraw();
   });
-  // Only the cards that start folded (data-collapsed) or are marked data-fold can fold; the others always stay open, with no arrow.
-  const foldable = card.hasAttribute('data-collapsed') || card.hasAttribute('data-fold');   // data-fold: foldable, open at first
+  // Only the cards marked data-fold can fold (open at first); the others have no arrow.
+  const foldable = card.hasAttribute('data-fold');
   if (h2) { h2.replaceWith(title); title.append(fold, h2); } else if (foldable) { title.append(fold); card.querySelector('.rr-cardhead').prepend(title); }
   if (!foldable) fold.remove();
-  // Cards marked data-collapsed start folded (the builds table and the notes).
-  if (card.hasAttribute('data-collapsed')) { card.classList.add('collapsed'); fold.setAttribute('aria-expanded', 'false'); fold.setAttribute('aria-label', 'Expand ' + label); }
 }
 // The two spec charts share a row: drag the border between them to give one more width (arrow keys work too;
 // double-click to even them out). Both charts redraw to fit, so a wider chart is also a taller, easier to read one.

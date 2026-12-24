@@ -3,7 +3,8 @@
 // every worker, or null to fetch and compile it here. It posts {ready} once the engine is running. Each message after
 // {job, req (a RaidSimRequest as protojson
 // text), w (the worker's number, echoed back), iters, seed} runs that many iterations, posting {job, w, prog: iterations
-// done} as it goes, and answers {job, w, raidDps, players: [{name, dps, ab}]} or {job, w, error}. ab is the player's
+// done} as it goes, and answers {job, w, raidDps, raidSd (the standard
+// deviation between its fights), players: [{name, dps, ab}]} or {job, w, error}. ab is the player's
 // abilities (and its pets'), per fight: [key, pet, damage, casts, landed hits, crits, periodic damage, landed ticks, crit
 // ticks, hit attempts] (counted as WoWSims' own results page counts them: sim_result.ts), keyed as names.json
 // (sync_raidsim.py: GO_NAMES) keys them. tl is the player's damage in each second of the fight (its pets' too), summed
@@ -44,7 +45,7 @@ onmessage = async (e) => {
   let tl = null; try { tl = r.logs ? JSON.parse(r.logs) : null; } catch (err) {}   // an older engine has none
   r.raidMetrics.parties.forEach((p, pi) => (p.players || []).forEach((pl, j) => { if (pl.name) players.push({ name: pl.name, dps: pl.dps.avg, ab: abilities(pl, iters),
     tl: tl && tl.dmg ? tl.dmg[pi * 5 + j] || [] : null }); }));
-  postMessage({ job, w, raidDps: r.raidMetrics.dps.avg, players, cover: tl && tl.cover || null });
+  postMessage({ job, w, raidDps: r.raidMetrics.dps.avg, raidSd: r.raidMetrics.dps.stdev, players, cover: tl && tl.cover || null });
 };
 
 // s<spell>, i<item>, o<OtherAction name>:<tag>, with #<tag> on a tagged spell or item

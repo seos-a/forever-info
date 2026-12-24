@@ -3,10 +3,10 @@
 Run from inside tc/:  py sync_talents.py          (needs internet)
                       py sync_talents.py feed.json (use a feed saved earlier)
 
-For every talent it takes the beta's grid position, rank count, icon, prerequisite and the full description of
+For every talent it takes the game's grid position, rank count, icon, prerequisite and the full description of
 every rank. The per-rank texts are stored as a 9th field, and build.py shows them as they are, so talents where
 several numbers change per rank read correctly at every rank. Talents are matched by name, or by grid position
-when the beta renamed one. Prints what changed.
+when the game renamed one. Prints what changed.
 """
 import json, re, sys
 from talent_meta import talent_feed

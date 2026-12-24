@@ -1,6 +1,6 @@
 // The race-by-spec tables' size: each table's cell spacing is as big as its box's width allows without a sideways
 // scrollbar (1.2 times at most, so the narrow Tanks and Healing tables don't get huge, down to half), and where even
-// half spacing is too wide (the DPS table's 21 specs on a 1200px page) its text steps down too, half a pixel at a time
+// half spacing is too wide (the DPS table's 20 specs on a 1200px page) its text steps down too, half a pixel at a time
 // to 8.5px at the least (its numbers half a pixel under that). It follows the window as it changes and the table as it is redrawn. The spacing is a CSS
 // variable (--mz) on the table's box, the text size the table's own font-size, so both stay through the redraws.
 document.querySelectorAll('.lx-matrix').forEach((table) => {

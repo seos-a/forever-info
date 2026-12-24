@@ -9,9 +9,9 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 <meta name="robots" content="noindex">
 <script>
 /* A section address with a slash after it (/rogue/, /rogue/05-0-55002, /spellbook/rogue/human) has no file of its own:
-   open that page instead (/rogue, /rogue?05-0-55002, /spellbook?rogue:human). build.py fills in the section names. */
+   open that page instead (/rogue, /rogue?05-0-55002, /spellbook?rogue:human, which the page tidies). build.py fills in the section names. */
 (function(){ var m=location.pathname.match(/^\/(/*PAGES*/)(?:\.html)?\/+(.*?)\/*$/);
-  if(m) location.replace("/"+m[1]+(m[2]?"?"+m[2].split("/").join(":"):"")+location.hash); })();
+  if(m) location.replace("/"+m[1]+(m[2]?"?"+m[2].split("/").join(":"):location.search)+location.hash); })();
 </script>
 <meta name="theme-color" content="#1a0d04">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
