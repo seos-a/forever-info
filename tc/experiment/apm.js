@@ -231,8 +231,9 @@ document.addEventListener('pointerdown', (e) => { if (apmMenu && !apmMenu.el.con
 document.addEventListener('keydown', (e) => { if (apmMenu && e.key === 'Escape') { const btn = apmMenu.btn; closeApmMenu(); btn.focus(); } });
 // opts (the build menu): { items, pick(s), label(s), title } in place of the specs, with spec the current choice.
 function apmPicker(b, spec, specs, opts) {
-  const btn = el('button', opts ? 'rr-pick rr-pick2' : 'rr-pick', opts && opts.label ? opts.label(spec) : spec);
+  const btn = el('button', opts ? 'rr-pick rr-pick2' : 'rr-pick rr-specpick', opts && opts.label ? opts.label(spec) : spec);
   btn.type = 'button'; if (!opts) btn.style.color = specColor(spec); btn.title = opts ? opts.title : 'Choose a spec';
+  if (!opts) { btn.dataset.row = [...specs].sort(byClass).indexOf(spec); btn.dataset.rows = specs.length; }
   btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'false');
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -263,11 +264,15 @@ function apmPicker(b, spec, specs, opts) {
     let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
     // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
     const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
-    // a build or race menu (opts): always a plain dropdown below the name, as the boxes' title menus ("Damage Per Second ▾";
-    // owner, 2026-12-12). The spec menu (a long list) still opens over the name, the current spec on it.
-    const cut = T - y, below = !!opts || cut > Math.min(cb.height * 2, lb.height / 4)
+    // The build menu (opts) opens the same way as the spec menu beside it (owner, 2026-12-24; always below the name until then):
+    // below the name too where that one, with its own number of rows above the name, has no room to open over it.
+    const nb = opts && btn.closest('h2') && btn.closest('h2').querySelector('.rr-specpick'), rowH = cb.height, top0 = list.firstChild.getBoundingClientRect().top + list.scrollTop - lb.top;
+    const noRoom = (cut, n, H) => cut > Math.min(rowH * 2, H / 4)
         // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
-        || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
+        || cut > 0 && n <= 8 && bb.bottom + 4 + H <= innerHeight - 8;
+    const nbRow = nb ? +nb.dataset.row : 0, nbRows = nb ? +nb.dataset.rows : 0;
+    const cut = T - y, below = noRoom(cut, list.children.length, lb.height)
+        || !!nb && noRoom(T - (bb.top + (bb.height - rowH) / 2 - top0 - nbRow * rowH), nbRows, nbRows * rowH + top0 * 2);
     list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
     if (below) {
       for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';

@@ -905,11 +905,11 @@ rrTitleSet();
   <section class="rr-card" id="t-notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minutes; 10,000 runs, every race on the same seed.</p></div>
-      <div><b>Gear</b><p>All specs/builds use WoWSims presets, and every race wears the same gear. Protection Paladin and Bear have no raid set yet and are greyed out.</p></div>
-      <div><b>Builds</b><p>Protection Warrior has two builds, Balanced and Offensive; Protection Paladin and Bear have one each. All use the buffs, debuffs and consumables their WoWSims pages start with, as the DPS builds do. The charts use each tank's best single-target build at every target count, to keep them consistent. <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows every build at any target count.</p></div>
-      <div><b>Targets</b><p>Each target after the first is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match.</p></div>
+      <div><b>Sim</b><p>WoWSims Forever ae6e03a (19 Dec), game build 71542 with hotfixes to 19 Dec, with Forever's threat and rage changes. A level 63 boss hitting every 2 seconds against each spec's default healing, so no tank dies; 1, 2, 3 and 5 minute fights; 10,000 runs, every race on the same seed.</p></div>
+      <div><b>Gear</b><p>All specs/builds use WoWSims presets, and every race wears the same gear.</p></div>
       <div><b>Measures</b><p>For Threat and Damage Per Second, the higher the better. For Damage Taken and Spikes, the lower the better. Spikes are the worst bursts against the tank's health.</p></div>
+      <div><b>Builds</b><p>All builds use the buffs, debuffs and consumables their WoWSims pages start with. The charts use each tank's best single-target build at every target count, to keep them consistent. <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows every build at any target count.</p></div>
+      <div><b>Targets</b><p>Each target after the first is trash hitting the tank for 30% of the boss's damage, and the tank's healing grows to match.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#t-logs">Sims vs Logs</a> uses <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>' Forever parses (99th percentile, single-target bosses, the two weeks before each refresh), tanks by DPS. Real raids differ from the sims in gear and fights, so damage isn't compared directly: on each boss, every spec is a percentage of the best spec's damage, in the sims and in the logs.</p></div>
     </div>
   </section>
@@ -968,7 +968,7 @@ window.tipAt = (tip, box, mx, my) => {
   document.querySelectorAll('button[title]').forEach(toAbout);   // and those already in the page
   document.addEventListener('mousemove', (e) => {
     const b = e.target.closest && e.target.closest('[data-about]');
-    if (!b) { hide(); return; }
+    if (!b || b.getAttribute('aria-expanded') === 'true') { hide(); return; }   // none on a name whose menu is open: it would cover the choices
     // data-name: the heading when the element shows none (the race tables' portraits), in its faction's colour (data-tipfa);
     // data-about may hold several lines (\n), each its own paragraph
     const name = b.dataset.name || b.textContent.trim(), same = !name || name === b.dataset.about;   // an icon, or a title that only repeats the label: one line
@@ -981,6 +981,7 @@ window.tipAt = (tip, box, mx, my) => {
   });
   addEventListener('scroll', hide, { passive: true });
   document.addEventListener('mouseleave', hide);
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[aria-haspopup]')) hide(); }, true);   // a menu opens where the tooltip was
 }
 // Tabs: one panel at a time, chosen by the `tab` filter; the link follows the tab.
 const TABS = ['dps', 'healing', 'tanks'];
@@ -1290,11 +1291,15 @@ function openMenu(btn, param, current, opts) {
   let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
   // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
   const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
-  // a build or race menu (opts): always a plain dropdown below the name, as the boxes' title menus ("Damage Per Second ▾";
-  // owner, 2026-12-12). The spec menu (a long list) still opens over the name, the current spec on it.
-  const cut = T - y, below = !!opts || cut > Math.min(cb.height * 2, lb.height / 4)
+  // The build menu (opts) opens the same way as the spec menu beside it (owner, 2026-12-24; always below the name until then):
+  // below the name too where that one, with its own number of rows above the name, has no room to open over it.
+  const nb = opts && btn.closest('h2') && btn.closest('h2').querySelector('.rr-specpick'), rowH = cb.height, top0 = list.firstChild.getBoundingClientRect().top + list.scrollTop - lb.top;
+  const noRoom = (cut, n, H) => cut > Math.min(rowH * 2, H / 4)
       // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
-      || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
+      || cut > 0 && n <= 8 && bb.bottom + 4 + H <= innerHeight - 8;
+  const nbRow = nb ? Math.max(0, SPECS.indexOf(nb.textContent)) : 0, nbRows = SPECS.length;
+  const cut = T - y, below = noRoom(cut, list.children.length, lb.height)
+      || !!nb && noRoom(T - (bb.top + (bb.height - rowH) / 2 - top0 - nbRow * rowH), nbRows, nbRows * rowH + top0 * 2);
   list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
   if (below) {
     for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';
@@ -1317,8 +1322,8 @@ function openMenu(btn, param, current, opts) {
 // short: the spec alone ("Survival"), for the Racial Bonus / Race Standings titles; the class colour still says which class
 const specName = (spec, short) => { const n = el('span', null, short ? spec.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '') : spec); n.style.color = specColor(spec); return n; };
 const specPicker = (spec, param) => {
-  const b = el('button', 'rr-pick', spec);
-  b.type = 'button'; b.style.color = specColor(spec);
+  const b = el('button', 'rr-pick rr-specpick', spec);
+  b.type = 'button'; b.style.color = specColor(spec); b.title = 'Choose a spec';
   b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
   b.addEventListener('click', (e) => { e.stopPropagation(); if (menu && menu.btn === b) closeMenu(); else openMenu(b, param, spec); });
   return b;
@@ -2859,11 +2864,15 @@ function openMenu(btn, param, current, opts) {
   let y = bb.top + (bb.height - cb.height) / 2 - (cb.top - lb.top), h = lb.height;
   // The top limit: the 2008 frame's top iron (drawn over the page) when it is in view, else the window's top.
   const ofT = document.querySelector('.of-iron.t'), T = Math.max(8, ofT ? ofT.getBoundingClientRect().bottom + 4 : 0);
-  // a build or race menu (opts): always a plain dropdown below the name, as the boxes' title menus ("Damage Per Second ▾";
-  // owner, 2026-12-12). The spec menu (a long list) still opens over the name, the current spec on it.
-  const cut = T - y, below = !!opts || cut > Math.min(cb.height * 2, lb.height / 4)
+  // The build menu (opts) opens the same way as the spec menu beside it (owner, 2026-12-24; always below the name until then):
+  // below the name too where that one, with its own number of rows above the name, has no room to open over it.
+  const nb = opts && btn.closest('h2') && btn.closest('h2').querySelector('.rr-specpick'), rowH = cb.height, top0 = list.firstChild.getBoundingClientRect().top + list.scrollTop - lb.top;
+  const noRoom = (cut, n, H) => cut > Math.min(rowH * 2, H / 4)
       // a short list (a spec's builds) cut at all looks broken (a few px on a short window left 2 rows showing): it opens below if it fits there whole
-      || cut > 0 && list.children.length <= 8 && bb.bottom + 4 + lb.height <= innerHeight - 8;
+      || cut > 0 && n <= 8 && bb.bottom + 4 + H <= innerHeight - 8;
+  const nbRow = nb ? Math.max(0, SPECS.indexOf(nb.textContent)) : 0, nbRows = SPECS.length;
+  const cut = T - y, below = noRoom(cut, list.children.length, lb.height)
+      || !!nb && noRoom(T - (bb.top + (bb.height - rowH) / 2 - top0 - nbRow * rowH), nbRows, nbRows * rowH + top0 * 2);
   list.style.boxSizing = 'border-box'; // a cut height counts the menu's padding and border
   if (below) {
     for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'background']) cur.style[k] = '';
@@ -2886,8 +2895,8 @@ function openMenu(btn, param, current, opts) {
 // short: the spec alone ("Survival"), for the Racial Bonus / Race Standings titles; the class colour still says which class
 const specName = (spec, short) => { const n = el('span', null, short ? spec.replace(/ (Druid|Hunter|Mage|Paladin|Priest|Rogue|Shaman|Warlock|Warrior)$/, '') : spec); n.style.color = specColor(spec); return n; };
 const specPicker = (spec, param) => {
-  const b = el('button', 'rr-pick', spec);
-  b.type = 'button'; b.style.color = specColor(spec);
+  const b = el('button', 'rr-pick rr-specpick', spec);
+  b.type = 'button'; b.style.color = specColor(spec); b.title = 'Choose a spec';
   b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
   b.addEventListener('click', (e) => { e.stopPropagation(); if (menu && menu.btn === b) closeMenu(); else openMenu(b, param, spec); });
   return b;

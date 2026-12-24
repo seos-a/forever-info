@@ -101,6 +101,8 @@ Look and wording:
 - No how-to or method lines over the charts (Dec 7), no note over the APM ranking (Dec 12), no "Before the pull: Aspect of the
   Hawk." line (Dec 11).
 - One build is plain text, not a menu (Dec 12).
+- A breadcrumb's spec and build menus open the same way, over the name with the current choice on it (both below it where the spec menu has no room above), and both have a tooltip
+  ("Choose a spec", "Choose a build"; owner, Dec 24, 2026), which goes away while the menu is open so it covers no choice.
 - No zoom on Race Standings over Time: its reset button broke the box (Dec 6). The wheel over a chart never scrolls the page, and
   boxes aren't resized by their edges.
 - Titles are breadcrumbs: "Sim Results by Build › spec › build" (Dec 14). A bar's click turns the same box into that spec's
@@ -115,7 +117,7 @@ Look and wording:
 - Races are portraits framed in their faction's colour; gain bars take the faction's colours. Bar values are regular weight, white.
 - Race tables: Verdana, 11px, as the Census page's race and class table (Dec 12 and 14).
 - About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
-  Tanks share a structure: Sim, Gear, Builds, then their own (Dec 24).
+  Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Gear, Builds, Logs (owner, Dec 24).
 - Boxes marked `data-fold` fold and start open; the title folds them too. The small + / − buttons follow the owner's mockup
   (Dec 14 and 15).
 - Wider than a phone, the role tabs and the faction crests stand over the iron strip with no title box (Dec 6 mockup); on a phone,
