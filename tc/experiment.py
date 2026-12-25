@@ -524,7 +524,7 @@ SCROLL_JS = """<script>(() => {
 SIMS_BUILD, SIMS_DATE = '4226019', 'Dec 24 2026'
 # The Healing tab's sim (ForeverHealing-TC): the game build its data is from and the day that data was updated, shown in
 # the same corner while the Healing tab is open.
-HEAL_BUILD, HEAL_DATE = '71091 + Dec 1 hotfix', 'Dec 5 2026'
+HEAL_BUILD, HEAL_DATE = '71091 + Dec 15 tuning', 'Dec 25 2026'
 
 
 # The site's background: one file for every page, images/bg.jpg (build.py writes it from bg.jpg), so a browser that has it from

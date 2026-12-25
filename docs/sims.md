@@ -49,7 +49,8 @@ All come from the race-sims harness (`C:\Users\austi\Documents\GitHub\race-sims-
   Item links go to Wowhead and show its tooltips; the icons are in `images/icons/`.
 - `timeline` / `tankTimeline`: 10 single runs per build and length (`shape_timeline.py`). 1-target runs; at 2 to 5 targets
   Casts and Timeline say so.
-- `healRace`, `healSolo`, `healTeam`, `healSetup`: the healing sim, a separate one (harness `healing/README.md`).
+- `healRace`, `healSolo`, `healTeam`, `healSetup`: the healing sim, a separate one (harness `healing/README.md`). Last run
+  Dec 25, 2026 (Dec 15 tuning). Raid spell choices follow top players' logs, not sim-only tricks.
 - `logs`: Sims vs Logs, below.
 - `bis_<id>`: the same in raid gear.
 
