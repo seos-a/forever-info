@@ -29,7 +29,10 @@ SINGLE_MAX, CLEAVE_MAX = 1.12, 1.5          # ratio up to 1.12: single target; t
 PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave',   # several bosses fought at once
                # since about Dec 20, 2026 their adds count as boss damage on Warcraft Logs: ratios fell from 1.68 / 2.61 to
                # 1.0 by Dec 24 while the DPS stayed the same, so the ratio can't see the adds any more
-               'Sylvestris Dusksong': 'aoe', 'Khalith the Dreadspinner': 'aoe'}
+               'Sylvestris Dusksong': 'aoe', 'Khalith the Dreadspinner': 'aoe',
+               # its ratio crept from 1.153 (Dec 13) to 1.119 (Dec 25, 2026) as kills got faster, just under SINGLE_MAX:
+               # still an add fight (Elemental Shaman 1.28, Frost Mage 1.27)
+               'Well of Sorrow': 'cleave'}
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
 

@@ -154,7 +154,7 @@ Each spec's rank in the sims beside its rank in Warcraft Logs' parses, and how m
 `sync_logs.py` sorts the bosses by the damage done over the damage done to the boss: up to 1.12 single target, to 1.5 cleave,
 above that AoE. `PROFILE_FIX` holds the ones set by hand, because the ratio can't see their other enemies: Council of Thorns, Ravus
 and Darlissa (several bosses at once), Sylvestris Dusksong and Khalith the Dreadspinner (Warcraft Logs began counting their adds
-as boss damage about Dec 20, 2026). **After a refresh, check that no add boss has turned "single".** Bosses under 50 kills have no
+as boss damage about Dec 20, 2026), Well of Sorrow (an add fight whose ratio slid just under 1.12 on Dec 25, 2026). **After a refresh, check that no add boss has turned "single".** Bosses under 50 kills have no
 statistics yet and are left out.
 
 ## A sims rerun
