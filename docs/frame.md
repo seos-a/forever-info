@@ -44,6 +44,7 @@ top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to J
 both days included, on US Eastern time for everyone (owner, same day). The snow is small hard-edged pixel flakes and falls behind the
 boxes, on phones faintly in front of them. The lights look like an old GIF (pixels, few colours),
 with fat, black-outlined cartoon bulbs pointing every way and a steady glow, no blinking; they reach the bar's top edge, and pass under the search box and the Sims role box, so no bulb is behind one (owner, same day).
+The cord is one plain dark green and hangs from uneven hooks, sagging as a real one, not in even waves (owner, same day).
 They hide where the bars do: the home page and phones. With the device's reduced
 motion setting on there is no snow.
 
