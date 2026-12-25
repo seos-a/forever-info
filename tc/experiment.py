@@ -726,7 +726,6 @@ def build(head_extra='', talents=None, spells=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-{HOLD_HEAD}
 <script>/* iPhone Safari zooms into a text field under 16px when tapped and never zooms back; maximum-scale stops that (pinch-zoom still works on iOS). Apple devices only: on Android it would block pinch-zoom (as template2.html) */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
 <title>Simulations – Forever Info</title>
@@ -769,25 +768,35 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {theme_buttons()}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD}<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD}<br>{SIMS_DATE}</div>
 <a class="xp-quit" href="/">Home</a>
-{js}{HOLD_END}</body>
+{js}</body>
 </html>
 """
 
 
-# ---- the Sims page appears all at once (owner, 2026-12-25: its parts came one by one). Its scripts come last in a big
-# file, so the empty boxes showed first, then the charts, the frame's pictures and the lights. Only the background shows
-# until the scripts have run and the pictures are here. The pictures are waited for at most 0.6 s, and 3 s after the
-# start whatever is there shows, so a slow line gets the page piece by piece rather than nothing.
+# ---- every page appears all at once (owner, 2026-12-25: their parts came one by one). The scripts that fill a page come
+# late in a big file, so its empty boxes showed first, then what's in them, the frame's pictures and the lights. Only the
+# background shows until the scripts have run and the pictures are here (and whatever else a page adds to window.holdFor, a
+# list of promises). Those are waited for at most 0.6 s, and 3 s after the start whatever is there shows, so a slow line
+# gets the page piece by piece rather than nothing. build.py puts it in each finished page.
 _HOLD_IMG = [('topnav-bg.gif', ''), ('topnav-topbg.gif', '')] + [(f, '(min-width:761px)') for f in ('page-bg-top.jpg', 'ironframe-bg.jpg',
     'search-left.gif', 'search-bg.gif', 'search-right.gif')] + [('gryph-left.gif', '(min-width:1160px)'), ('gryph-right.gif', '(min-width:1160px)'), ('statue-full.jpg', '(min-width:1480px)')]
-HOLD_HEAD = ('<style>.hold body>*{opacity:0!important}</style><script>document.documentElement.classList.add("hold");window.unhold=()=>document.documentElement.classList.remove("hold");setTimeout(unhold,3000)</script>\n'
-    + '\n'.join(f'<link rel="preload" as="image" href="/images/oldsite/{f}"' + (f' media="{m}"' if m else '') + '>' for f, m in _HOLD_IMG))
-HOLD_END = """<script>addEventListener('DOMContentLoaded', () => {
-  const pics = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => { const i = new Image(); i.src = l.href; return i; });
+_HOLD_HEAD = '<style>.hold body>*{opacity:0!important}</style><script>document.documentElement.classList.add("hold");window.unhold=()=>document.documentElement.classList.remove("hold");setTimeout(unhold,3000)</script>\n'
+_HOLD_PICS = ''.join(f'<link rel="preload" as="image" href="/images/oldsite/{f}"' + (f' media="{m}"' if m else '') + '>\n' for f, m in _HOLD_IMG)
+_HOLD_END = """<script>addEventListener('DOMContentLoaded', () => {
+  const urls = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => l.href);
+  for (const e of document.querySelectorAll('[style*="url("]')) { const m = e.offsetParent && /url\\(["']?([^"')]+)/.exec(e.style.backgroundImage); if (m) urls.push(m[1]); }
+  const pics = [...new Set(urls)].map((u) => { const i = new Image(); i.src = u; return i; });
   for (const i of document.images) if (i.offsetParent && i.loading !== 'lazy') pics.push(i);
-  Promise.race([Promise.allSettled(pics.map((i) => i.decode())), new Promise((r) => setTimeout(r, 600))]).then(unhold);
+  Promise.race([Promise.allSettled([...pics.map((i) => i.decode()), ...(window.holdFor || [])]), new Promise((r) => setTimeout(r, 600))]).then(unhold);
 });</script>
 """
+
+
+def hold(html, frame=True):
+    """the finished page, made to appear all at once; frame: it wears the 2008 frame (all but the home page)"""
+    vp = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+    assert html.count(vp) == 1 and html.count('</body>') == 1
+    return html.replace(vp, vp + _HOLD_HEAD + (_HOLD_PICS if frame else '')).replace('</body>', _HOLD_END + '</body>')
 
 
 # ---- the 2008 worldofwarcraft.com frame (owner, 2026-12-06; tried on the Raid page first): its exact images, saved from

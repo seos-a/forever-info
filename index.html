@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>.hold body>*{opacity:0!important}</style><script>document.documentElement.classList.add("hold");window.unhold=()=>document.documentElement.classList.remove("hold");setTimeout(unhold,3000)</script>
 <script>/* iPhone/iPad Safari zooms the page into any text field under 16px when it is tapped; maximum-scale stops that
    (iOS still lets people pinch-zoom). Only on Apple devices: on Android the same setting would block pinch-zoom. */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
@@ -2391,5 +2392,12 @@ document.querySelectorAll(".cls").forEach((b,n)=>{ const i=n>9?n+1:n, x=(i*137)%
   ["pointerenter","pointerdown","focus"].forEach(ev=>$("thHallow").addEventListener(ev,warm,{once:true}));
   set(f); $("thAlly").onclick=()=>set("a"); $("thHorde").onclick=()=>set("h"); $("thHallow").onclick=()=>set("w",true); })();
 </script>
+<script>addEventListener('DOMContentLoaded', () => {
+  const urls = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => l.href);
+  for (const e of document.querySelectorAll('[style*="url("]')) { const m = e.offsetParent && /url\(["']?([^"')]+)/.exec(e.style.backgroundImage); if (m) urls.push(m[1]); }
+  const pics = [...new Set(urls)].map((u) => { const i = new Image(); i.src = u; return i; });
+  for (const i of document.images) if (i.offsetParent && i.loading !== 'lazy') pics.push(i);
+  Promise.race([Promise.allSettled([...pics.map((i) => i.decode()), ...(window.holdFor || [])]), new Promise((r) => setTimeout(r, 600))]).then(unhold);
+});</script>
 </body>
 </html>

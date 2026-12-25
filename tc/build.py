@@ -207,7 +207,7 @@ def _framed(t):
     return (t.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('/*OFRAME*/',_xp.oldframe('',_xp.OF_PAGES))
             .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BGURL).replace('</head>',XMAS+'</head>',1))
 P404=_framed(open('page404.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid|sims|census|privacy|legal|policies').replace('.png">',f'.png?v={ICONV}">')
-open('../404.html','w',encoding='utf-8',newline='\n').write(_nocss(P404))
+open('../404.html','w',encoding='utf-8',newline='\n').write(_xp.hold(_nocss(P404)))
 # ---- the footer's pages (the Raid page's old-site footer: experiment.oldframe): Online Privacy Policy, Legal Documents
 # and Policies, in the 404 page's frame (pageinfo.html), their text in pages/<name>.html (a TITLE and DESC comment first) ----
 _PI=_framed(open('pageinfo.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('.png">',f'.png?v={ICONV}">')
@@ -215,10 +215,10 @@ for _slug in ('privacy','legal','policies'):
     _src=open(f'pages/{_slug}.html',encoding='utf-8').read()
     _ttl=_re.search(r'<!--TITLE (.*?)-->',_src).group(1); _dsc=_re.search(r'<!--DESC (.*?)-->',_src).group(1)
     _body=_re.sub(r'<!--(TITLE|DESC) .*?-->\n','',_src).rstrip('\n')
-    open(f'../{_slug}.html','w',encoding='utf-8',newline='\n').write(_nocss(_PI.replace('/*TITLE*/',_ttl).replace('/*DESC*/',_dsc).replace('/*SLUG*/',_slug).replace('/*BODY*/',_body)))
+    open(f'../{_slug}.html','w',encoding='utf-8',newline='\n').write(_xp.hold(_nocss(_PI.replace('/*TITLE*/',_ttl).replace('/*DESC*/',_dsc).replace('/*SLUG*/',_slug).replace('/*BODY*/',_body))))
 web=_nocss(web)
 _os.makedirs('../web',exist_ok=True)
-open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(web)
+open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(_xp.hold(web,frame=False))
 # ---- one page per section, so each has its own address: GitHub Pages serves rogue.html for foreverinfo.io/rogue.
 # They are the same page as index.html (it opens the section from the address) with their own title and link-preview
 # tags, so a link pasted in Discord shows "Rogue Talents" rather than the home page. Copy them with index.html. ----
@@ -230,7 +230,7 @@ PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-
         ('spellbook','Spellbook','The WoW Forever spellbook for every class, with every rank and the level it is learned.'),
         ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
 for k,t,d in PAGES:
-    pg=web
+    pg=_xp.hold(web)
     for old,new in ((f'<title>{TITLE0}</title>',f'<title>{t} – Forever Info</title>'),
                     (f'<meta property="og:title" content="{TITLE0}">',f'<meta property="og:title" content="{t} – Forever Info">'),
                     (f'<link rel="canonical" href="{SITE}">',f'<link rel="canonical" href="{SITE}{k}">'),
@@ -260,14 +260,14 @@ assert 'images/og.png?v=4' in HEAD   # keep the picture's ?v= in step with the m
 _cm=_re.search(r'\n(:root\{--cur:[^\n]*\nhtml,body,\*\{cursor:[^\n]*)\n',_T)
 assert _cm, 'gauntlet cursor rules not found in template2.html'
 CURSOR=f'<style>{_cm.group(1)}</style>\n'
-open('../web/sims.html','w',encoding='utf-8',newline='\n').write(experiment.build(GC+CURSOR,data,SBK).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1))
+open('../web/sims.html','w',encoding='utf-8',newline='\n').write(_xp.hold(experiment.build(GC+CURSOR,data,SBK).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1)))
 # ---- the Population Census page (foreverinfo.io/census): race and class counts from Raider.IO (census.py) ----
 import census
 CENSUS_DESC='Who plays what in WoW Forever: characters by race and class, per region and ruleset, from Raider.IO\'s census.'
 CENSUS_OG=SIMS_OG.replace(f'{SITE}sims',f'{SITE}census').replace('Simulations – Forever Info','Population Census – Forever Info')\
     .replace('WoW Forever race and spec simulations: DPS, healing and tanking for every race, with each racial\'s bonus.',CENSUS_DESC)
 assert CENSUS_OG.count(CENSUS_DESC)==2 and f'{SITE}census' in CENSUS_OG
-open('../web/census.html','w',encoding='utf-8',newline='\n').write(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1))
+open('../web/census.html','w',encoding='utf-8',newline='\n').write(_xp.hold(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1)))
 # the Over Time graph's points, loaded by the page once it shows (census.history())
 open('../web/census-history.json','w',encoding='utf-8',newline='\n').write(json.dumps(census.history(),separators=(',',':')))
 # the 2008 frame's top search (experiment.oldframe): every talent and every spellbook spell, [name, class, icon, tree,
@@ -302,7 +302,7 @@ RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('
 # mixes an old engine or script with a new page
 # (line endings evened out: a Windows checkout has CRLF, the data sync's Linux one LF, and the version must be the same on both)
 SIMV=hashlib.sha1(b''.join(open(f,'rb').read().replace(b'\r\n',b'\n') for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/names.json'))+open('../simraid/lib.wasm.gz','rb').read()).hexdigest()[:10]
-open('../web/raid.html','w',encoding='utf-8',newline='\n').write(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1).replace('/*SIMV*/',SIMV))
+open('../web/raid.html','w',encoding='utf-8',newline='\n').write(_xp.hold(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1).replace('/*SIMV*/',SIMV)))
 # The Raid DPS Sim's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
 # last two and the engine, ../simraid/lib.wasm.gz, which is published from the repo root as it is)
 import shutil

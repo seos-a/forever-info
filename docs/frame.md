@@ -39,6 +39,10 @@ from `experiment.theme_buttons()` (owner, Dec 21, 2026) and Hallow's End brings 
 what the button does, holding it shows its tooltip; a bar or cell shows its on a tap, and a second tap, a tap anywhere else or a
 scroll closes it. Sims and Census: `experiment.TOUCH_JS`; the main page and Raid have their own.
 
+**Every page appears all at once** (owner, Dec 25, 2026: the parts came one by one): only the background shows until the
+scripts have run and the frame's and page's pictures are here, 3 seconds at most (`experiment.hold`, which `build.py` puts in every page).
+A new frame picture goes in `_HOLD_IMG`; a page adds anything else worth waiting for to `window.holdFor` (Census: its graph's points).
+
 **Christmas season** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
 top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to Jan 2,
 both days included, on US Eastern time for everyone (owner, same day). The snow is small hard-edged pixel flakes and falls behind the

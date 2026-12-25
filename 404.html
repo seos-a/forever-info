@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>.hold body>*{opacity:0!important}</style><script>document.documentElement.classList.add("hold");window.unhold=()=>document.documentElement.classList.remove("hold");setTimeout(unhold,3000)</script>
+<link rel="preload" as="image" href="/images/oldsite/topnav-bg.gif">
+<link rel="preload" as="image" href="/images/oldsite/topnav-topbg.gif">
+<link rel="preload" as="image" href="/images/oldsite/page-bg-top.jpg" media="(min-width:761px)">
+<link rel="preload" as="image" href="/images/oldsite/ironframe-bg.jpg" media="(min-width:761px)">
+<link rel="preload" as="image" href="/images/oldsite/search-left.gif" media="(min-width:761px)">
+<link rel="preload" as="image" href="/images/oldsite/search-bg.gif" media="(min-width:761px)">
+<link rel="preload" as="image" href="/images/oldsite/search-right.gif" media="(min-width:761px)">
+<link rel="preload" as="image" href="/images/oldsite/gryph-left.gif" media="(min-width:1160px)">
+<link rel="preload" as="image" href="/images/oldsite/gryph-right.gif" media="(min-width:1160px)">
+<link rel="preload" as="image" href="/images/oldsite/statue-full.jpg" media="(min-width:1480px)">
 <script>/* iPhone Safari zooms into a text field under 16px when tapped and never zooms back; maximum-scale stops that (pinch-zoom still works on iOS). Apple devices only: on Android it would block pinch-zoom (as template2.html) */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
 <title>404 File Not Found – Forever Info</title>
@@ -346,5 +357,12 @@ document.getElementById("back").addEventListener("click",function(e){ if(history
     if (here()) { toOwn(v); const sec = own && own.closest("section"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (on >= 0 && hits[on]) go(hits[on]); else if (hits.length) go(hits[0]); else if (v) go(null); });
 })();</script>
+<script>addEventListener('DOMContentLoaded', () => {
+  const urls = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => l.href);
+  for (const e of document.querySelectorAll('[style*="url("]')) { const m = e.offsetParent && /url\(["']?([^"')]+)/.exec(e.style.backgroundImage); if (m) urls.push(m[1]); }
+  const pics = [...new Set(urls)].map((u) => { const i = new Image(); i.src = u; return i; });
+  for (const i of document.images) if (i.offsetParent && i.loading !== 'lazy') pics.push(i);
+  Promise.race([Promise.allSettled([...pics.map((i) => i.decode()), ...(window.holdFor || [])]), new Promise((r) => setTimeout(r, 600))]).then(unhold);
+});</script>
 </body>
 </html>

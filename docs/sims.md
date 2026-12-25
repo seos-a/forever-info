@@ -25,8 +25,6 @@ DPS / Healing / Tanks race sims, with a Sims vs Logs box on each tab. `/experime
 
 - `LAZY` in `experiment.py` says which dataset goes in which file. Each address carries a hash of its content (`?v=`), so a page
   never reads an older cached copy: **publish `sims.html` and the three files together.**
-- **The page appears all at once** (owner, Dec 25, 2026): only the background shows until the scripts have run and the frame's
-  pictures are here, 3 seconds at most (`HOLD_HEAD` / `HOLD_END` in `experiment.py`). A new frame picture goes in `_HOLD_IMG`.
 - While a file loads the box says so; if it fails, it says so with a "Try again" button (`dash.retry`). For Raid BiS a message
   stands beside the Gear switch, and picking it again retries.
 - `trim()` leaves out of the published page what it never reads, and `used_icons()` the icons no ability uses. The files in

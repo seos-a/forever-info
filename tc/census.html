@@ -826,9 +826,9 @@ function draw() {
 // Horde's classes (9), races (10)] per level and key. Lines: the factions (all, Alliance, Horde), the classes or the
 // races, for the region, ruleset and faction picked; as characters or as each line's share of the pick.
 let POINTS = null;   // null while loading
-fetch('census-history.json?v=' + C.date).then((r) => r.json())
+(window.holdFor = window.holdFor || []).push(fetch('census-history.json?v=' + C.date).then((r) => r.json())   // the page waits a moment for it before it shows (experiment.hold)
   .then((h) => { POINTS = Object.keys(h).sort().map((d) => ({ date: d, data: h[d] })); })
-  .catch(() => { POINTS = []; }).then(() => graph());
+  .catch(() => { POINTS = []; }).then(() => graph()));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 // each race's line colour, in RACES' order (Human, Dwarf, Night Elf, Gnome, Alliance Skyborne, Orc, Undead, Tauren,
 // Troll, Horde Skyborne): ten hues far enough apart to tell the lines apart on the dark box

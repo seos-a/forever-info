@@ -6656,9 +6656,11 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
 })();
 </script>
 <script>addEventListener('DOMContentLoaded', () => {
-  const pics = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => { const i = new Image(); i.src = l.href; return i; });
+  const urls = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => l.href);
+  for (const e of document.querySelectorAll('[style*="url("]')) { const m = e.offsetParent && /url\(["']?([^"')]+)/.exec(e.style.backgroundImage); if (m) urls.push(m[1]); }
+  const pics = [...new Set(urls)].map((u) => { const i = new Image(); i.src = u; return i; });
   for (const i of document.images) if (i.offsetParent && i.loading !== 'lazy') pics.push(i);
-  Promise.race([Promise.allSettled(pics.map((i) => i.decode())), new Promise((r) => setTimeout(r, 600))]).then(unhold);
+  Promise.race([Promise.allSettled([...pics.map((i) => i.decode()), ...(window.holdFor || [])]), new Promise((r) => setTimeout(r, 600))]).then(unhold);
 });</script>
 </body>
 </html>
