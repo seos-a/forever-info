@@ -1,17 +1,7 @@
 const ROOT = document.querySelector('[data-tab-panel="healing"]');
 
-// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page.
+// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page: experiment.py renames the datasets, this is for the portraits.
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
-const RACE_RE = new RegExp(Object.keys(RACE_NAME).join('|'), 'g'), renamed = new WeakMap();
-// every string and key in a row, nested ones too (the Setup view's character sheets are keyed by race)
-const renameAny = (v) => (typeof v === 'string' ? v.replace(RACE_RE, (m) => RACE_NAME[m]) : Array.isArray(v) ? v.map(renameAny)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [renameAny(k), renameAny(x)])) : v);
-const renameRow = renameAny;
-function rrData(res) {
-  if (!res || !Array.isArray(res.data)) return res;
-  if (!renamed.has(res.data)) renamed.set(res.data, res.data.map(renameRow));
-  return { ...res, data: renamed.get(res.data) };
-}
 function rrIcons() {
   const icons = window.RACE_ICONS || {};
   for (const [from, to] of Object.entries(RACE_NAME)) if (!icons[to] && icons[from]) icons[to] = icons[from];
@@ -56,7 +46,7 @@ const RACE_LEVELS = [3, 4];   // the race runs' two hardest levels: 1,000 and 1,
 // Each healer alone with each race, one row per raid size, encounter, fight length and damage level, for one healer's race boxes.
 dash.calc('healRaceCells', {
   inputs: ['healRace'],
-  fn: (raw) => raw.map((x) => ({ cls: x[0], race: renameAny(x[1]), faction: x[2], size: +x[3], enc: x[4], fight: +x[5], level: +x[6], eff: +x[7], deaths: +x[8] })),
+  fn: (raw) => raw.map((x) => ({ cls: x[0], race: x[1], faction: x[2], size: +x[3], enc: x[4], fight: +x[5], level: +x[6], eff: +x[7], deaths: +x[8] })),
 });
 
 // ---- Page ----
@@ -545,7 +535,8 @@ function draw() {
   closeTMenu();
   const p = P();
   ROOT.querySelectorAll('.lx-faction button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p.faction)));
-  const solo = rrData(dash.data('healSoloStats')), team = rrData(dash.data('healTeamStats')), cells = dash.data('healRaceCells');
+  const solo = dash.data('healSoloStats'), team = dash.data('healTeamStats'), cells = dash.data('healRaceCells');
+  if (lxTabWait(ROOT, [solo, team, cells].find((x) => x.status !== 'ok'), 'healSolo')) return;   // the tab's file isn't here yet
   const ok = (x) => x.status === 'ok' && x.data.length > 0;
   for (const sec of ROOT.querySelectorAll('.lx-raidbox')) {
     sec.hidden = !ok(solo);
@@ -577,7 +568,7 @@ const SETTING_TIPS = {
   'Racial cooldowns': 'Racial abilities with a cooldown (Berserking, Eureka!...) are used whenever they are ready.',
 };
 function drawHealSetup(p, view, minH) {
-  const box = view.ctx.box, S = rrData(dash.data('healSetup'));
+  const box = view.ctx.box, S = dash.data('healSetup');
   const s = S.status === 'ok' && S.data.find((r) => r.cls === view.cls && r.role === p.role);
   view.ctx.note.textContent = s ? '' : `No setup for ${view.label} here.`;
   if (!s) return;

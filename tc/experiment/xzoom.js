@@ -9,6 +9,14 @@ window.lxWait = (box, res, id, h) => {
   if (failed) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rr-reset'; b.textContent = 'Try again'; b.addEventListener('click', () => dash.retry(id)); w.append(b); }
   box.append(w);
 };
+// A whole tab whose data isn't here yet (Healing, Tanks: a file each): the message above in place of its boxes. True while
+// it waits; res: the dataset that isn't here, or nothing once all are.
+window.lxTabWait = (root, res, id) => {
+  const old = root.querySelector(':scope > .lx-tabwait'); if (old) old.remove();
+  root.classList.toggle('lx-notyet', !!res);
+  if (res) { const box = document.createElement('div'); box.className = 'lx-tabwait'; root.append(box); lxWait(box, res, id, 300); }
+  return !!res;
+};
 // Touch: two fingers pinch to zoom (and move along) a scrolling timeline that redraws itself, so the listeners go on
 // the touched elements, which keep getting the fingers' events after a redraw takes them out of the page.
 // begin(clientX) when the second finger lands, move(scale since then, clientX) as they move; clientX is their midpoint.

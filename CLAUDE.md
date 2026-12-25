@@ -29,7 +29,8 @@ Published (the repo root):
 - `404.html`, `privacy.html`, `legal.html`, `policies.html`
 - JSON the pages load: `spells.json`, `changes.json` and `adv-tips.json` (the main pages' spellbook, Class Changes and Advanced
   tooltips, loaded after the page shows: `docs/frame.md`), `search-index.json` (the top search), `census-history.json` (the Census graph), and the Sims page's
-  `sims-builds.json` (breakdowns, setups, actions per minute), `sims-casts.json` (timelines) and `sims-bis.json` (raid gear)
+  `sims-builds.json` (breakdowns, setups, actions per minute), `sims-casts.json` (timelines), `sims-healing.json` and `sims-tanks.json` (those tabs) and
+  `sims-bis.json` (raid gear)
 - `simraid/`: the raid sim's engine and scripts
 - `images/` (`icons/`, `backgrounds/`, `models/`, `flags/`, `oldsite/`), `fonts/`, `sounds/`
 - favicons, `site.webmanifest`, `robots.txt`, `sitemap.xml`, `CNAME`, the IndexNow key (`<32 hex characters>.txt`, public on

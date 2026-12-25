@@ -21,12 +21,16 @@ DPS / Healing / Tanks race sims, with a Sims vs Logs box on each tab. `/experime
 | `sims.html` | the page and the datasets it opens with | at once |
 | `sims-builds.json` | ability breakdowns, setups, actions per minute | when a build is opened or APM is picked |
 | `sims-casts.json` | the Timeline and Casts views | when one is opened |
+| `sims-healing.json`, `sims-tanks.json` | the Healing and Tanks tabs' datasets (since Dec 25, 2026) | at once when the page opens on that tab, else quietly once it is idle, or when the tab is opened |
 | `sims-bis.json` | every Raid BiS dataset | when Raid BiS is first picked |
 
 - `LAZY` in `experiment.py` says which dataset goes in which file. Each address carries a hash of its content (`?v=`), so a page
-  never reads an older cached copy: **publish `sims.html` and the three files together.**
+  never reads an older cached copy: **publish `sims.html` and the five files together.**
 - While a file loads the box says so; if it fails, it says so with a "Try again" button (`dash.retry`). For Raid BiS a message
   stands beside the Gear switch, and picking it again retries.
+- **The page works out only what shows** (owner, Dec 25, 2026: a faster page). It opens on 1 target, so the averages at 2 to 5 targets are made
+  when a switch asks for them (`byTargets`, `specTargets` in `page.html`); making them all at once was most of the wait. The Skyborne races get
+  the page's names in the build (`RACE_NAME` in `experiment.py`), not in the browser.
 - `trim()` leaves out of the published page what it never reads, and `used_icons()` the icons no ability uses. The files in
   `data/` stay whole. **A view that needs a new field may find it dropped there.**
 - Back, Forward and an edited address (`#dps`, `#healing`, `#tanks`) switch the tab and step through the opened breakdowns.

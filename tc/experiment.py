@@ -7,8 +7,8 @@ from it), so RUNTIME below stands in for the parts of that runtime it uses (wind
 setParams / retry) and the CSS gives values to its theme tokens. Called by build.py, which adds the analytics snippet.
 
 Besides the page, build() writes the datasets it loads only when they are needed, next to it in ../web/ (LAZY): sims-bis.json
-(the Gear switch's Raid BiS copies), sims-builds.json (the breakdowns, setups and actions per minute) and sims-casts.json
-(the Timeline and Casts views). The source datasets keep every field; what the page never reads is left out here (trim)."""
+(the Gear switch's Raid BiS copies), sims-builds.json (the breakdowns, setups and actions per minute), sims-casts.json
+(the Timeline and Casts views), sims-healing.json and sims-tanks.json (those tabs). The source datasets keep every field; what the page never reads is left out here (trim)."""
 import base64, hashlib, json, os, re
 
 # every filter's starting value (a filter not named here starts on its tab script's own default)
@@ -22,7 +22,13 @@ PARAMS = {"bestFight": "all", "gear": "pre", "specTab": "abilities", "build": "a
 
 # The datasets loaded only when a view needs them, by file (../web/sims-<file>.json): opening the page needs none of them.
 LAZY = {'builds': ('breakdown', 'tankBreakdown', 'setup', 'tankSetup', 'apm'),
-        'casts': ('timeline', 'tankTimeline')}
+        'casts': ('timeline', 'tankTimeline'),
+        'healing': ('healSolo', 'healTeam', 'healRace', 'healSetup'),   # these two are named as their tabs: RUNTIME loads them by it
+        'tanks': ('tankRuns', 'tankRunsTargets', 'tankTalents')}
+
+# The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A)
+# and (H) Skyborne, as the Census page. Done here, in every dataset, so no visitor's browser has to
+RACE_NAME = {'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne'}
 
 
 def top_spec(rows):
@@ -46,13 +52,16 @@ RUNTIME = """
 const raw = window.__DATA, FILES = window.__FILES, cache = {}, calcs = {}, subs = [], TABS = ['dps', 'healing', 'tanks'];
 // The datasets that aren't in the page (experiment.py's LAZY, and the Raid BiS copies), a file each, loaded once when first
 // needed: state[file] is 'loading', 'ok' or 'error' (tried again by dash.retry, or by picking Raid BiS again).
-const state = {};
-function load(f) {
-  if (state[f] === 'loading' || state[f] === 'ok') return;
-  state[f] = 'loading';
-  fetch(FILES[f].url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((d) => { Object.assign(raw, d); state[f] = 'ok'; }, (e) => { console.warn(FILES[f].url, e); state[f] = 'error'; })
-    .then(() => { if (f === 'bis') bisDone(); else redraw(); });
+// quiet: loaded ahead, in case (below): nothing is drawn again for it, and a failure is forgotten, unless it is asked for meanwhile.
+const state = {}, quiet = {};
+function load(f, ahead) {
+  if (state[f] === 'ok') return;
+  if (state[f] === 'loading') { if (!ahead) quiet[f] = false; return; }
+  state[f] = 'loading'; quiet[f] = !!ahead;
+  const p = fetch(FILES[f].url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { Object.assign(raw, d); state[f] = 'ok'; }, (e) => { console.warn(FILES[f].url, e); state[f] = quiet[f] ? '' : 'error'; })
+    .then(() => { if (f === 'bis') bisDone(); else if (!quiet[f]) redraw(); });
+  if (document.readyState === 'loading') (window.holdFor = window.holdFor || []).push(p);   // the page shows with it (hold, below)
 }
 const fileOf = (id) => Object.keys(FILES).find((f) => FILES[f].ids.includes(id));
 // The Gear switch while Raid BiS's file loads: the last gear picked counts, so Pre-raid picked meanwhile stays.
@@ -113,12 +122,14 @@ window.dash = {
   data(id, gear) {
     const g = gear || params.gear || 'pre', src = g === 'bis' && raw['bis_' + id] ? 'bis_' + id : id, key = g + '|' + id;
     if (cache[key]) return cache[key];
-    if (raw[src]) return cache[key] = { status: 'ok', data: raw[src].map((r) => { const o = {}; for (const k in r) o[k] = r[k] !== null && typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]; return o; }),
+    if (raw[src]) return cache[key] = { status: 'ok', data: raw[src].map((r) => { let o = r; for (const k in r) if (r[k] !== null && typeof r[k] === 'object') { if (o === r) o = { ...r }; o[k] = JSON.stringify(r[k]); } return o; }),
       columns: Object.keys(raw[src][0] || {}), meta: [], refreshing: false };
     const f = fileOf(id);   // not in the page: asking for it loads its file, and the page is drawn again once it is here
-    if (f) { if (!state[f]) load(f); return { status: state[f] === 'error' ? 'error' : 'loading', data: [], meta: [] }; }
+    if (f) { if (state[f] !== 'error') load(f); return { status: state[f] === 'error' ? 'error' : 'loading', data: [], meta: [] }; }
     const c = calcs[id]; if (!c) return { status: 'missing', data: [], meta: [] };
-    return cache[key] = { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i, g).data)), meta: [] };
+    const ins = c.inputs.map((i) => dash.data(i, g)), wait = ins.find((x) => x.status === 'loading' || x.status === 'error');
+    if (wait) return { status: wait.status, data: [], meta: [] };
+    return cache[key] = { status: 'ok', data: c.fn(...ins.map((x) => x.data)), meta: [] };
   },
   calc(id, o) { calcs[id] = o; },
   retry(id) { load(fileOf(id)); redraw(); },
@@ -141,6 +152,11 @@ window.dash = {
     redraw();
   },
 };
+// The Healing and Tanks tabs' data: at once for a page opened on that tab, else ahead of time once the page is idle (not
+// when the device asks to save data), so the tab opens without a wait.
+if (FILES[params.tab]) load(params.tab);
+const net = navigator.connection, idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
+if (!net || !(net.saveData || /2g/.test(net.effectiveType || ''))) addEventListener('load', () => setTimeout(() => idle(() => { load('tanks', true); load('healing', true); }), 800));
 let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(redraw, 150); });
 })();
 """
@@ -695,6 +711,7 @@ def build(head_extra='', talents=None, spells=None):
     # each build's talents, which Sim Results by Build links to: in the page, the rest of the setups loaded when opened
     for k in ('setup', 'tankSetup', 'bis_setup', 'bis_tankSetup'):
         if k in data: data[k.replace('setup', 'talents').replace('Setup', 'Talents')] = [{f: r[f] for f in ('spec', 'build', 'cls', 'points', 'talents')} for r in data[k]]
+    data = json.loads(re.sub('|'.join(RACE_NAME), lambda m: RACE_NAME[m[0]], json.dumps(data, ensure_ascii=False)))
     # the datasets loaded when first needed (dash.data), each file's address carrying its content's hash, so a page never
     # reads an older cached copy
     out = {'bis': {k: data.pop(k) for k in [k for k in data if k.startswith('bis_')]}}

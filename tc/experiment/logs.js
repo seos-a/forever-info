@@ -19,7 +19,7 @@
   const HEALER = { disc: 'Discipline Priest', druid: 'Restoration Druid', holy: 'Holy Priest', paladin: 'Holy Paladin', shaman: 'Restoration Shaman' };
   const ICON = { tank: { 'Feral Druid': 'Feral Bear' } };
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const fx = (v, d = 0) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const nf = [0, 1].map((d) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })), fx = (v, d = 0) => nf[d].format(v);   // made once: thousands of numbers
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const date = new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
@@ -189,5 +189,7 @@
     }
     draw();
   }
-  document.querySelectorAll('section[data-logs]').forEach(setup);
+  // each tab's box once its sims are here (Healing's and Tanks' come in files of their own)
+  const SIMS = { tank: 'tankRuns', heal: 'healSolo' }, cards = new Set(document.querySelectorAll('section[data-logs]'));
+  dash.onData(() => { for (const c of cards) if (!SIMS[c.dataset.logs] || D[SIMS[c.dataset.logs]]) { cards.delete(c); setup(c); } });
 })();

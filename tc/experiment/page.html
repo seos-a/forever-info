@@ -592,6 +592,7 @@
 .lx-gear.lx-busy { cursor: progress; opacity: .6; }
 /* a view whose data is still loading, or couldn't be (xzoom.js's lxWait), and the Gear switch's message */
 .lx-wait { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; font-size: 11px; color: var(--color-fg-muted); }
+.lx-notyet > :not(.lx-tabwait) { display: none !important; }   /* a tab whose data is still loading (xzoom.js's lxTabWait) */
 .lx-wait .rr-reset { padding: 1px 9px; font-size: 10px; line-height: 14px; }
 .lx-gearmsg { font-size: 11px; color: var(--color-fg-muted); } .lx-gearmsg:empty { display: none; }
 </style>
@@ -1032,18 +1033,8 @@ dash.onData(() => {
 const ROOT = document.querySelector('[data-tab-panel="dps"]');
 const TALENTS = 'talents';   // each build's talents (the whole setups load with the breakdowns)
 
-// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page.
+// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page: experiment.py renames the datasets, this is for the portraits.
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
-const RACE_RE = new RegExp(Object.keys(RACE_NAME).join('|'), 'g'), renamed = new WeakMap();
-// every string and key in a row, nested ones too (the Setup view's character sheets are keyed by race)
-const renameAny = (v) => (typeof v === 'string' ? v.replace(RACE_RE, (m) => RACE_NAME[m]) : Array.isArray(v) ? v.map(renameAny)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [renameAny(k), renameAny(x)])) : v);
-const renameRow = renameAny;
-function rrData(res) {
-  if (!res || !Array.isArray(res.data)) return res;
-  if (!renamed.has(res.data)) renamed.set(res.data, res.data.map(renameRow));
-  return { ...res, data: renamed.get(res.data) };
-}
 function rrIcons() {
   const icons = window.RACE_ICONS || {};
   for (const [from, to] of Object.entries(RACE_NAME)) if (!icons[to] && icons[from]) icons[to] = icons[from];
@@ -1109,17 +1100,18 @@ function specAverages(scoped) {
   return [...acc.values()].map((a) => ({ ...a, dps: r1(a.dps / a.n), pct: r2(a.pct / a.n), gain: r2(a.gain / a.n), gainDps: r1(a.gainDps / a.n), gapDps: r1(a.gapDps / a.n) }));
 }
 
-// The Racial Bonus box's target switch: the race averages at 1 to 5 targets (every race and the no-racials baseline
-// were simmed at each count).
-dash.calc('gainsByTargets', {
-  inputs: ['sims', 'simsTargets'],
-  fn: (sims, simsTargets) => specAverages(scopeSims(sims.concat(simsTargets))),
-});
+// The same at 2 to 5 targets (every race and the no-racials baseline were simmed at each count), worked out only as asked for:
+// the page opens on 1 target, and every spec at every count was most of the wait before it showed (Dec 25, 2026).
+// byTargets(t): the averages at one count, for the race table and Top Race.
+const byTargets = (t) => (t > 1 ? 'bySpec' + t : 'bySpec');
+for (const t of [2, 3, 4, 5]) dash.calc(byTargets(t), { inputs: ['simsTargets'], fn: (rows) => specAverages(scopeSims(rows.filter((r) => tgt(r) === t))) });
+// One spec at 2 to 5 targets, for Racial Bonus (its scale spans every count) and Race Standings: calc 'targets|<spec>'
+const specTargets = (spec) => { const id = 'targets|' + spec; dash.calc(id, { inputs: ['simsTargets'], fn: (rows) => specAverages(scopeSims(rows.filter((r) => r.spec === spec))) }); return id; };
 
-// The race by spec table and its row order, at 1 to 5 targets (the table's target switch).
+// The race by spec table, its row order and each spec's best race, one of each per target count: 'overall1' to 'overall5'...
 const tk = (r) => (r.targets > 1 ? [r.targets] : []);
-dash.calc('overall', {
-  inputs: ['gainsByTargets'],
+for (const t of [1, 2, 3, 4, 5]) dash.calc('overall' + t, {
+  inputs: [byTargets(t)],
   fn: (bySpec) => {
     const top = new Map();
     for (const r of bySpec) {
@@ -1139,8 +1131,8 @@ dash.calc('overall', {
   },
 });
 
-dash.calc('matrix', {
-  inputs: ['gainsByTargets'],
+for (const t of [1, 2, 3, 4, 5]) dash.calc('matrix' + t, {
+  inputs: [byTargets(t)],
   fn: (bySpec) => {
     const rows = new Map();
     for (const r of bySpec) {
@@ -1154,8 +1146,8 @@ dash.calc('matrix', {
   },
 });
 
-dash.calc('bestBySpec', {
-  inputs: ['gainsByTargets'],
+for (const t of [1, 2, 3, 4, 5]) dash.calc('bestBySpec' + t, {
+  inputs: [byTargets(t)],
   fn: (bySpec) => {
     const groups = new Map();
     for (const r of bySpec) {
@@ -1911,7 +1903,7 @@ const TL_COLORS = ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3
 const tlIcon = (name) => (window.ABILITY_ICONS || {})[name] || null;
 const mmss = (t) => `${t < 0 ? '-' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.floor(Math.abs(t) % 60)).padStart(2, '0')}`;
 function drawTimeline(p, item, minH) {
-  const box = $('.lx-speccmp'), T = rrData(dash.data(TL_DATA));
+  const box = $('.lx-speccmp'), T = dash.data(TL_DATA);
   if (T.status !== 'ok') { lxWait(box, T, TL_DATA, minH); return; }
   const fight = p.fight === 'all' ? 180 : +p.fight;
   const r = T.status === 'ok' && raceRows(p, item, T.data.filter((x) => x.spec === item.key && x.build === item.build && +x.fight === fight))[0];
@@ -2163,7 +2155,7 @@ const STAT_TIPS = {
 // A Setup stat's value: just its number; any detail after it ("(80 rating)", "less dodge and parry") shows on hover.
 const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.textContent = m[1]; b.title = m[2].replace(/^\((.*)\)$/, '$1'); return b; };
 function drawSetup(p, item, race, minH, headTo) {
-  const box = $('.lx-speccmp'), S = rrData(dash.data('setup'));
+  const box = $('.lx-speccmp'), S = dash.data('setup');
   const s = S.status === 'ok' && S.data.find((r) => r.spec === item.key && r.build === item.build);
   $('.lx-specnote').textContent = s ? '' : `No setup for ${item.name} (${item.build}) here.`;
   if (!s) return;
@@ -2363,7 +2355,7 @@ function drawDetail(p, rows, trows) {
   sel.hidden = multi || !build;   // 2 to 5 targets: the table's rows are the builds
   $('.lx-dtargets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === nT)));
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
-  const SU = rrData(dash.data(TALENTS)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
+  const SU = dash.data(TALENTS), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
   const tal = $('.lx-dtal');
   tal.hidden = multi || !su;
   if (su) { tal.replaceChildren('Talents ', el('b', null, [...suJson(su.points), 0, 0].slice(0, 3).join('/'))); tal.href = `/${su.cls}?${su.talents}`; }   // a small iron button, as the switches (owner, 2026-12-12)
@@ -2437,7 +2429,7 @@ let SCOPED = [];
 function draw() {
   if (ROOT.hidden) return;
   const p = P();
-  const d = { scoped: rrData(dash.data('scoped')), bySpec: rrData(dash.data('bySpec')), overall: rrData(dash.data('overall')), matrix: rrData(dash.data('matrix')), best: rrData(dash.data('bestBySpec')) };
+  const d = { scoped: dash.data('scoped'), bySpec: dash.data('bySpec'), overall: dash.data('overall' + (+p.matrixTargets || 1)), matrix: dash.data('matrix' + (+p.matrixTargets || 1)), best: dash.data('bestBySpec' + (+p.bestTargets || 1)) };
   for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-gear', p.gear], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-mtargets', p.matrixTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-fight').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
@@ -2468,20 +2460,20 @@ function draw() {
 
   drawCards({ ...p, fight: p.bestFight, targets: +p.bestTargets || 1 }, d.best.data, specs);
   drawMatrix({ ...p, fight: p.matrixFight, targets: +p.matrixTargets || 1 }, d.matrix.data, specs, d.overall.data);
-  const GT = rrData(dash.data('gainsByTargets'));
-  drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, targets: +p.gainTargets || 1 }, GT.status === 'ok' ? GT.data : d.bySpec.data);
+  const more = (spec) => d.bySpec.data.concat(dash.data(specTargets(spec)).data);   // 1 target, then this spec's 2 to 5
+  drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, targets: +p.gainTargets || 1 }, more(p.gainSpec));
   // Race Standings at 1 to 5 targets: the same race averages as the Racial Bonus box's target switch
   const lt = +p.lineTargets || 1;
-  drawLines({ ...p, spec: p.lineSpec }, GT.status === 'ok' ? GT.data.filter((r) => (r.targets || 1) === lt) : lt === 1 ? d.bySpec.data : []);
-  const DT = rrData(dash.data('simsTargets'));
+  drawLines({ ...p, spec: p.lineSpec }, lt === 1 ? d.bySpec.data : more(p.lineSpec).filter((r) => r.targets === lt));
+  const DT = dash.data('simsTargets');
   drawDetail({ ...p, spec: p.detailSpec, fight: p.detailFight }, d.scoped.data, DT.status === 'ok' ? DT.data : []);
   {
     // Spec comparison: every race at the target count picked (1 to 5), within the faction picked.
     SCOPED = d.scoped.data;
-    const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? rrData(dash.data('simsTargets')) : null;
+    const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? dash.data('simsTargets') : null;
     const tOk = ST && ST.status === 'ok', one = specItems(sp, d.scoped.data), items = sp.targets === 1 ? one : tOk ? targetItems(sp, ST.data, one) : [];
     if (tOk) for (const it of items) it.scale = targetScale(sp, d.scoped.data, ST.data, it.key, it.build, it.best);
-    addPreRaid(sp, items, (g) => rrData(dash.data('scoped', g)).data, (g) => rrData(dash.data('simsTargets', g)));
+    addPreRaid(sp, items, (g) => dash.data('scoped', g).data, (g) => dash.data('simsTargets', g));
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
     let view = p.specView && items.find((it) => it.key === p.specView);
     // The breadcrumb's build menu: the spec's builds, best first.
@@ -2504,7 +2496,7 @@ function draw() {
     h2.dataset.base ||= h2.textContent;
     if (p.cmpMode !== 'apm' && !view && h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
     // The breakdown is drawn over the ranking, at the ranking's height.
-    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, rrData(dash.data('breakdown')), $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
+    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, dash.data('breakdown'), $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
   }
 }
 
@@ -2595,18 +2587,8 @@ const TALENTS = 'tankTalents';
 // The bear tank is named Feral Druid here (experiment.py renames the sims' "Feral Bear"), drawn with the bear's icon.
 const TANK_ICON = { 'Feral Druid': 'Feral Bear' };
 
-// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page.
+// The sims call the Skyborne races High Order and Windshaper (the setups Alliance and Horde Skyborne); the page names them (A) and (H) Skyborne, as the Census page: experiment.py renames the datasets, this is for the portraits.
 const RACE_NAME = { 'High Order Skyborne': '(A) Skyborne', 'Windshaper Skyborne': '(H) Skyborne', 'Alliance Skyborne': '(A) Skyborne', 'Horde Skyborne': '(H) Skyborne' };
-const RACE_RE = new RegExp(Object.keys(RACE_NAME).join('|'), 'g'), renamed = new WeakMap();
-// every string and key in a row, nested ones too (the Setup view's character sheets are keyed by race)
-const renameAny = (v) => (typeof v === 'string' ? v.replace(RACE_RE, (m) => RACE_NAME[m]) : Array.isArray(v) ? v.map(renameAny)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [renameAny(k), renameAny(x)])) : v);
-const renameRow = renameAny;
-function rrData(res) {
-  if (!res || !Array.isArray(res.data)) return res;
-  if (!renamed.has(res.data)) renamed.set(res.data, res.data.map(renameRow));
-  return { ...res, data: renamed.get(res.data) };
-}
 function rrIcons() {
   const icons = window.RACE_ICONS || {};
   for (const [from, to] of Object.entries(RACE_NAME)) if (!icons[to] && icons[from]) icons[to] = icons[from];
@@ -3460,7 +3442,7 @@ const TL_COLORS = ['#5b9bd5', '#e07b53', '#6dbb6a', '#b07cc6', '#d9b44a', '#4fb3
 const tlIcon = (name) => (window.ABILITY_ICONS || {})[name] || null;
 const mmss = (t) => `${t < 0 ? '-' : ''}${Math.floor(Math.abs(t) / 60)}:${String(Math.floor(Math.abs(t) % 60)).padStart(2, '0')}`;
 function drawTimeline(p, item, minH) {
-  const box = $('.lx-speccmp'), T = rrData(dash.data(TL_DATA));
+  const box = $('.lx-speccmp'), T = dash.data(TL_DATA);
   if (T.status !== 'ok') { lxWait(box, T, TL_DATA, minH); return; }
   const fight = p.fight === 'all' ? 180 : +p.fight;
   const r = T.status === 'ok' && raceRows(p, item, T.data.filter((x) => x.spec === item.key && x.build === item.build && +x.fight === fight))[0];
@@ -3712,7 +3694,7 @@ const STAT_TIPS = {
 // A Setup stat's value: just its number; any detail after it ("(80 rating)", "less dodge and parry") shows on hover.
 const suVal = (v) => { const b = el('b'), m = String(v).match(/^(\S+)\s+(.+)$/); if (!m) { b.textContent = v; return b; } b.textContent = m[1]; b.title = m[2].replace(/^\((.*)\)$/, '$1'); return b; };
 function drawSetup(p, item, race, minH, headTo) {
-  const box = $('.lx-speccmp'), S = rrData(dash.data('tankSetup'));
+  const box = $('.lx-speccmp'), S = dash.data('tankSetup');
   const s = S.status === 'ok' && S.data.find((r) => r.spec === item.key && r.build === item.build);
   $('.lx-specnote').textContent = s ? '' : `No setup for ${item.name} (${item.build}) here.`;
   if (!s) return;
@@ -3912,7 +3894,7 @@ function drawDetail(p, rows, trows) {
   sel.hidden = multi || !build;   // 2 to 5 targets: the table's rows are the builds
   $('.lx-dtargets').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === nT)));
   // Each build's talents (points per tree), as the Setup view shows them, linked to the talent calculator.
-  const SU = rrData(dash.data(TALENTS)), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
+  const SU = dash.data(TALENTS), su = SU.status === 'ok' ? SU.data.find((s) => s.spec === p.spec && s.build === build) : null;
   const tal = $('.lx-dtal');
   tal.hidden = multi || !su;
   if (su) { tal.replaceChildren('Talents ', el('b', null, [...suJson(su.points), 0, 0].slice(0, 3).join('/'))); tal.href = `/${su.cls}?${su.talents}`; }   // a small iron button, as the switches (owner, 2026-12-12)
@@ -3986,7 +3968,8 @@ let SCOPED = [];
 function draw() {
   if (ROOT.hidden) return;
   const p = P();
-  const d = { scoped: rrData(dash.data('tankScoped')), bySpec: rrData(dash.data('tankBySpec')), overall: rrData(dash.data('tankOverall')), matrix: rrData(dash.data('tankMatrix')), best: rrData(dash.data('tankBest')) };
+  const d = { scoped: dash.data('tankScoped'), bySpec: dash.data('tankBySpec'), overall: dash.data('tankOverall'), matrix: dash.data('tankMatrix'), best: dash.data('tankBest') };
+  if (lxTabWait(ROOT, Object.values(d).find((x) => x.status !== 'ok'), 'tankRuns')) return;   // the tab's file isn't here yet
   for (const [sel, v] of [['.lx-faction', p.faction], ['.lx-gear', p.gear], ['.lx-metric', p.metric], ['.lx-targets', p.specTargets], ['.lx-gtargets', p.gainTargets], ['.lx-ltargets', p.lineTargets], ['.lx-btargets', p.bestTargets]])
     ROOT.querySelectorAll(sel + ' button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   ROOT.querySelectorAll('.lx-measure').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === p[g.dataset.p]))));
@@ -4022,22 +4005,22 @@ function draw() {
   drawCards({ ...p, fight: p.bestFight, measure: p.bestMeasure, targets: +p.bestTargets || 1 }, M(d.best.data, p.bestMeasure), specs);
   drawMatrix({ ...p, fight: p.matrixFight }, M(d.matrix.data), specs, M(d.overall.data));
   // the target switch: every measure, as Top Race's
-  const GT = rrData(dash.data('tankGainsByTargets'));
+  const GT = dash.data('tankGainsByTargets');
   const gainRows = M(GT.status === 'ok' ? GT.data : d.bySpec.data, p.gainMeasure);
   drawGains({ ...p, spec: p.gainSpec, fight: p.gainFight, measure: p.gainMeasure, targets: +p.gainTargets || 1 }, gainRows);
   // Race Standings' target switch, like the Racial Bonus box's: every measure
   const lt = +p.lineTargets || 1;
   const lineRows = GT.status === 'ok' ? M(GT.data, p.lineMeasure).filter((r) => (r.targets || 1) === lt) : lt === 1 ? M(d.bySpec.data, p.lineMeasure) : [];
   drawLines({ ...p, spec: p.lineSpec, measure: p.lineMeasure }, lineRows);
-  const DT = rrData(dash.data('tankRunsTargets'));
+  const DT = dash.data('tankRunsTargets');
   drawDetail({ ...p, spec: p.detailSpec, fight: p.detailFight }, M(d.scoped.data), DT.status === 'ok' ? M(DT.data) : []);
   {
     // Spec comparison: every race at the target count picked (1 to 5), within the faction picked.
     SCOPED = d.scoped.data;
-    const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? rrData(dash.data('tankRunsTargets')) : null;
+    const sp = { ...p, fight: p.specFight, targets: $('.lx-targets') ? +p.specTargets || 1 : 1 }, ST = $('.lx-targets') ? dash.data('tankRunsTargets') : null;
     const tOk = ST && ST.status === 'ok', one = specItems(sp, M(d.scoped.data)), items = sp.targets === 1 ? one : tOk ? targetItems(sp, M(ST.data), one) : [];
     if (tOk) for (const it of items) it.scale = targetScale(sp, M(d.scoped.data), M(ST.data), it.key, it.build, it.best);
-    addPreRaid(sp, items, (g) => M(rrData(dash.data('tankScoped', g)).data), (g) => { const t = rrData(dash.data('tankRunsTargets', g)); return t && t.status === 'ok' ? { ...t, data: M(t.data) } : t; });
+    addPreRaid(sp, items, (g) => M(dash.data('tankScoped', g).data), (g) => { const t = dash.data('tankRunsTargets', g); return t && t.status === 'ok' ? { ...t, data: M(t.data) } : t; });
     // A spec picked from the bars shows its ability breakdown in this box until "All specs" is clicked.
     let view = p.specView && items.find((it) => it.key === p.specView);
     // The breadcrumb's build menu: the spec's builds, best first.
@@ -4060,7 +4043,7 @@ function draw() {
     h2.dataset.base ||= h2.textContent;
     if (dash.params().tCmpMode !== 'apm' && !view && h2.querySelector('.rr-crumb')) h2.textContent = h2.dataset.base;
     // The breakdown is drawn over the ranking, at the ranking's height.
-    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, rrData(dash.data('tankBreakdown')), $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
+    if (view) drawBreakdown(sp.fight === 'all' ? { ...sp, fight: '180' } : sp, view, dash.data('tankBreakdown'), $('.lx-specnote').offsetHeight + $('.lx-speccmp').offsetHeight);
   }
 }
 
