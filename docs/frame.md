@@ -46,7 +46,8 @@ boxes, on phones faintly in front of them. The lights look like an old GIF (pixe
 with fat, black-outlined cartoon bulbs pointing every way and a steady glow, no blinking; they reach the bar's top edge, and pass under the search box and the Sims role box, so no bulb is behind one (owner, same day).
 The cord is one plain dark green and hangs from uneven hooks, sagging as a real one, not in even waves (owner, same day).
 They hide where the bars do: the home page and phones. With the device's reduced
-motion setting on there is no snow.
+motion setting on there is no snow. The snow is drawn in a worker, a thread of its own, so it keeps falling while the page is
+busy (owner, same day); a browser without `OffscreenCanvas` draws it in the page.
 
 ## The main page (`tc/template2.html`)
 

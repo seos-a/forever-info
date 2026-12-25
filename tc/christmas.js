@@ -76,24 +76,36 @@ function lights(bar){
 }
 
 // ---- the snow: small pixel flakes, hard-edged and of four sizes, as an old web page's (owner: the soft round dots looked too smooth) ----
-var FLAKES=[["##","##"],[".#.","###",".#."],["..#..",".#.#.","#.#.#",".#.#.","..#.."],["...#...",".#.#.#.","..###..","#######","..###..",".#.#.#.","...#..."]],
-  TINT=["#8fa3b8","#b9c9d9","#dfe9f3","#ffffff"];   // the farther, the smaller, slower and dimmer
-function snow(){
-  var c=document.createElement("canvas"), g=c.getContext("2d"), W, H, F=[], last=0;
-  c.id="snow"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c);
-  var ART=FLAKES.map(function(f,k){ var a=document.createElement("canvas"), b=a.getContext("2d"); a.width=a.height=f.length; b.fillStyle=TINT[k];
+// drawn in a worker, a thread of its own, so it keeps falling while the page is busy (owner, Dec 25, 2026); a browser
+// that can't do that draws it in the page. flurry runs in either place: it can use nothing from outside itself
+function flurry(c,blank){
+  var FLAKES=[["##","##"],[".#.","###",".#."],["..#..",".#.#.","#.#.#",".#.#.","..#.."],["...#...",".#.#.#.","..###..","#######","..###..",".#.#.#.","...#..."]],
+    TINT=["#8fa3b8","#b9c9d9","#dfe9f3","#ffffff"];   // the farther, the smaller, slower and dimmer
+  var g=c.getContext("2d"), W, H, F=[], last=0;
+  var ART=FLAKES.map(function(f,k){ var a=blank(f.length), b=a.getContext("2d"); b.fillStyle=TINT[k];
     f.forEach(function(r,y){ for(var x=0;x<r.length;x++) if(r[x]==="#") b.fillRect(x,y,1,1); }); return a; });
   function flake(top){ var z=Math.random(), k=z<.4?0:z<.68?1:z<.88?2:3;
     return {k:k, x:Math.random()*W, y:top?-8:Math.random()*H, v:20+k*11+Math.random()*10, s:6+Math.random()*16, p:Math.random()*6.3}; }
-  function size(){ var w=innerWidth, h=innerHeight; if(w===W&&h===H) return;
-    W=w; H=h; c.width=W; c.height=H;
-    var n=Math.min(240,Math.round(W*H/(W<=820?9000:11000))); F.length=Math.min(F.length,n); while(F.length<n) F.push(flake()); }
   function draw(t){ requestAnimationFrame(draw);
     if(t-last<30) return;   // about 30 frames a second is plenty
     var k=Math.min((t-last)/1000,.1); last=t; g.clearRect(0,0,W,H);
     for(var i=0;i<F.length;i++){ var f=F[i]; f.y+=f.v*k; f.p+=k*.9; if(f.y>H+8||f.x>W+20) f=F[i]=flake(true);
       g.drawImage(ART[f.k],Math.round(f.x+Math.sin(f.p)*f.s),Math.round(f.y)); } }   // whole pixels only, so the edges stay hard
-  size(); addEventListener("resize",size); requestAnimationFrame(draw);
+  return function(w,h){ if(w===W&&h===H) return;
+    var first=W===undefined; W=w; H=h; c.width=W; c.height=H;
+    var n=Math.min(240,Math.round(W*H/(W<=820?9000:11000))); F.length=Math.min(F.length,n); while(F.length<n) F.push(flake());
+    if(first) requestAnimationFrame(draw); };
+}
+function snow(){
+  var c=document.createElement("canvas"), size, w=null;
+  c.id="snow"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c);
+  if(c.transferControlToOffscreen&&window.Worker) try{
+    var url=URL.createObjectURL(new Blob(["var size,flurry="+flurry+";onmessage=function(e){var d=e.data;if(d.c)size=flurry(d.c,function(n){return new OffscreenCanvas(n,n)});size(d.w,d.h)}"],{type:"text/javascript"}));
+    w=new Worker(url); }catch(e){ w=null; }
+  if(w){ var o=c.transferControlToOffscreen(); w.postMessage({c:o,w:innerWidth,h:innerHeight},[o]);
+    size=function(a,b){ w.postMessage({w:a,h:b}); }; }
+  else{ size=flurry(c,function(n){ var a=document.createElement("canvas"); a.width=a.height=n; return a; }); size(innerWidth,innerHeight); }
+  addEventListener("resize",function(){ size(innerWidth,innerHeight); });
 }
 if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
 })();

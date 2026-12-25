@@ -726,6 +726,7 @@ def build(head_extra='', talents=None, spells=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{HOLD_HEAD}
 <script>/* iPhone Safari zooms into a text field under 16px when tapped and never zooms back; maximum-scale stops that (pinch-zoom still works on iOS). Apple devices only: on Android it would block pinch-zoom (as template2.html) */
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.querySelector('meta[name="viewport"]').content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";</script>
 <title>Simulations – Forever Info</title>
@@ -768,8 +769,24 @@ window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' :
 {theme_buttons()}
 <div class="xp-stamp" data-heal="ForeverHealing-TC Build {HEAL_BUILD}<br>{HEAL_DATE}">WoWSims Version {SIMS_BUILD}<br>{SIMS_DATE}</div>
 <a class="xp-quit" href="/">Home</a>
-{js}</body>
+{js}{HOLD_END}</body>
 </html>
+"""
+
+
+# ---- the Sims page appears all at once (owner, 2026-12-25: its parts came one by one). Its scripts come last in a big
+# file, so the empty boxes showed first, then the charts, the frame's pictures and the lights. Only the background shows
+# until the scripts have run and the pictures are here. The pictures are waited for at most 0.6 s, and 3 s after the
+# start whatever is there shows, so a slow line gets the page piece by piece rather than nothing.
+_HOLD_IMG = [('topnav-bg.gif', ''), ('topnav-topbg.gif', '')] + [(f, '(min-width:761px)') for f in ('page-bg-top.jpg', 'ironframe-bg.jpg',
+    'search-left.gif', 'search-bg.gif', 'search-right.gif')] + [('gryph-left.gif', '(min-width:1160px)'), ('gryph-right.gif', '(min-width:1160px)'), ('statue-full.jpg', '(min-width:1480px)')]
+HOLD_HEAD = ('<style>.hold body>*{opacity:0!important}</style><script>document.documentElement.classList.add("hold");window.unhold=()=>document.documentElement.classList.remove("hold");setTimeout(unhold,3000)</script>\n'
+    + '\n'.join(f'<link rel="preload" as="image" href="/images/oldsite/{f}"' + (f' media="{m}"' if m else '') + '>' for f, m in _HOLD_IMG))
+HOLD_END = """<script>addEventListener('DOMContentLoaded', () => {
+  const pics = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => { const i = new Image(); i.src = l.href; return i; });
+  for (const i of document.images) if (i.offsetParent && i.loading !== 'lazy') pics.push(i);
+  Promise.race([Promise.allSettled(pics.map((i) => i.decode())), new Promise((r) => setTimeout(r, 600))]).then(unhold);
+});</script>
 """
 
 
