@@ -144,6 +144,8 @@ Each spec's rank in the sims beside its rank in Warcraft Logs' parses, and how m
 - Each boss is compared at its own kill length (`kill`: the median of its top 300 parses), on the straight line between the
   1, 2, 3 and 5 minute sims, held at the ends. No fight length switch: it set a 1 minute sim against much longer kills.
 - 99th percentile only: the sims play perfectly. `logs.json` also holds the 95th; it isn't published.
+- The logs cover two weeks (owner, Dec 25, 2026: one week was considered). About the Data says, on all three tabs, that parses from
+  before a patch or hotfix count until two weeks after it: the Dec 22 Mage buffs were in the sims at once, but not yet in most parses.
 - A spec under 300 parses is greyed. Healers are compared by solo healing per second at the raid's size, tanks by DPS. Always
   pre-raid sims, whatever the Gear switch says.
 - The title is a breadcrumb with a raid menu ("Sims vs Logs › 20-man"); all specs in view with no scrolling; a plain hyphen for
