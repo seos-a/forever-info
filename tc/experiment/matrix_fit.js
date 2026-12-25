@@ -17,14 +17,21 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
     if (!wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return; // its tab is hidden, or no data yet
     table.style.fontSize = '';
     const base = parseFloat(getComputedStyle(table).fontSize) || 11;
-    // the biggest text first, then the widest spacing that fits at that size
-    for (let f = base; f >= Math.min(base, 8.5) - 1e-9; f -= 0.5) {
+    // the biggest text that fits at the tightest spacing, then the widest spacing that fits at that size. Each try lays
+    // the whole table out again, so both are found by halving: trying every step froze the page at each redraw
+    const sizes = [], set = (f, k) => {
       table.style.fontSize = f === base ? '' : f + 'px';
-      for (let v = 1.2; v >= 0.5 - 1e-9; v -= 0.05) {
-        card.style.setProperty('--mz', v.toFixed(2));
-        if (fits()) return;
-      }
-    }
+      card.style.setProperty('--mz', (1.2 - 0.05 * k).toFixed(2));   // k: 0 (1.2) to 14 (0.5)
+    };
+    for (let f = base; f >= Math.min(base, 8.5) - 1e-9; f -= 0.5) sizes.push(f);
+    // the first of steps 0 to last that fits; the last one when none does
+    const first = (last, put) => {
+      let lo = 0, hi = last;
+      while (lo < hi) { const mid = (lo + hi) >> 1; put(mid); if (fits()) hi = mid; else lo = mid + 1; }
+      return lo;
+    };
+    const f = sizes[first(sizes.length - 1, (i) => set(sizes[i], 14))];
+    set(f, first(14, (k) => set(f, k)));
   };
   let lastW = -1;
   new ResizeObserver(() => { if (wrap.clientWidth !== lastW) { lastW = wrap.clientWidth; apply(); } }).observe(wrap);
