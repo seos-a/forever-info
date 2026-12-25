@@ -39,6 +39,10 @@ from `experiment.theme_buttons()` (owner, Dec 21, 2026) and Hallow's End brings 
 what the button does, holding it shows its tooltip; a bar or cell shows its on a tap, and a second tap, a tap anywhere else or a
 scroll closes it. Sims and Census: `experiment.TOUCH_JS`; the main page and Raid have their own.
 
+**Snow on Christmas Day** (`tc/snow.js`, put in every page by `build.py`; owner, Dec 25, 2026): shows only on Dec 25 by the
+visitor's own clock, every year, and never with their device's reduced motion setting on. It falls behind the boxes; on phones faintly in
+front of them.
+
 ## The main page (`tc/template2.html`)
 
 Its frame rules are the last block of the template's style (`/*OFCSS*/` is where `build.py` puts `OLDFRAME_CSS`); `build.py`

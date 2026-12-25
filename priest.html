@@ -1105,6 +1105,30 @@ var t=document.createElement("script"); t.async=true; t.src="https://gc.zgo.at/c
 t.setAttribute("data-goatcounter","https://seos-a.goatcounter.com/count"); t.onload=send;
 document.head.appendChild(t);})();
 </script>
+<style>#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>
+<script>
+(function(){
+// Christmas Day only, by the visitor's own clock, every year; never for those who ask their device for less motion
+var d=new Date(); if(d.getMonth()!==11||d.getDate()!==25) return;
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function start(){
+  var c=document.createElement("canvas"), g=c.getContext("2d"), W, H, R, F=[], last=0;
+  c.id="snow"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c);
+  function flake(top){ var z=Math.random();   // z: how near, so larger, faster and brighter
+    return {x:Math.random()*W, y:top?-6:Math.random()*H, r:.9+z*2, v:22+z*42, a:.35+z*.5, s:6+Math.random()*16, p:Math.random()*6.3}; }
+  function size(){ var w=innerWidth, h=innerHeight; if(w===W&&h===H) return;
+    W=w; H=h; R=Math.min(devicePixelRatio||1,1.5); c.width=W*R; c.height=H*R;
+    var n=Math.min(240,Math.round(W*H/(W<=820?9000:11000))); F.length=Math.min(F.length,n); while(F.length<n) F.push(flake()); }
+  function draw(t){ requestAnimationFrame(draw);
+    if(t-last<30) return;   // about 30 frames a second is plenty
+    var k=Math.min((t-last)/1000,.1); last=t; g.setTransform(R,0,0,R,0,0); g.clearRect(0,0,W,H); g.fillStyle="#fff";
+    for(var i=0;i<F.length;i++){ var f=F[i]; f.y+=f.v*k; f.p+=k*.9; if(f.y>H+6||f.x>W+20) f=F[i]=flake(true);
+      g.globalAlpha=f.a; g.beginPath(); g.arc(f.x+Math.sin(f.p)*f.s,f.y,f.r,0,6.3); g.fill(); } }
+  size(); addEventListener("resize",size); requestAnimationFrame(draw);
+}
+if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
+})();
+</script>
 </head>
 <body>
 <div class="of-top"><div class="of-in"><nav class="of-links" aria-label="Site"><a href="/">ForeverInfo.io</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/census">Census</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/raid">Raid</a><img src="/images/oldsite/topnav-div.gif" alt=""><a href="/sims">Sims</a></nav></div></div><div class="of-iron t"></div><div class="of-sw"><div class="of-in"><form class="of-search" id="ofSearch" role="search" data-here="" data-own="search"><span class="l"></span><span class="m"><input id="ofQ" type="search" aria-label="Search" spellcheck="false" autocomplete="off"><select id="ofWhere" aria-label="Where to search"><option value="talents" data-href="/">Talents</option><option value="spellbook" data-href="/spellbook">Spellbook</option><option value="racials" data-href="/racials">Racials</option></select><button type="submit" class="go">Search</button></span><span class="r"></span><div class="of-res" id="ofRes" role="listbox" hidden></div></form></div></div><div class="of-iron b"></div><div class="of-statue"></div><div class="of-foot"><a href="/privacy">Online Privacy Policy</a> | <a href="/legal">Legal Documents</a> | <a href="/policies">Policies</a><br>&copy;2026 Forever Info Entertainment. All rights reserved.</div>
