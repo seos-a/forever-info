@@ -153,11 +153,12 @@ t.setAttribute("data-goatcounter","https://seos-a.goatcounter.com/count"); t.onl
 document.head.appendChild(t);})();
 </script>
 """
-# Christmas Day's snow (snow.js), on every page: behind the boxes, over the background; on phones, where the boxes fill the
-# screen, faintly in front of them, under the blue bar. It never takes a click.
-SNOW=('<style>#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}'
-      '@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>\n<script>\n'+open('snow.js',encoding='utf-8').read()+'</script>\n')
-GC+=SNOW
+# Christmas Day's snow and lights (christmas.js), on every page. The snow: behind the boxes, over the background; on phones,
+# where the boxes fill the screen, faintly in front of them, under the blue bar. The lights: inside the frame's two iron bars,
+# over the gryphons, dipping under the search box and the role tabs. Neither takes a click.
+XMAS=('<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}'
+      '@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>\n<script>\n'+open('christmas.js',encoding='utf-8').read()+'</script>\n')
+GC+=XMAS
 # real icon files and link-preview tags: search engines and link cards (Discord, Google chat...) can't use the inline icon
 SITE='https://foreverinfo.io/'
 ICONV=6   # largest icon listed first: Safari (Favourites, search suggestions) takes the first; browser tabs take the 32px (the only transparent one, the rest sit on black); bump when the icons change: browsers (Safari especially) keep old icons until the address changes
@@ -204,7 +205,7 @@ _vars='\n'.join(l for l in _T.split('\n')[:60] if _re.match(r'\s*--(tex-weather|
 def _framed(t):
     import experiment as _xp
     return (t.replace('/*OFCSS*/',_xp.OLDFRAME_CSS).replace('/*OFRAME*/',_xp.oldframe('',_xp.OF_PAGES))
-            .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BGURL).replace('</head>',SNOW+'</head>',1))
+            .replace('/*OFJS*/',_xp.OLDFRAME_JS).replace('/*BG*/',BGURL).replace('</head>',XMAS+'</head>',1))
 P404=_framed(open('page404.html',encoding='utf-8').read()).replace('/*VARS*/',_vars).replace('/*PAGES*/','|'.join(k for k,_,_ in CLASSES)+'|legacy|racials|spellbook|changes|raid|sims|census|privacy|legal|policies').replace('.png">',f'.png?v={ICONV}">')
 open('../404.html','w',encoding='utf-8',newline='\n').write(_nocss(P404))
 # ---- the footer's pages (the Raid page's old-site footer: experiment.oldframe): Online Privacy Policy, Legal Documents

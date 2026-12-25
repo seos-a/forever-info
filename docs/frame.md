@@ -39,9 +39,12 @@ from `experiment.theme_buttons()` (owner, Dec 21, 2026) and Hallow's End brings 
 what the button does, holding it shows its tooltip; a bar or cell shows its on a tap, and a second tap, a tap anywhere else or a
 scroll closes it. Sims and Census: `experiment.TOUCH_JS`; the main page and Raid have their own.
 
-**Snow on Christmas Day** (`tc/snow.js`, put in every page by `build.py`; owner, Dec 25, 2026): shows only on Dec 25 by the
-visitor's own clock, every year, and never with their device's reduced motion setting on. It falls behind the boxes; on phones faintly in
-front of them.
+**Christmas Day** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
+top and bottom iron bars (owner's mockup). Both show only on Dec 25 by the visitor's own clock, every year. The snow falls behind the
+boxes, on phones faintly in front of them. The lights look like an old GIF (pixels, few colours),
+with fat, black-outlined cartoon bulbs pointing every way and a steady glow, no blinking; they reach the bar's top edge, and pass under the search box and the Sims role box, so no bulb is behind one (owner, same day).
+They hide where the bars do: the home page and phones. With the device's reduced
+motion setting on there is no snow.
 
 ## The main page (`tc/template2.html`)
 
