@@ -43,6 +43,13 @@ scroll closes it. Sims and Census: `experiment.TOUCH_JS`; the main page and Raid
 scripts have run and the frame's and page's pictures are here, 3 seconds at most (`experiment.hold`, which `build.py` puts in every page).
 A new frame picture goes in `_HOLD_IMG`; a page adds anything else worth waiting for to `window.holdFor` (Census: its graph's points).
 
+**Small pages** (owner, Dec 25, 2026: faster loading with nothing looking different). The background is one file for every page,
+`images/bg.jpg` (`experiment.SITE_BG`); don't embed it, or other big pictures, in a page. The main pages leave out what most
+visits never open: the spellbook, Class Changes and Advanced tooltips are `spells.json`, `changes.json` and `adv-tips.json`
+(`PARTS` in `build.py`; `need` / `whenHere` in `template2.html`), loaded once the page is idle, or at once when a section asks;
+`/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
+that. The cobweb and Hallow's End pictures are files in `images/`.
+
 **Christmas season** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
 top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to Jan 2,
 both days included, on US Eastern time for everyone (owner, same day). The snow is small hard-edged pixel flakes and falls behind the

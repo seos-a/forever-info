@@ -82,16 +82,12 @@ def page(data, rcd, head_extra='', stamp=''):
     """The standalone Raid Composition page (foreverinfo.io/raid): raid.html in the Sims and Census pages' frame
     (experiment.CSS, then experiment.SKIN after the page's own styles), with the classes' specs and build()'s result as
     window.__RAID. build.py adds the analytics snippet and the link-preview tags."""
-    import base64, os
+    import os
     import experiment
     classes = {c: {'name': data[c]['name'], 'color': data[c]['color'], 'trees': [[t['n'], t['i']] for t in data[c]['trees']]} for c in ORDER}
     blob = json.dumps({'classes': classes, 'rc': rcd}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\/')
     body = open('raid.html', encoding='utf-8').read()
-    bg = ''
-    if os.path.exists('bg.jpg'):
-        bg = ('body{background:url("data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg', 'rb').read()).decode()
-              + '") top center/auto 540px repeat-x,var(--color-bg)}')
-    bg += experiment.HALLOW_BG
+    bg = experiment.SITE_BG + experiment.HALLOW_BG
     return f"""<!doctype html>
 <html lang="en">
 <head>

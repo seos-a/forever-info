@@ -24,10 +24,11 @@ fix the line in the same commit. Say what is, not what was, unless the history s
 Published (the repo root):
 
 - `index.html` and the same page once per section, so each has its own address: the nine classes, `legacy.html`,
-  `racials.html`, `spellbook.html`, `changes.html` (about 1.4 MB each)
+  `racials.html`, `spellbook.html`, `changes.html` (about 0.5 MB each)
 - `raid.html`, `sims.html`, `census.html`; `experiment.html` (forwards the old `/experiment` to `/sims`)
 - `404.html`, `privacy.html`, `legal.html`, `policies.html`
-- JSON the pages load: `search-index.json` (the top search), `census-history.json` (the Census graph), and the Sims page's
+- JSON the pages load: `spells.json`, `changes.json` and `adv-tips.json` (the main pages' spellbook, Class Changes and Advanced
+  tooltips, loaded after the page shows: `docs/frame.md`), `search-index.json` (the top search), `census-history.json` (the Census graph), and the Sims page's
   `sims-builds.json` (breakdowns, setups, actions per minute), `sims-casts.json` (timelines) and `sims-bis.json` (raid gear)
 - `simraid/`: the raid sim's engine and scripts
 - `images/` (`icons/`, `backgrounds/`, `models/`, `flags/`, `oldsite/`), `fonts/`, `sounds/`
@@ -70,8 +71,8 @@ cp ../web/simraid/* ../simraid/
   from the root as it is.
 - After copying, run `py check_build.py`: it builds again and compares every file with the ones about to be published (on
   Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one).
-- Copy the `.json` files too, not only the pages: the search, the Census graph and the Sims page read them.
-  The Sims files' addresses carry a hash of their content, so publish them together with `sims.html`.
+- Copy the `.json` files too, not only the pages: the main pages, the search, the Census graph and the Sims page read them.
+  The Sims files' and the main pages' data files' addresses carry a hash of their content, so publish them together with the pages.
 - New icons: `py fetch_images.py` downloads what `web/image-list.txt` lists and the repo lacks.
 - `git diff --stat`: only the published files and the sources you edited should change. Rebuilding unchanged sources
   reproduces the published files byte for byte. Files are written as UTF-8 with LF line endings.
@@ -79,7 +80,7 @@ cp ../web/simraid/* ../simraid/
   phone width too (the phone layout starts at 820px, 760px on Raid / Sims / Census).
 
 What the build does: loads the data and applies the hand corrections (`TEXT_FIXES`, `WORD_FIXES`); fills `template2.html`'s
-placeholders (`/*DATA*/`, `/*BG*/`, `/*RACIALS*/`, `/*SPELLBOOK*/`, `/*CHANGES*/`, `/*VERSION*/`, `/*ADV*/`, `/*OFCSS*/`); adds the
+placeholders (`/*DATA*/`, `/*BG*/`, `/*RACIALS*/`, `/*PARTS*/`, `/*VERSION*/`, `/*OFCSS*/`); adds the
 frame, the GoatCounter analytics, the icon links, the link-preview tags and the tag that names the site "Forever Info" on Google; asserts that no `zamimg` (Wowhead image) address
 is left in the page; writes each section's page with its own title, description and preview tags, then the other pages. CSS
 comments are stripped from the published pages, so notes in the sources cost visitors nothing.

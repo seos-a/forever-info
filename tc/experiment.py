@@ -511,6 +511,12 @@ SIMS_BUILD, SIMS_DATE = '4226019', 'Dec 24 2026'
 HEAL_BUILD, HEAL_DATE = '71091 + Dec 1 hotfix', 'Dec 5 2026'
 
 
+# The site's background: one file for every page, images/bg.jpg (build.py writes it from bg.jpg), so a browser that has it from
+# one page has it for all. Its content's hash is in the address, so a new picture shows at once; absolute, because the 404 page
+# is shown at any depth. Along the top, 540px tall, repeated across.
+BGURL = '/images/bg.jpg?v=' + hashlib.sha1(open('bg.jpg', 'rb').read()).hexdigest()[:10]
+SITE_BG = f'body{{background:url("{BGURL}") top center/auto 540px repeat-x,var(--color-bg)}}'
+
 # The home page's Hallow's End theme (its pumpkin button, saved as localStorage "theme" = "w") carries over to the Sims and
 # Census pages: the same graveyard background, placed as template2.html's body.hallow.has-bg rule places it.
 HALLOW_BG = ('html.hallow body{background:linear-gradient(#0000 300px,#000000b8 380px,#000000cc 440px,#000000de 460px,#000 488px) 0 0/100% 540px no-repeat,url("images/hallow-bg2.jpg") center calc(540px - max(100vw,1298px)*.4162)/max(100%,1298px) auto no-repeat,var(--color-bg)}')
@@ -647,12 +653,7 @@ def ability_tips(uses, talents, spells):
 
 def build(head_extra='', talents=None, spells=None):
     D = 'experiment/'
-    # the main site's background (bg.jpg, which build.py embeds there too): along the top, 540px tall, repeated across
-    bg = ''
-    if os.path.exists('bg.jpg'):
-        bg = ('body{background:url("data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg', 'rb').read()).decode()
-              + '") top center/auto 540px repeat-x,var(--color-bg)}')
-    bg += HALLOW_BG
+    bg = SITE_BG + HALLOW_BG
     page = open(D + 'page.html', encoding='utf-8').read()
     data = {f[:-5]: json.load(open(D + 'data/' + f, encoding='utf-8')) for f in sorted(os.listdir(D + 'data')) if f.endswith('.json')}
     # Builds named as builds: WoWSims' preset names tag the gear ("Fury (Pre-BiS)"), which says nothing here (the Gear switch

@@ -35,7 +35,7 @@ WORD_FIXES = {
 }
 
 import os
-# the Advanced tooltips' rows (sync_formulas.py), embedded as /*ADV*/
+# the Advanced tooltips' rows (sync_formulas.py), published as adv-tips.json
 ADV = open('formulas.json', encoding='utf-8').read() if os.path.exists('formulas.json') else '{}'
 TMETA = json.load(open('talent_meta.json', encoding='utf-8')) if os.path.exists('talent_meta.json') else {}
 
@@ -94,11 +94,11 @@ for tr in L['trees']:
 data['legacy'] = {'name': 'Legacy', 'color': '#f2c14e', 'legacy': True, 'max': 16, 'trees': ltrees}
 print('problems:', problems)
 import os, base64
-# The background is a file of its own, one copy for every page: images/bg.jpg, written from bg.jpg here, with
-# its content's hash in the address so a new picture shows at once. Absolute: the 404 page is shown at any depth.
+# The background is a file of its own, one copy for every page: images/bg.jpg, written from bg.jpg here (its address:
+# experiment.BGURL)
 import hashlib
 _bg=open('bg.jpg','rb').read()
-BGURL='/images/bg.jpg?v='+hashlib.sha1(_bg).hexdigest()[:10]
+from experiment import BGURL
 if not os.path.exists('../images/bg.jpg') or open('../images/bg.jpg','rb').read()!=_bg: open('../images/bg.jpg','wb').write(_bg)
 from spellbook import build as _sb
 SBK=_sb()
@@ -111,10 +111,19 @@ CHG=json.load(open('changes.json', encoding='utf-8')) if os.path.exists('changes
 VER=json.load(open('version.json', encoding='utf-8')) if os.path.exists('version.json') else {}
 blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
 _T=open('template2.html', encoding='utf-8').read()
+# The data the main pages load after they show, or when a section asks (template2.html's PARTS): files of their own, so each
+# page is less than half the download. Each address carries its content's hash, so a page never reads another build's.
+_dump=lambda o: json.dumps(o, ensure_ascii=False, separators=(',',':'))
+assert all(SBK[k].get('spells') for k,_,_ in CLASSES)   # the page takes it that every class has a spellbook
+PARTS={}
+os.makedirs('../web',exist_ok=True)
+for _k,_f,_v in (('spells','spells.json',_dump(SBK)),('changes','changes.json',_dump(CHG)),('tips','adv-tips.json',ADV)):
+    assert 'zamimg' not in _v, _f
+    open('../web/'+_f,'w',encoding='utf-8',newline='\n').write(_v)
+    PARTS[_k]=f'/{_f}?v='+hashlib.sha1(_v.encode()).hexdigest()[:10]
 web=_T
 for _k,_v in (('/*DATA*/',blob),('/*BG*/',BGURL),('/*RACIALS*/',open('racials.json', encoding='utf-8').read()),
-              ('/*SPELLBOOK*/',json.dumps(SBK, ensure_ascii=False, separators=(',',':'))),('/*CHANGES*/',json.dumps(CHG, ensure_ascii=False, separators=(',',':'))),
-              ('/*VERSION*/',json.dumps(VER)),('/*ADV*/',ADV)):
+              ('/*PARTS*/',json.dumps(PARTS)),('/*VERSION*/',json.dumps(VER))):
     assert web.count(_k)==1, _k
     web=web.replace(_k,_v)
 
@@ -239,6 +248,8 @@ for k,t,d in PAGES:
         assert pg.count(old)==1, old
         pg=pg.replace(old,new)
     pg=_re.sub(r'<meta name="description" content="[^"]*">',f'<meta name="description" content="{d}">',pg,count=1)
+    if k in ('spellbook','changes'):   # its data starts loading with the page
+        pg=pg.replace('<link rel="preload"',f'<link rel="preload" as="fetch" crossorigin href="{PARTS["spells" if k=="spellbook" else k]}">\n<link rel="preload"',1)
     open(f'../web/{k}.html','w',encoding='utf-8',newline='\n').write(pg)
 # ---- the Simulations page (foreverinfo.io/sims): the race sims dashboard, standalone (experiment.py) ----
 import experiment
@@ -260,14 +271,15 @@ assert 'images/og.png?v=4' in HEAD   # keep the picture's ?v= in step with the m
 _cm=_re.search(r'\n(:root\{--cur:[^\n]*\nhtml,body,\*\{cursor:[^\n]*)\n',_T)
 assert _cm, 'gauntlet cursor rules not found in template2.html'
 CURSOR=f'<style>{_cm.group(1)}</style>\n'
-open('../web/sims.html','w',encoding='utf-8',newline='\n').write(_xp.hold(experiment.build(GC+CURSOR,data,SBK).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG,1)))
+BGPRE=f'<link rel="preload" as="image" href="{BGURL}">\n'   # Raid, Sims and Census wait for the background too before they show (experiment.hold)
+open('../web/sims.html','w',encoding='utf-8',newline='\n').write(_xp.hold(experiment.build(GC+CURSOR,data,SBK).replace('favicon.png">',f'favicon.png?v={ICONV}">'+SIMS_OG+'\n'+BGPRE,1)))
 # ---- the Population Census page (foreverinfo.io/census): race and class counts from Raider.IO (census.py) ----
 import census
 CENSUS_DESC='Who plays what in WoW Forever: characters by race and class, per region and ruleset, from Raider.IO\'s census.'
 CENSUS_OG=SIMS_OG.replace(f'{SITE}sims',f'{SITE}census').replace('Simulations – Forever Info','Population Census – Forever Info')\
     .replace('WoW Forever race and spec simulations: DPS, healing and tanking for every race, with each racial\'s bonus.',CENSUS_DESC)
 assert CENSUS_OG.count(CENSUS_DESC)==2 and f'{SITE}census' in CENSUS_OG
-open('../web/census.html','w',encoding='utf-8',newline='\n').write(_xp.hold(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG,1)))
+open('../web/census.html','w',encoding='utf-8',newline='\n').write(_xp.hold(census.build(GC+CURSOR).replace('favicon.png">',f'favicon.png?v={ICONV}">'+CENSUS_OG+'\n'+BGPRE,1)))
 # the Over Time graph's points, loaded by the page once it shows (census.history())
 open('../web/census-history.json','w',encoding='utf-8',newline='\n').write(json.dumps(census.history(),separators=(',',':')))
 # the 2008 frame's top search (experiment.oldframe): every talent and every spellbook spell, [name, class, icon, tree,
@@ -302,7 +314,7 @@ RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('
 # mixes an old engine or script with a new page
 # (line endings evened out: a Windows checkout has CRLF, the data sync's Linux one LF, and the version must be the same on both)
 SIMV=hashlib.sha1(b''.join(open(f,'rb').read().replace(b'\r\n',b'\n') for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/names.json'))+open('../simraid/lib.wasm.gz','rb').read()).hexdigest()[:10]
-open('../web/raid.html','w',encoding='utf-8',newline='\n').write(_xp.hold(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG,1).replace('/*SIMV*/',SIMV)))
+open('../web/raid.html','w',encoding='utf-8',newline='\n').write(_xp.hold(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG+'\n'+BGPRE,1).replace('/*SIMV*/',SIMV)))
 # The Raid DPS Sim's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
 # last two and the engine, ../simraid/lib.wasm.gz, which is published from the repo root as it is)
 import shutil

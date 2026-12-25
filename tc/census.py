@@ -7,7 +7,7 @@ graph). It is framed like the
 Sims page: experiment.CSS (colours, fonts, the background along the top, the Home and Sims buttons and the corner stamp). Called by
 build.py, which adds the analytics snippet and the link-preview tags. To update the numbers, run census_snippet.js in the browser on forever.raiderio.com/population, then
 sync_census.py (it says how at its top), and rebuild."""
-import base64, json, os
+import json, os
 from datetime import date, timedelta
 import experiment
 
@@ -43,11 +43,7 @@ def history():
 def build(head_extra=''):
     data = json.load(open('census.json', encoding='utf-8'))
     page = open('census.html', encoding='utf-8').read()
-    bg = ''
-    if os.path.exists('bg.jpg'):
-        bg = ('body{background:url("data:image/jpeg;base64,' + base64.b64encode(open('bg.jpg', 'rb').read()).decode()
-              + '") top center/auto 540px repeat-x,var(--color-bg)}')
-    bg += experiment.HALLOW_BG
+    bg = experiment.SITE_BG + experiment.HALLOW_BG
     y, m, d = (int(x) for x in data['date'].split('-'))
     blob = json.dumps({k: data[k] for k in ('date', 'source', 'races', 'classes', 'counts', 'counts60', 'prev', 'prevPairs', 'levels', 'estimated') if k in data}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     return f"""<!doctype html>

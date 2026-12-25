@@ -101,7 +101,7 @@ returns, mechanic, dispel type, coefficients, global and internal cooldown, the 
 After `sync_legacy.py`. For each rank of every talent and spellbook spell: spell power / attack power coefficients (per tick
 with the total; a triggered spell's too, Arcane Missiles' missiles), growth per level up to 60, school, mechanic, dispel
 type, diminishing returns group, proc chance, internal cooldown, an unusual global cooldown, and the spells a talent changes
-(`Affects`). `build.py` embeds it as `/*ADV*/`.
+(`Affects`). `build.py` publishes it as `adv-tips.json`.
 
 - Not in the client: most attack power scaling and the server-scripted ground effects (Blizzard, Rain of Fire, Hurricane,
   Consecration). A Physical effect's "coefficient" isn't spell power and is left out.

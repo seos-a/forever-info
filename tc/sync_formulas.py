@@ -2,7 +2,7 @@
 and spellbook spell that no tooltip shows: spell power / attack power coefficients (per tick for a damage or healing over
 time effect, with the total), growth per level, the spell school, mechanic, dispel type, diminishing returns group, proc
 chance and internal cooldown, an unusual global cooldown, and the spells a talent changes. Written to formulas.json,
-which build.py embeds (/*ADV*/) and template2.html shows under a tooltip's text when "Advanced tooltips" is on.
+which build.py publishes (adv-tips.json) and template2.html shows under a tooltip's text when "Advanced tooltips" is on.
 
 Run from inside tc/ (needs internet the first time a client build is read; client_changes.py caches its tables):
     py sync_formulas.py            the client build in version.json ("client")
