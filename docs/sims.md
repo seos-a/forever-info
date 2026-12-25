@@ -119,7 +119,8 @@ Look and wording:
 - Races are portraits framed in their faction's colour; gain bars take the faction's colours. Bar values are regular weight, white.
 - Race tables: Verdana, 11px, as the Census page's race and class table (Dec 12 and 14).
 - About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
-  Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Gear, Builds, Logs (owner, Dec 24).
+  Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Builds, Logs (owner, Dec 24).
+  DPS has Sim, Builds, Logs. No Gear note on either: its line is in Sim, and Sim and Logs keep the owner's wording (Dec 25).
 - Boxes marked `data-fold` fold and start open; the title folds them too. The small + / − buttons follow the owner's mockup
   (Dec 14 and 15).
 - Wider than a phone, the role tabs and the faction crests stand over the iron strip with no title box (Dec 6 mockup); on a phone,

@@ -821,7 +821,7 @@ function rcRenderSecs() {
     return `<section class="rc-card rc-sec${shut ? " collapsed" : ""}${s.s.length > 30 ? " rc-wide" : ""}" data-sec="${esc(s.n)}"><div class="rc-cardhead"><div class="rc-title"><button type="button" class="rc-fold" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(s.n)}"></button><h2>${esc(s.n)}</h2><span class="rc-sub">${n} of ${s.s.length}</span></div></div>`
       + (list.length ? `<div class="rc-list${rcColsCls(list.length)}">${rcSort(list).map(([i, n]) => rcItem(i, n)).join("")}</div>` : rcEmpty()) + `</section>`; }).join("");
 }
-$("rcNotes").innerHTML = `<p><b>Raid DPS Sim</b>DPS players and tanks play their spec's top Sims-page build for 200 fights against a level 63 boss. Each tank takes a target, boss first; an untanked add hits the tanks for 30% of the boss's damage. Players get only this raid's buffs (party buffs from their own group), with Blessings, Judgements and Curses picked for the most damage.</p>`
+$("rcNotes").innerHTML = `<p><b>Raid DPS Sim</b>Uses each spec's top build for 200 fights against a level 63 boss. Each tank takes a target. No buffs/debuffs brought by missing classes/specs are included. Blessings, Judgements and Curses are picked for the most damage.</p>`
   + `<p><b>Limits</b>Healers count for their buffs only. Each spec plays its top build and preset race. No movement or boss mechanics.</p>`;
 $("rcKey").innerHTML = `<span>${RC_MK.t} talent</span><span>${RC_MK.p} pet's ability</span><span>${RC_MK.r} Priest racial</span><span>${RC_COULD} missing, but someone here could talent into it</span>`;
 
