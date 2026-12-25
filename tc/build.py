@@ -153,10 +153,10 @@ t.setAttribute("data-goatcounter","https://seos-a.goatcounter.com/count"); t.onl
 document.head.appendChild(t);})();
 </script>
 """
-# Christmas Day's snow and lights (christmas.js), on every page. The snow: behind the boxes, over the background; on phones,
+# The Christmas season's snow and lights (christmas.js, Dec 15 to Jan 2), on every page. The snow: behind the boxes, over the background; on phones,
 # where the boxes fill the screen, faintly in front of them, under the blue bar. The lights: inside the frame's two iron bars,
 # over the gryphons, dipping under the search box and the role tabs. Neither takes a click.
-XMAS=('<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}'
+XMAS=('<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:pixelated}'
       '@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>\n<script>\n'+open('christmas.js',encoding='utf-8').read()+'</script>\n')
 GC+=XMAS
 # real icon files and link-preview tags: search engines and link cards (Discord, Google chat...) can't use the inline icon

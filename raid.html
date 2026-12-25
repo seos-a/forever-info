@@ -75,12 +75,14 @@ var t=document.createElement("script"); t.async=true; t.src="https://gc.zgo.at/c
 t.setAttribute("data-goatcounter","https://seos-a.goatcounter.com/count"); t.onload=send;
 document.head.appendChild(t);})();
 </script>
-<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>
+<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:pixelated}@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>
 <script>
 (function(){
-// Christmas Day only, by the visitor's own clock, every year: lights along the two iron bars and falling snow (no
-// snow for those who ask their device for less motion)
-var d=new Date(); if(d.getMonth()!==11||d.getDate()!==25) return;
+// Dec 15 to Jan 2, both days included, every year (owner, Dec 25, 2026): lights along the two iron bars and falling snow (no
+// snow for those who ask their device for less motion). The days are US Eastern for everyone, whatever the visitor's time
+// zone: always EST (UTC-5) at this time of year
+function season(ms){ var d=new Date(ms-5*36e5), m=d.getUTCMonth(), n=d.getUTCDate(); return m===11&&n>=15||m===0&&n<=2; }
+if(!season(Date.now())) return;
 var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function start(){ document.querySelectorAll(".of-iron").forEach(lights); if(!still) snow(); }
 
@@ -143,20 +145,24 @@ function lights(bar){
   size(); new ResizeObserver(size).observe(bar); setInterval(size,1000);   // the boxes can come or move after the bar
 }
 
-// ---- the snow ----
+// ---- the snow: small pixel flakes, hard-edged and of four sizes, as an old web page's (owner: the soft round dots looked too smooth) ----
+var FLAKES=[["##","##"],[".#.","###",".#."],["..#..",".#.#.","#.#.#",".#.#.","..#.."],["...#...",".#.#.#.","..###..","#######","..###..",".#.#.#.","...#..."]],
+  TINT=["#8fa3b8","#b9c9d9","#dfe9f3","#ffffff"];   // the farther, the smaller, slower and dimmer
 function snow(){
-  var c=document.createElement("canvas"), g=c.getContext("2d"), W, H, R, F=[], last=0;
+  var c=document.createElement("canvas"), g=c.getContext("2d"), W, H, F=[], last=0;
   c.id="snow"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c);
-  function flake(top){ var z=Math.random();   // z: how near, so larger, faster and brighter
-    return {x:Math.random()*W, y:top?-6:Math.random()*H, r:.9+z*2, v:22+z*42, a:.35+z*.5, s:6+Math.random()*16, p:Math.random()*6.3}; }
+  var ART=FLAKES.map(function(f,k){ var a=document.createElement("canvas"), b=a.getContext("2d"); a.width=a.height=f.length; b.fillStyle=TINT[k];
+    f.forEach(function(r,y){ for(var x=0;x<r.length;x++) if(r[x]==="#") b.fillRect(x,y,1,1); }); return a; });
+  function flake(top){ var z=Math.random(), k=z<.4?0:z<.68?1:z<.88?2:3;
+    return {k:k, x:Math.random()*W, y:top?-8:Math.random()*H, v:20+k*11+Math.random()*10, s:6+Math.random()*16, p:Math.random()*6.3}; }
   function size(){ var w=innerWidth, h=innerHeight; if(w===W&&h===H) return;
-    W=w; H=h; R=Math.min(devicePixelRatio||1,1.5); c.width=W*R; c.height=H*R;
+    W=w; H=h; c.width=W; c.height=H;
     var n=Math.min(240,Math.round(W*H/(W<=820?9000:11000))); F.length=Math.min(F.length,n); while(F.length<n) F.push(flake()); }
   function draw(t){ requestAnimationFrame(draw);
     if(t-last<30) return;   // about 30 frames a second is plenty
-    var k=Math.min((t-last)/1000,.1); last=t; g.setTransform(R,0,0,R,0,0); g.clearRect(0,0,W,H); g.fillStyle="#fff";
-    for(var i=0;i<F.length;i++){ var f=F[i]; f.y+=f.v*k; f.p+=k*.9; if(f.y>H+6||f.x>W+20) f=F[i]=flake(true);
-      g.globalAlpha=f.a; g.beginPath(); g.arc(f.x+Math.sin(f.p)*f.s,f.y,f.r,0,6.3); g.fill(); } }
+    var k=Math.min((t-last)/1000,.1); last=t; g.clearRect(0,0,W,H);
+    for(var i=0;i<F.length;i++){ var f=F[i]; f.y+=f.v*k; f.p+=k*.9; if(f.y>H+8||f.x>W+20) f=F[i]=flake(true);
+      g.drawImage(ART[f.k],Math.round(f.x+Math.sin(f.p)*f.s),Math.round(f.y)); } }   // whole pixels only, so the edges stay hard
   size(); addEventListener("resize",size); requestAnimationFrame(draw);
 }
 if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
