@@ -7,7 +7,19 @@ Characters by race and class per region and ruleset, from Raider.IO's census
 `tc/census.py` builds it (`web/census.html`), framed like the Sims page (`experiment.CSS`, then `experiment.SKIN` after the
 page's own styles).
 
-## Refreshing (by hand, daily since Nov 23, 2026)
+## Refreshing (daily; by itself since Dec 26, 2026)
+
+The Claude app's scheduled task `forever-info-daily-refresh` ("Daily census and logs refresh") refreshes the census and Sims
+vs Logs at about 6 PM and pushes to `main`. Its instructions are on the owner's PC, not in the repo.
+
+- The PC must be awake with the Claude app open; if it was closed, the task runs when the app next opens.
+- It starts Chrome itself and closes it again. **Chrome only**: Opera GX can't be used (its tabs fail
+  with "No group with id"), and the app's built-in browser gets the sites' human checks.
+- It never clicks a human check: that site is skipped for the day and the other still published.
+- It holds the census back if the total fell or moved over 10%, and the logs if a boss changed between single target, cleave and AoE.
+- Each run reports in its own chat. Look there and at `git log` before refreshing by hand.
+
+By hand, if it is ever needed:
 
 1. Paste `tc/census_snippet.js` into the browser console on forever.raiderio.com/population (150 requests, about 2.5
    minutes; it downloads `census-raiderio.json`).
@@ -15,7 +27,7 @@ page's own styles).
    the census the site has.
 3. Rebuild, and copy the `.json` files too: the graph's points are in `census-history.json`.
 
-Their site refuses scripts (HTTP 403), so the fetching stays in the browser and nothing refreshes it automatically. The
+Their site refuses scripts (HTTP 403), so the fetching stays in the browser. The
 arrows and the graph need the daily refresh. Sims vs Logs is refreshed the same way ([sims.md](sims.md)).
 
 ## The data

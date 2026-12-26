@@ -152,7 +152,8 @@ Each spec's rank in the sims beside its rank in Warcraft Logs' parses, and how m
   minus. The note's wording is the owner's. It leaves the source out on purpose: Warcraft Logs is credited in About the Data and on
   Legal Documents.
 
-**Refreshing** (by hand, their site refuses scripts; their API needs a client key the owner would have to make):
+**Refreshing**: daily with the census, by the same scheduled task ([census.md](census.md)). Their site refuses scripts, and their
+API's docs list ranked players but no percentiles by spec (read Dec 25, 2026), so a client key wouldn't replace the browser. By hand:
 
 1. On forever.warcraftlogs.com, past the "I am a human" check (the owner clears it), run `tc/logs_snippet.js` in the console. It
    makes about 230 requests and downloads `wcl-forever.json`.

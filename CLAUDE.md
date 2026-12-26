@@ -134,5 +134,6 @@ working in this checkout: check `git status` first and stage files by name, neve
 - **`raid-preview.yml`**: on a push that changes `worker/`, tests it and deploys it to Cloudflare. A failed check blocks the
   deploy. `docs/raid.md`
 
-Refreshed by hand, because the sites refuse scripts: the census (daily) and Sims vs Logs. After a sims rerun, also run
+The census and Sims vs Logs can't be refreshed from GitHub, because the sites refuse scripts. A scheduled task in the Claude
+app on the owner's PC does both daily at about 6 PM, in Chrome, and pushes to `main`: `docs/census.md`. After a sims rerun, also run
 `tc/sync_raidsim.py` so the raid sim matches.

@@ -1,4 +1,6 @@
-"""Refresh the Sims page's "Sims vs Logs" boxes (experiment/data/logs.json) from Warcraft Logs Forever, by hand.
+"""Refresh the Sims page's "Sims vs Logs" boxes (experiment/data/logs.json) from Warcraft Logs Forever.
+
+A scheduled task in the Claude app runs these steps daily (docs/census.md). By hand:
 
 Step 1, in your browser: open https://forever.warcraftlogs.com/zone/statistics/3002 (get past its "I am a human" check),
 open the console (F12 > Console), paste logs_snippet.js and press Enter. It reads the site's own Statistics tables boss by
@@ -9,7 +11,7 @@ Step 2, from inside tc/:  py sync_logs.py              (reads the newest wcl-for
 then rebuild (py build.py, cp ../web/*.html ../web/*.json ..). A download older than logs.json is refused.
 
 Warcraft Logs answers a script (no browser) with its bot check, so the fetching is done in the browser, as with the
-census. Its official API needs a client key: that would let a scheduled job do this, once the owner makes one.
+census. Its official API's docs list ranked players but no percentiles by spec, so it can't replace this (docs/sims.md).
 
 logs.json: {date, sample (days of logs), zones: [{id, name, size, bosses: [{id, name, ratio, profile, dps, tank, heal}]}]},
 kill: the median kill length in seconds of the boss's top 300 damage parses (Warcraft Logs' Rankings).

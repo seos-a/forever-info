@@ -1,4 +1,6 @@
-"""Refresh the Population Census page's numbers (census.json) from Raider.IO's WoW Forever census, by hand.
+"""Refresh the Population Census page's numbers (census.json) from Raider.IO's WoW Forever census.
+
+A scheduled task in the Claude app runs these steps daily (docs/census.md). By hand:
 
 Step 1, in your browser: open https://forever.raiderio.com/population, open the console (F12 > Console), paste
 census_snippet.js and press Enter. It asks the page's own data address for each region and ruleset, about a second
@@ -9,8 +11,8 @@ Step 2, from inside tc/:  py sync_census.py              (reads the newest censu
 then rebuild (py build.py, cp ../web/*.html ../web/*.json ..: the graph's points are in census-history.json).
 A download older than the census the site has is refused.
 
-Nothing here goes on the internet: Raider.IO's site refuses scripts (HTTP 403), so the fetching is done by you, in the
-browser, as their own page does it. Nothing runs on a schedule.
+Nothing here goes on the internet: Raider.IO's site refuses scripts (HTTP 403), so the fetching is done in the
+browser, as their own page does it.
 
 census.json gets each region|ruleset's race x class counts (`factionBalance`), `counts60` the same at level 60, `prev` the
 class and race counts 7 days before this refresh, for the combinations list's 7D (per level (all, 60) and key,
