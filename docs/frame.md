@@ -21,7 +21,7 @@ the iron's ends from 1160px (owner, Dec 7, 2026), the content starting on the ir
 old footer (Online Privacy Policy | Legal Documents | Policies, "©2026 Forever Info Entertainment"), the version stamp, the
 theme buttons and the red Home button. The content is `--of-w` wide (1000px; the main page 855px from 1181px up) and its
 last box ends on the bottom iron. The main page's own disclaimer line is hidden: Legal Documents has it. The Burning Crusade statue stands left of the content from 1480px. Phones: the blue bar
-only, fixed at the top (iOS 26 Safari otherwise blurs its links).
+only, its links centred (owner, Dec 26, 2026), fixed at the top (iOS 26 Safari otherwise blurs its links).
 
 **The top search**: on Raid it drives the page's own spell search (hidden on desktop); picking another page clears its
 highlights. Talents / Spellbook / Racials list matches from `search-index.json` (written by `build.py`: every talent,
@@ -31,7 +31,8 @@ text; name matches first; up to 30. A pick opens the page in a new tab, the name
 old link.
 
 **The theme buttons** (Alliance, Horde, Hallow's End; localStorage `theme` = `a` / `h` / `w`) are on every page but the
-home page, bottom left over the version stamp, on phones at the blue bar's left end. On Sims, Census and Raid they come
+home page, bottom left over the version stamp. **Phones (up to 820px) have no themes**: no buttons, and always the default look, whatever
+is saved (owner, Dec 26, 2026). On Sims, Census and Raid they come
 from `experiment.theme_buttons()` (owner, Dec 21, 2026) and Hallow's End brings the graveyard background
 (`HALLOW_BG` / `HALLOW_JS`).
 
@@ -113,6 +114,8 @@ from `tc/formulas.json` ([data-sync.md](data-sync.md)).
 `experiment.CSS`, then `experiment.SKIN` after each page's own styles: the main site's look, Verdana, near-black boxes with a
 thin gold trim, gold titles, red / iron switches. **Keep them free of the Claude dashboard's warm greys, white pills and
 token names.** Red buttons are flat with a gold frame (owner, Dec 6 and 7, 2026: a raised edge looked doubled).
+On phones and touch screens the red and iron buttons are plain colours, not gradients (`--btn-red`, `--btn-iron`): an iPhone coming
+back to the page left some switch buttons' gradients undrawn (owner, Dec 26, 2026).
 
 - **Sims**: the role tabs and faction crests stand on the iron in the search box's frame, mirrored and 48px tall, at the
   first box's top-left corner (owner's mockup, Dec 6, 2026); on phones they stand on their own over the first box, no title

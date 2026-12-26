@@ -582,7 +582,6 @@ img[src*="race_bloodelf_male_tbc"]{transform:scaleX(-1)}
   .sb-wrap .sb-tabs{position:static;display:flex;justify-content:center;gap:12px;padding:12px 0 0;margin:0}
 }
 @media (min-width:600px) and (max-width:820px){
-  body .faction-pick button{width:32px!important;height:32px!important;border-width:2px!important}
   #app #sbClasses,#app #chgClasses,#app #talClasses{grid-template-columns:repeat(9,64px);column-gap:2px}
   #app #sbClasses .rp,#app #chgClasses .rp,#app #sbClasses .rp:nth-child(6),#app #chgClasses .rp:nth-child(6),#app #talClasses .rp,#app #talClasses .rp:nth-child(6){grid-column:auto}
   .sb-wrap{max-width:656px;padding-left:58px}
@@ -694,7 +693,6 @@ input[type=text],textarea{cursor:text!important}
 .side .classbar,.side .qlbar,.side .srch{background:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(180deg,#ebd294,#d8b26c)!important}
 body.hallow{--tex-weather:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='60'><filter id='b' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.035 .09' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .14 0 0 0 0 .05 0 0 0 0 0 0 0 0 1.3 -.62'/></filter><filter id='g' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .55 0 0 0 1.4 -.95'/></filter><filter id='s' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.004 .9' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .6 0 0 0 3 -2.55'/></filter><rect width='100%' height='100%' filter='url(%23b)'/><rect width='100%' height='100%' filter='url(%23g)' opacity='.25'/><rect width='100%' height='100%' filter='url(%23s)' opacity='.3'/></svg>");--bar-c:#e8721c 0%,#d9620f 40%,#cc560b 85%,#a8430a 100%;--bar-hc:#f4802a 0%,#e66f18 40%,#d8620f 85%,#b44c0c 100%}
 body.hallow.has-bg{background:linear-gradient(#0000 300px,#000000b8 380px,#000000cc 440px,#000000de 460px,var(--black) 488px) 0 0/100% 540px no-repeat,url("images/hallow-bg2.jpg") center calc(540px - max(100vw,1298px)*.4162)/max(100%,1298px) auto no-repeat,var(--black)}
-@media (max-width:820px){body.hallow.has-bg{background-position:0 0,calc(50% - 55px) calc(540px - max(100vw,1298px)*.4162),0 0}}
 body.hallow .hdr,body.hallow .tree-h h2,body.hallow .tree-h .pts,body.hallow .ord-tog,body.hallow .status button,body.hallow .srch-row button{color:#9be84a!important;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 0 #000,1px 2px 2px #000,0 0 4px #000!important}
 body.hallow .hdr,body.hallow .tree-h,body.hallow .status button,body.hallow .srch-row button{
   box-shadow:inset 0 0 0 1px #000,inset 0 0 8px #3a100488,inset 0 1px 0 #ffc07a55,0 0 0 1px #c9a24c,0 0 0 2px #7a5618,0 0 0 3px #000,0 2px 5px #000!important}
@@ -713,7 +711,6 @@ body.hallow .order2 .ork{color:#8a0a0a}
 body.hallow .sgrp:has(>.classbar)>.hdr::after,body.hallow .sgrp-links>.hdr::after{content:'';position:absolute;top:-6px;background:0 0/100% 100% no-repeat;pointer-events:none;z-index:2}
 body.hallow .sgrp:has(>.classbar)>.hdr::after{left:-6px;width:235px;height:44px;background-image:url("/images/hallow-web-classes.png")}
 body.hallow .sgrp-links>.hdr::after{right:-6px;width:235px;height:54px;background-image:url("/images/hallow-web-quick.png")}
-@media (max-width:820px){body.hallow .sgrp:has(>.classbar)>.hdr::after,body.hallow .sgrp-links>.hdr::after{display:none}}
 body.hallow .fold-caret,body.hallow .ord-tog .ord-caret{background:linear-gradient(180deg,#5a1f86,#3a0f5a 60%,#22063a)}
 body.hallow .fold-caret::after,body.hallow .ord-tog .ord-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5' stroke='%239be84a' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
 body.hallow .card.collapsed .fold-caret::after,body.hallow .orderbox.collapsed .ord-caret::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%23000' stroke-opacity='.6' stroke-width='3' fill='none' transform='translate(0 1)'/%3E%3Cpath d='M3.5 9H14.5M9 3.5V14.5' stroke='%239be84a' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
@@ -725,7 +722,7 @@ body.ally{--tex-weather:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.o
 .faction-pick button img{width:100%;height:100%;object-fit:cover;display:block}
 .faction-pick button:hover{opacity:.9;filter:none}
 .faction-pick button[aria-pressed="true"]{opacity:1;filter:none;box-shadow:0 0 0 2px #ffd100,0 0 10px #ffd10099,0 3px 8px #000c}
-@media (max-width:820px){.faction-pick{top:8px;right:8px}.faction-pick button{width:30px;height:30px}}
+@media (max-width:820px){.faction-pick{display:none}}
 #racials .rt .rn,#spellbook .sb-sp .sn,#racials .gl .gs,
 #changes .rt .rn{font-weight:700!important;color:#ffd100!important;letter-spacing:.01em!important;
   text-shadow:0 1px 0 #000,0 0 2px #000,0 0 3px #000c,1px 1px 2px #000!important}
@@ -800,9 +797,7 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
 .tal.ord-hl{outline:2px solid #ffd100;outline-offset:2px}
 .order-parch{box-sizing:border-box;display:grid;align-content:center;justify-content:stretch;grid-template-columns:minmax(0,1fr)}
 @media (max-width:820px){
-  .faction-pick{position:absolute;top:4px;right:6px;padding:0;gap:5px}
   .site-banner{margin-top:0!important;padding-top:42px}
-  .faction-pick button{width:22px!important;height:22px!important;border-width:1px!important;border-radius:3px!important}
   .status{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;padding:11px 14px;font-size:12.5px!important}
   .status .grow{display:none}
   .status .stat{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;white-space:normal;font-size:11px;line-height:1.2;min-width:0}
@@ -964,9 +959,10 @@ body{isolation:isolate}
 .of-res .more{padding:3px 7px 2px;font:9px Verdana,Tahoma,"DejaVu Sans",sans-serif;color:#a39a84;border-top:1px solid #b8913f38;margin-top:2px}
 @media (max-width:760px){.of-sw,.of-iron,.of-foot{display:none}}
 @media (max-width:760px){.of-top{position:fixed}}
+@media (max-width:820px){.of-in{justify-content:center}}
 @media (max-width:760px){.rr-top{background:none;border:0;box-shadow:none;margin-left:auto;margin-right:auto;justify-content:center;padding:2px 0}
   .rr-top>.of-title{display:none}}
-@media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}
+@media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-links a{margin:0 9px}}
 body{position:relative}
 html{overflow-y:scroll}
 .of-top{box-sizing:content-box}
@@ -1073,13 +1069,9 @@ body:has(#landing:not([hidden])) :is(.faction-pick,.home-stamp){display:none!imp
 }
 @media (max-width:820px){
   body:has(#app:not([hidden])){padding-top:calc(26px + var(--sat))}
-  body:has(#app:not([hidden])) .faction-pick{top:calc(3px + var(--sat));right:auto;left:16px;z-index:41}
-  body:has(#app:not([hidden])) .faction-pick button{width:19px!important;height:19px!important;border-width:1px!important;border-radius:2px!important}
-  .of-in{padding-left:90px}
   .of-sw,.of-iron,.of-foot{display:none}
-  .of-top,body:has(#app:not([hidden])) .faction-pick{position:fixed}
+  .of-top{position:fixed}
 }
-@media (max-width:420px){.of-links a{margin:0 6px}}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=6">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png?v=6">
@@ -2417,21 +2409,23 @@ document.querySelectorAll(".cls").forEach((b,n)=>{ const i=n>9?n+1:n, x=(i*137)%
   const [y,m,d]=(V.date||"").split("-").map(Number), mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1];
   for(const el of document.querySelectorAll(".build-stamp")) el.innerHTML=`Version ${esc(V.version)}${V.build?` (${esc(V.build)})`:""}`+(mon?`<br>${mon} ${d} ${y}`:""); })();
 /* theme toggle (remembered per visitor): Alliance "a", Horde "h", Hallow's End "w".
-   Hallow's End swaps the logo and corner models for their data-hw versions and rings the bell when picked. */
+   Hallow's End swaps the logo and corner models for their data-hw versions and rings the bell when picked.
+   Phones (the phone layout) have no themes: always the default look, whatever is saved (owner, Dec 26, 2026). */
 (function(){ const swaps=[...document.querySelectorAll("img[data-hw]")]; swaps.forEach(im=>im.dataset.std=im.getAttribute("src"));
   let bell=null, now=null;
+  const phone=matchMedia("(max-width:820px)"), saved=()=>{ if(phone.matches) return "h"; try{ return localStorage.getItem("theme")||"h"; }catch(e){ return "h"; } };
   const set=(f,click)=>{ const hw=f==="w", was=now; now=f;
     document.body.classList.toggle("ally",f==="a"); document.body.classList.toggle("hallow",hw);
     $("thAlly").setAttribute("aria-pressed",f==="a"); $("thHorde").setAttribute("aria-pressed",f==="h"); $("thHallow").setAttribute("aria-pressed",hw);
     swaps.forEach(im=>{ const src=hw?im.dataset.hw:im.dataset.std; if(im.getAttribute("src")!==src) im.src=src; });
     if(hw&&click&&was!=="w"){ try{ bell=bell||new Audio("sounds/undertaker-bell.mp3"); bell.currentTime=0; bell.volume=.15; bell.play().catch(()=>{}); }catch(e){} }
-    try{ localStorage.setItem("theme",f); }catch(e){} };
-  let f="h"; try{ f=localStorage.getItem("theme")||"h"; }catch(e){}
+    if(click) try{ localStorage.setItem("theme",f); }catch(e){} };
+  const f=saved(); phone.addEventListener("change",()=>set(saved()));
   const HWPICS=["hallow-skull","hallow-web-classes","hallow-web-quick"].map(n=>`/images/${n}.png`);
   if(f==="w") (window.holdFor=window.holdFor||[]).push(...HWPICS.map(picReady));   // part of the page: it shows with them (experiment.hold)
   const warm=()=>{ HWPICS.forEach(picReady); try{ if(!bell){ bell=new Audio("sounds/undertaker-bell.mp3"); bell.preload="auto"; bell.load(); } }catch(e){} };   // fetch the bell and the theme's pictures as the pointer nears the pumpkin, so the first click rings at once
   ["pointerenter","pointerdown","focus"].forEach(ev=>$("thHallow").addEventListener(ev,warm,{once:true}));
-  set(f); $("thAlly").onclick=()=>set("a"); $("thHorde").onclick=()=>set("h"); $("thHallow").onclick=()=>set("w",true); })();
+  set(f); $("thAlly").onclick=()=>set("a",true); $("thHorde").onclick=()=>set("h",true); $("thHallow").onclick=()=>set("w",true); })();
 </script>
 <script>addEventListener('DOMContentLoaded', () => {
   const urls = [...document.querySelectorAll('link[rel=preload][as=image]')].filter((l) => !l.media || matchMedia(l.media).matches).map((l) => l.href);

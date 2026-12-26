@@ -173,7 +173,11 @@ CSS = """
   --ui-pad-xs:.25rem;--ui-pad-sm:.5rem;--ui-pad-md:.75rem;--ui-pad-lg:1rem;--ui-radius:3px;
   --ui-shadow-popover:0 8px 24px #000a;--ui-surface-popover:#0b0c12f5;--ui-text-secondary:#cfc6ae;
   --gold-text:#ffd100;--gold-hi:#ffe14d;--trim:#b8913f;--btn-red:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08);
-  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)}
+  --btn-red-hi:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c);
+  --btn-iron:linear-gradient(180deg,#38373a 0%,#2f2f31 45%,#28282a 100%);--btn-iron-hi:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
+/* phones and tablets: the buttons in plain colours. An iPhone coming back to the page left some switch buttons' gradients
+   undrawn, so they looked black beside the others (owner, 2026-12-26) */
+@media (hover:none),(max-width:820px){:root{--btn-red:#86110b;--btn-red-hi:#9d1810;--btn-iron:#2f2f31;--btn-iron-hi:#39393b}}
 html{background:var(--color-bg);scrollbar-gutter:stable}   /* as the home page (template2.html): the scrollbar's room always kept, so the page is as wide and the background sits in the same place on every page */
 body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-sans);font-size:13px;line-height:1.45;-webkit-text-size-adjust:100%}
 #dash-root{max-width:1200px;margin:0 auto;padding:16px 16px 52px;box-sizing:border-box}
@@ -212,9 +216,9 @@ SKIN = """
 .rr-seg,.hr-seg,.cz-seg{border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000;gap:0}
 /* the unpicked ones as the game's greyed-out buttons (the quest log's Share): flat charcoal, a faint light rim along the
    top, dim grey text; lighter under the pointer */
-.rr-seg button,.hr-seg button,.cz-seg button{background:linear-gradient(180deg,#38373a 0%,#2f2f31 45%,#28282a 100%);color:#8e8e8e;font-weight:700;
+.rr-seg button,.hr-seg button,.cz-seg button{background:var(--btn-iron);color:#8e8e8e;font-weight:700;
   border-right:1px solid #000;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #5c5a58,inset 0 -1px 0 #1a1a1a}
-.rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:linear-gradient(180deg,#444346 0%,#39393b 45%,#313133 100%)}
+.rr-seg button:hover:not(:disabled),.hr-seg button:hover:not(:disabled),.cz-seg button:hover:not(:disabled){color:#d8d8d8;background:var(--btn-iron-hi)}
 /* compact: 10px on 14px lines (was 11 on 16, 8px sides) */
 .rr-seg button,.hr-seg button,.cz-seg button{font-size:10px;line-height:14px;padding:1px 6px}
 /* the picked one: the site's red, with a faint gold rim inside (in place of the black ring, which read as a border) */
@@ -365,6 +369,7 @@ SKIN = """
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
+.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), the Tanks measures last */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
@@ -536,7 +541,7 @@ SITE_BG = f'body{{background:url("{BGURL}") top center/auto 540px repeat-x,var(-
 # The home page's Hallow's End theme (its pumpkin button, saved as localStorage "theme" = "w") carries over to the Sims and
 # Census pages: the same graveyard background, placed as template2.html's body.hallow.has-bg rule places it.
 HALLOW_BG = ('html.hallow body{background:linear-gradient(#0000 300px,#000000b8 380px,#000000cc 440px,#000000de 460px,#000 488px) 0 0/100% 540px no-repeat,url("images/hallow-bg2.jpg") center calc(540px - max(100vw,1298px)*.4162)/max(100%,1298px) auto no-repeat,var(--color-bg)}')
-HALLOW_JS = '<script>try{if(localStorage.getItem("theme")==="w")document.documentElement.classList.add("hallow")}catch(e){}</script>'
+HALLOW_JS = '<script>try{if(localStorage.getItem("theme")==="w"&&!matchMedia("(max-width:820px)").matches)document.documentElement.classList.add("hallow")}catch(e){}</script>'
 
 
 def theme_buttons():
@@ -544,7 +549,7 @@ def theme_buttons():
     main site, for the Sims, Census and Raid pages (owner, 2026-12-21: the theme changed little there but the background,
     so it can be picked there too). The buttons' pictures are template2.html's own; a pick is saved as the main site's
     localStorage "theme" and turns html.hallow (HALLOW_BG) on or off; the pumpkin rings the same bell. Phones (up to
-    820px): at the blue bar's left end, as on the main site."""
+    820px) have no themes and no buttons, as on the main site (owner, 2026-12-26)."""
     import re
     t = open('template2.html', encoding='utf-8').read()
     m = re.search(r'<div class="faction-pick" role="group" aria-label="Theme">.*?</div>', t, re.S)
@@ -555,9 +560,7 @@ def theme_buttons():
            '.xp-theme button:hover{opacity:.9;filter:none}'
            '.xp-theme button[aria-pressed="true"]{opacity:1;filter:none;box-shadow:0 0 0 2px #ffd100,0 0 10px #ffd10099,0 3px 8px #000c}'
            'html.hallow .xp-theme button#thHallow[aria-pressed="true"]{box-shadow:0 0 0 2px #ff9a1f,0 0 12px #ff9a1fbb,0 3px 8px #000c}'
-           '@media (max-width:820px){.xp-theme{position:fixed;bottom:auto;top:calc(3px + var(--sat,0px));left:16px;gap:5px;z-index:41}'
-           '.xp-theme button{width:19px;height:19px;border-width:1px;border-radius:2px}.of-in{padding-left:90px}}'
-           '@media (max-width:420px){.of-links a{margin:0 6px}}</style>')
+           '@media (max-width:820px){.xp-theme{display:none}}</style>')
     # absolute picture addresses: a shared raid is shown at /raid/<id>
     html = m.group(0).replace('class="faction-pick"', 'class="xp-theme"').replace('src="images/', 'src="/images/')
     assert 'src="/images/icons/' in html and 'zamimg' not in html, html
@@ -566,9 +569,9 @@ def theme_buttons():
           'document.documentElement.classList.toggle("hallow",hw);'
           'b("thAlly").setAttribute("aria-pressed",f==="a");b("thHorde").setAttribute("aria-pressed",f==="h");b("thHallow").setAttribute("aria-pressed",hw);'
           'if(hw&&click&&!was){try{bell=bell||new Audio("/sounds/undertaker-bell.mp3");bell.currentTime=0;bell.volume=.15;bell.play().catch(()=>{});}catch(e){}}'
-          'try{localStorage.setItem("theme",f);}catch(e){}};'
-          'let f="h";try{f=localStorage.getItem("theme")||"h";}catch(e){}'
-          'set(f);b("thAlly").onclick=()=>set("a");b("thHorde").onclick=()=>set("h");b("thHallow").onclick=()=>set("w",true);})();</script>')
+          'if(click)try{localStorage.setItem("theme",f);}catch(e){}};'
+          'const phone=matchMedia("(max-width:820px)"),saved=()=>{if(phone.matches)return "h";try{return localStorage.getItem("theme")||"h";}catch(e){return "h";}};'
+          'set(saved());phone.addEventListener("change",()=>set(saved()));b("thAlly").onclick=()=>set("a",true);b("thHorde").onclick=()=>set("h",true);b("thHallow").onclick=()=>set("w",true);})();</script>')
     return css + html + js
 
 
@@ -922,10 +925,11 @@ body{isolation:isolate}
    status bar itself, over whatever scrolls there, which still smeared the bar's links with the black strip above them;
    a fixed bar touching the top is taken as the page's header and gets a hard edge in its own colours instead */
 @media (max-width:760px){.of-top{position:fixed}}
+@media (max-width:820px){.of-in{justify-content:center}}   /* the links in the bar's middle (owner, 2026-12-26) */
 /* Sims on a phone (owner, 2026-12-12): no title box, the role tabs and faction crests on their own over the first box */
 @media (max-width:760px){.rr-top{background:none;border:0;box-shadow:none;margin-left:auto;margin-right:auto;justify-content:center;padding:2px 0}
   .rr-top>.of-title{display:none}}
-@media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-in{justify-content:center}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
+@media (max-width:600px){#dash-root{padding-top:calc(36px + var(--sat));padding-bottom:136px}.of-links a{margin:0 9px}}   /* phones: room for the buttons stacked over the stamp (experiment.CSS) */
 """
 
 

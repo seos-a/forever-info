@@ -127,7 +127,8 @@ Look and wording:
 - Boxes marked `data-fold` fold and start open; the title folds them too. The small + / − buttons follow the owner's mockup
   (Dec 14 and 15).
 - Wider than a phone, the role tabs and the faction crests stand over the iron strip with no title box (Dec 6 mockup); on a phone,
-  over the first box (Dec 12). Phones get taller bars, desktop doesn't (Dec 4).
+  over the first box (Dec 12). Phones get taller bars, desktop doesn't (Dec 4). On a phone the Gear switch stands under the targets and
+  fight length (Dec 26).
 
 The comments marked "owner" in `tc/experiment/` and `tc/experiment.py` hold the exact sizes.
 
