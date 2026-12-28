@@ -120,6 +120,8 @@ Look and wording:
   debuffs and professions are chips headed as Before the pull / During the fight (Dec 11 and 12).
 - The Timeline's − / + / Fit are red buttons, their signs drawn rather than typed (Dec 11 and 21). Cast icons grow with zoom.
 - Races are portraits framed in their faction's colour; gain bars take the faction's colours. Bar values are regular weight, white.
+- Every table keeps its first column (race, spec or ability) in view when scrolled sideways (owner, Dec 27, 2026). That cell needs a
+  solid background and can't be `display: flex` or see-through.
 - Race tables: Verdana, 11px, as the Census page's race and class table (Dec 12 and 14).
 - About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
   Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Builds, Logs (owner, Dec 24).

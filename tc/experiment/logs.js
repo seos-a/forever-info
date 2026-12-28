@@ -173,7 +173,7 @@
             if (src) img.src = src;
             img.alt = ''; img.dataset.specIcon = ic;
             const n = el('span', null, r.spec + (few ? ' *' : '')); n.style.color = color(r.spec);
-            td.append(img, n);
+            const nm = el('div', 'lg-name'); nm.append(img, n); td.append(nm);   // the flex row is inside the cell: a flex cell can't stay pinned
             if (few) { td.dataset.name = r.spec; td.dataset.about = `Only ${fx(r.parses)} parses on these bosses: its rank can move a lot.`; }
           } else if (c.field === 'move') moveCell(td, r.move);
           else {

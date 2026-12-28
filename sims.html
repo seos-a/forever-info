@@ -792,12 +792,19 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr .lx-matrix td:not(:first-child), .hr .lx-matrix td:not(:first-child),
   .rr .lx-detail td:not(.t), .hr .lx-detail td:not(.t) { font-size: calc(1em - .5px); }   /* the values half a pixel under the race names and headers (10.5px at 11px), as the Census tables' */
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
+  /* and so do the other tables: Sim Results by Build, Sims vs Logs and a breakdown's Casts (owner, 2026-12-27).
+     background-color, not background: the line between groups is a background image */
+  .rr .lx-detail td:first-child, .rr .lg-table td:first-child, .hr .lg-table td:first-child,
+  .rr .tl-table td:first-child { position: sticky; left: 0; z-index: 1; background-color: var(--color-panel); }
+  .rr .lx-detail th:first-child, .rr .lg-table th:first-child, .hr .lg-table th:first-child { left: 0; z-index: 2; }
+  .rr .tl-table th:first-child { position: sticky; left: 0; z-index: 2; background: var(--color-panel); }
+  .rr .tl-table tr:hover td:first-child { background-image: linear-gradient(#ffffff08, #ffffff08); }
   .rr .lx-detail th:not(.t), .rr .lx-detail td:not(.t) { text-align: center; }   /* Sim Results by Build: a race x fight length grid */
   /* Sims vs Logs (logs.js): a spec x sims / logs grid, as Sim Results by Build; few parses greyed */
   .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; font-size: calc(1em - .5px); }
-  .lg-table td.t { display: flex; align-items: center; gap: 6px; }
+  .lg-table .lg-name { display: flex; align-items: center; gap: 6px; }
   .lg-table td.t img { width: 20px; height: 20px; margin: -1px 0; flex: none; }   /* 20px and framed (experiment.py), 1px into the padding above and below, as the rows were with 18px (owner, 2026-12-13) */
-  .lg-table tr.lg-few td:not(:last-child) { opacity: .55; }
+  .lg-table tr.lg-few td:not(:first-child):not(:last-child), .lg-table tr.lg-few .lg-name { opacity: .55; }   /* the name, not its cell: the pinned cell must hide the numbers sliding under it */
   /* every spec in view at once, no scrolling (owner, 2026-12-13): its wrapper has no .tall height cap */
   .lg-bosses { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }   /* hover: the bosses compared */
   .rr .lx-detail td.tie { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--rr-gold) 45%, transparent); }
@@ -6636,7 +6643,7 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
             if (src) img.src = src;
             img.alt = ''; img.dataset.specIcon = ic;
             const n = el('span', null, r.spec + (few ? ' *' : '')); n.style.color = color(r.spec);
-            td.append(img, n);
+            const nm = el('div', 'lg-name'); nm.append(img, n); td.append(nm);   // the flex row is inside the cell: a flex cell can't stay pinned
             if (few) { td.dataset.name = r.spec; td.dataset.about = `Only ${fx(r.parses)} parses on these bosses: its rank can move a lot.`; }
           } else if (c.field === 'move') moveCell(td, r.move);
           else {
