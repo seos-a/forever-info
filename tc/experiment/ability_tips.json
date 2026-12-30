@@ -89,6 +89,16 @@
   "text": "Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.",
   "page": "item/278219"
  },
+ "Bramble Root": {
+  "from": "Ring of Root and Star",
+  "text": "Equip: When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker.",
+  "page": "item/278506"
+ },
+ "Blazing Star": {
+  "from": "Ring of Root and Star",
+  "text": "Equip: When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker.",
+  "page": "item/278506"
+ },
  "Eskhandar's Rake": {
   "from": "Eskhandar's Left Claw",
   "text": "Chance on hit: Slows enemy's movement by 60% and causes them to bleed for 105 damage over 5 sec.",

@@ -45,8 +45,8 @@ visitor's browser: nothing is sent anywhere, the engine is a static file.
   healing model), in pre-raid gear unless the Gear switch says otherwise.
 - **Gear switch** (owner, Dec 29, 2026): Pre-raid (the default) or Raid BiS, WoWSims' raid sets, as on the Sims page. Pre-raid stays the
   default: against 49 top kills of Dec 2026 (without Del'lynar Songwood, 36% off by itself) it came out 6 to 8.5% high, raid sets 19 to
-  22%, and raid sets told rosters apart no better. The specs WoWSims has no raid set for (Bear, Protection Paladin) stay in pre-raid
-  gear; a line under the chart and their row's tooltip say so. A raid gear result holds `gear: "bis"`; one without it is pre-raid, as every
+  22%, and raid sets told rosters apart no better. The spec WoWSims has no raid set for (Protection Paladin) stays in pre-raid
+  gear; a line under the chart and its row's tooltip say so. A raid gear result holds `gear: "bis"`; one without it is pre-raid, as every
   result shared before the switch. Results in different gear are never added together or compared. `build.py` works
   out those specs from the two builds files, so a new set needs only `sync_raidsim.py` and a rebuild.
 - **Buffs and debuffs come from who is in the raid**: party buffs from the player's own group, Greater Blessings per

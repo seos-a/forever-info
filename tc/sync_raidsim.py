@@ -559,7 +559,8 @@ CLASSES = ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'w
 # an action name -> icon, for one no source below has (Classic items the UI's database leaves without an icon)
 ICON_FIX = {'Hand of Justice': 'inv_jewelry_talisman_01', 'Demonic Rune': 'inv_misc_rune_04', 'Major Mana Potion': 'inv_potion_76',
             'Mighty Rage Potion': 'inv_potion_41', 'Greater Stoneshield Potion': 'inv_potion_69', 'Thistle Tea': 'inv_drink_milk_05',
-            'Mana Ruby': 'inv_misc_gem_ruby_01', 'Mana Citrine': 'inv_misc_gem_opal_01'}
+            'Mana Ruby': 'inv_misc_gem_ruby_01', 'Mana Citrine': 'inv_misc_gem_opal_01',
+            'Bramble Root': 'spell_nature_lightningshield', 'Blazing Star': 'spell_nature_lightningshield'}
 NAME_FIX = {'s22482': 'Blade Flurry'}   # an action the engine's spell data doesn't name
 
 

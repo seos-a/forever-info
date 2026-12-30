@@ -3688,6 +3688,7 @@ const suJson = (v) => (typeof v === 'string' ? JSON.parse(v) : v || []);
 // tooltips on hover. Settings have no Wowhead page, so they say what they mean in a plain tooltip.
 const suLink = (cls, text, url) => { const a = el('a', cls, text); a.href = url; a.target = '_blank'; a.rel = 'noopener'; return a; };
 const SETTING_TIPS = {
+  Gear: 'WoWSims is still working on this raid set, so it can change.',
   Ammo: 'The arrows or bullets the hunter fires.', Quiver: 'The quiver or ammo pouch worn, for its ranged attack speed.',
   Pet: 'The hunter pet the sim brings (None: the build plays without one, for Lone Wolf’s 20% more damage).', Demon: 'The demon the warlock keeps summoned.',
   'Sacrificed demon': "The demon sacrificed for Demonic Sacrifice's buff.",
@@ -3799,6 +3800,7 @@ function drawSetup(p, item, race, minH, headTo) {
 const CMP_MIN_H = 3 * 40 + 22;
 // Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
 // and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
+const BIS_DRAFT = ['Feral Druid'];   // the Bear: a raid set WoWSims hasn't released yet, as the DPS tab's Cat
 function addPreRaid(sp, items, scoped, targets) {
   if (sp.gear !== 'bis') return;
   const one = specItems(sp, scoped('pre')), T = targets('pre');
@@ -3878,7 +3880,8 @@ function drawSpecCompare(p, items, up, unit, onPick, note) {
         ...(d.build ? [line('Build', d.builds > 1 ? `${d.build} (best of ${d.builds})` : d.build)] : []),
         ...(d.scale ? [line('1 / 2 / 3 / 4 / 5 targets', d.scale.map((v) => (v == null ? '–' : Math.round(v))).join(' / '))] : []),
         ...(d.pre != null ? [line('Pre-raid', `${fmt(d.pre)} ${unit}${d.preBuild && d.preBuild !== d.build ? ` (${d.preBuild})` : ''}`),
-          line(up ? 'Raid BiS adds' : 'Raid BiS change', `${sign(top - d.pre, unit === 'TMI' ? 2 : 1)} ${unit} (${sign((top / d.pre - 1) * 100, 1)}%)`)] : []));
+          line(up ? 'Raid BiS adds' : 'Raid BiS change', `${sign(top - d.pre, unit === 'TMI' ? 2 : 1)} ${unit} (${sign((top / d.pre - 1) * 100, 1)}%)`)] : []),
+        ...(d.pre != null && BIS_DRAFT.includes(d.key) ? [line('Raid set', 'WoWSims draft, can change')] : []));
       tip.hidden = false;
       const [mx, my] = d3.pointer(ev, box);
       tipAt(tip, box, mx, my);
