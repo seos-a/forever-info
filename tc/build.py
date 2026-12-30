@@ -313,13 +313,13 @@ RAID_STAMP=f"Version {VER.get('version','')}"+(f" ({VER['build']})" if VER.get('
 # The Raid DPS Sim's files' version, in their addresses (?v=), so a browser or Cloudflare (which caches them 4 hours) never
 # mixes an old engine or script with a new page
 # (line endings evened out: a Windows checkout has CRLF, the data sync's Linux one LF, and the version must be the same on both)
-SIMV=hashlib.sha1(b''.join(open(f,'rb').read().replace(b'\r\n',b'\n') for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/names.json'))+open('../simraid/lib.wasm.gz','rb').read()).hexdigest()[:10]
-open('../web/raid.html','w',encoding='utf-8',newline='\n').write(_xp.hold(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG+'\n'+BGPRE,1).replace('/*SIMV*/',SIMV)))
+SIMV=hashlib.sha1(b''.join(open(f,'rb').read().replace(b'\r\n',b'\n') for f in ('simraid/raidsim.js','simraid/worker.js','simraid/wasm_exec.js','simraid/builds.json','simraid/builds-bis.json','simraid/names.json'))+open('../simraid/lib.wasm.gz','rb').read()).hexdigest()[:10]
+open('../web/raid.html','w',encoding='utf-8',newline='\n').write(_xp.hold(raidcomp.page(data,RCD,GC+CURSOR,RAID_STAMP).replace('favicon.png">',f'favicon.png?v={ICONV}">'+RAID_OG+'\n'+BGPRE,1).replace('/*SIMV*/',SIMV).replace('/*NOSET*/',_json.dumps(sorted(set(_json.load(open('simraid/builds.json',encoding='utf-8')))-set(_json.load(open('simraid/builds-bis.json',encoding='utf-8'))))))))
 # The Raid DPS Sim's files (simraid/: the worker, the request builder, Go's loader and the builds; sync_raidsim.py writes the
 # last two and the engine, ../simraid/lib.wasm.gz, which is published from the repo root as it is)
 import shutil
 os.makedirs('../web/simraid',exist_ok=True)
-for f in ('worker.js','raidsim.js','wasm_exec.js','builds.json','names.json'):
+for f in ('worker.js','raidsim.js','wasm_exec.js','builds.json','builds-bis.json','names.json'):
     shutil.copyfile('simraid/'+f,'../web/simraid/'+f)
 # its old address, /experiment, sends visitors on to /sims (keeping ?... and #healing)
 open('../web/experiment.html','w',encoding='utf-8',newline='\n').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'

@@ -1,6 +1,6 @@
 """Refreshes the Raid page's Sim My Raid engine and builds from a race-sims harness work folder.
 
-    py sync_raidsim.py --work <harness work folder> [--tanks <tankdump folder>] [--no-wasm | --wasm-only | --nohelp-only]
+    py sync_raidsim.py --work <harness work folder> [--tanks <tankdump folder>] [--no-wasm | --wasm-only | --nohelp-only | --bis-only]
 
 The work folder is the one the Sims page's last rerun used (README "Rerun" in race-sims-harness): <work>/sims is the
 WoWSims Forever checkout (protos generated, the harness's patches and Go files in place) and <work>/builds the DPS
@@ -11,9 +11,12 @@ Writes:
 - simraid/builds.json: each DPS spec's top build (by average DPS over races at 3 min, from experiment/data/sims.json,
   so the raid sim plays the build the Sims page ranks first) and each tank spec's build (Protection Warrior's
   "Pre-BiS (Balanced)"), plus the WoWSims commit
+- simraid/builds-bis.json: the same in raid gear, for the page's Gear switch, from the rerun's raid-gear half (<work>/bis:
+  its builds and tankdump). Only the specs WoWSims has a raid set for: the page plays the others in builds.json's gear
+- simraid/names.json: every ability either file's builds use
 - ../simraid/lib.wasm.gz: the engine, built for the browser with the item database inside (-tags with_db) and no local
   paths (-trimpath), gzipped. Published straight from the repo root (about 6.4 MB): it isn't copied through web/
-- each build's noHelp in builds.json: the buffs the raid sim can give that can't change its damage (write_nohelp)
+- each build's noHelp in both builds files: the buffs the raid sim can give that can't change its damage (write_nohelp)
 - simraid/wasm_exec.js: Go's loader for it, from the same Go toolchain (they must match)
 Then rebuild (build.py copies simraid/*.js and builds.json to web/simraid/).
 """
@@ -562,7 +565,8 @@ NAME_FIX = {'s22482': 'Blade Flurry'}   # an action the engine's spell data does
 
 def icon_names():
     """Ability name -> icon name: the Sims page's breakdown icons (experiment/ability_icons.js), then the spellbook and
-    the talent trees. Also returns the Sims page's embedded icon files (icon name -> data: URI)."""
+    the talent trees. Also returns the Sims page's embedded icon files (icon name -> data: URI)
+    and its extra icons (ability name -> icon name)."""
     js = open('experiment/ability_icons.js', encoding='utf-8').read()
     files = json.loads(re.search(r'window\.ABILITY_ICON_FILES = (\{.*?\});', js, re.S).group(1))
     apm = open('experiment/apm_icons.js', encoding='utf-8').read()
@@ -578,10 +582,26 @@ def icon_names():
             for t in tree['t']:
                 out.setdefault(t[3], t[4])
     out.update(json.loads(re.search(r'window\.ABILITY_ICONS = Object\.fromEntries\(Object\.entries\((\{.*?\})\)', js, re.S).group(1)))
-    return out, files
+    # what apm_icons.js adds for the Sims page (item procs, raid gear's effects): used only for a name nothing else has
+    more = {}
+    for m in re.finditer(r'window\.ABILITY_ICONS, Object\.fromEntries\(Object\.entries\((\{.*?\})\)\.map', apm, re.S):
+        more.update(json.loads(m.group(1)))
+    for m in re.finditer(r'Object\.assign\(window\.ABILITY_ICON_FILES, (\{.*?\})\);', apm, re.S):
+        files.update(json.loads(m.group(1)))
+    return out, files, more
 
 
 def write_names(sims_dir):
+    # both gears' builds in one file for the test, which reads any names: raid gear adds its items' own effects
+    both = json.load(open('simraid/builds.json', encoding='utf-8'))
+    both.update({k + ' (raid gear)': v for k, v in json.load(open('simraid/builds-bis.json', encoding='utf-8')).items() if k != '_commit'})
+    merged = os.path.join(tempfile.mkdtemp(), 'builds.json')
+    with open(merged, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(both, f)
+    return _write_names(sims_dir, merged)
+
+
+def _write_names(sims_dir, builds_file):
     """simraid/names.json: {action key: [name, icon]} for every action the builds use (GO_NAMES, run natively in the
     checkout), for the sim box's ability breakdowns. An icon missing from images/icons/ is written there from the Sims
     page's embedded copy; build.py lists the rest in image-list.txt for fetch_images.py. One with no icon anywhere is
@@ -591,18 +611,18 @@ def write_names(sims_dir):
     with open(os.path.join(pkg, 'zz_raidnames_test.go'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(GO_NAMES)
     out = os.path.join(tempfile.mkdtemp(), 'names.json')
-    env = dict(os.environ, RAID_NAMES_BUILDS=os.path.abspath('simraid/builds.json'), RAID_NAMES_OUT=out)
+    env = dict(os.environ, RAID_NAMES_BUILDS=builds_file, RAID_NAMES_OUT=out)
     try:
         subprocess.run(['go', 'test', '-tags', 'with_db', '-count=1', '-run', 'TestRaidNames', './sim/zzraidnames/'], cwd=sims_dir, env=env, check=True)
     finally:
         shutil.rmtree(pkg)
     names = json.load(open(out, encoding='utf-8'))
-    icons, files = icon_names()
+    icons, files, more = icon_names()
     res, missing = {}, []
     for k, (n, db_icon) in sorted(names.items()):
         n = NAME_FIX.get(k, n)
         # the Sims page's icon for that name first (its breakdowns), then the game's for that id, then the spellbook's
-        ic = ICON_FIX.get(n) or (icons.get(n) if n in icons else None) or db_icon.lower() or icons.get(re.sub(r' \(.*\)$', '', n))
+        ic = ICON_FIX.get(n) or (icons.get(n) if n in icons else None) or db_icon.lower() or icons.get(re.sub(r' \(.*\)$', '', n)) or more.get(n)
         path = f'../images/icons/{ic}.jpg' if ic else None
         if ic and not os.path.exists(path) and files.get(ic, '').startswith('data:image/jpeg;base64,'):
             with open(path, 'wb') as f:
@@ -616,8 +636,8 @@ def write_names(sims_dir):
     print(f'simraid/names.json: {len(res)} actions; no icon for: {sorted(set(missing))}')
 
 
-def write_nohelp(sims_dir):
-    """Each build's noHelp in simraid/builds.json: the buffs and debuffs the Raid page's sim can give that can't change
+def write_nohelp(sims_dir, path='simraid/builds.json'):
+    """Each build's noHelp in simraid/builds.json (or builds-bis.json): the buffs and debuffs the Raid page's sim can give that can't change
     its damage (GO_NOHELP, run natively in the checkout: about 5 minutes). The page leaves those out of Missing Buffs
     (Hunter's Mark for an Enhancement Shaman, Blood Pact for anyone but a tank...)."""
     pkg = os.path.join(sims_dir, 'sim', 'zznohelp')
@@ -625,17 +645,17 @@ def write_nohelp(sims_dir):
     with open(os.path.join(pkg, 'zz_nohelp_test.go'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(GO_NOHELP)
     out = os.path.join(tempfile.mkdtemp(), 'nohelp.json')
-    env = dict(os.environ, RAID_NOHELP_BUILDS=os.path.abspath('simraid/builds.json'), RAID_NOHELP_OUT=out)
+    env = dict(os.environ, RAID_NOHELP_BUILDS=os.path.abspath(path), RAID_NOHELP_OUT=out)
     try:
         subprocess.run(['go', 'test', '-tags', 'with_db', '-count=1', '-timeout', '0', '-run', 'TestNoHelp', './sim/zznohelp/'], cwd=sims_dir, env=env, check=True)
     finally:
         shutil.rmtree(pkg)
     found = json.load(open(out, encoding='utf-8'))
-    builds = json.load(open('simraid/builds.json', encoding='utf-8'))
+    builds = json.load(open(path, encoding='utf-8'))
     for spec, d in sorted(found.items()):
         builds[spec]['noHelp'] = sorted(k for k, v in d.items() if v < 0.1)
         print(f"{spec:22} no help: {', '.join(builds[spec]['noHelp'])}")
-    with open('simraid/builds.json', 'w', encoding='utf-8', newline='\n') as f:
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(builds, f, ensure_ascii=False, separators=(',', ':'))
 
 
@@ -652,25 +672,10 @@ def fix_race(spec, player, races):
         player['race'] = name(best)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--work', required=True)
-    ap.add_argument('--tanks')
-    ap.add_argument('--no-wasm', action='store_true')
-    ap.add_argument('--wasm-only', action='store_true')   # the engine alone, builds.json and names.json left as they are
-    ap.add_argument('--nohelp-only', action='store_true')   # builds.json's noHelp lists alone, measured for the builds it has
-    a = ap.parse_args()
-    sims_dir, builds_dir = os.path.join(a.work, 'sims'), os.path.join(a.work, 'builds')
-    if a.wasm_only:
-        return build_wasm(sims_dir)
-    if a.nohelp_only:
-        return write_nohelp(sims_dir)
-    # the newest rerun's, never a "-bis" one: that is the raid gear, and the raid sim plays the pre-raid builds
-    tanks = a.tanks or sorted((d for d in glob.glob(os.path.join(HARNESS, 'results', '*', 'tankdump')) if not os.path.dirname(d).endswith('-bis')), key=os.path.getmtime)[-1]
-    print('tank builds from', tanks)
-    commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
-
-    sims = json.load(open('experiment/data/sims.json', encoding='utf-8'))
+def pick_builds(sims_file, builds_dir, tanks, commit, path):
+    """Writes path: each DPS spec's top build in sims_file (by average DPS over races at 3 min) from builds_dir, and each
+    tank spec's from tanks."""
+    sims = json.load(open(sims_file, encoding='utf-8'))
     avg, races = collections.defaultdict(list), collections.defaultdict(dict)
     for r in sims:
         if r['fight'] == 180:
@@ -696,13 +701,40 @@ def main():
                      'player': b['player'], 'raidBuffs': b.get('raidBuffs') or {}, 'partyBuffs': b.get('partyBuffs') or {}, 'debuffs': b.get('debuffs') or {}}
         print(f"{spec:22} {e['build']:22} {'tank' if v is None else round(v)}")
     os.makedirs('simraid', exist_ok=True)
-    with open('simraid/builds.json', 'w', encoding='utf-8', newline='\n') as f:
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print(f'simraid/builds.json: {len(out) - 1} specs, WoWSims {commit}')
-    write_names(sims_dir)
-    write_nohelp(sims_dir)
+    print(f'{path}: {len(out) - 1} specs, WoWSims {commit}')
 
-    if not a.no_wasm:
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--work', required=True)
+    ap.add_argument('--tanks')
+    ap.add_argument('--no-wasm', action='store_true')
+    ap.add_argument('--wasm-only', action='store_true')   # the engine alone, builds.json and names.json left as they are
+    ap.add_argument('--nohelp-only', action='store_true')   # builds.json's noHelp lists alone, measured for the builds it has
+    ap.add_argument('--bis-only', action='store_true')   # builds-bis.json and names.json alone
+    a = ap.parse_args()
+    sims_dir, builds_dir = os.path.join(a.work, 'sims'), os.path.join(a.work, 'builds')
+    if a.wasm_only:
+        return build_wasm(sims_dir)
+    if a.nohelp_only:
+        write_nohelp(sims_dir)
+        return write_nohelp(sims_dir, 'simraid/builds-bis.json')
+    # the newest rerun's, never a "-bis" one: that is the raid gear, and the raid sim plays the pre-raid builds
+    tanks = a.tanks or sorted((d for d in glob.glob(os.path.join(HARNESS, 'results', '*', 'tankdump')) if not os.path.dirname(d).endswith('-bis')), key=os.path.getmtime)[-1]
+    commit = subprocess.run(['git', '-C', sims_dir, 'rev-parse', '--short=7', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+
+    if not a.bis_only:
+        print('tank builds from', tanks)
+        pick_builds('experiment/data/sims.json', builds_dir, tanks, commit, 'simraid/builds.json')
+    pick_builds('experiment/data/bis_sims.json', os.path.join(a.work, 'bis', 'builds'), os.path.join(a.work, 'bis', 'tankdump'), commit, 'simraid/builds-bis.json')
+    write_names(sims_dir)
+    if not a.bis_only:
+        write_nohelp(sims_dir)
+    write_nohelp(sims_dir, 'simraid/builds-bis.json')
+
+    if not a.no_wasm and not a.bis_only:
         build_wasm(sims_dir)
 
 

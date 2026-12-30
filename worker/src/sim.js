@@ -45,7 +45,7 @@ export function parseShared(body) {
   const samples = Array.isArray(r.samples) ? r.samples.slice(0, 400).filter(s => Array.isArray(s) && num(s[0], 0, 1e7) && num(s[1], 1, 1e5)).map(([v, k, sd]) => num(sd, 0, 1e7) ? [r1(v), k, r1(sd)] : [r1(v), k]) : [];
   // the version of the sim files the page ran (raid.html: RC_SIMV): a result of another version is never added to
   const version = typeof r.v === "string" && /^[0-9a-f]{10}$/.test(r.v) ? { v: r.v } : {};
-  const res = { ...version, code: slots, n, names, scen: r.scen, secs: r.secs, best: !!r.best, kept: !!r.kept,
+  const res = { ...version, code: slots, n, names, scen: r.scen, secs: r.secs, ...(r.gear === "bis" ? { gear: "bis" } : {}), best: !!r.best, kept: !!r.kept,
     ks: Array.isArray(r.ks) ? r.ks.filter(k => KS.has(k)) : [], assign: { curses: picks(a.curses), judges: picks(a.judges), bless },
     dps, tank, ab, got, raid: r1(r.raid), se: Math.round(r.se * 100) / 100, samples, fights: Math.round(r.fights), runs: num(r.runs, 1, 1000) ? Math.round(r.runs) : 1,
     took: num(r.took, 0, 1e8) ? Math.round(r.took) : 0, ...(cover && Object.keys(tl).length ? { tl, cover } : {}) };
@@ -62,8 +62,10 @@ export function margin(res) {
 }
 
 const fmt = n => Math.round(n).toLocaleString("en-US");
+// raid gear is said, pre-raid gear (the default, and every result before the Gear switch) isn't
+const gearNote = res => (res.gear === "bis" ? ", raid gear" : "");
 // "Raid DPS 14,696, Patchwerk, 3 min, 20 players", for the preview's description (commas, no · divider: owner, 2026-12-12)
-export const describeSim = res => `Raid DPS ${fmt(res.raid)}, ${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`;
+export const describeSim = res => `Raid DPS ${fmt(res.raid)}, ${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}${gearNote(res)}`;
 
 // the simmed players, best first: [slot, dps, spec]
 const rowsOf = res => Object.entries(res.dps).map(([i, v]) => [+i, v, SPECS[RC_CODE.indexOf(res.code[+i])]]).filter(r => r[2]).sort((a, b) => b[1] - a[1]);
@@ -112,7 +114,7 @@ export function simSvg(res, icons = {}) {
     body += text((bx + w + 10).toFixed(1), y + bh / 2 + fs * 0.36, fs, "#ffffff", fmt(v));
   });
   // the panel: the fight on one line, then the raid's DPS as large as fits
-  const pw = W - M - PX, one = `${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}`;
+  const pw = W - M - PX, one = `${SCEN[res.scen]}, ${res.secs / 60} min, ${res.n} player${res.n === 1 ? "" : "s"}${gearNote(res)}`;
   // both lines as large as fit the panel's width (2% kept spare), on one line each
   const ifs = Math.min(44, Math.floor(pw * 0.98 / wid(one, 1))), lines = [one];
   const m = margin(res), pm = m == null ? "" : `(±${fmt(m)})`, dps = fmt(res.raid), big = Math.min(80, Math.floor(pw * 0.98 / (wid("Raid DPS: " + dps, 1) + (pm ? wid(" " + pm, 0.6) : 0))));

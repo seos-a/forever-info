@@ -80,8 +80,9 @@ function bisDone() {
   if (want && state.bis === 'ok') dash.setParams(want);
 }
 const params = Object.assign({}, window.__PARAMS);
+let openBis = false;   // the link asks for raid gear
 const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /sims#healing opens the Healing tab
-// /sims?setup=<spec>|<build>&fight=<seconds> (#tanks for a tank) opens that build's Setup view, as the Raid
+// /sims?setup=<spec>|<build>&fight=<seconds>&gear=bis (#tanks for a tank; raid gear with &gear=bis) opens that build's Setup view, as the Raid
 // sim's View Setup link does; the query is then dropped, so a reload starts on the page's default view as before
 {
   const q = new URLSearchParams(location.search), su = (q.get('setup') || '').split('|');
@@ -89,6 +90,7 @@ const h = location.hash.slice(1); if (TABS.includes(h)) params.tab = h;   // /si
     const t = params.tab === 'tanks' ? (k) => 't' + k[0].toUpperCase() + k.slice(1) : (k) => k, o = { specView: su[0], specBuild: su[0] + '|' + su[1], specTab: 'setup' };
     if (/^(60|120|180|300)$/.test(q.get('fight') || '')) o.specFight = q.get('fight');
     for (const k in o) params[t(k)] = o[k];
+    openBis = q.get('gear') === 'bis';
     history.replaceState(null, '', location.pathname + location.hash);
   }
 }
@@ -155,6 +157,7 @@ window.dash = {
 // The Healing and Tanks tabs' data: at once for a page opened on that tab, else ahead of time once the page is idle (not
 // when the device asks to save data), so the tab opens without a wait.
 if (FILES[params.tab]) load(params.tab);
+if (openBis) dash.setParams({ gear: 'bis' });   // loads its file, then switches
 const net = navigator.connection, idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
 if (!net || !(net.saveData || /2g/.test(net.effectiveType || ''))) addEventListener('load', () => setTimeout(() => idle(() => { load('tanks', true); load('healing', true); }), 800));
 let w = innerWidth, t; addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(redraw, 150); });

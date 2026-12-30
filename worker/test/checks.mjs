@@ -42,6 +42,9 @@ is("scenario", describeSim(share().res), "Raid DPS 4,500, Patchwerk, 3 min, 5 pl
 for (const scen of ["constructor", "__proto__", "nope", ["patchwerk"], null]) is(`scenario ${scen}`, share({ scen }), null);
 is("inherited slot names", Object.keys(share({ ab: { constructor: [] }, tank: { toString: 1 } }).res.ab), []);
 is("version kept", share({ v: "0123456789" }).res.v, "0123456789");
+is("raid gear kept", share({ gear: "bis" }).res.gear, "bis");
+is("other gear dropped", "gear" in share({ gear: "x" }).res, false);
+is("raid gear said", describeSim(share({ gear: "bis" }).res), "Raid DPS 4,500, Patchwerk, 3 min, 5 players, raid gear");
 is("odd version dropped", share({ v: "<script>" }).res.v, undefined);
 is("no version", "v" in share().res, false);
 const eight = Array.from({ length: 8 }, () => [4500, 25]);

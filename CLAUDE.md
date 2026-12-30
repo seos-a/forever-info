@@ -115,7 +115,7 @@ a single page are in its docs file.
   tooltip style. No Claude-dashboard look (warm greys, white pills).
 - The home page stays bare: logo, class icons, three links; nothing in its bottom corners (Dec 11, 2026).
 - Racial changes don't go on the Class Changes page.
-- Sims use WoWSims' pre-raid preset gear; raid gear only as the Gear switch's view (Dec 19, 2026). Smite Priest is never
+- Sims use WoWSims' pre-raid preset gear; raid gear only as the Gear switch's view, on `/sims` (Dec 19, 2026) and `/raid` (Dec 29, 2026). Smite Priest is never
   simmed or shown.
 - Shared raid links and sims never expire (Dec 24, 2026).
 - The murloc-head and murloc-shades pictures are kept though no page loads them.

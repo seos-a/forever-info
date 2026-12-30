@@ -42,7 +42,13 @@ visitor's browser: nothing is sent anywhere, the engine is a static file.
 
 - **Builds**: each DPS player and tank plays its spec's top Sims-page build (DPS: the highest average over races at 3 min
   in `experiment/data/sims.json`; tanks: the Tanks tab's builds, Protection Warrior's "Pre-BiS (Balanced)", with their
-  healing model). Always the pre-raid builds, never raid BiS.
+  healing model), in pre-raid gear unless the Gear switch says otherwise.
+- **Gear switch** (owner, Dec 29, 2026): Pre-raid (the default) or Raid BiS, WoWSims' raid sets, as on the Sims page. Pre-raid stays the
+  default: against 49 top kills of Dec 2026 (without Del'lynar Songwood, 36% off by itself) it came out 6 to 8.5% high, raid sets 19 to
+  22%, and raid sets told rosters apart no better. The specs WoWSims has no raid set for (Cat, Bear, Protection Paladin) stay in pre-raid
+  gear; a line under the chart and their row's tooltip say so. A raid gear result holds `gear: "bis"`; one without it is pre-raid, as every
+  result shared before the switch. Results in different gear are never added together or compared. `build.py` works
+  out those specs from the two builds files, so a new set needs only `sync_raidsim.py` and a rebuild.
 - **Buffs and debuffs come from who is in the raid**: party buffs from the player's own group, Greater Blessings per
   class, one per Paladin, one Judgement per Paladin, one Curse per Warlock. Gift of Arthas is on every target, as the Sims
   page assumes (a tank's consumable that takes no other's place). Healers count for their buffs only.
@@ -101,7 +107,7 @@ from the few calls' averages with Student's t, and a single call shows none. **`
   regeneration, the boss's hit...) and what the engine finds can't change that spec's damage (`noHelp` in `builds.json`;
   a guess by class until Dec 8, 2026 listed Hunter's Mark for Enhancement).
 - **Sim Raid again with nothing changed** adds 200 more fights to the result (new seeds, the same buffs). Changes show
-  only between comparable sims: the same scenario, fight length, number of players and sim files.
+  only between comparable sims: the same scenario, fight length, gear, number of players and sim files.
 - **Revert changes** brings back the previous sim's roster, names and result; the current one becomes the previous, so it
   toggles.
 - **DPS Over Time** (no heading since Dec 21, 2026): a line per simmed player, pets included, in the class colour (a
@@ -109,7 +115,7 @@ from the few calls' averages with Student's t, and a single call shows none. **`
   5-second rolling average looked jagged). The raid's Total line is off at first.
 - **A player's breakdown** (click a bar): a breadcrumb "Raid DPS › player ▾ › build › View Setup", their abilities as the
   Sims page's breakdown, counted as WoWSims' results page counts them. View Setup opens the build's Setup view on the Sims
-  page (`/sims?setup=<spec>|<build>&fight=<seconds>`, `#tanks` for a tank). **No one-item menus**: with one player the name
+  page (`/sims?setup=<spec>|<build>&fight=<seconds>`, `&gear=bis` for raid gear, `#tanks` for a tank). **No one-item menus**: with one player the name
   is plain text (owner, Dec 12, 2026). The column comparing it with the Sims page's DPS was removed Dec 24, 2026.
 - Build names lose the gear tags as on the Sims page: `RC_BUILDN` here, `BUILD_NAMES` / `BUILD_DEFAULT` in `experiment.py`.
 - A result carries the version of the sim files it ran on (`v`, `RC_SIMV`: `build.py`'s hash of the files, line endings
@@ -119,21 +125,22 @@ from the few calls' averages with Student's t, and a single call shows none. **`
 ## Refreshing the engine and builds
 
 `tc/simraid/` holds `raidsim.js` (builds the request, runs the pool and the best-pick search), `worker.js` (runs the
-engine), `wasm_exec.js` (Go's loader), `builds.json` and `names.json`; `build.py` copies them to `web/simraid/`. The engine
+engine), `wasm_exec.js` (Go's loader), `builds.json`, `builds-bis.json` (raid gear, only the specs with a raid set) and `names.json`; `build.py` copies them to `web/simraid/`. The engine
 is `simraid/lib.wasm.gz` in the repo root (about 6.8 MB), published as it is, not through `web/`.
 
 **Run `py sync_raidsim.py --work <harness work folder>` after every sims rerun**, so the raid sim matches the Sims page. The
 current one is commit `4226019` (`_commit` in `builds.json`), work folder
-`C:\Users\austi\Documents\GitHub\race-sims-harness\work\dec24-4226019`. It rewrites `builds.json`, `names.json`,
-`wasm_exec.js` and the engine. The tank builds come from the harness's newest `results/<date>-<commit>/tankdump/`, never a
-`-bis` one (raid gear). Options: `--no-wasm`, `--wasm-only`, `--nohelp-only`, `--tanks <folder>`.
+`C:\Users\austi\Documents\GitHub\race-sims-harness\work\dec24-4226019`. It rewrites `builds.json`, `builds-bis.json`, `names.json`,
+`wasm_exec.js` and the engine. The pre-raid tank builds come from the harness's newest `results/<date>-<commit>/tankdump/`, never a
+`-bis` one; the raid gear builds all come from `<work>/bis/`. Options: `--no-wasm`, `--wasm-only`, `--nohelp-only`, `--bis-only`,
+`--tanks <folder>`.
 
-- **`noHelp`** (`write_nohelp`, about 5 minutes): every buff and debuff the raid sim can give, added alone to the build with
+- **`noHelp`** (`write_nohelp`, about 5 minutes for each gear): every buff and debuff the raid sim can give, added alone to the build with
   no others, at 1 and 3 targets; under 0.1% change counts as none. Hunter's Mark and Trueshot Aura help nobody (Hunters use
   their own mark; the engine ignores Trueshot as a raid buff), Blood Pact and Fortitude no DPS spec, Judgement of the
   Crusader only Paladins.
 - **`names.json`**: a Go test added to the checkout for one run (`GO_NAMES`, removed after) names every action each build
-  uses, icons too (`ICON_FIX` / `NAME_FIX` for the few it lacks); `build.py` puts the icons in `image-list.txt`.
+  uses, icons too (then the Sims page's `apm_icons.js`; `ICON_FIX` / `NAME_FIX` for the few it lacks); `build.py` puts the icons in `image-list.txt`.
 - **`fix_race`**: a DPS preset whose race the class can't play gets the build's best race on the Sims page (WoWSims' Feral
   Cat preset is a Human Druid, which left the engine without base stats, the Cat about 10% low). The Sims page never used
   the preset's race.
