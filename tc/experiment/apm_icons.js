@@ -34,3 +34,5 @@ Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Eskhanda
 Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Scroll of Greater Cryoblast": "inv_10_inscription2_repcontracts_scroll_02_uprez", "Eye for an Eye": "spell_holy_eyeforaneye"}).map(([n, ic]) => [n, `images/icons/${ic}.jpg`])));
 // Dec 29, 2026: the two damage effects of Bear's Ring of Root and Star (their own icon).
 Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Bramble Root": "spell_nature_lightningshield", "Blazing Star": "spell_nature_lightningshield"}).map(([n, ic]) => [n, `images/icons/${ic}.jpg`])));
+// Dec 30, 2026: raid Paladin's shield and trinket effects (their own icon).
+Object.assign(window.ABILITY_ICONS, Object.fromEntries(Object.entries({"Bulwark of Lost Seasons": "inv_shield_1h_raidhyjalc60_d_01", "Seed of Eternity": "ability_druid_forceofnature"}).map(([n, ic]) => [n, `images/icons/${ic}.jpg`])));

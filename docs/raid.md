@@ -45,7 +45,7 @@ visitor's browser: nothing is sent anywhere, the engine is a static file.
   healing model), in pre-raid gear unless the Gear switch says otherwise.
 - **Gear switch** (owner, Dec 29, 2026): Pre-raid (the default) or Raid BiS, WoWSims' raid sets, as on the Sims page. Pre-raid stays the
   default: against 49 top kills of Dec 2026 (without Del'lynar Songwood, 36% off by itself) it came out 6 to 8.5% high, raid sets 19 to
-  22%, and raid sets told rosters apart no better. The spec WoWSims has no raid set for (Protection Paladin) stays in pre-raid
+  22%, and raid sets told rosters apart no better. A spec WoWSims has no raid set for (none since Dec 30, 2026) stays in pre-raid
   gear; a line under the chart and its row's tooltip say so. A raid gear result holds `gear: "bis"`; one without it is pre-raid, as every
   result shared before the switch. Results in different gear are never added together or compared. `build.py` works
   out those specs from the two builds files, so a new set needs only `sync_raidsim.py` and a rebuild.
@@ -129,8 +129,8 @@ engine), `wasm_exec.js` (Go's loader), `builds.json`, `builds-bis.json` (raid ge
 is `simraid/lib.wasm.gz` in the repo root (about 6.8 MB), published as it is, not through `web/`.
 
 **Run `py sync_raidsim.py --work <harness work folder>` after every sims rerun**, so the raid sim matches the Sims page. The
-current one is commit `4226019` (`_commit` in `builds.json`), work folder
-`C:\Users\austi\Documents\GitHub\race-sims-harness\work\dec24-4226019`. It rewrites `builds.json`, `builds-bis.json`, `names.json`,
+current one is commit `30d602a` (`_commit` in `builds.json`), work folder
+`C:\Users\austi\Documents\GitHub\race-sims-harness\work\dec30-30d602a`. It rewrites `builds.json`, `builds-bis.json`, `names.json`,
 `wasm_exec.js` and the engine. The pre-raid tank builds come from the harness's newest `results/<date>-<commit>/tankdump/`, never a
 `-bis` one; the raid gear builds all come from `<work>/bis/`. Options: `--no-wasm`, `--wasm-only`, `--nohelp-only`, `--bis-only`,
 `--tanks <folder>`.

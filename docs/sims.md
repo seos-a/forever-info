@@ -64,9 +64,10 @@ Druid.
   best-in-slot sets (Dec 19, 2026); the whole tab follows it but Sims vs Logs. The old "Classic pre-raid" set was removed on Nov 30,
   2026: don't bring it back.
 - A spec WoWSims has no raid set for stays at the bottom of the ranking, greyed, "No raid set from WoWSims yet" (owner's choice;
-  `addPreRaid`). Its opened breakdown says the same.
+  `addPreRaid`). Its opened breakdown says the same. None does since Dec 30, 2026.
 - **Cat's and Bear's raid sets are drafts** (owner, Dec 29, 2026: "Sim the draft", "sim the bear draft too"): the Phase 1 gear (and Cat's talents) of WoWSims' unreleased
-  https://github.com/wowsims/forever/pull/1754 (commit `65507f0`), on the same `4226019` engine as the rest. The ranking's tooltip
+  https://github.com/wowsims/forever/pull/1754 (commit `65507f0`). They were simmed on `4226019`; `30d602a` gives the same numbers. **So is
+  Protection Paladin's** (Dec 30, 2026), from https://github.com/wowsims/forever/pull/1855 (commit `2cfcbb3`). The ranking's tooltip
   (`BIS_DRAFT` in `page.html`, once per tab) and the Setup's Gear line say it is a draft. Once WoWSims releases it, rerun what changed
   and take those out. Harness work folders `work/dec29-cat-bis/` and `work/dec29-bear-bis/`. Cat's Hybrid build has none.
 - **Every race wears the same gear** (owner, Dec 24, 2026). A Dwarf's +1% hit past the hit cap used to be traded for Agility or crit;
@@ -176,8 +177,10 @@ statistics yet and are left out.
 
 ## A sims rerun
 
-The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `4226019`,
-Dec 24, 2026. Afterwards:
+The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `30d602a`,
+Dec 30, 2026: only the builds that version changed were rerun (SV Melee, Subtlety Death Mark, Fury, Arms, Fury 2H, Enhancement,
+Protection Warrior, and Protection Paladin on WoWSims' new 0/35/16 talents). The rest keep their Dec 24 rows, checked to come out
+identical on it. Afterwards:
 
 1. Copy the new datasets into `tc/experiment/data/`, both gears.
 2. Update `SIMS_BUILD`, `SIMS_DATE` in `experiment.py` (healing: `HEAL_BUILD`, `HEAL_DATE`); they show bottom left.

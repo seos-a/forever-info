@@ -1585,7 +1585,7 @@ function drawLines(p, rows) {
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
 // Builds whose WoWSims preset gear is at (or within 0.1% of) the 8% hit cap before Dwarf's +1% hit racial: where Dwarf lands below
 // no racials, its tooltip on the Racial Bonus chart says so (only then: owner, Dec 24, 2026). Every race wears the same gear: a Dwarf's hit was traded for other stats
-// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the list at each sims rerun, in both gears (WoWSims 4226019: the same builds in each).
+// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the list at each sims rerun, in both gears (WoWSims 30d602a: raid Arms is at 7.7%, and its Dwarf never lands below).
 const HIT_CAPPED = { 'Survival Hunter': ['SV', 'SV Weave', 'SV Melee'], 'Marksmanship Hunter': ['MM'], 'Beast Mastery Hunter': ['BM'], 'Arms Warrior': ['Arms'], 'Fury Warrior': ['Fury 2H'], 'Retribution Paladin': ['Unsealed Wrath', 'Holy Shock'] };
 function cappedNote(p) {
   const b = HIT_CAPPED[p.spec];
@@ -2751,7 +2751,7 @@ const BELOW = {
   'Protection Warrior|dtps|Orc': 'Orc racials provide no value to damage taken, and its innate −3 Agility (slightly less dodge) is all that shows.',
   'Protection Warrior|dtps|Undead': 'Undead racials provide no value to damage taken: Touch of the Grave heals a little but doesn’t reduce damage taken. Its innate −2 Agility (slightly less dodge) is all that shows.',
   'Protection Paladin|dtps|Undead': 'Undead racials provide no value to damage taken: Touch of the Grave heals a little but doesn’t reduce damage taken. Its innate −2 Agility (slightly less dodge) is all that shows.',
-  'Protection Paladin|tmi|Undead': 'Undead racials provide no value to spikes, and its innate −2 Agility (slightly less dodge) is all that shows, mostly on 1 minute fights.',
+  'Protection Paladin|tmi|Undead': 'Undead racials provide no value to spikes, and its innate −2 Agility (slightly less dodge) is all that shows.',
   'Protection Warrior|tmi|(A) Skyborne': 'Skyborne racials provide no value to spikes (its haste doesn’t reduce damage), and its innate −1 Stamina (slightly less health) is all that shows.',
   'Protection Warrior|tmi|(H) Skyborne': 'Skyborne racials provide no value to spikes (its haste doesn’t reduce damage), and its innate −1 Stamina (slightly less health) is all that shows.',
 };
@@ -3800,7 +3800,7 @@ function drawSetup(p, item, race, minH, headTo) {
 const CMP_MIN_H = 3 * 40 + 22;
 // Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
 // and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
-const BIS_DRAFT = ['Feral Druid'];   // the Bear: a raid set WoWSims hasn't released yet, as the DPS tab's Cat
+const BIS_DRAFT = ['Feral Druid', 'Protection Paladin'];   // raid sets WoWSims hasn't released yet: the Bear's (as the DPS tab's Cat), and pull request #1855's
 function addPreRaid(sp, items, scoped, targets) {
   if (sp.gear !== 'bis') return;
   const one = specItems(sp, scoped('pre')), T = targets('pre');

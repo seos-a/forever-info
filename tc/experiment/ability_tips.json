@@ -89,6 +89,16 @@
   "text": "Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage.",
   "page": "item/278219"
  },
+ "Bulwark of Lost Seasons": {
+  "from": "Bulwark of Lost Seasons",
+  "text": "Equip: Deals 1 to 113 damage whenever you block. Damage range and school change with the Season.",
+  "page": "item/278216"
+ },
+ "Seed of Eternity": {
+  "from": "Seed of Eternity",
+  "text": "Use: Increases healing received by up to 252 for 20 sec. (6 Min Cooldown)",
+  "page": "item/278208"
+ },
  "Bramble Root": {
   "from": "Ring of Root and Star",
   "text": "Equip: When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker.",

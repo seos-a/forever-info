@@ -19,6 +19,7 @@ SOURCES = {
     'Force Reactive Disk': ('item/18168', 'Equip: When'), 'Prism of Duality': ('item/278304', 'Equip: Chance'),
     'Rotcleaver': ('item/278217', 'Chance on hit'), 'Rumination': ('item/278218', 'Equip: Misses'), 'Skyshatter': ('item/278461', 'Chance on hit'),
     'Soulrip': ('item/278229', 'Equip: Chance'), 'Split': ('item/280207', 'Chance on hit'), 'Storm Shot': ('item/278219', 'Chance on hit'),
+    'Bulwark of Lost Seasons': ('item/278216', 'Equip: Deals'), 'Seed of Eternity': ('item/278208', 'Use'),
     'Bramble Root': ('item/278506', 'Equip: When struck'), 'Blazing Star': ('item/278506', 'Equip: When struck'),
     "Eskhandar's Rake": ('item/18202', 'Chance on hit'), "Warrior's Resolve": ('spell/450587', None),
     'Shadow Bolt#rogue': ('item/17068', 'Chance on hit'), 'Shadow Bolt#warrior': ('item/17068', 'Chance on hit'), 'Shadow Bolt#hunter': ('item/17068', 'Chance on hit'),
