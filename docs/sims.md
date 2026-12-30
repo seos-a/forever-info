@@ -65,6 +65,10 @@ Druid.
   2026: don't bring it back.
 - A spec WoWSims has no raid set for stays at the bottom of the ranking, greyed, "No raid set from WoWSims yet" (owner's choice;
   `addPreRaid`). Its opened breakdown says the same.
+- **Cat's raid set is a draft** (owner, Dec 29, 2026: "Sim the draft"): the Phase 1 gear and Cat talents of WoWSims' unreleased
+  https://github.com/wowsims/forever/pull/1754 (commit `65507f0`), on the same `4226019` engine as the rest. The ranking's tooltip
+  (`BIS_DRAFT` in `page.html`) and the Setup's Gear line say it is a draft. Once WoWSims releases it, rerun Cat if it changed and take
+  both lines out. Harness work folder `work/dec29-cat-bis/`. Hybrid has none.
 - **Every race wears the same gear** (owner, Dec 24, 2026). A Dwarf's +1% hit past the hit cap used to be traded for Agility or crit;
   don't bring that back, nor Dwarf-only sets: WoWSims makes none. Where Dwarf lands below no racials (only there), its asterisk and
   tooltip on the Racial Bonus chart say on which builds the hit is over the cap: `HIT_CAPPED`, and the Tanks tab's `cappedNote`. Recheck them at each rerun.
