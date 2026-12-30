@@ -34,7 +34,9 @@ PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave',   
                'Sylvestris Dusksong': 'aoe', 'Khalith the Dreadspinner': 'aoe',
                # its ratio crept from 1.153 (Dec 13) to 1.119 (Dec 25, 2026) as kills got faster, just under SINGLE_MAX:
                # still an add fight (Elemental Shaman 1.28, Frost Mage 1.27)
-               'Well of Sorrow': 'cleave'}
+               'Well of Sorrow': 'cleave',
+               # the same slide: 1.122 (Dec 26) to 1.120 (Dec 30, 2026), onto SINGLE_MAX (owner: keep as cleave)
+               'Nythus the Dreambound': 'cleave'}
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
 
