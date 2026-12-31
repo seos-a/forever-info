@@ -9,7 +9,7 @@ build.py, which adds the analytics snippet and the link-preview tags. To update 
 sync_census.py (it says how at its top), and rebuild."""
 import json, os
 from datetime import date, timedelta
-import experiment
+import experiment, pagetext
 
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
@@ -58,11 +58,11 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 {experiment.HALLOW_JS}<style>{experiment.CSS}{bg}{experiment.OLDFRAME_HEAD_CSS}</style>
 <script>window.__CENSUS = {blob};</script>
-{head_extra}</head>
+{pagetext.HEAD}{head_extra}</head>
 <body>
 <div id="dash-root">
 {page}
-</div>
+{pagetext.section(pagetext.census(data))}</div>
 <style>{experiment.SKIN}{CENSUS_SKIN}{experiment.OLDFRAME_CSS}</style>
 {experiment.oldframe('', experiment.OF_PAGES, cur='census')}
 {experiment.OLDFRAME_JS}

@@ -82,11 +82,12 @@ def page(data, rcd, head_extra='', stamp=''):
     """The standalone Raid Composition page (foreverinfo.io/raid): raid.html in the Sims and Census pages' frame
     (experiment.CSS, then experiment.SKIN after the page's own styles), with the classes' specs and build()'s result as
     window.__RAID. build.py adds the analytics snippet and the link-preview tags."""
-    import os
-    import experiment
+    import os, re
+    import experiment, pagetext
     classes = {c: {'name': data[c]['name'], 'color': data[c]['color'], 'trees': [[t['n'], t['i']] for t in data[c]['trees']]} for c in ORDER}
     blob = json.dumps({'classes': classes, 'rc': rcd}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\/')
     body = open('raid.html', encoding='utf-8').read()
+    notes = ''.join(re.findall(r'`(.*?)`', re.search(r'\$\("rcNotes"\)\.innerHTML = (.*?);\n', body, re.S)[1]))   # About the Data, which the page's script fills in
     bg = experiment.SITE_BG + experiment.HALLOW_BG
     return f"""<!doctype html>
 <html lang="en">
@@ -100,11 +101,11 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 {experiment.HALLOW_JS}<style>{experiment.CSS}{bg}{experiment.OLDFRAME_HEAD_CSS}</style>
 <script>window.__RAID = {blob};</script>
-{head_extra}</head>
+{pagetext.HEAD}{head_extra}</head>
 <body>
 <div id="dash-root">
 {body}
-</div>
+{pagetext.section(pagetext.raid(classes, rcd, notes))}</div>
 <style>{experiment.SKIN}{experiment.OLDFRAME_CSS}</style>
 {experiment.oldframe('raid', [('raid', 'Raid', '/raid'), ('talents', 'Talents', '/'), ('spellbook', 'Spellbook', '/spellbook'), ('racials', 'Racials', '/racials')], own='rcQ', cur='raid')}
 {experiment.OLDFRAME_JS}

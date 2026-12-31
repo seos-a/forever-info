@@ -179,6 +179,11 @@ Dreambound is set to single target (owner, Dec 30, 2026, as Method's guide has i
 day. `sync_logs.py` prints a WARNING if its ratio passes 1.15: tell the owner. **After a refresh, check that no add boss has turned "single".** Bosses under 50 kills have no
 statistics yet and are left out.
 
+## Text for crawlers
+
+`tc/pagetext.py` writes the three tabs' default views as plain HTML from the same datasets (`docs/frame.md`, "Text for crawlers"), so a rerun or a logs refresh
+needs nothing more. A change to the sums, rounding or tooltips in `page.html`, `healing.js` or `logs.js` goes there too.
+
 ## A sims rerun
 
 The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `30d602a`,

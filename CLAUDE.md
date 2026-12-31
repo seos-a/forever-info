@@ -46,7 +46,7 @@ Source (`tc/`):
 - `template2.html`: the main page's layout, styling and behavior
 - `raid.html`, `census.html`, `experiment/page.html`: the other pages; `page404.html`, `pageinfo.html`, `pages/`: the 404 and
   footer pages
-- `build.py`: the build. It imports `textfix.py`, `spellbook.py`, `raidcomp.py`, `experiment.py` (the Sims page, and the frame
+- `build.py`: the build. It imports `pagetext.py` (the Census, Raid and Sims pages' text for crawlers), `textfix.py`, `spellbook.py`, `raidcomp.py`, `experiment.py` (the Sims page, and the frame
   and look the other pages share) and `census.py`
 - the data (`*.json`) and the `sync_*.py`, `changelog.py`, `client_changes.py`, `talent_meta.py`, `fetch_images.py` scripts:
   `docs/data-sync.md`
@@ -72,7 +72,7 @@ cp ../web/simraid/* ../simraid/
   from the root as it is.
 - After copying, run `py check_build.py`: it builds again and compares every file with the ones about to be published (on
   Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one), and checks that the text for crawlers
-  says what the pages show. Don't publish when it fails.
+  says what the pages show (it needs Chrome or Edge, and the internet). Don't publish when it fails.
 - Copy the `.json` files too, not only the pages: the main pages, the search, the Census graph and the Sims page read them.
   The Sims files' and the main pages' data files' addresses carry a hash of their content, so publish them together with the pages.
 - New icons: `py fetch_images.py` downloads what `web/image-list.txt` lists and the repo lacks.

@@ -28,6 +28,7 @@ By hand, if it is ever needed:
    the census the site has.
 3. Rebuild, and copy the `.json` files too: the graph's points are in `census-history.json`. On some days `changes.html` changes with the
    census, and is to be committed with it: its text for crawlers drops the updates older than a month, counted from the newest refresh.
+   `census.html` has its own text for crawlers (`tc/pagetext.py`), which follows the numbers by itself.
 
 Their site refuses scripts (HTTP 403), so the fetching stays in the browser. The
 arrows and the graph need the daily refresh. Sims vs Logs is refreshed the same way ([sims.md](sims.md)).

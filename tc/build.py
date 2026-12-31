@@ -103,7 +103,7 @@ if not os.path.exists('../images/bg.jpg') or open('../images/bg.jpg','rb').read(
 from spellbook import build as _sb
 SBK=_sb()
 # Raid Composition: raidcomp.json with each spell's class, specs, icon and text worked out (raidcomp.py)
-import raidcomp
+import pagetext, raidcomp
 RCD,_rcp=raidcomp.build(data,SBK)
 print('raid comp problems:', _rcp)
 # Class Changes history and the game version stamp (tc/changelog.py keeps both up to date)
@@ -252,8 +252,8 @@ PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-
 # tipHTML at full rank; traitRow and showRacials; sbEntries and sbTipFor; showChanges and chgRow), from the same data; check_text.py fails when they differ.
 # Visitors never see it: the script in the head hides it before anything is drawn, and the one right after it removes it
 # before the page's own script starts. docs/frame.md, "Text for crawlers" ----
-_esc=lambda x: x.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
-def _entry(name,lines): return f'<dt>{_esc(name)}</dt>\n'+''.join('<dd>'+_esc(p).replace('\n','<br>')+'</dd>\n' for p in lines if p)   # a finishing move's combo point lines
+_esc=pagetext.esc
+_entry=pagetext.entry
 def talents_text(k):
     c=data[k]; out=f'<h2>{_esc(c["name"])} Talents</h2>\n'
     for tr in c['trees']:
@@ -292,7 +292,7 @@ def racials_text():
             out+=f'<h3>{n} Racial Traits</h3>\n<p>{n} classes: {", ".join(r["classes"])}</p>\n<dl>\n'+''.join(map(entry,r['traits']))+'</dl>\n'
             if r['priest']: out+=f'<h3>{n} Priest Racial Spells</h3>\n<dl>\n'+''.join(map(entry,r['priest']))+'</dl>\n'
     return out
-_byname=lambda n: ([(0," _-,;:!?.'\"()".index(ch)) if ch in " _-,;:!?.'\"()" else (1,ch) for ch in n.lower()],n.swapcase())   # the page's localeCompare
+_byname=pagetext.byname
 def spellbook_text():
     out=''
     for k,_,_ in CLASSES:
@@ -352,8 +352,7 @@ CHG_NOTES=[_re.search(rf'id="{i}" hidden>([^<]*)</p>',_T).group(1) for i in ('ch
 def with_text(pg,body):
     at='<div class="build-stamp home-stamp"></div>\n'
     assert pg.count(at)==1 and pg.count('</head>')==1
-    return (pg.replace(at,at+'<section id="page-text">\n'+body+'</section>\n<script>document.getElementById("page-text").remove();document.currentScript.remove()</script>\n')
-        .replace('</head>','<script>document.documentElement.classList.add("js")</script><style>.js #page-text{display:none}</style>\n</head>'))
+    return pg.replace(at,at+pagetext.section(body)).replace('</head>',pagetext.HEAD+'</head>')
 open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(_xp.hold(web,frame=False))
 for k,t,d in PAGES:
     pg=_xp.hold(web)

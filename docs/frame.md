@@ -51,7 +51,7 @@ visits never open: the spellbook, Class Changes and Advanced tooltips are `spell
 `/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
 that. The cobweb and Hallow's End pictures are files in `images/`.
 
-**Text for crawlers** (owner, Dec 30 and 31, 2026; every main page but the home page).
+**Text for crawlers** (owner, Dec 30 and 31, 2026; every page with data but the home page).
 Many AI crawlers don't run JavaScript, and the main pages are filled in by it. So `build.py` puts the content in the page as
 plain HTML too (`with_text`), from the same data and in the words the page shows, no wording of its own but two labels the owner
 asked for: `racials_text()` has every race's classes, traits and Priest racial spells, the two Skyborne marked (Alliance) and (Horde);
@@ -63,6 +63,12 @@ A change to `tipHTML`, `traitRow`, `showRacials`, `sbEntries`, `sbTipFor`, `show
 page in an unseen Chrome or Edge and compares). Nobody with JavaScript sees it: a script in the head hides it before anything is
 drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on purpose: some
 crawlers skip hidden text and `<noscript>`.
+The Census, Raid and Sims pages have theirs from `tc/pagetext.py`, worked out as those pages' own scripts do it, at the end of `#dash-root`: `census()` the page as it
+opens and the All Race/Class Combinations list; `raid()` what each spec brings and every buff, debuff and utility spell, as the tooltips say it, with About the
+Data (which the page's script fills in); `sims()` the three tabs as they open (pre-raid, all races, 1 target, all fight lengths; every tank measure; both raid
+sizes on Healing; every raid in Sims vs Logs). Not in it: the Census graph, regions and level 60 view, Raid BiS, 2 to 5 targets but for the ranking, Sim Results by Build
+and the breakdowns. **A change to how those pages work out, round or word a figure goes in `pagetext.py` too**; `check_build.py` says where they differ. For the Sims page
+that check needs the internet (d3 comes from its CDN).
 
 **Page buttons are real links** (owner, Dec 31, 2026: Google had never crawled the class pages, `/legacy` or `/raid`). The class buttons
 (sidebar, phones' picker, the home page's icons), the Quick Info buttons and the home page's three links are `<a href="/rogue">` in the HTML

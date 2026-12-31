@@ -152,6 +152,11 @@ current one is commit `30d602a` (`_commit` in `builds.json`), work folder
     40 sec, not on every target at once;
   - WoWSims' 200-auras-per-unit guard raised to 5000 (20 players' debuffs passed 200).
 
+## Text for crawlers
+
+`pagetext.py`'s `raid()` writes every spec, buff, debuff and utility spell as plain HTML, as `rcSpecTip`, `rcCatTip` and `rcSpellTip` show them: change both
+together. `check_text.py` finds those functions by the line `const tip = $("rcTip");` in `raid.html`. `docs/frame.md`, "Text for crawlers".
+
 ## The Worker
 
 `worker/` is a Cloudflare Worker on `foreverinfo.io/raid*` only. Files, setup and how to turn it off: `worker/README.md`.

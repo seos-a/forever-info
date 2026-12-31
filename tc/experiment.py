@@ -10,6 +10,7 @@ Besides the page, build() writes the datasets it loads only when they are needed
 (the Gear switch's Raid BiS copies), sims-builds.json (the breakdowns, setups and actions per minute), sims-casts.json
 (the Timeline and Casts views), sims-healing.json and sims-tanks.json (those tabs). The source datasets keep every field; what the page never reads is left out here (trim)."""
 import base64, hashlib, json, os, re
+import pagetext
 
 # every filter's starting value (a filter not named here starts on its tab script's own default)
 # (the DPS tab's gainSpec / lineSpec / detailSpec are replaced at build time by the top DPS spec: top_spec_params)
@@ -719,6 +720,7 @@ def build(head_extra='', talents=None, spells=None):
     for k in ('setup', 'tankSetup', 'bis_setup', 'bis_tankSetup'):
         if k in data: data[k.replace('setup', 'talents').replace('Setup', 'Talents')] = [{f: r[f] for f in ('spec', 'build', 'cls', 'points', 'talents')} for r in data[k]]
     data = json.loads(re.sub('|'.join(RACE_NAME), lambda m: RACE_NAME[m[0]], json.dumps(data, ensure_ascii=False)))
+    crawl = pagetext.section(pagetext.sims(data))   # for crawlers
     # the datasets loaded when first needed (dash.data), each file's address carrying its content's hash, so a page never
     # reads an older cached copy
     out = {'bis': {k: data.pop(k) for k in [k for k in data if k.startswith('bis_')]}}
@@ -779,11 +781,11 @@ window.LX_SILVER = '#b8bcc4';
 window.lxFaction = (f) => (f === 'Horde' ? '#d2423b' : f === 'Tie' ? '#8a6a2a' : '#3f7fd9');</script>
 <script>window.__PARAMS = {json.dumps(dict(PARAMS, **top_spec_params(data)))}; window.__FILES = {json.dumps(files)}; window.__DATA = JSON.parse('{blob}');</script>
 <script>{RUNTIME}</script>
-{head_extra}</head>
+{pagetext.HEAD}{head_extra}</head>
 <body>
 <div id="dash-root">
 {markup}
-</div>
+{crawl}</div>
 <style>{SKIN}{OLDFRAME_CSS}</style>
 {oldframe('', OF_PAGES, cur='sims')}
 {OLDFRAME_JS}
