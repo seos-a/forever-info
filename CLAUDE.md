@@ -71,7 +71,8 @@ cp ../web/simraid/* ../simraid/
   go straight to where they are published. **Commit `images/bg.jpg` when it changes.** `simraid/lib.wasm.gz` is published
   from the root as it is.
 - After copying, run `py check_build.py`: it builds again and compares every file with the ones about to be published (on
-  Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one).
+  Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one), and checks that the racials text for crawlers
+  says what the page shows. Don't publish when it fails.
 - Copy the `.json` files too, not only the pages: the main pages, the search, the Census graph and the Sims page read them.
   The Sims files' and the main pages' data files' addresses carry a hash of their content, so publish them together with the pages.
 - New icons: `py fetch_images.py` downloads what `web/image-list.txt` lists and the repo lacks.

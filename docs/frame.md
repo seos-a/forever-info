@@ -54,7 +54,8 @@ that. The cobweb and Hallow's End pictures are files in `images/`.
 **Text for crawlers** (owner, Dec 30, 2026; a test, Racials only). Many AI crawlers don't run JavaScript, and the main pages are
 filled in by it. So `build.py`'s `racials_text()` puts every race's classes, traits and Priest racial spells into `racials.html`
 as plain HTML, from `racials.json`, in the words the page shows once a race is picked: no wording of its own, and a change to
-`traitRow` or `showRacials` in `template2.html` goes there too. Nobody with JavaScript sees it: a script in the head hides it before
+`traitRow` or `showRacials` in `template2.html` goes there too (`check_build.py` fails when the two differ: `check_racials.py` picks
+every race in an unseen Chrome or Edge and compares). Nobody with JavaScript sees it: a script in the head hides it before
 anything is drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on
 purpose: some crawlers skip hidden text and `<noscript>`.
 
