@@ -1485,14 +1485,17 @@ function pageLink(a,go){
   a.addEventListener("click",e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); go(); });
   a.addEventListener("keydown",e=>{ if(e.key===" "){ e.preventDefault(); if(!e.repeat) a.click(); } });
   a.addEventListener("dragstart",e=>e.preventDefault()); }
+// Going to another page adds a browser history step, so Back and Forward move through the pages viewed (owner, Dec 31, 2026).
+// The page already shown adds none, nor does what is picked inside a page: points, a race, a class, an update
+function visit(page,go){ if(curLink().split(":")[0]!==page) setLink(page,true); go(); }
 const markPage=(a,on)=>on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");   // the page shown
 // Sidebar: class list, then the Legacy link
 const bar=$("classbar");
-for(const a of bar.children) pageLink(a,()=>selectClass(a.dataset.key));
+for(const a of bar.children) pageLink(a,()=>visit(a.dataset.key,()=>selectClass(a.dataset.key)));
 const talClassBtns=[...$("talClasses").children];
-for(const a of talClassBtns) pageLink(a,()=>selectClass(a.dataset.k));
+for(const a of talClassBtns) pageLink(a,()=>visit(a.dataset.k,()=>selectClass(a.dataset.k)));
 const legBtn=$("legacyLink");
-if(MODEL.legacy){ legBtn.dataset.key="legacy"; legBtn.style.setProperty("--c",MODEL.legacy.color); pageLink(legBtn,()=>selectClass("legacy")); } else legBtn.hidden=true;
+if(MODEL.legacy){ legBtn.dataset.key="legacy"; legBtn.style.setProperty("--c",MODEL.legacy.color); pageLink(legBtn,()=>visit("legacy",()=>selectClass("legacy"))); } else legBtn.hidden=true;
 const racBtn=$("racialLink"); racBtn.dataset.key="racials"; racBtn.style.setProperty("--c","#ffd100");
 const sbBtn=$("spellLink"); sbBtn.dataset.key="spellbook"; sbBtn.style.setProperty("--c","#ffd100");
 const chgBtn=$("changesLink"); chgBtn.dataset.key="changes"; chgBtn.style.setProperty("--c","#ffd100");
@@ -1673,6 +1676,7 @@ function render(){
   renderOrder(); if(window.ordAutoOpen) window.ordAutoOpen();
   const code=spent?buildCode():"";
   const otherTab=isPhone()&&$("app").dataset.mtab&&$("app").dataset.mtab!=="talents";   // phones: another tab keeps its own link
+  for(const m of [cur,MODEL.legacy]) if(m&&m.order.length) ordMem.set(buildCode(m),m.order.slice());
   if(!otherTab) setLink(code||cur.key);
   else if($("app").dataset.mtab==="legacy") setLink(totalSpent(MODEL.legacy)?buildCode(MODEL.legacy):"legacy");   // Legacy is a panel over the class there: its own link, points included
   if(tipFor) showTip(tipFor,!canHover);
@@ -1827,7 +1831,7 @@ $("searchInfo").addEventListener("click",e=>{ if(e.target.closest(".sr-more")){ 
 document.addEventListener("click",e=>{ if(!e.composedPath().some(n=>n.classList&&(n.classList.contains("srch")||n.id==="ofSearch"))) $("searchInfo").classList.add("closed"); });   // (#ofSearch: the 2008 frame's top search, which drives this one on the website)
 $("searchClear").onclick=()=>{ $("search").value=""; runSearch(); $("search").focus(); };
 $("searchInfo").addEventListener("click",e=>{ const b=e.target.closest(".srch-jump"); if(!b) return;
-  if(b.dataset.chg) showChanges(b.dataset.chg,CHANGES.updates[chgUpd].build); else if(b.dataset.sb) showSpellbook(b.dataset.sb,+b.dataset.sbtab); else if(b.dataset.race) showRacials(b.dataset.race); else selectClass(b.dataset.key); });
+  if(b.dataset.chg) showChanges(b.dataset.chg,CHANGES.updates[chgUpd].build); else if(b.dataset.sb) visit("spellbook",()=>showSpellbook(b.dataset.sb,+b.dataset.sbtab)); else if(b.dataset.race) visit("racials",()=>showRacials(b.dataset.race)); else visit(b.dataset.key,()=>selectClass(b.dataset.key)); });
 
 // Page addresses. Each page has its own address: foreverinfo.io/rogue, a build as /rogue?05-0-55002,
 // /spellbook?rogue, /changes?rogue:70291 (GitHub Pages serves rogue.html etc. for /rogue; build.py writes them).
@@ -1848,6 +1852,7 @@ function curLink(){
 }
 function setLink(h,push){ try{ history[push?"pushState":"replaceState"](null,"",linkFor(h)); }catch(e){} }
 const buildCode=(m=cur)=>m.key+":"+m.trees.map(tr=>tr.talents.map(t=>t.pts).join("").replace(/0+$/,"")).join("-");
+const ordMem=new Map();   // the Talent Order each build shown had, for Back and Forward: an address holds the points only
 function loadCode(code){
   const m=(code||"").trim().match(/^([a-z]+):([0-9]*)-([0-9]*)-([0-9]*)$/);
   if(!m || !MODEL[m[1]]) return false;
@@ -1959,7 +1964,7 @@ $("glance").addEventListener("mousemove",e=>{ const t=canHover&&!$("tip").hidden
 $("glance").addEventListener("mouseout",e=>{ const sp=e.target.closest(".gs span"); if(sp&&canHover&&!sp.contains(e.relatedTarget)) hideTip(); });
 // the overview only informs: hover a spell (tap it on a phone) for its tooltip; it doesn't switch race
 $("glance").addEventListener("click",e=>{ const sp=e.target.closest(".gs span"); if(sp&&!canHover) spellTip(sp); });
-pageLink(racBtn,()=>showRacials(curRace?curRace.key:null));
+pageLink(racBtn,()=>visit("racials",()=>showRacials(curRace?curRace.key:null)));
 // ---- Spellbook ----
 const SBORD=["druid","hunter","mage","paladin","priest","rogue","shaman","warlock","warrior"];
 let sbClass=null, sbTab=0, sbPage=0; const SBPER=12;
@@ -2056,7 +2061,7 @@ $("sbTabs").addEventListener("click",e=>{ const t=e.target.closest(".sb-tab"); i
 // spec name in the site's WoW-style tooltip, shown instantly (replaces the slow browser title tooltip)
 $("sbTabs").addEventListener("mouseover",e=>{ const t=e.target.closest(".sb-tab"); if(!t||!canHover) return; $("tip").innerHTML=`<div class="tn">${esc(t.dataset.name)}</div>`; tipFor=null; placeTip(t); });
 $("sbTabs").addEventListener("mouseout",e=>{ const t=e.target.closest(".sb-tab"); if(t&&canHover&&!t.contains(e.relatedTarget)) hideTip(); });
-pageLink(sbBtn,()=>showSpellbook(sbClass));
+pageLink(sbBtn,()=>visit("spellbook",()=>showSpellbook(sbClass)));
 // ---- Class Changes: what each beta update changed, per class (tc/changes.json, written by tc/changelog.py) ----
 let chgClass=null, chgUpd=-1, chgPick=-1;   // the update shown (index into CHANGES.updates, newest first; -1: none), and the one picked in the menu or by a link (-1: the class's newest)
 // a class's menu: the updates of the last month that changed it (owner, Dec 31, 2026)
@@ -2143,7 +2148,7 @@ function chgMatch(){
 }
 addEventListener("resize",()=>requestAnimationFrame(chgMatch));
 document.fonts&&document.fonts.ready.then(()=>chgMatch());
-pageLink(chgBtn,()=>showChanges(chgClass));
+pageLink(chgBtn,()=>visit("changes",()=>showChanges(chgClass)));
 for(const id of ["chgBuffHead","chgNerfHead","chgOtherHead","raceHead","priestHead"]) $(id).addEventListener("click",()=>{ if(isPhone()) $(id).parentNode.classList.toggle("collapsed"); });
 
 // Class Changes tooltips: the talent's or spell's current WoW tooltip, as on the trees and in the Spellbook
@@ -2198,7 +2203,7 @@ function openMTab(k){
   else selectClass("legacy");
 }
 function showLanding(){ hideTip(); $("app").hidden=true; $("landing").hidden=false; document.title=HOME_TITLE; scrollTo(0,0); }
-function route(){
+function route(back){   // back: Back or Forward was pressed, so a class gets the points it had then, none included
   const h=curLink();
   if(location.hash.length>1) setLink(h);   // an old #rogue link: show the new address
   const wasOpen=!$("app").hidden, keep=()=>{ if(!cur) selectClass("priest"); };   // a Quick Info link keeps the class you were on
@@ -2210,7 +2215,8 @@ function route(){
   else if(h && MODEL[h.split(":")[0]]){ const m=MODEL[h.split(":")[0]]; if(!wasOpen) openApp();
     // the class's page first (Back from Spellbook to a build of the same class), then the build, unless it is the one already
     // here (Back keeps its Talent Order)
-    const same=h===buildCode(m); selectClass(m.key); if(!same) loadCode(h); }
+    const bare=!h.includes(":"), same=bare?!totalSpent(m):h===buildCode(m), was=back&&(bare?[]:ordMem.get(h)); selectClass(m.key);
+    if(!same&&was){ m.all.forEach(t=>t.pts=0); m.order=was.slice(); m.order.forEach(t=>t.pts++); render(); } else if(!same) loadCode(h); }
   else showLanding();
 }
 // the 2008 frame (build.py adds it): the top search's picker follows the section
@@ -2255,7 +2261,7 @@ function route(){
   new MutationObserver(head).observe($("app"),{attributes:true,attributeFilter:["data-mode"]}); head();
 })();
 try{ route(); }catch(e){ console.error(e); showLanding(); }   // an address that can't be opened: the home page, never half a page
-window.addEventListener("popstate",route);
+window.addEventListener("popstate",()=>route(true));
 // a talent or spell picked in the 2008 frame's top search (experiment.oldframe) on another page (Raid, Sims...): it opens
 // this page in a new tab with the address of the class or spellbook and leaves its name in localStorage ("ofSearch":
 // {page, q, pick, t}); here it goes into the search box, and the result of that exact name is opened (its tree scrolled

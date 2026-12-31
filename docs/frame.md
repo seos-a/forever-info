@@ -66,7 +66,9 @@ crawlers skip hidden text and `<noscript>`.
 itself: the classes from `CLASS_LINKS` in `build.py`, the rest in `template2.html`. `pageLink` makes a plain click open the page
 without a reload, leaves Ctrl, Cmd, Shift and the middle button to the browser, and lets the space bar press them; the page shown has
 `aria-current="page"`, which draws the highlight. The phones' tabs are links too, made by the script, but for Talents. The pickers inside Racials,
-Spellbook and Class Changes stay buttons: they change what the page shows. `check_text.py` fails when a main page lacks one of the links.
+Spellbook and Class Changes stay buttons: they change what the page shows. Each click on a page button that opens another page adds a browser history step (`visit`), so Back and Forward go
+through the pages viewed and a class gets back the points and Talent Order it had; the page already shown, points and what is picked inside a
+page add none (owner, Dec 31, 2026). `check_text.py` fails when a main page lacks one of the links.
 
 **Christmas season** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
 top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to Jan 2,
