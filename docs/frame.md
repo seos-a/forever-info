@@ -98,6 +98,9 @@ in its bottom corners** (owner, Dec 11, 2026): no theme buttons, stamp, footer, 
 - The statue stands under the sidebar only when the script finds room (`body.of-stat`): left of the sidebar, below its
   boxes, and only with the talent area's last box reaching its shoulders, so it never stands alone under a short page
   (owner, Dec 12, 2026). It also stops the sidebar being sticky.
+- A talent click must not animate `transform` or restyle the sidebar: either makes the browser build new layers for the whole
+  talent area, and Opera GX showed them half drawn, a flicker in straight-edged blocks (Dec 31, 2026). So the press effect on
+  a talent is instant, and the statue check only measures unless its answer changes.
 - No Build Code box: the address is the build. Copy Link stands by Reset All, as on Raid.
 - Desktop: the status bar is the sidebar's Talent Info box under Quick Info (Legacy Info on Legacy; `#infoGrp`; owner,
   Dec 7, 2026: the wide bar wrapped badly on narrower windows). Phones keep it over the trees. Its rows are the Classes
