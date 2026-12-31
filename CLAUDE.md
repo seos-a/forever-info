@@ -84,7 +84,7 @@ cp ../web/simraid/* ../simraid/
 What the build does: loads the data and applies the hand corrections (`TEXT_FIXES`, `WORD_FIXES`); fills `template2.html`'s
 placeholders (`/*DATA*/`, `/*BG*/`, `/*RACIALS*/`, `/*PARTS*/`, `/*VERSION*/`, `/*OFCSS*/`); adds the
 frame, the GoatCounter analytics, the icon links, the link-preview tags and the tag that names the site "Forever Info" on Google; asserts that no `zamimg` (Wowhead image) address
-is left in the page; writes each section's page with its own title, description and preview tags (and some pages with their content as plain
+is left in the page; writes each section's page with its own title, description and preview tags (and the class pages and Racials with their content as plain
 HTML for AI crawlers: `docs/frame.md`), then the other pages. CSS
 comments are stripped from the published pages, so notes in the sources cost visitors nothing.
 

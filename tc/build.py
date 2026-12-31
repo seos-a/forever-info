@@ -279,7 +279,6 @@ def racials_text():
             out+=f'<h3>{n} Racial Traits</h3>\n<p>{n} classes: {", ".join(r["classes"])}</p>\n<dl>\n'+''.join(map(entry,r['traits']))+'</dl>\n'
             if r['priest']: out+=f'<h3>{n} Priest Racial Spells</h3>\n<dl>\n'+''.join(map(entry,r['priest']))+'</dl>\n'
     return out
-TEXT_CLASSES=['rogue']
 TEXT_LINKS=[(k,n) for k,n,_ in sorted(CLASSES)]+[('changes','Class Changes'),('spellbook','Spellbook'),('racials','Racial Abilities'),('legacy','Legacy Talents')]
 def with_text(pg,body=''):
     at='<div class="build-stamp home-stamp"></div>\n'
@@ -300,7 +299,8 @@ for k,t,d in PAGES:
     pg=_re.sub(r'<meta name="description" content="[^"]*">',f'<meta name="description" content="{d}">',pg,count=1)
     if k in ('spellbook','changes'):   # its data starts loading with the page
         pg=pg.replace('<link rel="preload"',f'<link rel="preload" as="fetch" crossorigin href="{PARTS["spells" if k=="spellbook" else k]}">\n<link rel="preload"',1)
-    if k=='racials' or k in TEXT_CLASSES: pg=with_text(pg,racials_text() if k=='racials' else talents_text(k))
+    if k=='racials': pg=with_text(pg,racials_text())
+    elif k in [c[0] for c in CLASSES]: pg=with_text(pg,talents_text(k))
     open(f'../web/{k}.html','w',encoding='utf-8',newline='\n').write(pg)
 # ---- the Simulations page (foreverinfo.io/sims): the race sims dashboard, standalone (experiment.py) ----
 import experiment

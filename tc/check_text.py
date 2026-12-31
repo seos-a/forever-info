@@ -10,8 +10,8 @@ const races=RACIALS.map(r=>{ showRacials(r.key); const priest=document.querySele
   t("#raceInfo .ri-k")+[...document.querySelectorAll("#raceInfo .on img")].map(i=>i.alt).sort(), t("#raceTraits"),
   priest?t("#priestHead"):"", priest?t("#racePriest"):""]; });
 out.textContent=JSON.stringify({talents:Object.fromEntries(talents),races}); document.body.append(out);}</script></body>'''
-CLASSES = ['rogue']
-PAGES = 'druid hunter mage paladin priest rogue shaman warlock warrior changes spellbook racials legacy'.split()
+CLASSES = 'druid hunter mage paladin priest rogue shaman warlock warrior'.split()
+PAGES = CLASSES + ['changes', 'spellbook', 'racials', 'legacy']
 def browser():
     for p in (r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'):
         if os.path.exists(p): return p

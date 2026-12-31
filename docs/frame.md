@@ -51,7 +51,7 @@ visits never open: the spellbook, Class Changes and Advanced tooltips are `spell
 `/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
 that. The cobweb and Hallow's End pictures are files in `images/`.
 
-**Text for crawlers** (owner, Dec 30, 2026; Racials, the class pages in `TEXT_CLASSES` in `build.py`, and the links on the home page).
+**Text for crawlers** (owner, Dec 30, 2026; Racials, the nine class pages, and the links on the home page).
 Many AI crawlers don't run JavaScript, and the main pages are filled in by it. So `build.py` puts the content in the page as
 plain HTML too (`with_text`), from the same data and in the words the page shows, no wording of its own but two labels the owner
 asked for: `racials_text()` has every race's classes, traits and Priest racial spells, the two Skyborne marked (Alliance) and (Horde);
