@@ -3,7 +3,7 @@ file, byte for byte, with the ones about to be published. The build gives the sa
 file not copied over, or one damaged on the way: on Dec 24, 2026 this PC's faulty memory changed one character of
 sims-builds.json, and the live Sims page couldn't load its pre-raid breakdowns until it was repaired."""
 import glob, json, os, subprocess, sys
-import check_racials
+import check_text
 r = subprocess.run([sys.executable, 'build.py'], capture_output=True, text=True, encoding='utf-8')
 print(r.stdout.strip()[-300:])
 if r.returncode: sys.exit(r.stderr[-1500:])
@@ -17,6 +17,6 @@ for f in glob.glob('../*.json') + glob.glob('**/*.json', recursive=True):
     try: json.loads(rd(f))
     except ValueError as e: bad.append(f'{f}: {e}')
 print(len(pairs), 'files compared; different or damaged:', bad)
-rac = check_racials.check()   # the racials text for crawlers says what the page shows
-print('racials text:', '\n'.join(rac) or 'matches the page')
-sys.exit(1 if bad or rac else 0)
+txt = check_text.check()   # the plain HTML for crawlers says what the pages show
+print('text for crawlers:', '\n'.join(txt) or 'matches the pages')
+sys.exit(1 if bad or txt else 0)

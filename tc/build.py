@@ -227,7 +227,6 @@ for _slug in ('privacy','legal','policies'):
     open(f'../{_slug}.html','w',encoding='utf-8',newline='\n').write(_xp.hold(_nocss(_PI.replace('/*TITLE*/',_ttl).replace('/*DESC*/',_dsc).replace('/*SLUG*/',_slug).replace('/*BODY*/',_body))))
 web=_nocss(web)
 _os.makedirs('../web',exist_ok=True)
-open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(_xp.hold(web,frame=False))
 # ---- one page per section, so each has its own address: GitHub Pages serves rogue.html for foreverinfo.io/rogue.
 # They are the same page as index.html (it opens the section from the address) with their own title and link-preview
 # tags, so a link pasted in Discord shows "Rogue Talents" rather than the home page. Copy them with index.html. ----
@@ -238,12 +237,27 @@ PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),
         ('spellbook','Spellbook','The WoW Forever spellbook for every class, with every rank and the level it is learned.'),
         ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
-# The Racials page's content as plain HTML, for whatever reads the page without running its script (AI crawlers, mostly): every
-# race's classes, traits and Priest racial spells, in the words the page shows once a race is picked (template2.html's traitRow
-# and showRacials: a change there goes here too). Visitors never see it: the script in the head hides it before anything is
-# drawn, and the one right after it removes it before the page's own script starts. On racials.html only.
+# ---- plain HTML for whatever reads a page without running its script (AI crawlers, mostly): a class page's talents, the Racials
+# page's races, and links to the main pages (they are buttons once the script runs). In the words the page shows
+# (template2.html's tipHTML at full rank; traitRow and showRacials), from the same data; check_text.py fails when they differ.
+# Visitors never see it: the script in the head hides it before anything is drawn, and the one right after it removes it
+# before the page's own script starts. docs/frame.md, "Text for crawlers" ----
+_esc=lambda x: x.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+def _entry(name,lines): return f'<dt>{_esc(name)}</dt>\n'+''.join('<dd>'+_esc(p).replace('\n','<br>')+'</dd>\n' for p in lines if p)   # a finishing move's combo point lines
+def talents_text(k):
+    c=data[k]; out=f'<h2>{_esc(c["name"])} Talents</h2>\n'
+    for tr in c['trees']:
+        out+=f'<h3>{_esc(tr["n"])}</h3>\n<dl>\n'
+        for r,_,mx,name,_,desc,pre,_,_,texts in sorted(tr['t'],key=lambda t:t[:2]):
+            meta=c.get('tm',{}).get(name)
+            out+=_entry(name,[f'Rank {mx}/{mx} (top rank)',
+                *(', '.join(x for x in row if x) for row in (meta[min(mx,len(meta))-1] if meta else [])),
+                f'Requires {r*5} points in {tr["n"]} Talents' if r else '',
+                f'Requires {pre[1]} {"rank" if pre[1]==1 else "ranks"} in {pre[0]}' if pre else '',
+                texts[-1] if texts else desc])
+        out+='</dl>\n'
+    return out
 def racials_text():
-    esc=lambda x: x.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
     def entry(x):
         name,_,meta,desc,only=(list(x)+[''])[:5]
         cast=cd=rng=lv=passive=''
@@ -253,20 +267,27 @@ def racials_text():
             elif _re.match(r'\d[\d\s-]*yd$',p): rng=p+' range'
             elif _re.match(r'learned at \d+',p): lv='Learned at level '+_re.search(r'\d+',p).group(0)
             elif p: cast=p
-        use=', '.join(p for p in (passive,rng,cast,cd) if p)
-        return (f'<dt>{esc(name)}'+(f' ({esc(only)} only)' if only else '')+'</dt>\n'
-                +''.join(f'<dd>{esc(p)}</dd>\n' for p in (use,desc,lv) if p))
+        return _entry(name+(f' ({only} only)' if only else ''),[', '.join(p for p in (passive,rng,cast,cd) if p),desc,lv])
     races=json.load(open('racials.json',encoding='utf-8'))
     assert {r['faction'] for r in races}=={'Alliance','Horde'}
-    out='<section id="racials-text">\n'
+    names=[r['name'] for r in races]; out=''
     for f in ('Alliance','Horde'):
         out+=f'<h2>{f}</h2>\n'
         for r in races:
             if r['faction']!=f: continue
-            n=esc(r['name'])
+            n=_esc(r['name'])+(f' ({f})' if names.count(r['name'])>1 else '')   # the two Skyborne
             out+=f'<h3>{n} Racial Traits</h3>\n<p>{n} classes: {", ".join(r["classes"])}</p>\n<dl>\n'+''.join(map(entry,r['traits']))+'</dl>\n'
             if r['priest']: out+=f'<h3>{n} Priest Racial Spells</h3>\n<dl>\n'+''.join(map(entry,r['priest']))+'</dl>\n'
-    return out+'</section>\n<script>document.getElementById("racials-text").remove();document.currentScript.remove()</script>\n'
+    return out
+TEXT_CLASSES=['rogue']
+TEXT_LINKS=[(k,n) for k,n,_ in sorted(CLASSES)]+[('changes','Class Changes'),('spellbook','Spellbook'),('racials','Racial Abilities'),('legacy','Legacy Talents')]
+def with_text(pg,body=''):
+    at='<div class="build-stamp home-stamp"></div>\n'
+    assert pg.count(at)==1 and pg.count('</head>')==1
+    nav='<nav>\n<ul>\n'+''.join(f'<li><a href="/{k}">{n}</a></li>\n' for k,n in TEXT_LINKS)+'</ul>\n</nav>\n'
+    return (pg.replace(at,at+'<section id="page-text">\n'+body+nav+'</section>\n<script>document.getElementById("page-text").remove();document.currentScript.remove()</script>\n')
+        .replace('</head>','<script>document.documentElement.classList.add("js")</script><style>.js #page-text{display:none}</style>\n</head>'))
+open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(with_text(_xp.hold(web,frame=False)))
 for k,t,d in PAGES:
     pg=_xp.hold(web)
     for old,new in ((f'<title>{TITLE0}</title>',f'<title>{t} – Forever Info</title>'),
@@ -279,11 +300,7 @@ for k,t,d in PAGES:
     pg=_re.sub(r'<meta name="description" content="[^"]*">',f'<meta name="description" content="{d}">',pg,count=1)
     if k in ('spellbook','changes'):   # its data starts loading with the page
         pg=pg.replace('<link rel="preload"',f'<link rel="preload" as="fetch" crossorigin href="{PARTS["spells" if k=="spellbook" else k]}">\n<link rel="preload"',1)
-    if k=='racials':
-        _at='<div class="build-stamp home-stamp"></div>\n'
-        assert pg.count(_at)==1 and pg.count('</head>')==1
-        pg=(pg.replace(_at,_at+racials_text())
-            .replace('</head>','<script>document.documentElement.classList.add("js")</script><style>.js #racials-text{display:none}</style>\n</head>'))
+    if k=='racials' or k in TEXT_CLASSES: pg=with_text(pg,racials_text() if k=='racials' else talents_text(k))
     open(f'../web/{k}.html','w',encoding='utf-8',newline='\n').write(pg)
 # ---- the Simulations page (foreverinfo.io/sims): the race sims dashboard, standalone (experiment.py) ----
 import experiment

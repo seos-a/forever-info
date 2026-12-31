@@ -71,8 +71,8 @@ cp ../web/simraid/* ../simraid/
   go straight to where they are published. **Commit `images/bg.jpg` when it changes.** `simraid/lib.wasm.gz` is published
   from the root as it is.
 - After copying, run `py check_build.py`: it builds again and compares every file with the ones about to be published (on
-  Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one), and checks that the racials text for crawlers
-  says what the page shows. Don't publish when it fails.
+  Dec 24, 2026 a faulty memory stick, since removed, had damaged a published one), and checks that the text for crawlers
+  says what the pages show. Don't publish when it fails.
 - Copy the `.json` files too, not only the pages: the main pages, the search, the Census graph and the Sims page read them.
   The Sims files' and the main pages' data files' addresses carry a hash of their content, so publish them together with the pages.
 - New icons: `py fetch_images.py` downloads what `web/image-list.txt` lists and the repo lacks.
@@ -84,7 +84,7 @@ cp ../web/simraid/* ../simraid/
 What the build does: loads the data and applies the hand corrections (`TEXT_FIXES`, `WORD_FIXES`); fills `template2.html`'s
 placeholders (`/*DATA*/`, `/*BG*/`, `/*RACIALS*/`, `/*PARTS*/`, `/*VERSION*/`, `/*OFCSS*/`); adds the
 frame, the GoatCounter analytics, the icon links, the link-preview tags and the tag that names the site "Forever Info" on Google; asserts that no `zamimg` (Wowhead image) address
-is left in the page; writes each section's page with its own title, description and preview tags (and `racials.html` with its content as plain
+is left in the page; writes each section's page with its own title, description and preview tags (and some pages with their content as plain
 HTML for AI crawlers: `docs/frame.md`), then the other pages. CSS
 comments are stripped from the published pages, so notes in the sources cost visitors nothing.
 

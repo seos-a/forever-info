@@ -51,13 +51,16 @@ visits never open: the spellbook, Class Changes and Advanced tooltips are `spell
 `/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
 that. The cobweb and Hallow's End pictures are files in `images/`.
 
-**Text for crawlers** (owner, Dec 30, 2026; a test, Racials only). Many AI crawlers don't run JavaScript, and the main pages are
-filled in by it. So `build.py`'s `racials_text()` puts every race's classes, traits and Priest racial spells into `racials.html`
-as plain HTML, from `racials.json`, in the words the page shows once a race is picked: no wording of its own, and a change to
-`traitRow` or `showRacials` in `template2.html` goes there too (`check_build.py` fails when the two differ: `check_racials.py` picks
-every race in an unseen Chrome or Edge and compares). Nobody with JavaScript sees it: a script in the head hides it before
-anything is drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on
-purpose: some crawlers skip hidden text and `<noscript>`.
+**Text for crawlers** (owner, Dec 30, 2026; Racials, the class pages in `TEXT_CLASSES` in `build.py`, and the links on the home page).
+Many AI crawlers don't run JavaScript, and the main pages are filled in by it. So `build.py` puts the content in the page as
+plain HTML too (`with_text`), from the same data and in the words the page shows, no wording of its own but two labels the owner
+asked for: `racials_text()` has every race's classes, traits and Priest racial spells, the two Skyborne marked (Alliance) and (Horde);
+`talents_text()` a class's own talents by tree, as the tooltip at full rank, marked (top rank). Under it are links to the class pages, Class
+Changes, Spellbook, Racials and Legacy, which are buttons once the script runs; the home page has only those. A change to `tipHTML`,
+`traitRow` or `showRacials` in `template2.html` goes there too: `check_build.py` fails when they differ (`check_text.py` opens the
+page in an unseen Chrome or Edge and compares). Nobody with JavaScript sees it: a script in the head hides it before anything is
+drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on purpose: some
+crawlers skip hidden text and `<noscript>`.
 
 **Christmas season** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
 top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to Jan 2,
