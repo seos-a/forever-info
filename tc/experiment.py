@@ -679,6 +679,7 @@ def build(head_extra='', talents=None, spells=None):
     D = 'experiment/'
     bg = SITE_BG + HALLOW_BG
     page = open(D + 'page.html', encoding='utf-8').read()
+    assert page.count(f'WoWSims Forever {SIMS_BUILD} (') == 2, 'About the Data (DPS and Tanks) names another WoWSims version than SIMS_BUILD'
     data = {f[:-5]: json.load(open(D + 'data/' + f, encoding='utf-8')) for f in sorted(os.listdir(D + 'data')) if f.endswith('.json')}
     # Builds named as builds: WoWSims' preset names tag the gear ("Fury (Pre-BiS)"), which says nothing here (the Gear switch
     # says which gear), and its tank presets are "Default" (owner, 2026-12-11; the Raid page's RC_BUILDN too)

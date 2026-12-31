@@ -192,7 +192,8 @@ Protection Warrior, and Protection Paladin on WoWSims' new 0/35/16 talents). The
 identical on it. Afterwards:
 
 1. Copy the new datasets into `tc/experiment/data/`, both gears.
-2. Update `SIMS_BUILD`, `SIMS_DATE` in `experiment.py` (healing: `HEAL_BUILD`, `HEAL_DATE`); they show bottom left.
+2. Update `SIMS_BUILD`, `SIMS_DATE` in `experiment.py` (healing: `HEAL_BUILD`, `HEAL_DATE`); they show bottom left. About the Data's Sim note on the
+   DPS and Tanks tabs (`page.html`) names the version too, with its commit's date (US) and the last hotfixes in it: the build stops when the version differs.
 3. Recheck which builds sit at the hit cap (`HIT_CAPPED`), new builds' names (`BUILD_NAMES`, `RC_BUILDN`) and icons for new abilities (`apm_icons.js`, by hand). The build prints
    `no tooltip for: [...]`: trace each name to the item, set, enchant or spell behind it in the sim's code, add it to `SOURCES` in
    `tc/sync_ability_tips.py` and run that. Check a proc's item is in the gear of the build that shows it.
