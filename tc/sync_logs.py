@@ -35,8 +35,10 @@ PROFILE_FIX = {'Council of Thorns': 'cleave', 'Ravus and Darlissa': 'cleave',   
                # its ratio crept from 1.153 (Dec 13) to 1.119 (Dec 25, 2026) as kills got faster, just under SINGLE_MAX:
                # still an add fight (Elemental Shaman 1.28, Frost Mage 1.27)
                'Well of Sorrow': 'cleave',
-               # the same slide: 1.122 (Dec 26) to 1.120 (Dec 30, 2026), onto SINGLE_MAX (owner: keep as cleave)
-               'Nythus the Dreambound': 'cleave'}
+               # right on SINGLE_MAX (1.122 on Dec 26, 1.120 on Dec 30, 2026), so set by hand or it would flip from day to
+               # day (owner, Dec 30, 2026: single target, as Method's guide has it)
+               'Nythus the Dreambound': 'single'}
+SINGLE_WARN = 1.15                          # a boss set to single by hand is reported once its ratio passes this
 RENAME = {'Guardian Druid': 'Feral Druid'}
 
 
@@ -85,6 +87,7 @@ def main():
         sys.exit(f"{path} is from {src['date']}, older than the logs the site has ({had}): run logs_snippet.js again.")
     print(f'reading {path}')
     specs = src.get('specs') or []
+    warn = []
     out = {'date': src['date'], 'sample': src.get('sample', 14), 'zones': []}
     for z in src['zones']:
         zone = {'id': z['id'], 'name': z['name'], 'size': z['size'], 'bosses': []}
@@ -97,12 +100,17 @@ def main():
                 continue
             r = ratio_of(b, specs)
             row['ratio'], row['profile'] = r, profile(b['name'], r or 1)
+            if PROFILE_FIX.get(b['name']) == 'single' and (r or 1) > SINGLE_WARN:
+                warn.append(f"WARNING: {b['name']} is set to single target by hand, but its ratio is now {r} "
+                            f"(over {SINGLE_WARN}): more damage is going to adds. Tell the owner.")
             if b.get('kill'):
                 row['kill'] = b['kill'][0]   # median kill length (s) of its top 300 damage parses: the page sims it at this
             zone['bosses'].append(row)
             n = sum(x[1] for x in row['dps'].get('95', {}).values())
             print(f"  {z['name']}: {b['name']:28} ratio {r}  {row['profile']:6}  kill {row.get('kill')} s  {n} DPS parses")
         out['zones'].append(zone)
+    for w in warn:
+        print(w)
     if dry:
         print('--dry: logs.json not written')
         return

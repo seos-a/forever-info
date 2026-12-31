@@ -17,6 +17,7 @@ vs Logs at about 6 PM and pushes to `main`. Its instructions are on the owner's 
   with "No group with id"), and the app's built-in browser gets the sites' human checks.
 - It never clicks a human check: that site is skipped for the day and the other still published.
 - It holds the census back if the total fell or moved over 10%, and the logs if a boss changed between single target, cleave and AoE.
+  A WARNING line from `sync_logs.py` (a boss set to single target by hand is taking more add damage) goes in its report; it holds nothing back.
 - Each run reports in its own chat. Look there and at `git log` before refreshing by hand.
 
 By hand, if it is ever needed:
