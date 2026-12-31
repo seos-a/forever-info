@@ -247,9 +247,9 @@ PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),
         ('spellbook','Spellbook','The WoW Forever spellbook for every class, with every rank and the level it is learned.'),
         ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
-# ---- plain HTML for whatever reads a page without running its script (AI crawlers, mostly): a class page's talents and the
-# Racials page's races, in the words the page shows
-# (template2.html's tipHTML at full rank; traitRow and showRacials), from the same data; check_text.py fails when they differ.
+# ---- plain HTML for whatever reads a page without running its script (AI crawlers, mostly): a class page's or Legacy's
+# talents, every race, every class's spellbook and its changes of the last month, in the words the page shows (template2.html's
+# tipHTML at full rank; traitRow and showRacials; sbEntries and sbTipFor; showChanges and chgRow), from the same data; check_text.py fails when they differ.
 # Visitors never see it: the script in the head hides it before anything is drawn, and the one right after it removes it
 # before the page's own script starts. docs/frame.md, "Text for crawlers" ----
 _esc=lambda x: x.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
@@ -257,13 +257,16 @@ def _entry(name,lines): return f'<dt>{_esc(name)}</dt>\n'+''.join('<dd>'+_esc(p)
 def talents_text(k):
     c=data[k]; out=f'<h2>{_esc(c["name"])} Talents</h2>\n'
     for tr in c['trees']:
-        out+=f'<h3>{_esc(tr["n"])}</h3>\n<dl>\n'
-        for r,_,mx,name,_,desc,pre,_,_,texts in sorted(tr['t'],key=lambda t:t[:2]):
+        out+=f'<h3>{_esc(tr["n"])}</h3>\n'+(f'<p>{_esc(tr["d"])}</p>\n' if tr.get('d') else '')+'<dl>\n'   # a Legacy tree's line
+        for r,_,mx,name,_,desc,pre,_,gate,texts,*nyi in sorted(tr['t'],key=lambda t:t[:2]):
+            if not c.get('legacy'): gate=r*5
+            nyi=any(nyi)
             meta=c.get('tm',{}).get(name)
             out+=_entry(name,[f'Rank {mx}/{mx} (top rank)',
                 *(', '.join(x for x in row if x) for row in (meta[min(mx,len(meta))-1] if meta else [])),
-                f'Requires {r*5} points in {tr["n"]} Talents' if r else '',
-                f'Requires {pre[1]} {"rank" if pre[1]==1 else "ranks"} in {pre[0]}' if pre else '',
+                'Not yet implemented' if nyi else '',
+                (f'Requires {gate} Legacy Points spent in {tr["n"]}' if c.get('legacy') else f'Requires {gate} points in {tr["n"]} Talents') if gate and not nyi else '',
+                f'Requires {pre[1]} {"rank" if pre[1]==1 else "ranks"} in {pre[0]}' if pre and not nyi else '',
                 texts[-1] if texts else desc])
         out+='</dl>\n'
     return out
@@ -289,6 +292,63 @@ def racials_text():
             out+=f'<h3>{n} Racial Traits</h3>\n<p>{n} classes: {", ".join(r["classes"])}</p>\n<dl>\n'+''.join(map(entry,r['traits']))+'</dl>\n'
             if r['priest']: out+=f'<h3>{n} Priest Racial Spells</h3>\n<dl>\n'+''.join(map(entry,r['priest']))+'</dl>\n'
     return out
+_byname=lambda n: ([(0," _-,;:!?.'\"()".index(ch)) if ch in " _-,;:!?.'\"()" else (1,ch) for ch in n.lower()],n.swapcase())   # the page's localeCompare
+def spellbook_text():
+    out=''
+    for k,_,_ in CLASSES:
+        c,sb=data[k],SBK[k]; tabs=[('General',[(n,sub,None,[lv] if lv else [],d) for n,_,sub,d,lv in sb['general']])]
+        for i,tab in enumerate([tr['n'] for tr in c['trees']]+[t[0] for t in sb.get('tabs',[])]):
+            rows=[(s[0],s[4],s[7][-1][3] if s[7] else (list(s)+[None])[8],s[3],s[5]) for s in sb['spells'] if s[2]==i and s[0] not in SBK['priestRacial']]
+            have={x[0] for x in rows}
+            for _,_,mx,name,_,desc,_,_,_,texts,*_ in (sorted(c['trees'][i]['t'],key=lambda t:t[:2]) if i<len(c['trees']) else []):   # active talents
+                meta=c.get('tm',{}).get(name)
+                if meta and name not in have: rows.append((name,'Talent',meta[min(mx,len(meta))-1],[],texts[-1] if texts else desc))
+            tabs.append((tab,rows))
+        out+=f'<h2>{_esc(c["name"])} Spellbook</h2>\n'
+        for tab,rows in tabs:
+            out+=f'<h3>{_esc(tab)}</h3>\n<dl>\n'
+            for name,sub,rt,lv,desc in sorted(rows,key=lambda x:_byname(x[0])):
+                meta=[(rt.get('c'),rt.get('r')),(rt.get('t'),rt.get('cd'))] if isinstance(rt,dict) else rt or []
+                out+=_entry(name,[sub,*(', '.join(x for x in row if x) for row in meta),desc,
+                    f'Ranks learned at level {", ".join(map(str,lv))}' if len(lv)>1 else f'Learned at level {lv[0]}' if lv else ''])
+            out+='</dl>\n'
+    return out
+# The page's menu counts a month back from the visitor's date; here from the newest census refresh (daily), so that a rebuild of
+# the same sources gives the same page
+import datetime, calendar
+CHG_DAY=max(json.load(open('census_history.json',encoding='utf-8'))['days'])
+def _month_before(day):
+    d=datetime.date.fromisoformat(day); y,m=(d.year,d.month-1) if d.month>1 else (d.year-1,12)
+    return datetime.date(y,m,min(d.day,calendar.monthrange(y,m)[1])).isoformat()
+def changes_text():
+    plain=lambda t: _re.sub(r'\{[*~+-]|[*~]?\}','',t)
+    def also(ranks,kind):
+        o=sorted(x[0] for x in ranks[1:])
+        if not o: return ''
+        run=len(o)>2 and o==list(range(o[0],o[-1]+1))
+        said=str(o[0]) if len(o)==1 else f'{o[0]}–{o[-1]}' if run else ', '.join(map(str,o[:-1]))+f' and {o[-1]}'
+        return f'{"Ranks" if len(o)>1 else "Rank"} {said} {"were" if len(o)>1 else "was"} {dict(buff="buffed",nerf="nerfed").get(kind,"changed")} too.'
+    out=''; since=_month_before(CHG_DAY)
+    for k,_,_ in CLASSES:
+        n=_esc(data[k]['name']); ups=[u for u in CHG['updates'] if u['date']>=since and u['classes'].get(k)]
+        out+=f'<h2>{n} Changes</h2>\n'
+        if not ups: out+=f'<p>No {n} talents or spells changed in the last month.</p>\n'
+        for u in ups:
+            d=datetime.date.fromisoformat(u['date']); all_=u['classes'][k]
+            out+=f'<h3>{n} changes from the {d:%B} {d.day}, {d.year} update</h3>\n'
+            for kind,head in (('buff',f'{n} Buffs'),('nerf',f'{n} Nerfs'),('other',f'Other {n} Changes')):
+                rows=[e for e in all_ if e[0]==kind]
+                if not rows: continue
+                out+=f'<h4>{head}</h4>\n<dl>\n'
+                for e in rows:
+                    _,name,_,where,text,was,ranks=(e+[None,None])[:7]; note=also(ranks,kind) if ranks else ''
+                    out+=_entry(name,[where+(f', Rank {ranks[0][0]}' if ranks else ''),plain(text)+(('\n' if '\n' in text else ' ')+note if note else ''),
+                        'Previous version\n'+plain(was) if was else ''])
+                out+='</dl>\n'
+            if any('*' in plain(e[4]) for e in all_): out+=f'<p>{CHG_NOTES[0]}</p>\n'
+            if any('†' in e[4] for e in all_): out+=f'<p>{CHG_NOTES[1]}</p>\n'
+    return out
+CHG_NOTES=[_re.search(rf'id="{i}" hidden>([^<]*)</p>',_T).group(1) for i in ('chgNote','chgNoteClient')]
 def with_text(pg,body):
     at='<div class="build-stamp home-stamp"></div>\n'
     assert pg.count(at)==1 and pg.count('</head>')==1
@@ -308,7 +368,9 @@ for k,t,d in PAGES:
     if k in ('spellbook','changes'):   # its data starts loading with the page
         pg=pg.replace('<link rel="preload"',f'<link rel="preload" as="fetch" crossorigin href="{PARTS["spells" if k=="spellbook" else k]}">\n<link rel="preload"',1)
     if k=='racials': pg=with_text(pg,racials_text())
-    elif k in [c[0] for c in CLASSES]: pg=with_text(pg,talents_text(k))
+    elif k=='spellbook': pg=with_text(pg,spellbook_text())
+    elif k=='changes': pg=with_text(pg,changes_text())
+    else: pg=with_text(pg,talents_text(k))   # the classes and Legacy
     open(f'../web/{k}.html','w',encoding='utf-8',newline='\n').write(pg)
 # ---- the Simulations page (foreverinfo.io/sims): the race sims dashboard, standalone (experiment.py) ----
 import experiment

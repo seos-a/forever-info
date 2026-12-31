@@ -51,12 +51,15 @@ visits never open: the spellbook, Class Changes and Advanced tooltips are `spell
 `/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
 that. The cobweb and Hallow's End pictures are files in `images/`.
 
-**Text for crawlers** (owner, Dec 30, 2026; Racials and the nine class pages).
+**Text for crawlers** (owner, Dec 30 and 31, 2026; every main page but the home page).
 Many AI crawlers don't run JavaScript, and the main pages are filled in by it. So `build.py` puts the content in the page as
 plain HTML too (`with_text`), from the same data and in the words the page shows, no wording of its own but two labels the owner
 asked for: `racials_text()` has every race's classes, traits and Priest racial spells, the two Skyborne marked (Alliance) and (Horde);
-`talents_text()` a class's own talents by tree, as the tooltip at full rank, marked (top rank). A change to `tipHTML`,
-`traitRow` or `showRacials` in `template2.html` goes there too: `check_build.py` fails when they differ (`check_text.py` opens the
+`talents_text()` a class's own talents by tree, or Legacy's, as the tooltip at full rank, marked (top rank); `spellbook_text()` every
+class's spellbook tabs as they open (each spell at its top rank, with its tooltip); `changes_text()` the updates in each class's menu, each
+as it opens. That menu counts a month back from the visitor's date, the text from the newest census refresh (`CHG_DAY`), so it moves on
+daily and a rebuild still gives the same page: **`changes.html` changes by itself on a day an update leaves the month; publish it**.
+A change to `tipHTML`, `traitRow`, `showRacials`, `sbEntries`, `sbTipFor`, `showChanges` or `chgRow` in `template2.html` goes there too: `check_build.py` fails when they differ (`check_text.py` opens the
 page in an unseen Chrome or Edge and compares). Nobody with JavaScript sees it: a script in the head hides it before anything is
 drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on purpose: some
 crawlers skip hidden text and `<noscript>`.

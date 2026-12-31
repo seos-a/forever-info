@@ -76,7 +76,8 @@ cp ../web/simraid/* ../simraid/
 - Copy the `.json` files too, not only the pages: the main pages, the search, the Census graph and the Sims page read them.
   The Sims files' and the main pages' data files' addresses carry a hash of their content, so publish them together with the pages.
 - New icons: `py fetch_images.py` downloads what `web/image-list.txt` lists and the repo lacks.
-- `git diff --stat`: only the published files and the sources you edited should change. Rebuilding unchanged sources
+- `git diff --stat`: only the published files and the sources you edited should change (and `changes.html` after a census refresh, on
+  some days: `docs/census.md`). Rebuilding unchanged sources
   reproduces the published files byte for byte. Files are written as UTF-8 with LF line endings.
 - Look at the result in a browser: `.claude/launch.json` has a `site` server for the repo root (`web/` has no images). Check a
   phone width too (the phone layout starts at 820px, 760px on Raid / Sims / Census).
@@ -84,7 +85,7 @@ cp ../web/simraid/* ../simraid/
 What the build does: loads the data and applies the hand corrections (`TEXT_FIXES`, `WORD_FIXES`); fills `template2.html`'s
 placeholders (`/*DATA*/`, `/*BG*/`, `/*RACIALS*/`, `/*PARTS*/`, `/*VERSION*/`, `/*OFCSS*/`); adds the
 frame, the GoatCounter analytics, the icon links, the link-preview tags and the tag that names the site "Forever Info" on Google; asserts that no `zamimg` (Wowhead image) address
-is left in the page; writes each section's page with its own title, description and preview tags (and the class pages and Racials with their content as plain
+is left in the page; writes each section's page with its own title, description and preview tags (and with its content as plain
 HTML for AI crawlers: `docs/frame.md`), then the other pages. CSS
 comments are stripped from the published pages, so notes in the sources cost visitors nothing.
 
