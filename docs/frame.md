@@ -51,6 +51,13 @@ visits never open: the spellbook, Class Changes and Advanced tooltips are `spell
 `/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
 that. The cobweb and Hallow's End pictures are files in `images/`.
 
+**Text for crawlers** (owner, Dec 30, 2026; a test, Racials only). Many AI crawlers don't run JavaScript, and the main pages are
+filled in by it. So `build.py`'s `racials_text()` puts every race's classes, traits and Priest racial spells into `racials.html`
+as plain HTML, from `racials.json`, in the words the page shows once a race is picked: no wording of its own, and a change to
+`traitRow` or `showRacials` in `template2.html` goes there too. Nobody with JavaScript sees it: a script in the head hides it before
+anything is drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on
+purpose: some crawlers skip hidden text and `<noscript>`.
+
 **Christmas season** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
 top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to Jan 2,
 both days included, on US Eastern time for everyone (owner, same day). The snow is small hard-edged pixel flakes and falls behind the

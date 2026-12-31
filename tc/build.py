@@ -238,6 +238,35 @@ PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),
         ('spellbook','Spellbook','The WoW Forever spellbook for every class, with every rank and the level it is learned.'),
         ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
+# The Racials page's content as plain HTML, for whatever reads the page without running its script (AI crawlers, mostly): every
+# race's classes, traits and Priest racial spells, in the words the page shows once a race is picked (template2.html's traitRow
+# and showRacials: a change there goes here too). Visitors never see it: the script in the head hides it before anything is
+# drawn, and the one right after it removes it before the page's own script starts. On racials.html only.
+def racials_text():
+    esc=lambda x: x.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+    def entry(x):
+        name,_,meta,desc,only=(list(x)+[''])[:5]
+        cast=cd=rng=lv=passive=''
+        for p in _re.split(r'\s*·\s*',meta or ''):
+            if p=='Passive': passive=p
+            elif 'cooldown' in p: cd=p
+            elif _re.match(r'\d[\d\s-]*yd$',p): rng=p+' range'
+            elif _re.match(r'learned at \d+',p): lv='Learned at level '+_re.search(r'\d+',p).group(0)
+            elif p: cast=p
+        use=', '.join(p for p in (passive,rng,cast,cd) if p)
+        return (f'<dt>{esc(name)}'+(f' ({esc(only)} only)' if only else '')+'</dt>\n'
+                +''.join(f'<dd>{esc(p)}</dd>\n' for p in (use,desc,lv) if p))
+    races=json.load(open('racials.json',encoding='utf-8'))
+    assert {r['faction'] for r in races}=={'Alliance','Horde'}
+    out='<section id="racials-text">\n'
+    for f in ('Alliance','Horde'):
+        out+=f'<h2>{f}</h2>\n'
+        for r in races:
+            if r['faction']!=f: continue
+            n=esc(r['name'])
+            out+=f'<h3>{n} Racial Traits</h3>\n<p>{n} classes: {", ".join(r["classes"])}</p>\n<dl>\n'+''.join(map(entry,r['traits']))+'</dl>\n'
+            if r['priest']: out+=f'<h3>{n} Priest Racial Spells</h3>\n<dl>\n'+''.join(map(entry,r['priest']))+'</dl>\n'
+    return out+'</section>\n<script>document.getElementById("racials-text").remove();document.currentScript.remove()</script>\n'
 for k,t,d in PAGES:
     pg=_xp.hold(web)
     for old,new in ((f'<title>{TITLE0}</title>',f'<title>{t} – Forever Info</title>'),
@@ -250,6 +279,11 @@ for k,t,d in PAGES:
     pg=_re.sub(r'<meta name="description" content="[^"]*">',f'<meta name="description" content="{d}">',pg,count=1)
     if k in ('spellbook','changes'):   # its data starts loading with the page
         pg=pg.replace('<link rel="preload"',f'<link rel="preload" as="fetch" crossorigin href="{PARTS["spells" if k=="spellbook" else k]}">\n<link rel="preload"',1)
+    if k=='racials':
+        _at='<div class="build-stamp home-stamp"></div>\n'
+        assert pg.count(_at)==1 and pg.count('</head>')==1
+        pg=(pg.replace(_at,_at+racials_text())
+            .replace('</head>','<script>document.documentElement.classList.add("js")</script><style>.js #racials-text{display:none}</style>\n</head>'))
     open(f'../web/{k}.html','w',encoding='utf-8',newline='\n').write(pg)
 # ---- the Simulations page (foreverinfo.io/sims): the race sims dashboard, standalone (experiment.py) ----
 import experiment
