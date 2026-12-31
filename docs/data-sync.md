@@ -70,6 +70,8 @@ build's tooltips, and marks each change a buff, nerf or other as a best guess fr
 
 - **One update per day with a build**, dated the day the build came out in US Eastern (wago.tools' time). Builds of the same
   day are one update; `merged` lists the earlier ones, whose old `/changes?<class>:<build>` links still open it.
+- **The page's menu lists a class's updates from the last month only, and only those that changed it** (owner, Dec 31, 2026),
+  counted back from the visitor's own date. The file keeps them all: a link to an older update still opens it.
 - **Late hotfixes**: Wowhead keeps rewriting the live build's data as hotfixes land. What it adds after the site recorded the
   build becomes an update of its own, dated the day the sync first saw it: id `71346-1215` (the build, then month and day),
   `source: "hotfix"`. It joins an update already dated that day. Blizzard's hotfix list is the check for these.

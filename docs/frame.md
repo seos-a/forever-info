@@ -20,7 +20,7 @@ spikes and iron (`page-bg-top.jpg`'s top 58px, without the fel-green band) with 
 the iron's ends from 1160px (owner, Dec 7, 2026), the content starting on the iron. At the bottom: the iron strip, the
 old footer (Online Privacy Policy | Legal Documents | Policies, "©2026 Forever Info Entertainment"), the version stamp, the
 theme buttons and the red Home button. The content is `--of-w` wide (1000px; the main page 855px from 1181px up) and its
-last box ends on the bottom iron. The main page's own disclaimer line is hidden: Legal Documents has it. The Burning Crusade statue stands left of the content from 1480px. Phones: the blue bar
+last box ends on the bottom iron. The main page's own disclaimer line is hidden: Legal Documents has it. The Burning Crusade statue stands left of the content from 1480px (not on the main page). Phones: the blue bar
 only, its links centred (owner, Dec 26, 2026), fixed at the top (iOS 26 Safari otherwise blurs its links).
 
 **The top search**: on Raid it drives the page's own spell search (hidden on desktop); picking another page clears its
@@ -95,12 +95,11 @@ in its bottom corners** (owner, Dec 11, 2026): no theme buttons, stamp, footer, 
   left and a little larger, the blue one right, side by side as in the owner's mockup, all in sunglasses since Dec 21,
   2026. The sidebar is lowered 64px for them; the talent trees still start on the iron. Hallow's End has the dark pair,
   unarmed.
-- The statue stands under the sidebar only when the script finds room (`body.of-stat`): left of the sidebar, below its
-  boxes, and only with the talent area's last box reaching its shoulders, so it never stands alone under a short page
-  (owner, Dec 12, 2026). It also stops the sidebar being sticky.
+- No statue on the main pages (owner, Dec 31, 2026): it never had room on the talent pages, and looking for that room moved the
+  sidebar at every click. Raid, Sims and Census keep theirs.
 - A talent click must not animate `transform` or restyle the sidebar: either makes the browser build new layers for the whole
   talent area, and Opera GX showed them half drawn, a flicker in straight-edged blocks (Dec 31, 2026). So the press effect on
-  a talent is instant, and the statue check only measures unless its answer changes.
+  a talent is instant.
 - No Build Code box: the address is the build. Copy Link stands by Reset All, as on Raid.
 - Desktop: the status bar is the sidebar's Talent Info box under Quick Info (Legacy Info on Legacy; `#infoGrp`; owner,
   Dec 7, 2026: the wide bar wrapped badly on narrower windows). Phones keep it over the trees. Its rows are the Classes

@@ -976,8 +976,6 @@ html{overflow-y:scroll}
   .side .critter.top-mur2{left:94px;right:auto;width:136px}
 }
 .of-statue{display:none!important}
-body.of-stat .of-statue{display:block!important}
-body.of-stat .side{position:relative}
 .info-grp[hidden],#app:is([data-mode="changes"],[data-mode="racials"],[data-mode="spellbook"]) .info-grp{display:none}
 #app .side .status.wood{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:10px 9px;font-size:15px;border:1px solid #5c3d16;outline:0;border-radius:2px;
   background:var(--tex-speck),var(--tex-stain),var(--tex-paper),var(--tex-fibre),linear-gradient(180deg,#ebd294,#d8b26c);box-shadow:inset 0 0 0 1px #f9eccb55,inset 0 0 16px #5a3410a0,0 0 0 1px #000}
@@ -2071,7 +2069,7 @@ $("searchInfo").addEventListener("click",e=>{ if(e.target.closest(".sr-more")){ 
 document.addEventListener("click",e=>{ if(!e.composedPath().some(n=>n.classList&&(n.classList.contains("srch")||n.id==="ofSearch"))) $("searchInfo").classList.add("closed"); });   // (#ofSearch: the 2008 frame's top search, which drives this one on the website)
 $("searchClear").onclick=()=>{ $("search").value=""; runSearch(); $("search").focus(); };
 $("searchInfo").addEventListener("click",e=>{ const b=e.target.closest(".srch-jump"); if(!b) return;
-  if(b.dataset.chg) showChanges(b.dataset.chg); else if(b.dataset.sb) showSpellbook(b.dataset.sb,+b.dataset.sbtab); else if(b.dataset.race) showRacials(b.dataset.race); else selectClass(b.dataset.key); });
+  if(b.dataset.chg) showChanges(b.dataset.chg,CHANGES.updates[chgUpd].build); else if(b.dataset.sb) showSpellbook(b.dataset.sb,+b.dataset.sbtab); else if(b.dataset.race) showRacials(b.dataset.race); else selectClass(b.dataset.key); });
 
 // Page addresses. Each page has its own address: foreverinfo.io/rogue, a build as /rogue?05-0-55002,
 // /spellbook?rogue, /changes?rogue:70291 (GitHub Pages serves rogue.html etc. for /rogue; build.py writes them).
@@ -2302,7 +2300,11 @@ $("sbTabs").addEventListener("mouseover",e=>{ const t=e.target.closest(".sb-tab"
 $("sbTabs").addEventListener("mouseout",e=>{ const t=e.target.closest(".sb-tab"); if(t&&canHover&&!t.contains(e.relatedTarget)) hideTip(); });
 pageLink(sbBtn,()=>showSpellbook(sbClass));
 // ---- Class Changes: what each beta update changed, per class (tc/changes.json, written by tc/changelog.py) ----
-let chgClass=null, chgUpd=0;   // chgUpd: which update (index into CHANGES.updates, newest first)
+let chgClass=null, chgUpd=-1, chgPick=-1;   // the update shown (index into CHANGES.updates, newest first; -1: none), and the one picked in the menu or by a link (-1: the class's newest)
+// a class's menu: the updates of the last month that changed it (owner, Dec 31, 2026)
+const chgHas=(i,k)=>{ const u=CHANGES.updates[i], c=u&&u.classes[k]; return !!(c&&c.length); };
+const chgRecent=i=>{ const d=new Date(), day=d.getDate(), two=n=>String(n).padStart(2,"0"); d.setMonth(d.getMonth()-1); if(d.getDate()!==day) d.setDate(0);
+  return CHANGES.updates[i].date>=`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`; };
 const chgClassBtns=[];
 for(const k of SBORD){ const m=MODEL[k];
   const b=document.createElement("button"); b.type="button"; b.className="rp rp-sq"; b.dataset.k=k; b.style.setProperty("--c",m.color); b.setAttribute("aria-label",m.name);
@@ -2332,20 +2334,22 @@ function showChanges(k,build){
   hideTip(); $("changes").hidden=false;
   if(isPhone()) setMTab("changes");
   else { $("app").dataset.mode="changes"; $("racials").hidden=true; $("spellbook").hidden=true; sideBtns().forEach(b=>markPage(b,b===chgBtn)); }
-  chgClass=MODEL[k]&&!MODEL[k].legacy?k:null;
+  const was=chgClass; chgClass=MODEL[k]&&!MODEL[k].legacy?k:null;
   chgClassBtns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===chgClass?"true":"false"));
   if(!CHANGES){   // its file isn't here yet
     $("chgPrompt").textContent=k&&chgClass?"":"Choose a class to see what each update changed."; $("chgWrap").hidden=$("chgNone").hidden=true;
     setTitle(chgClass?`${MODEL[chgClass].name} Changes`:"Class Changes"); setLink("changes"+(chgClass?":"+chgClass+(build!=null?":"+build:""):""));
     if(chgClass){ const c=chgClass; whenHere("changes",$("chgPrompt"),()=>!$("changes").hidden&&chgClass===c,()=>{ showChanges(c,build); return picReady("/images/cobweb.jpg"); }); }
     return; }
-  if(build!=null){ const i=CHANGES.updates.findIndex(u=>u.build===String(build)||(u.merged||[]).includes(String(build))); if(i>=0) chgUpd=i; }
-  const m=chgClass&&MODEL[chgClass], upd=CHANGES.updates[chgUpd], up=chgClass&&upd&&upd.classes[chgClass]?upd:null;
-  if(!chgClass||!upd) $("chgPrompt").textContent=!CHANGES.updates.length?"No updates recorded yet.":"Choose a class to see what each update changed.";
-  else $("chgPrompt").innerHTML=`${esc(m.name)} changes from the `+(CHANGES.updates.length<2?`<b>${esc(chgDate(upd.date))}</b>`   // one update: no one-item menu
+  if(build!=null){ const i=CHANGES.updates.findIndex(u=>u.build===String(build)||(u.merged||[]).includes(String(build))); chgPick=i; }
+  else if(was!==chgClass&&chgPick>=0&&!chgRecent(chgPick)) chgPick=-1;   // an older update stays with the class its link named
+  const m=chgClass&&MODEL[chgClass], list=chgClass?CHANGES.updates.map((_,i)=>i).filter(i=>chgHas(i,chgClass)&&(chgRecent(i)||i===chgPick)):[];   // an old link's own update is listed while it is shown
+  chgUpd=list.includes(chgPick)?chgPick:list.length?list[0]:-1; const up=CHANGES.updates[chgUpd]||null;
+  if(!up) $("chgPrompt").textContent=chgClass?"":"Choose a class to see what each update changed.";
+  else $("chgPrompt").innerHTML=`${esc(m.name)} changes from the `+(list.length<2?`<b>${esc(chgDate(up.date))}</b>`   // one update: no one-item menu
     :`<select id="chgUpd" class="chg-sel" aria-label="Update">`
-    +CHANGES.updates.map((u,i)=>`<option value="${i}"${i===chgUpd?" selected":""}>${esc(chgDate(u.date))}</option>`).join("")+`</select>`)+` update`;
-  $("chgNone").hidden=!(chgClass&&upd&&!up); if(chgClass&&upd&&!up) $("chgNone").textContent=`No ${m.name} talents or spells changed in this update.`;
+    +list.map(i=>`<option value="${i}"${i===chgUpd?" selected":""}>${esc(chgDate(CHANGES.updates[i].date))}</option>`).join("")+`</select>`)+` update`;
+  $("chgNone").hidden=!chgClass||!!up; if(chgClass&&!up) $("chgNone").textContent=`No ${m.name} talents or spells changed in the last month.`;
   $("chgWrap").hidden=!up;
   if(up){ const all=up.classes[chgClass], of=kd=>all.filter(e=>e[0]===kd);
     const buffs=of("buff"), nerfs=of("nerf"), other=of("other");
@@ -2361,10 +2365,10 @@ function showChanges(k,build){
     $("chgOtherCard").classList.remove("collapsed");
     $("chgOtherCard").hidden=!other.length; $("chgOther").innerHTML=chgRows(other); requestAnimationFrame(chgMatch); }
   setTitle(chgClass?`${m.name} Changes`:"Class Changes");
-  setLink("changes"+(chgClass?":"+chgClass+(chgUpd&&upd?":"+upd.build:""):""));
+  setLink("changes"+(chgClass?":"+chgClass+(up&&(chgUpd!==list[0]||!chgRecent(chgUpd))?":"+up.build:""):""));
   if($("search").value.trim()) runSearch();   // the search covers only this class and update
 }
-$("chgPrompt").addEventListener("change",e=>{ if(e.target.id==="chgUpd"){ chgUpd=+e.target.value; showChanges(chgClass); } });
+$("chgPrompt").addEventListener("change",e=>{ if(e.target.id==="chgUpd"){ chgPick=+e.target.value; showChanges(chgClass); } });
 // picking another rank shows that rank's change, and the tooltip follows it
 $("changes").addEventListener("change",e=>{ const s=e.target.closest(".chg-rk"); if(!s) return;
   const row=s.closest(".rt"), en=chgShown[+s.dataset.i], ranks=en[6], [r,t,w]=ranks.find(([n])=>String(n)===s.value), body=row.querySelector(".chg-body");
@@ -2440,7 +2444,7 @@ function route(){
   const h=curLink();
   if(location.hash.length>1) setLink(h);   // an old #rogue link: show the new address
   const wasOpen=!$("app").hidden, keep=()=>{ if(!cur) selectClass("priest"); };   // a Quick Info link keeps the class you were on
-  if(h.startsWith("changes")){ if(!wasOpen) openApp(); keep(); const [,k,b]=h.split(":"); chgUpd=0; showChanges(k||null,b); }   // no build in the address: the latest update
+  if(h.startsWith("changes")){ if(!wasOpen) openApp(); keep(); const [,k,b]=h.split(":"); chgPick=-1; showChanges(k||null,b); }   // no build in the address: the class's latest update
   else if(h.startsWith("spellbook")){ if(!wasOpen) openApp(); keep(); showSpellbook(h.split(":")[1]); }
   else if(h.startsWith("racials")){ if(!wasOpen) openApp(); keep(); showRacials(h.split(":")[1]); }
   else if(/^raid(:|$)/.test(h)){ location.replace("/raid"+(h.length>5?"?"+h.slice(5):"")); return; }   // an old #raid:<code> link: its own page since Dec 2026 (tc/raid.html)
@@ -2491,26 +2495,6 @@ function route(){
   tb.forEach(b=>b.addEventListener("click",e=>{ if(tlOn) talTip(e); }));   // the new rank's text at once
   const head=()=>{ $("infoHead").textContent=$("app").dataset.mode==="legacy"?"Legacy Info":"Talent Info"; };
   new MutationObserver(head).observe($("app"),{attributes:true,attributeFilter:["data-mode"]}); head();
-  /* the statue (as on Raid / Sims / Census) under the sidebar, standing on the bottom iron, where the window has room
-     left of the sidebar and the page is tall enough below its boxes */
-  const stat=document.querySelector(".of-statue"), side=document.querySelector(".side");
-  if(stat&&side){ let q=0;
-    /* it runs on every click, so it only measures, and touches the page only when the answer changes: unsticking the sidebar
-       to measure it made Opera GX blink the talents (Dec 31, 2026) */
-    const show=on=>{ if(document.body.classList.contains("of-stat")!==on) document.body.classList.toggle("of-stat",on); };
-    const fit=()=>{ q=0; if(!mq.matches||$("app").hidden) return show(false);
-      const sr=side.getBoundingClientRect(), br=document.body.getBoundingClientRect(), par=side.parentElement, ps=getComputedStyle(par), z=par.getBoundingClientRect().width/par.offsetWidth||1;
-      const sb=par.getBoundingClientRect().top+(parseFloat(ps.borderTopWidth)+parseFloat(ps.paddingTop)+parseFloat(getComputedStyle(side).marginTop))*z+sr.height;   /* its bottom edge unscrolled (it is sticky) */
-      const left=sr.left-br.left-110, top=br.height-103-420;   /* the figure starts ~50px into its 420px picture, ~15px down */
-      if(stat.style.left!==left+"px") stat.style.left=left+"px";
-      /* and only with content beside it, as on Raid / Sims / Census, whose last box ends on the bottom iron (owner, 2026-12-12:
-         a tall window left it standing alone under short pages like Legacy): the talent area's last box reaches at least its
-         shoulders, ~60px into the picture */
-      const cb=Math.max(0,...[...document.querySelector(".main").children].filter(e=>!e.matches(".foot,.build-stamp")).map(e=>{ const r=e.getBoundingClientRect(); return r.height?r.bottom-br.top:0; }));
-      show(left+50>=4 && sb-br.top+24<=top+15 && cb>=top+60); };
-    const later=()=>{ if(!q) q=setTimeout(fit,30); };
-    addEventListener("resize",later); document.addEventListener("click",later); if(window.ResizeObserver) new ResizeObserver(later).observe(document.body);
-    new MutationObserver(later).observe($("app"),{attributes:true,attributeFilter:["hidden","data-mode"]}); later(); }
 })();
 try{ route(); }catch(e){ console.error(e); showLanding(); }   // an address that can't be opened: the home page, never half a page
 window.addEventListener("popstate",route);
