@@ -51,16 +51,22 @@ visits never open: the spellbook, Class Changes and Advanced tooltips are `spell
 `/spellbook` and `/changes` preload theirs and appear with it. So `SB`, `CHANGES` and `ADV` are null at first: code that reads them must allow for
 that. The cobweb and Hallow's End pictures are files in `images/`.
 
-**Text for crawlers** (owner, Dec 30, 2026; Racials, the nine class pages, and the links on the home page).
+**Text for crawlers** (owner, Dec 30, 2026; Racials and the nine class pages).
 Many AI crawlers don't run JavaScript, and the main pages are filled in by it. So `build.py` puts the content in the page as
 plain HTML too (`with_text`), from the same data and in the words the page shows, no wording of its own but two labels the owner
 asked for: `racials_text()` has every race's classes, traits and Priest racial spells, the two Skyborne marked (Alliance) and (Horde);
-`talents_text()` a class's own talents by tree, as the tooltip at full rank, marked (top rank). Under it are links to the class pages, Class
-Changes, Spellbook, Racials and Legacy, which are buttons once the script runs; the home page has only those. A change to `tipHTML`,
+`talents_text()` a class's own talents by tree, as the tooltip at full rank, marked (top rank). A change to `tipHTML`,
 `traitRow` or `showRacials` in `template2.html` goes there too: `check_build.py` fails when they differ (`check_text.py` opens the
 page in an unseen Chrome or Edge and compares). Nobody with JavaScript sees it: a script in the head hides it before anything is
 drawn, and one right after it removes it before the page's own script starts. With JavaScript off it shows, on purpose: some
 crawlers skip hidden text and `<noscript>`.
+
+**Page buttons are real links** (owner, Dec 31, 2026: Google had never crawled the class pages, `/legacy` or `/raid`). The class buttons
+(sidebar, phones' picker, the home page's icons), the Quick Info buttons and the home page's three links are `<a href="/rogue">` in the HTML
+itself: the classes from `CLASS_LINKS` in `build.py`, the rest in `template2.html`. `pageLink` makes a plain click open the page
+without a reload, leaves Ctrl, Cmd, Shift and the middle button to the browser, and lets the space bar press them; the page shown has
+`aria-current="page"`, which draws the highlight. The phones' tabs are links too, made by the script, but for Talents. The pickers inside Racials,
+Spellbook and Class Changes stay buttons: they change what the page shows. `check_text.py` fails when a main page lacks one of the links.
 
 **Christmas season** (`tc/christmas.js`, put in every page by `build.py`; owner, Dec 25, 2026): snow, and a string of lights along the
 top and bottom iron bars (owner's mockup). Both show every year from Dec 15 to Jan 2,

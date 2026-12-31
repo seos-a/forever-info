@@ -121,8 +121,18 @@ for _k,_f,_v in (('spells','spells.json',_dump(SBK)),('changes','changes.json',_
     assert 'zamimg' not in _v, _f
     open('../web/'+_f,'w',encoding='utf-8',newline='\n').write(_v)
     PARTS[_k]=f'/{_f}?v='+hashlib.sha1(_v.encode()).hexdigest()[:10]
+# The class buttons, real links in the HTML itself so search engines and crawlers can follow them; template2.html's pageLink
+# makes a plain click open the class without a reload
+def _class_link(k,n,c,kind):
+    c='#3190ee' if k=='shaman' else c   # as in template2.html's MODEL: Blizzard's blue is too dark here
+    pic=f'<img src="images/icons/classicon_{k}.jpg" alt="" onerror="'+('this.style.visibility=\'hidden\'' if kind=='tal' else 'this.remove()')+'">'
+    first=f'<span style="position:absolute">{n[:2]}</span>'   # shows only if the icon fails to load
+    if kind=='bar': return f'<a class="cls" data-key="{k}" href="/{k}" style="--c:{c};--ci:{c}"><span class="ci" style="position:relative">{first}{pic}</span><span>{n}</span><span class="dot"></span></a>'
+    if kind=='pick': return f'<a class="pk" data-key="{k}" href="/{k}" title="{n}" style="--c:{c}"><span class="pi" style="position:relative">{first}{pic}</span><span class="pk-n">{n}</span></a>'
+    return f'<a class="rp rp-sq" data-k="{k}" href="/{k}" aria-label="{n}" style="--c:{c}"><span class="rpi">{pic}<span class="rn-ov">{n}</span></span><span class="rp-n">{n}</span></a>'
+CLASS_LINKS={f'<!--{h}-->':''.join(_class_link(*c,kind) for c in sorted(CLASSES)) for h,kind in (('CLASSBAR','bar'),('PICK','pick'),('TALCLASSES','tal'))}
 web=_T
-for _k,_v in (('/*DATA*/',blob),('/*BG*/',BGURL),('/*RACIALS*/',open('racials.json', encoding='utf-8').read()),
+for _k,_v in (*CLASS_LINKS.items(),('/*DATA*/',blob),('/*BG*/',BGURL),('/*RACIALS*/',open('racials.json', encoding='utf-8').read()),
               ('/*PARTS*/',json.dumps(PARTS)),('/*VERSION*/',json.dumps(VER))):
     assert web.count(_k)==1, _k
     web=web.replace(_k,_v)
@@ -237,8 +247,8 @@ PAGES+=[('legacy','Legacy Talents','The WoW Forever Legacy talents: the account-
         ('racials','Racials','Every WoW Forever race\'s racial traits and Priest racial spells.'),
         ('spellbook','Spellbook','The WoW Forever spellbook for every class, with every rank and the level it is learned.'),
         ('changes','Class Changes','Patch-by-patch WoW Forever class changes: buffs, nerfs and other talent and spell changes per class.')]
-# ---- plain HTML for whatever reads a page without running its script (AI crawlers, mostly): a class page's talents, the Racials
-# page's races, and links to the main pages (they are buttons once the script runs). In the words the page shows
+# ---- plain HTML for whatever reads a page without running its script (AI crawlers, mostly): a class page's talents and the
+# Racials page's races, in the words the page shows
 # (template2.html's tipHTML at full rank; traitRow and showRacials), from the same data; check_text.py fails when they differ.
 # Visitors never see it: the script in the head hides it before anything is drawn, and the one right after it removes it
 # before the page's own script starts. docs/frame.md, "Text for crawlers" ----
@@ -279,14 +289,12 @@ def racials_text():
             out+=f'<h3>{n} Racial Traits</h3>\n<p>{n} classes: {", ".join(r["classes"])}</p>\n<dl>\n'+''.join(map(entry,r['traits']))+'</dl>\n'
             if r['priest']: out+=f'<h3>{n} Priest Racial Spells</h3>\n<dl>\n'+''.join(map(entry,r['priest']))+'</dl>\n'
     return out
-TEXT_LINKS=[(k,n) for k,n,_ in sorted(CLASSES)]+[('changes','Class Changes'),('spellbook','Spellbook'),('racials','Racial Abilities'),('legacy','Legacy Talents')]
-def with_text(pg,body=''):
+def with_text(pg,body):
     at='<div class="build-stamp home-stamp"></div>\n'
     assert pg.count(at)==1 and pg.count('</head>')==1
-    nav='<nav>\n<ul>\n'+''.join(f'<li><a href="/{k}">{n}</a></li>\n' for k,n in TEXT_LINKS)+'</ul>\n</nav>\n'
-    return (pg.replace(at,at+'<section id="page-text">\n'+body+nav+'</section>\n<script>document.getElementById("page-text").remove();document.currentScript.remove()</script>\n')
+    return (pg.replace(at,at+'<section id="page-text">\n'+body+'</section>\n<script>document.getElementById("page-text").remove();document.currentScript.remove()</script>\n')
         .replace('</head>','<script>document.documentElement.classList.add("js")</script><style>.js #page-text{display:none}</style>\n</head>'))
-open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(with_text(_xp.hold(web,frame=False)))
+open('../web/index.html', 'w', encoding='utf-8', newline='\n').write(_xp.hold(web,frame=False))
 for k,t,d in PAGES:
     pg=_xp.hold(web)
     for old,new in ((f'<title>{TITLE0}</title>',f'<title>{t} – Forever Info</title>'),

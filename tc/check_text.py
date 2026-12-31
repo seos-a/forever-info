@@ -1,5 +1,5 @@
 """Run by check_build.py: the plain HTML build.py gives crawlers (talents_text, racials_text) must say what the pages show, and
-its links must work. Opens a page just built in Chrome or Edge, unseen, and compares every talent's tooltip at full rank, and all
+every main page must link to the others in its HTML and still do once its script has run. Opens a page just built in Chrome or Edge, unseen, and compares every talent's tooltip at full rank, and all
 the text of every race, with that HTML. Only spaces, commas and brackets may differ (the page has lines where the HTML has commas)."""
 import html, json, os, re, shutil, subprocess, tempfile
 JS = '''<script>{const t=s=>document.querySelector(s).textContent, out=document.createElement("pre"); out.id="shown"; advOn=false;
@@ -9,9 +9,10 @@ const races=RACIALS.map(r=>{ showRacials(r.key); const priest=document.querySele
  return [document.querySelector(`#raceAlly [data-race="${r.key}"]`)?"Alliance":"Horde", t("#raceHead"),
   t("#raceInfo .ri-k")+[...document.querySelectorAll("#raceInfo .on img")].map(i=>i.alt).sort(), t("#raceTraits"),
   priest?t("#priestHead"):"", priest?t("#racePriest"):""]; });
-out.textContent=JSON.stringify({talents:Object.fromEntries(talents),races}); document.body.append(out);}</script></body>'''
+out.textContent=JSON.stringify({talents:Object.fromEntries(talents),races,links:[...document.querySelectorAll("a[href]")].map(a=>a.getAttribute("href"))}); document.body.append(out);}</script></body>'''
 CLASSES = 'druid hunter mage paladin priest rogue shaman warlock warrior'.split()
 PAGES = CLASSES + ['changes', 'spellbook', 'racials', 'legacy']
+LINKED = PAGES + ['census', 'raid', 'sims']
 def browser():
     for p in (r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'):
         if os.path.exists(p): return p
@@ -51,11 +52,14 @@ def check(web='../web'):
     """what is wrong, as a list of lines; empty when all agree"""
     page = {n: open(f'{web}/{n}.html', encoding='utf-8').read() for n in ['index'] + PAGES}
     sec = {n: m.group(1) for n, p in page.items() if (m := re.search(r'<section id="page-text">(.*?)</section>', p, re.S))}
-    want = ['index', 'racials'] + CLASSES
+    want = ['racials'] + CLASSES
     if sorted(sec) != sorted(want): return [f'text for crawlers: on {sorted(sec)}, should be on {sorted(want)}']
-    bad = [f'text for crawlers: {n}.html does not link to every main page' for n in want if sorted(re.findall(r'<a href="/(\w+)">', sec[n])) != sorted(PAGES)]
+    missing = lambda hrefs: [x for x in LINKED if '/' + x not in hrefs]
+    bad = [f'{n}.html has no link to {", ".join(m)}' for n, p in page.items()
+           if (m := missing(re.findall(r'<a\b[^>]*? href="([^"]+)"', re.sub(r'(?s)<script\b.*?</script>|<!--.*?-->', '', p))))]
     got = shown(page['racials'])
     if isinstance(got, str): return bad + ['text for crawlers not checked: ' + got]
+    if missing(got['links']): bad.append('once the script has run, no link to ' + ', '.join(missing(got['links'])))
     pairs = [('racials', [x for r in sorted(got['races']) for x in r], [x for r in races(sec['racials']) for x in r])]
     pairs += [(k, got['talents'][k], talents(sec[k])) for k in CLASSES]
     for n, a, b in pairs:
