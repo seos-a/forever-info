@@ -9,7 +9,8 @@
 // can't tell switching to an add (no extra damage) from cleaving it, and the typical spec gains only about 13% from a
 // second target all fight while Bandalar's adds took 42% extra: the blend was a guess. The sims are a single-target
 // fight; so are these bosses (sync_logs.py's 'single': at most 12% of the damage off the boss).
-// Healers: HPS against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged.
+// Healers: HPS against the healing sim's solo HPS at the raid's size, every encounter and damage level averaged. Every boss
+// counts for them (owner, 2026-12-30): they heal the raid, so adds don't sort them, and the ranks came out the same.
 (() => {
   const L = (window.__DATA || {}).logs, D = window.__DATA || {};
   if (!L || !L.zones) return;
@@ -62,7 +63,7 @@
 
   function rowsFor(role, st) {
     const zone = L.zones.find((z) => z.id === st.zone) || L.zones[0];
-    const bosses = zone.bosses.filter((b) => b.profile === 'single');
+    const bosses = zone.bosses.filter((b) => role === 'heal' || b.profile === 'single');   // the others hold only healers' parses (experiment.py)
     const key = role === 'heal' ? 'heal' : role === 'tank' ? 'tank' : 'dps';
     const by = new Map();
     for (const b of bosses) {
@@ -148,8 +149,8 @@
       // the note kept to its point (owner, 2026-12-13); hover the boss count for the bosses
       if (!bosses.length) note.textContent = 'Warcraft Logs has no statistics for these bosses yet.';
       else {
-        const b = el('span', 'lg-bosses', `${bosses.length} single-target ${bosses.length === 1 ? 'boss' : 'bosses'}`);
-        b.dataset.name = `${zone.name}, single-target bosses`; b.dataset.about = bosses.map((x) => `${x.name}: ${mmss(x.kill || 180)} kills${(x.kill || 180) > 300 ? ', simmed at 5:00 (the longest sim)' : ''}`).join('\n');
+        const b = el('span', 'lg-bosses', role === 'heal' ? `all ${bosses.length} bosses` : `${bosses.length} single-target ${bosses.length === 1 ? 'boss' : 'bosses'}`);
+        b.dataset.name = `${zone.name}, ${role === 'heal' ? 'all' : 'single-target'} bosses`; b.dataset.about = bosses.map((x) => `${x.name}: ${mmss(x.kill || 180)} kills${(x.kill || 180) > 300 ? ', simmed at 5:00 (the longest sim)' : ''}`).join('\n');
         note.replaceChildren('99th percentile parses on ', b, ` vs ${role === 'heal' ? 'healing' : 'Patchwerk-style'} sims of comparable fight length. The last column shows how many places each ${role === 'heal' ? 'healer' : 'spec'} ranks higher (+) or lower (-) in the logs than in its sims.`);
       }
       const s = st.sort, m = s.dir === 'asc' ? 1 : -1;

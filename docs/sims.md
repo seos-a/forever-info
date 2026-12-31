@@ -147,9 +147,11 @@ Each spec's rank in the sims beside its rank in Warcraft Logs' parses, and how m
 
 - **Never compare raw numbers**: logs are raid gear and real fights. On each boss the best spec is 100% and the others a share of
   it, averaged over the bosses, each weighted by its parses.
-- **Single-target bosses only, against the 1-target sims.** Matching add bosses with a blend of the 1- and 2-target sims was
+- **DPS and tanks: single-target bosses only, against the 1-target sims.** Matching add bosses with a blend of the 1- and 2-target sims was
   tried and dropped: the damage ratio can't tell switching to an add from cleaving it, so the blend was a guess. Don't bring
   back Cleave / AoE / All bosses.
+- **Healers count every boss** (owner, Dec 30, 2026): they heal the raid, so adds don't change who does well. The ranks came out the
+  same either way, on about 2.5 times the parses.
 - Each boss is compared at its own kill length (`kill`: the median of its top 300 parses), on the straight line between the
   1, 2, 3 and 5 minute sims, held at the ends. No fight length switch: it set a 1 minute sim against much longer kills.
 - 99th percentile only: the sims play perfectly. `logs.json` also holds the 95th; it isn't published.

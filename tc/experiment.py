@@ -597,9 +597,10 @@ def trim(data):
     data['healTeam'] = [r for r in data['healTeam'] if (r['size'], r['n']) != (20, 2)]   # healing.js HEALER_COUNTS: 3 or 4 in a 20-man
     # alone in a 20-man: only Sims vs Logs reads those rows (logs.js: the healing per second)
     data['healSolo'] = [r if r['size'] != 20 else {k: r[k] for k in ('cls', 'size', 'enc', 'fight', 'level', 'dps', 'eff')} for r in data['healSolo']]
-    # Sims vs Logs: single-target bosses, 99th percentile (logs.js)
+    # Sims vs Logs, 99th percentile: single-target bosses, and the healers' parses of every boss (logs.js)
     for z in data['logs']['zones']:
-        z['bosses'] = [{k: {p: v[p] for p in v if p == '99'} if k in ('dps', 'tank', 'heal') else v for k, v in b.items()} for b in z['bosses'] if b['profile'] == 'single']
+        z['bosses'] = [{k: {p: v[p] for p in v if p == '99'} if k in ('dps', 'tank', 'heal') else v for k, v in b.items()
+                         if b['profile'] == 'single' or k not in ('dps', 'tank')} for b in z['bosses']]
 
 
 def used_icons(js, names):
