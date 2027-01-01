@@ -1874,6 +1874,85 @@
    "name": "Shifting Power",
    "text": "New talent: Instantly convert Mana into 40 Energy. Shifting Power's cost is reduced by effects that reduce the cost of Shapeshifting.",
    "why": "Wowhead's tooltip leaves the mana cost at 0; the cost on that build wasn't recorded, so no number is given"
+  },
+  {
+   "build": "71346-1215",
+   "class": "paladin",
+   "name": "Oath of Light",
+   "add": [
+    "buff",
+    "Oath of Light",
+    "spell_holy_greaterblessingoflight",
+    "Holy talent",
+    "The healing it adds at level 60 increased to {+600} (up from 345) for Holy Shock and {+350} (up from 175) for Flash of Light. No longer costs Mana.*",
+    ""
+   ],
+   "why": "Blizzard's Dec 15 hotfix; Wowhead's tooltip shows 0 for the bonuses and still has the old cost"
+  },
+  {
+   "build": "71346",
+   "class": "paladin",
+   "name": "Oath of Light",
+   "add": [
+    "buff",
+    "Oath of Light",
+    "spell_holy_greaterblessingoflight",
+    "Holy talent",
+    "The healing it adds to Holy Light, Flash of Light and Holy Shock increased by about {+50%}.*",
+    ""
+   ],
+   "why": "Blizzard's Dec 7 hotfix; Wowhead's tooltip shows 0 for the bonuses"
+  },
+  {
+   "build": "71346",
+   "class": "druid",
+   "name": "Maul",
+   "add": [
+    "nerf",
+    "Maul",
+    "ability_druid_maul",
+    "Spell",
+    "Threat multiplier reduced from 1.75 to {-1.2}.*",
+    ""
+   ],
+   "why": "Blizzard's Dec 7 hotfix; threat is in no tooltip"
+  },
+  {
+   "build": "71346",
+   "class": "druid",
+   "name": "Primal Bite",
+   "add": [
+    "nerf",
+    "Primal Bite",
+    "ability_racial_cannibalize",
+    "Feral Combat talent",
+    "Threat multiplier reduced from 3 to {-2.1}.*",
+    ""
+   ],
+   "why": "Blizzard's Dec 7 hotfix; threat is in no tooltip"
+  },
+  {
+   "build": "71346",
+   "class": "druid",
+   "name": "Lacerate",
+   "kind": "other",
+   "append": "Threat multiplier reduced from 3.33 to {-1.5} for the weapon damage and to {-2.3} for the damage over time.*",
+   "why": "Blizzard's Dec 7 hotfix: more damage but less threat; threat is in no tooltip"
+  },
+  {
+   "build": "71091",
+   "class": "paladin",
+   "name": "Oath of Light",
+   "text": "Swear an Oath to protect target ally for {*1 hour*}, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them. Only one Oath of Light may be sworn by the Paladin at any one time.",
+   "was": "Swear an Oath to protect target ally for {~5 min~}, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them. Only one Oath of Light may be sworn by the Paladin at any one time.",
+   "why": "Wowhead's tooltip leaves the three bonuses at 0, so no number is given"
+  },
+  {
+   "build": "70707",
+   "class": "paladin",
+   "name": "Oath of Light",
+   "text": "New talent: Swear an Oath to protect target ally for 5 min, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them. Only one Oath of Light may be sworn by the Paladin at any one time.",
+   "why": "Wowhead's tooltip leaves the three bonuses at 0, so no number is given"
   }
  ]
 }

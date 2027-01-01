@@ -32,6 +32,20 @@ WORD_FIXES = {
     ('warrior', 'Booming Voice'): [('Rage cost by of your', 'Rage cost of your')],
     # Dec 24, 2026: Wowhead's tooltip leaves the cost at 0; 55% of base mana in the client files (build 71619)
     ('druid', 'Shifting Power'): [('convert 0 Mana into', 'convert 55% of base Mana into')],
+    # Dec 31, 2026: Wowhead puts the whole tooltip of the Cat Form half into the text
+    ('druid', 'Feral Charge'): [('Requires Bear Form, Dire Bear Form Charge an enemy', 'Bear Form, Dire Bear Form: Charge an enemy'),
+        ('Feral Charge (Cat) 8 - 25 yd rangeInstant30 sec cooldownRequires Druid Requires level 1Requires Cat Form Leap behind an enemy.',
+         'Cat Form: Leap behind an enemy (8 - 25 yd range, instant, 30 sec cooldown).')],
+    # Dec 31, 2026: Wowhead's tooltip leaves the three bonuses at 0. The client files (build 71619) give 10 / 5.83 / 10 per level:
+    # 600 / 350 / 600 at level 60; Blizzard's Dec 15 notes say the same of Flash of Light and Holy Shock
+    ('paladin', 'Oath of Light'): [('Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0',
+                                    'Holy Light on them by up to 600, your Flash of Light by up to 350, and your Holy Shock by up to 600')],
+}
+
+# Wrong cost / range / cast time / cooldown rows: (class, talent) -> (Wowhead's wrong row, the right one). Stops by itself as above.
+META_FIXES = {
+    # Dec 31, 2026: no mana cost since Blizzard's Dec 15 hotfix, nor in the client files; Wowhead still shows one
+    ('paladin', 'Oath of Light'): (['8% of base mana', '40 yd range'], ['40 yd range', '']),
 }
 
 import os
@@ -71,7 +85,8 @@ for key, name, color in CLASSES:
         tnames = {t[3] for tr in out_trees for t in tr['t']}
         tm = TMETA.get(key, {})
         problems += [(key, n, 'no talent for meta') for n in tm if n not in tnames]
-        data[key]['tm'] = {n: [rk[:2] for rk in r] for n, r in tm.items() if n in tnames}
+        fixed = lambda n, row: META_FIXES[key, n][1] if (key, n) in META_FIXES and row == META_FIXES[key, n][0] else row
+        data[key]['tm'] = {n: [[fixed(n, row) for row in rk[:2]] for rk in r] for n, r in tm.items() if n in tnames}
 
 # Legacy tree (account-wide): gates are points spent in that tree, 16 points total
 L = json.load(open('legacy_raw.json', encoding='utf-8'))

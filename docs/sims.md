@@ -66,8 +66,8 @@ Druid.
 - A spec WoWSims has no raid set for stays at the bottom of the ranking, greyed, "No raid set from WoWSims yet" (owner's choice;
   `addPreRaid`). Its opened breakdown says the same. None does since Dec 30, 2026.
 - **Cat's and Bear's raid sets are drafts** (owner, Dec 29, 2026: "Sim the draft", "sim the bear draft too"): the Phase 1 gear (and Cat's talents) of WoWSims' unreleased
-  https://github.com/wowsims/forever/pull/1754 (commit `65507f0`). They were simmed on `4226019`; `30d602a` gives the same numbers. **So is
-  Protection Paladin's** (Dec 30, 2026), from https://github.com/wowsims/forever/pull/1855 (commit `2cfcbb3`). The ranking's tooltip
+  https://github.com/wowsims/forever/pull/1754 (commit `65507f0`). They were simmed on `4226019`; `30d602a` gives the same numbers.
+  (Protection Paladin's was one until WoWSims released it unchanged on Dec 30, 2026: pull request 1855.) The ranking's tooltip
   (`BIS_DRAFT` in `page.html`, once per tab) and the Setup's Gear line say it is a draft. Once WoWSims releases it, rerun what changed
   and take those out. Harness work folders `work/dec29-cat-bis/` and `work/dec29-bear-bis/`. Cat's Hybrid build has none.
 - **Every race wears the same gear** (owner, Dec 24, 2026). A Dwarf's +1% hit past the hit cap used to be traded for Agility or crit;

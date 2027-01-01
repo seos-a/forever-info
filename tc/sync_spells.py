@@ -49,7 +49,7 @@ def header_of(tip):
     out = {}
     for b in filter(None, bits):
         if 'cooldown' in b: out['cd'] = b
-        elif re.search(r'Mana|Rage|Energy|Focus|of base mana|Health', b): out['c'] = re.sub(r' / \d+ to \d+ Combo Points', '', b)
+        elif re.search(r'Mana|Rage|Energy|Focus|of base (?:mana|health)|Health', b): out['c'] = re.sub(r' / \d+ to \d+ Combo Points', '', b)
         elif re.search(r'range|Melee Range|yards', b, re.I): out['r'] = b
         elif re.search(r'Instant|cast|Channeled|Next melee', b, re.I): out['t'] = 'Channeled' if b.startswith('Channeled') else b
     # the client's stand-in range on what is never cast at a target by hand (a pet's passives and Growl, what a Seal's

@@ -9,10 +9,6 @@
     [
      "Instant",
      "15 sec cooldown"
-    ],
-    [
-     "Instant",
-     "30 sec cooldown"
     ]
    ]
   ],
@@ -21,6 +17,10 @@
     [
      "45 Mana",
      "30 yd range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -29,6 +29,22 @@
     [
      "15 Rage",
      "Melee Range"
+    ],
+    [
+     "Instant",
+     ""
+    ]
+   ]
+  ],
+  "Moonkin Form": [
+   [
+    [
+     "35% of base mana",
+     ""
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -54,6 +70,10 @@
   ],
   "Shifting Power": [
    [
+    [
+     "55% of base mana",
+     ""
+    ],
     [
      "Instant",
      "8 sec cooldown"
@@ -135,6 +155,10 @@
     [
      "8% of base mana",
      "15 yd range"
+    ],
+    [
+     "30 sec cooldown",
+     ""
     ]
    ]
   ],
@@ -167,6 +191,22 @@
     [
      "11% of base mana",
      "35 yd range"
+    ],
+    [
+     "6 sec cooldown",
+     ""
+    ]
+   ]
+  ],
+  "Trueshot Aura": [
+   [
+    [
+     "180 Mana",
+     ""
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ]
@@ -177,6 +217,10 @@
     [
      "15% of base mana",
      "30 yd range"
+    ],
+    [
+     "1.5 sec cast",
+     ""
     ]
    ]
   ],
@@ -203,6 +247,10 @@
   "Blast Wave": [
    [
     [
+     "215 Mana",
+     ""
+    ],
+    [
      "Instant",
      "45 sec cooldown"
     ]
@@ -227,6 +275,10 @@
   "Ice Barrier": [
    [
     [
+     "305 Mana",
+     ""
+    ],
+    [
      "Instant",
      "30 sec cooldown"
     ]
@@ -234,6 +286,10 @@
   ],
   "Ice Block": [
    [
+    [
+     "15 Mana",
+     ""
+    ],
     [
      "Instant",
      "5 min cooldown"
@@ -265,6 +321,10 @@
     [
      "125 Mana",
      "35 yd range"
+    ],
+    [
+     "6 sec cast",
+     ""
     ]
    ]
   ]
@@ -273,6 +333,10 @@
   "Divine Favor": [
    [
     [
+     "4% of base mana",
+     ""
+    ],
+    [
      "Instant",
      "2 min cooldown"
     ]
@@ -280,6 +344,10 @@
   ],
   "Holy Shield": [
    [
+    [
+     "100 Mana",
+     ""
+    ],
     [
      "Instant",
      "10 sec cooldown"
@@ -315,6 +383,10 @@
     [
      "8% of base mana",
      "40 yd range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -330,8 +402,24 @@
     ]
    ]
   ],
+  "Seal of Command": [
+   [
+    [
+     "65 Mana",
+     ""
+    ],
+    [
+     "Instant",
+     ""
+    ]
+   ]
+  ],
   "Swift Judgement": [
    [
+    [
+     "10 yd range",
+     ""
+    ],
     [
      "Instant",
      "1 min cooldown"
@@ -341,6 +429,10 @@
   "Templar's Bulwark": [
    [
     [
+     "110 Mana",
+     ""
+    ],
+    [
      "Instant",
      "5 min cooldown"
     ]
@@ -348,6 +440,18 @@
   ]
  },
  "priest": {
+  "Holy Nova": [
+   [
+    [
+     "185 Mana",
+     ""
+    ],
+    [
+     "Instant",
+     ""
+    ]
+   ]
+  ],
   "Inner Focus": [
    [
     [
@@ -361,6 +465,10 @@
     [
      "45 Mana",
      "20 yd range"
+    ],
+    [
+     "Channeled",
+     ""
     ]
    ]
   ],
@@ -402,6 +510,10 @@
   ],
   "Shadowform": [
    [
+    [
+     "40% of base mana",
+     ""
+    ],
     [
      "Instant",
      "1.5 sec cooldown"
@@ -445,6 +557,10 @@
   "Blade Flurry": [
    [
     [
+     "25 Energy",
+     ""
+    ],
+    [
      "Instant",
      "2 min cooldown"
     ]
@@ -487,6 +603,10 @@
     [
      "35 Energy",
      "Melee Range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -495,11 +615,19 @@
     [
      "60 Energy",
      "Melee Range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
   "Premeditation": [
    [
+    [
+     "20 yd range",
+     ""
+    ],
     [
      "Instant",
      "2 min cooldown"
@@ -538,6 +666,10 @@
   ],
   "Mana Tide Totem": [
    [
+    [
+     "10 Mana",
+     ""
+    ],
     [
      "Instant",
      "5 min cooldown"
@@ -599,6 +731,10 @@
     [
      "5% of base mana",
      "30 yd range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -619,6 +755,10 @@
     [
      "8% of base mana",
      "30 yd range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -635,6 +775,10 @@
     [
      "205 Mana",
      "30 yd range"
+    ],
+    [
+     "2.5 sec cast",
+     ""
     ]
    ]
   ],
@@ -655,6 +799,10 @@
     [
      "150 Mana",
      "30 yd range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -663,6 +811,10 @@
     [
      "20% of base mana",
      "100 yd range"
+    ],
+    [
+     "Instant",
+     ""
     ]
    ]
   ],
@@ -671,6 +823,10 @@
     [
      "200 Mana",
      "30 yd range"
+    ],
+    [
+     "Channeled",
+     ""
     ]
    ]
   ]
@@ -703,6 +859,10 @@
   "Death Wish": [
    [
     [
+     "10 Rage",
+     ""
+    ],
+    [
      "Instant",
      "3 min cooldown"
     ]
@@ -728,8 +888,24 @@
     ]
    ]
   ],
+  "Piercing Howl": [
+   [
+    [
+     "10 Rage",
+     ""
+    ],
+    [
+     "Instant",
+     ""
+    ]
+   ]
+  ],
   "Reckless Swings": [
    [
+    [
+     "25% of base health",
+     ""
+    ],
     [
      "Instant",
      "15 sec cooldown"
@@ -751,6 +927,10 @@
   "Spearing Strike": [
    [
     [
+     "Melee Range",
+     ""
+    ],
+    [
      "Instant",
      "15 sec cooldown"
     ]
@@ -758,6 +938,10 @@
   ],
   "Sweeping Strikes": [
    [
+    [
+     "30 Rage",
+     ""
+    ],
     [
      "Instant",
      "30 sec cooldown"

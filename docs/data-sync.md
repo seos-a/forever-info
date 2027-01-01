@@ -24,6 +24,7 @@ Its data is sometimes wrong (Thick Hide, Oct 8: 180 armor per level at every ran
 correct it by hand, so the next sync doesn't undo it:
 
 - a wrong talent text: `TEXT_FIXES` in `build.py` (a wording slip: `WORD_FIXES`). Each stops by itself once Wowhead is right;
+- a wrong cost / range / cast time / cooldown row of a talent: `META_FIXES` in `build.py` (Oath of Light's cost). Stops by itself too;
 - a wrong Class Changes entry: `changes_fixes.json`, applied on every run, so rebuilds keep it. **`build` names the id of the
   update the entry is in**, a late hotfix's (`71346-1215`) included.
 

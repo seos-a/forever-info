@@ -395,6 +395,14 @@
       "spell_holy_searinglight",
       "Holy talent",
       "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or {+264} (up from 132) to {+284} (up from 142) healing to an ally."
+     ],
+     [
+      "buff",
+      "Oath of Light",
+      "spell_holy_greaterblessingoflight",
+      "Holy talent",
+      "The healing it adds at level 60 increased to {+600} (up from 345) for Holy Shock and {+350} (up from 175) for Flash of Light. No longer costs Mana.*",
+      ""
      ]
     ],
     "priest": [
@@ -1067,6 +1075,14 @@
         ""
        ]
       ]
+     ],
+     [
+      "buff",
+      "Oath of Light",
+      "spell_holy_greaterblessingoflight",
+      "Holy talent",
+      "The healing it adds to Holy Light, Flash of Light and Holy Shock increased by about {+50%}.*",
+      ""
      ]
     ],
     "druid": [
@@ -1096,11 +1112,11 @@
       ]
      ],
      [
-      "buff",
+      "other",
       "Lacerate",
       "ability_druid_lacerate",
       "Feral Combat talent",
-      "Lacerates the enemy target, making them bleed for 20 damage over 15 sec plus {+20%} (up from 10%) weapon damage per existing application of Lacerate on the target. Causes a high amount of threat. This effect stacks up to 5 times on the same target."
+      "Lacerates the enemy target, making them bleed for 20 damage over 15 sec plus {+20%} (up from 10%) weapon damage per existing application of Lacerate on the target. Causes a high amount of threat. This effect stacks up to 5 times on the same target. Threat multiplier reduced from 3.33 to {-1.5} for the weapon damage and to {-2.3} for the damage over time.*"
      ],
      [
       "buff",
@@ -1136,6 +1152,22 @@
         ""
        ]
       ]
+     ],
+     [
+      "nerf",
+      "Maul",
+      "ability_druid_maul",
+      "Spell",
+      "Threat multiplier reduced from 1.75 to {-1.2}.*",
+      ""
+     ],
+     [
+      "nerf",
+      "Primal Bite",
+      "ability_racial_cannibalize",
+      "Feral Combat talent",
+      "Threat multiplier reduced from 3 to {-2.1}.*",
+      ""
      ]
     ],
     "priest": [
@@ -1901,8 +1933,8 @@
       "Oath of Light",
       "spell_holy_greaterblessingoflight",
       "Holy talent, reworked",
-      "Swear an Oath to protect target ally for {*1 hour*}, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time.",
-      "Swear an Oath to protect target ally for {~5 min~}, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
+      "Swear an Oath to protect target ally for {*1 hour*}, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them. Only one Oath of Light may be sworn by the Paladin at any one time.",
+      "Swear an Oath to protect target ally for {~5 min~}, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them. Only one Oath of Light may be sworn by the Paladin at any one time."
      ]
     ],
     "warlock": [
@@ -4306,7 +4338,7 @@
       "Oath of Light",
       "spell_holy_greaterblessingoflight",
       "Holy talent, new",
-      "New talent: Swear an Oath to protect target ally for 5 min, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
+      "New talent: Swear an Oath to protect target ally for 5 min, increasing the healing of your Holy Light, Flash of Light and Holy Shock on them. Only one Oath of Light may be sworn by the Paladin at any one time."
      ],
      [
       "other",
