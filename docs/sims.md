@@ -129,8 +129,8 @@ Look and wording:
   solid background and can't be `display: flex` or see-through.
 - Race tables, Sim Results by Build and Sims vs Logs: Verdana, 11px, names and numbers alike, on a phone too (Dec 12, 14 and 31). On a phone
   a wide table scrolls, and the Tanks race table's headings are "Feral (Bear)", "Prot Paladin", "Prot Warrior" (Dec 31); only on a narrow desktop window does the DPS one shrink.
-- On a phone a title fills its first line before taking a second. Sim Results by Build has the targets on the left and Talents on the right, the same
-  size; its three measures keep their own widths, as equal ones would need 9px type (owner, Dec 31, 2026).
+- On a phone a title fills its first line before taking a second. Sim Results by Build has its measures at the top, then the targets on the left and
+  Talents on the right, the same size; the three measures keep their own widths, as equal ones would need 9px type (owner, Dec 31, 2026).
 - No Timeline on a phone (up to 760px): the stacked damage was too squeezed to read (owner, Dec 31, 2026). Casts stays.
 - About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
   Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Builds, Logs (owner, Dec 24).
@@ -140,7 +140,8 @@ Look and wording:
   (Dec 14 and 15).
 - Wider than a phone, the role tabs and the faction crests stand over the iron strip with no title box (Dec 6 mockup); on a phone,
   over the first box (Dec 12). Phones get taller bars, desktop doesn't (Dec 4). On a phone the Gear switch stands under the targets and
-  fight length (Dec 26), centred (Dec 31).
+  fight length (Dec 26), centred (Dec 31), and Top Race for Each Spec on the Tanks tab has its measures (DPS, Threat...) above them (Dec 31).
+  The Healing tab's raid box has its damage levels first too, and a fight length alone in its row stands on the right (Dec 31).
 
 The comments marked "owner" in `tc/experiment/` and `tc/experiment.py` hold the exact sizes.
 

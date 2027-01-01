@@ -374,8 +374,10 @@ SKIN = """
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
 .rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-gear{margin-inline:auto}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), centred there (2026-12-31), the Tanks measures last */
+.rr-card .rr-tools .lx-measure[data-p="bestMeasure"]{order:-1}   /* but first in Top Race for Each Spec (owner, 2026-12-31) */
 :is(.rr-card,.hr-card) .lg-tools{flex:none;width:auto;margin-left:auto}   /* the logs' date stays on the title's row */
-.hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
+.hr-card .hr-tools .lx-dmg{order:-1}   /* the damage levels first, the healer count and fight length sharing the row under them (owner, 2026-12-31) */
+.hr-card .hr-tools .lx-rlen{margin-left:auto}   /* Top Race for Each Spec: the fight length, alone in its row, on the right as in the other boxes (owner, 2026-12-31) */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
 /* Sim Results by Build: the build in the title after the spec, in white as the breakdown breadcrumb's build (gold blended into the
@@ -391,7 +393,7 @@ SKIN = """
 @media (max-width:600px){.rr-cardhead h2,.hr-cardhead h2{text-wrap:wrap}
 .rr-cardhead .rr-filters:has(.lx-dtal){gap:8px;width:100%}
 .rr-card a.lx-dtal:not([hidden]){order:1;flex:0 0 calc(50% - 4px);box-sizing:border-box;justify-content:center;margin:0;padding:6px 2px;font-size:11px;line-height:16px;white-space:nowrap}
-.rr-card .lx-dmetric{order:2}
+.rr-card .lx-dmetric{order:-1}   /* the measures first, as in Top Race for Each Spec (owner, 2026-12-31) */
 #t-matrix .rr-tools .lx-fight{margin-left:auto}}   /* the Tanks race table has no target buttons: its fight length on the right all the same, as in the other boxes (owner, 2026-12-31) */
 /* its column headings in the site's gold (owner, 2026-12-12), the sorted one brighter */
 .rr .lx-detail th button,.rr .lx-detail th button:hover,.rr .lg-table th button,.rr .lg-table th button:hover,.hr .lg-table th button,.hr .lg-table th button:hover{color:var(--gold-text)}
