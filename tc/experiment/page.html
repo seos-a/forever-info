@@ -443,8 +443,6 @@
   .rr .lx-matrix th button, .hr .lx-matrix th button { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }
   /* the race/spec tables keep their Race column in view when scrolled sideways */
   .rr .lx-matrix td:first-child, .hr .lx-matrix td:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-panel); }
-  .rr .lx-matrix td:not(:first-child), .hr .lx-matrix td:not(:first-child),
-  .rr .lx-detail td:not(.t), .hr .lx-detail td:not(.t) { font-size: calc(1em - .5px); }   /* the values half a pixel under the race names and headers (10.5px at 11px), as the Census tables' */
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
   /* and so do the other tables: Sim Results by Build, Sims vs Logs and a breakdown's Casts (owner, 2026-12-27).
      background-color, not background: the line between groups is a background image */
@@ -453,9 +451,10 @@
   .rr .lx-detail th:first-child, .rr .lg-table th:first-child, .hr .lg-table th:first-child { left: 0; z-index: 2; }
   .rr .tl-table th:first-child { position: sticky; left: 0; z-index: 2; background: var(--color-panel); }
   .rr .tl-table tr:hover td:first-child { background-image: linear-gradient(#ffffff08, #ffffff08); }
+  .lg-tools { font-size: 10px; color: var(--color-fg-muted); white-space: nowrap; }   /* "Logs updated Dec 31, 2026", right of the title (owner, 2026-12-31) */
   .rr .lx-detail th:not(.t), .rr .lx-detail td:not(.t) { text-align: center; }   /* Sim Results by Build: a race x fight length grid */
   /* Sims vs Logs (logs.js): a spec x sims / logs grid, as Sim Results by Build; few parses greyed */
-  .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; font-size: calc(1em - .5px); }
+  .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; }
   .lg-table .lg-name { display: flex; align-items: center; gap: 6px; }
   .lg-table td.t img { width: 20px; height: 20px; margin: -1px 0; flex: none; }   /* 20px and framed (experiment.py), 1px into the padding above and below, as the rows were with 18px (owner, 2026-12-13) */
   .lg-table tr.lg-few td:not(:first-child):not(:last-child), .lg-table tr.lg-few .lg-name { opacity: .55; }   /* the name, not its cell: the pinned cell must hide the numbers sliding under it */
@@ -486,12 +485,13 @@
      looked too large): headings and race names in Verdana, the numbers in the tables' Tahoma, 12px on phones, on a desktop
      the numbers 11.5px and the names and headings 11px (the tables half a pixel over the numbers' size: the cells are
      1em - .5px, above) */
-  /* since 2026-12-14 (owner) the numbers too, as the Census table's: race names, headings and numbers all Verdana, 11px on a
-     desktop and 12px on phones; DPS by Race and Spec as well (all Tahoma, 12px names and 11.5px numbers, until then).
-     The size is the table's (matrix_fit.js steps it down for the DPS table's 21 columns on a narrow window); every cell inherits it. */
-  :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; font-size: 12px; }
+  /* since 2026-12-14 (owner) the numbers too, as the Census table's: race names, headings and numbers all Verdana, 11px;
+     DPS by Race and Spec as well. Sim Results by Build and Sims vs Logs are the same size, names and numbers, on a phone too
+     (owner, 2026-12-31: two sizes one under the other looked wrong). matrix_fit.js steps the DPS table's 21 columns down on
+     a narrow desktop window, never on a phone: there the spec names take two lines and the table scrolls. */
+  :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; font-size: 11px; }
   :is(#matrix, #t-matrix, #h-matrix) .lx-matrix :is(td, th) { font-family: inherit; font-size: inherit; }
-  @media (min-width: 900px) { :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-size: 11px; } }
+  @media (max-width: 760px) { :is(#matrix, #t-matrix, #h-matrix) .lx-matrix th { vertical-align: bottom; } :is(#matrix, #t-matrix, #h-matrix) .lx-matrix th button { white-space: normal; } }
   @media (min-width: 701px) {
     #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
     #t-matrix .lx-matrix th:first-child { width: 150px; }
@@ -1752,7 +1752,9 @@ function raceRows(p, item, list) {
   const race = races.includes(item.best) ? item.best : races.find((r) => want === 'All' || fa(r) === want) || races[0];
   return list.filter((r) => r.race === race);
 }
+const PHONE = matchMedia('(max-width: 760px)');   // no Timeline on a phone: its stacked damage is too squeezed to read (owner, 2026-12-31)
 function drawBreakdown(p, item, res, fitH) {
+  if (PHONE.matches && p.specTab === 'dot') p = { ...p, specTab: 'abilities' };
   const box = $('.lx-speccmp'), key = BD_KEY(p), unit = key === 'tps' ? 'TPS' : 'DPS';
   box.replaceChildren();
   const bar = el('div', 'rr-bdbar');
@@ -1780,7 +1782,7 @@ function drawBreakdown(p, item, res, fitH) {
   // Abilities (the damage meter) or the character setup it was simmed with.
   const tabs = el('div', 'rr-seg');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ['dot', 'Timeline'], ['setup', 'Setup']]) {
+  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ...(PHONE.matches ? [] : [['dot', 'Timeline']]), ['setup', 'Setup']]) {
     const b = el('button', null, text);
     b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab || 'abilities') === v));
     b.addEventListener('click', () => dash.setParams({ specTab: v }));
@@ -3295,7 +3297,9 @@ function raceRows(p, item, list) {
   const race = races.includes(item.best) ? item.best : races.find((r) => want === 'All' || fa(r) === want) || races[0];
   return list.filter((r) => r.race === race);
 }
+const PHONE = matchMedia('(max-width: 760px)');   // no Timeline on a phone: its stacked damage is too squeezed to read (owner, 2026-12-31)
 function drawBreakdown(p, item, res, fitH) {
+  if (PHONE.matches && p.specTab === 'dot') p = { ...p, specTab: 'abilities' };
   const box = $('.lx-speccmp'), key = BD_KEY(p), unit = key === 'tps' ? 'TPS' : 'DPS';
   box.replaceChildren();
   const bar = el('div', 'rr-bdbar');
@@ -3323,7 +3327,7 @@ function drawBreakdown(p, item, res, fitH) {
   // Abilities (the damage meter) or the character setup it was simmed with.
   const tabs = el('div', 'rr-seg');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ['dot', 'Timeline'], ['setup', 'Setup']]) {
+  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ...(PHONE.matches ? [] : [['dot', 'Timeline']]), ['setup', 'Setup']]) {
     const b = el('button', null, text);
     b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab || 'abilities') === v));
     b.addEventListener('click', () => setP({ specTab: v }));

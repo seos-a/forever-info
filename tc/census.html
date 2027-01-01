@@ -243,8 +243,9 @@
   .cz-card.collapsed .cz-ltools { display: none; }
   #czListCount { font-size: 13.5px; line-height: 24px; }   /* the count at the title's size, as the other boxes' (.cz-crumbs) */
   #czListCount .cz-count { margin-left: .1em; }
-  .cz input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: 1px var(--ui-pad-sm); line-height: 17px; border: 1px solid var(--color-border-line);
+  .cz input[type="search"] { font: inherit; font-size: 10px; padding: 1px var(--ui-pad-sm); line-height: 14px; border: 1px solid var(--color-border-line);
     border-radius: 6px; background: var(--color-bg); color: var(--color-fg); width: 12rem; max-width: 100%; }
+  @media (max-width: 600px) { .cz input[type="search"] { font-size: 11px; line-height: 26px; } }   /* the search box in the type of the switch beside it: 10px, 11px on a phone (owner, 2026-12-31) */
   /* drawn as the Sims page's Sims vs Logs table (owner, 2026-12-13): gold headings (the sorted one brighter), values
      centred, rows 3px above and below, no shading on % of all, the 7-day change a green / red cell, stronger the more it moved */
   .cz-list th, .cz-list td { text-align: center; }

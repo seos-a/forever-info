@@ -1,7 +1,7 @@
 // The race-by-spec tables' size: each table's cell spacing is as big as its box's width allows without a sideways
 // scrollbar (1.2 times at most, so the narrow Tanks and Healing tables don't get huge, down to half), and where even
 // half spacing is too wide (the DPS table's 20 specs on a 1200px page) its text steps down too, half a pixel at a time
-// to 8.5px at the least (its numbers half a pixel under that). It follows the window as it changes and the table as it is redrawn. The spacing is a CSS
+// to 8.5px at the least (not on a phone). It follows the window as it changes and the table as it is redrawn. The spacing is a CSS
 // variable (--mz) on the table's box, the text size the table's own font-size, so both stay through the redraws.
 document.querySelectorAll('.lx-matrix').forEach((table) => {
   const card = table.closest('section'), wrap = table.parentElement;
@@ -23,7 +23,8 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
       table.style.fontSize = f === base ? '' : f + 'px';
       card.style.setProperty('--mz', (1.2 - 0.05 * k).toFixed(2));   // k: 0 (1.2) to 14 (0.5)
     };
-    for (let f = base; f >= Math.min(base, 8.5) - 1e-9; f -= 0.5) sizes.push(f);
+    const least = matchMedia('(max-width: 760px)').matches ? base : Math.min(base, 8.5);   // a phone: the other tables' size, never smaller; the table scrolls (owner, 2026-12-31)
+    for (let f = base; f >= least - 1e-9; f -= 0.5) sizes.push(f);
     // the first of steps 0 to last that fits; the last one when none does
     const first = (last, put) => {
       let lo = 0, hi = last;

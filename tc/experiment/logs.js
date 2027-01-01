@@ -22,7 +22,7 @@
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const nf = [0, 1].map((d) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })), fx = (v, d = 0) => nf[d].format(v);   // made once: thousands of numbers
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  const date = new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const day = (o) => new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...o }), date = day();
 
   // The sims' value per spec at a fight length, one target (healers: raid size): its best build's average over races.
   const simCache = new Map();
@@ -107,6 +107,7 @@
     // The title is a breadcrumb, "Sims vs Logs › 20-man ▾", its last part a menu of the raids (owner, 2026-12-13: the
     // Hyjal Summit / Barrow Deeps switch until then). 99th percentile only (owner, same day: the sims are a perfect
     // player, so the logs' best players are the fair match; a 95th switch was one option too many).
+    card.querySelector('.lg-tools').textContent = `Logs updated ${day({ year: 'numeric' })}`;   // how fresh the logs are, in plain sight (owner, 2026-12-31)
     const h2 = card.querySelector('h2'), zoneName = (z) => `${z.size}-man`;
     const pick = el('button', pre + '-pick rr-pick2');
     pick.type = 'button'; pick.setAttribute('aria-haspopup', 'menu'); pick.setAttribute('aria-expanded', 'false');

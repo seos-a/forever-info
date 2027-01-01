@@ -57,7 +57,7 @@ const best=e=>[$$("h2",e).find(h=>/^Top Race/.test(h.textContent)).textContent,.
 const races=async e=>{ for(const v of ["pct","gain"]){ const b=e.querySelector(`.lx-metric [data-v="${v}"]`); await click(b); got.push(b.textContent,
  ...$$(".lx-matrix tr",e).map(r=>$$("th,td",r).map(c=>{ const b=c.querySelector("button"); return b&&b.getAttribute("aria-label")||c.getAttribute("aria-label")||c.textContent; }).join(""))); } };
 const view=e=>got.push(on(".lx-gear",e)+on(".lx-targets",e)+on('.lx-fight[data-p="specFight"]',e).toLowerCase()+" fight lengths");
-const logs=async e=>{ const s=e.querySelector("[data-logs]"), pick=s.querySelector("h2 button"); got.push(s.querySelector("h2").firstChild.textContent);
+const logs=async e=>{ const s=e.querySelector("[data-logs]"), pick=s.querySelector("h2 button"); got.push(s.querySelector("h2").firstChild.textContent,txt(".lg-tools",s));
  for(let i=0,n=1;i<n;i++){ await click(pick); const items=$$('[role="menuitemradio"]',e); n=items.length; await click(items[i]);
   got.push(pick.textContent,txt(".lg-note",s),...$$(".lg-table tr",s).map(r=>r.textContent),...$$("tr.lg-few td.t",s).map(d=>"* "+d.dataset.name+d.dataset.about)); } };
 let e=await tab("dps"); got.push(txt(".lx-cmptitle",e)); view(e); got.push(...tips(e),...best(e)); await races(e); await logs(e);

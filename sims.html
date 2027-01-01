@@ -793,8 +793,6 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr .lx-matrix th button, .hr .lx-matrix th button { padding: max(5px, calc(var(--ui-pad-xs) * var(--mz, 1))) calc(var(--ui-pad-sm) * var(--mz, 1)); }
   /* the race/spec tables keep their Race column in view when scrolled sideways */
   .rr .lx-matrix td:first-child, .hr .lx-matrix td:first-child { position: sticky; left: 0; z-index: 1; background: var(--color-panel); }
-  .rr .lx-matrix td:not(:first-child), .hr .lx-matrix td:not(:first-child),
-  .rr .lx-detail td:not(.t), .hr .lx-detail td:not(.t) { font-size: calc(1em - .5px); }   /* the values half a pixel under the race names and headers (10.5px at 11px), as the Census tables' */
   .rr .lx-matrix th:first-child, .hr .lx-matrix th:first-child { left: 0; z-index: 2; }
   /* and so do the other tables: Sim Results by Build, Sims vs Logs and a breakdown's Casts (owner, 2026-12-27).
      background-color, not background: the line between groups is a background image */
@@ -803,9 +801,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rr .lx-detail th:first-child, .rr .lg-table th:first-child, .hr .lg-table th:first-child { left: 0; z-index: 2; }
   .rr .tl-table th:first-child { position: sticky; left: 0; z-index: 2; background: var(--color-panel); }
   .rr .tl-table tr:hover td:first-child { background-image: linear-gradient(#ffffff08, #ffffff08); }
+  .lg-tools { font-size: 10px; color: var(--color-fg-muted); white-space: nowrap; }   /* "Logs updated Dec 31, 2026", right of the title (owner, 2026-12-31) */
   .rr .lx-detail th:not(.t), .rr .lx-detail td:not(.t) { text-align: center; }   /* Sim Results by Build: a race x fight length grid */
   /* Sims vs Logs (logs.js): a spec x sims / logs grid, as Sim Results by Build; few parses greyed */
-  .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; font-size: calc(1em - .5px); }
+  .rr .lg-table th:not(.t), .rr .lg-table td:not(.t), .hr .lg-table th:not(.t), .hr .lg-table td:not(.t) { text-align: center; }
   .lg-table .lg-name { display: flex; align-items: center; gap: 6px; }
   .lg-table td.t img { width: 20px; height: 20px; margin: -1px 0; flex: none; }   /* 20px and framed (experiment.py), 1px into the padding above and below, as the rows were with 18px (owner, 2026-12-13) */
   .lg-table tr.lg-few td:not(:first-child):not(:last-child), .lg-table tr.lg-few .lg-name { opacity: .55; }   /* the name, not its cell: the pinned cell must hide the numbers sliding under it */
@@ -836,12 +835,13 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
      looked too large): headings and race names in Verdana, the numbers in the tables' Tahoma, 12px on phones, on a desktop
      the numbers 11.5px and the names and headings 11px (the tables half a pixel over the numbers' size: the cells are
      1em - .5px, above) */
-  /* since 2026-12-14 (owner) the numbers too, as the Census table's: race names, headings and numbers all Verdana, 11px on a
-     desktop and 12px on phones; DPS by Race and Spec as well (all Tahoma, 12px names and 11.5px numbers, until then).
-     The size is the table's (matrix_fit.js steps it down for the DPS table's 21 columns on a narrow window); every cell inherits it. */
-  :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; font-size: 12px; }
+  /* since 2026-12-14 (owner) the numbers too, as the Census table's: race names, headings and numbers all Verdana, 11px;
+     DPS by Race and Spec as well. Sim Results by Build and Sims vs Logs are the same size, names and numbers, on a phone too
+     (owner, 2026-12-31: two sizes one under the other looked wrong). matrix_fit.js steps the DPS table's 21 columns down on
+     a narrow desktop window, never on a phone: there the spec names take two lines and the table scrolls. */
+  :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; font-size: 11px; }
   :is(#matrix, #t-matrix, #h-matrix) .lx-matrix :is(td, th) { font-family: inherit; font-size: inherit; }
-  @media (min-width: 900px) { :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-size: 11px; } }
+  @media (max-width: 760px) { :is(#matrix, #t-matrix, #h-matrix) .lx-matrix th { vertical-align: bottom; } :is(#matrix, #t-matrix, #h-matrix) .lx-matrix th button { white-space: normal; } }
   @media (min-width: 701px) {
     #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
     #t-matrix .lx-matrix th:first-child { width: 150px; }
@@ -1478,6 +1478,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 <tr><td>Tauren</td><td>−0.11%</td><td>−0.03%</td><td>−0.50%</td><td>−0.58%</td><td>−0.51%</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>−0.07%</td><td>−0.19%</td><td></td><td></td><td></td><td>+0.05%</td><td>+0.08%</td></tr>
 </table>
 <h3>Sims vs Logs</h3>
+<p>Logs updated Dec 31, 2026</p>
 <h4>20-man</h4>
 <p>99th percentile parses on 5 single-target bosses vs Patchwerk-style sims of comparable fight length. The last column shows how many places each spec ranks higher (+) or lower (-) in the logs than in its sims.</p>
 <table>
@@ -1679,6 +1680,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 <tr><td>Troll</td><td>−1.05%</td><td>−0.12%</td><td></td><td></td><td>−0.13%</td></tr>
 </table>
 <h3>Sims vs Logs</h3>
+<p>Logs updated Dec 31, 2026</p>
 <h4>20-man</h4>
 <p>99th percentile parses on all 13 bosses vs healing sims of comparable fight length. The last column shows how many places each healer ranks higher (+) or lower (-) in the logs than in its sims.</p>
 <table>
@@ -1939,6 +1941,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 <tr><td>Night Elf</td><td>−8.81%</td><td></td><td>+0.69%</td></tr>
 </table>
 <h3>Sims vs Logs</h3>
+<p>Logs updated Dec 31, 2026</p>
 <h4>20-man</h4>
 <p>99th percentile parses on 5 single-target bosses vs Patchwerk-style sims of comparable fight length. The last column shows how many places each spec ranks higher (+) or lower (-) in the logs than in its sims.</p>
 <table>
@@ -2119,7 +2122,8 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
-.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), the Tanks measures last */
+.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-gear{margin-inline:auto}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), centred there (2026-12-31), the Tanks measures last */
+:is(.rr-card,.hr-card) .lg-tools{flex:none;width:auto;margin-left:auto}   /* the logs' date stays on the title's row */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}
@@ -3468,7 +3472,9 @@ function raceRows(p, item, list) {
   const race = races.includes(item.best) ? item.best : races.find((r) => want === 'All' || fa(r) === want) || races[0];
   return list.filter((r) => r.race === race);
 }
+const PHONE = matchMedia('(max-width: 760px)');   // no Timeline on a phone: its stacked damage is too squeezed to read (owner, 2026-12-31)
 function drawBreakdown(p, item, res, fitH) {
+  if (PHONE.matches && p.specTab === 'dot') p = { ...p, specTab: 'abilities' };
   const box = $('.lx-speccmp'), key = BD_KEY(p), unit = key === 'tps' ? 'TPS' : 'DPS';
   box.replaceChildren();
   const bar = el('div', 'rr-bdbar');
@@ -3496,7 +3502,7 @@ function drawBreakdown(p, item, res, fitH) {
   // Abilities (the damage meter) or the character setup it was simmed with.
   const tabs = el('div', 'rr-seg');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ['dot', 'Timeline'], ['setup', 'Setup']]) {
+  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ...(PHONE.matches ? [] : [['dot', 'Timeline']]), ['setup', 'Setup']]) {
     const b = el('button', null, text);
     b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab || 'abilities') === v));
     b.addEventListener('click', () => dash.setParams({ specTab: v }));
@@ -5092,7 +5098,7 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
 // The race-by-spec tables' size: each table's cell spacing is as big as its box's width allows without a sideways
 // scrollbar (1.2 times at most, so the narrow Tanks and Healing tables don't get huge, down to half), and where even
 // half spacing is too wide (the DPS table's 20 specs on a 1200px page) its text steps down too, half a pixel at a time
-// to 8.5px at the least (its numbers half a pixel under that). It follows the window as it changes and the table as it is redrawn. The spacing is a CSS
+// to 8.5px at the least (not on a phone). It follows the window as it changes and the table as it is redrawn. The spacing is a CSS
 // variable (--mz) on the table's box, the text size the table's own font-size, so both stay through the redraws.
 document.querySelectorAll('.lx-matrix').forEach((table) => {
   const card = table.closest('section'), wrap = table.parentElement;
@@ -5114,7 +5120,8 @@ document.querySelectorAll('.lx-matrix').forEach((table) => {
       table.style.fontSize = f === base ? '' : f + 'px';
       card.style.setProperty('--mz', (1.2 - 0.05 * k).toFixed(2));   // k: 0 (1.2) to 14 (0.5)
     };
-    for (let f = base; f >= Math.min(base, 8.5) - 1e-9; f -= 0.5) sizes.push(f);
+    const least = matchMedia('(max-width: 760px)').matches ? base : Math.min(base, 8.5);   // a phone: the other tables' size, never smaller; the table scrolls (owner, 2026-12-31)
+    for (let f = base; f >= least - 1e-9; f -= 0.5) sizes.push(f);
     // the first of steps 0 to last that fits; the last one when none does
     const first = (last, put) => {
       let lo = 0, hi = last;
@@ -6311,7 +6318,9 @@ function raceRows(p, item, list) {
   const race = races.includes(item.best) ? item.best : races.find((r) => want === 'All' || fa(r) === want) || races[0];
   return list.filter((r) => r.race === race);
 }
+const PHONE = matchMedia('(max-width: 760px)');   // no Timeline on a phone: its stacked damage is too squeezed to read (owner, 2026-12-31)
 function drawBreakdown(p, item, res, fitH) {
+  if (PHONE.matches && p.specTab === 'dot') p = { ...p, specTab: 'abilities' };
   const box = $('.lx-speccmp'), key = BD_KEY(p), unit = key === 'tps' ? 'TPS' : 'DPS';
   box.replaceChildren();
   const bar = el('div', 'rr-bdbar');
@@ -6339,7 +6348,7 @@ function drawBreakdown(p, item, res, fitH) {
   // Abilities (the damage meter) or the character setup it was simmed with.
   const tabs = el('div', 'rr-seg');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Show');
-  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ['dot', 'Timeline'], ['setup', 'Setup']]) {
+  for (const [v, text] of [['abilities', 'Abilities'], ['casts', 'Casts'], ...(PHONE.matches ? [] : [['dot', 'Timeline']]), ['setup', 'Setup']]) {
     const b = el('button', null, text);
     b.type = 'button'; b.setAttribute('aria-pressed', String((p.specTab || 'abilities') === v));
     b.addEventListener('click', () => setP({ specTab: v }));
@@ -7184,7 +7193,7 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const nf = [0, 1].map((d) => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })), fx = (v, d = 0) => nf[d].format(v);   // made once: thousands of numbers
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  const date = new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const day = (o) => new Date(L.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...o }), date = day();
 
   // The sims' value per spec at a fight length, one target (healers: raid size): its best build's average over races.
   const simCache = new Map();
@@ -7269,6 +7278,7 @@ if (named) setTimeout(() => named.scrollIntoView(), 0);
     // The title is a breadcrumb, "Sims vs Logs › 20-man ▾", its last part a menu of the raids (owner, 2026-12-13: the
     // Hyjal Summit / Barrow Deeps switch until then). 99th percentile only (owner, same day: the sims are a perfect
     // player, so the logs' best players are the fair match; a 95th switch was one option too many).
+    card.querySelector('.lg-tools').textContent = `Logs updated ${day({ year: 'numeric' })}`;   // how fresh the logs are, in plain sight (owner, 2026-12-31)
     const h2 = card.querySelector('h2'), zoneName = (z) => `${z.size}-man`;
     const pick = el('button', pre + '-pick rr-pick2');
     pick.type = 'button'; pick.setAttribute('aria-haspopup', 'menu'); pick.setAttribute('aria-expanded', 'false');

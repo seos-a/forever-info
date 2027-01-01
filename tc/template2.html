@@ -949,7 +949,6 @@ body.ally .tree-h .undo,body.ally .tree-h .undo:hover{background:url("data:image
 /* hovering a Talent Order line: soft band on the row, thin gold outline on that talent in the trees */
 @media (hover:hover){.order2 li{transition:background-color .1s}.order2 li:hover{background:#3a200a2e}}
 .tal.ord-hl{outline:2px solid #ffd100;outline-offset:2px}
-/* "Copied" message under the build code: the Talent Order's talent-name lettering (dark brown, bold) on the parchment */
 .order-parch{box-sizing:border-box;display:grid;align-content:center;justify-content:stretch;grid-template-columns:minmax(0,1fr)}
 
 /* ---- phone fixes ---- */
@@ -1140,7 +1139,7 @@ html{overflow-y:scroll}   /* a scrollbar always, as on the (always taller) Raid 
   color:#ffd100!important;border:calc(1px / .684) solid #000;border-radius:calc(2px / .684);background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
   box-shadow:inset 0 0 calc(2px / .684) #000a,0 0 0 calc(1px / .684) #7a5618,0 0 0 calc(2px / .684) #000!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}   /* the gold frame of the site's other red buttons (.xp-link) */
 #app .side .status .ctrls>button:hover{color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
-#app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px}
+#app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px;white-space:normal;overflow-wrap:anywhere}
 #app .side .status .cl-msg:empty{display:none}
 #app[data-mode="legacy"] .side .status .cls-only{display:none}
 .cl-msg{color:#ffd100;font-size:12px;white-space:nowrap}
@@ -1796,7 +1795,9 @@ try{ const v=localStorage.getItem("fta-talented"); if(v) $("talented").value=v; 
 $("resetAll").onclick=()=>{ cur.all.forEach(t=>t.pts=0); cur.order=[]; render(); };
 // Copy Link, as the Raid page's: the address is the build
 function copyMsg(m){ $("copyMsg").textContent=m; clearTimeout(copyMsg.t); copyMsg.t=setTimeout(()=>{ $("copyMsg").textContent=""; },2200); }
-$("copyLink").onclick=async()=>{ const u=location.href; try{ await navigator.clipboard.writeText(u); copyMsg("Link copied"); }catch(e){ copyMsg(u); } };
+// the button itself says "Copied" for two seconds, at its own width, with no line of text under it (owner, 2026-12-31); the message line only shows the address when the browser refuses to copy
+$("copyLink").onclick=async()=>{ const u=location.href, b=$("copyLink"); try{ await navigator.clipboard.writeText(u); }catch(e){ copyMsg(u); return; }
+  copyMsg(""); if(!b.style.width) b.style.width=getComputedStyle(b).width; b.textContent="Copied"; clearTimeout(copyMsg.b); copyMsg.b=setTimeout(()=>{ b.textContent="Copy Link"; b.style.width=""; },2000); };
 
 document.body.classList.add("has-bg");   // the background picture (body.has-bg)
 // Landing row: alphabetical, icons and names in class colors

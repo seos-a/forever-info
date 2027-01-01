@@ -373,7 +373,8 @@ SKIN = """
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
-.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), the Tanks measures last */
+.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-gear{margin-inline:auto}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), centred there (2026-12-31), the Tanks measures last */
+:is(.rr-card,.hr-card) .lg-tools{flex:none;width:auto;margin-left:auto}   /* the logs' date stays on the title's row */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}

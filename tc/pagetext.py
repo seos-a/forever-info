@@ -226,7 +226,7 @@ def logs(L, role, data):
                      [[s + (' *' if s in few else ''), intl(rows[s][2]), intl(rows[s][3], 1) + '%', in_sims[s], intl(rows[s][0]), intl(rows[s][1], 1) + '%', in_logs[s], intl(rows[s][4]), f'{in_sims[s] - in_logs[s]:+d}'.replace('+0', '0')]
                       for s in in_logs])
         out += ''.join(f'<p>* {s}: Only {intl(rows[s][4])} parses on these bosses: its rank can move a lot.</p>\n' for s in few)
-    return '<h3>Sims vs Logs</h3>\n' + out
+    return f'<h3>Sims vs Logs</h3>\n<p>Logs updated {date.fromisoformat(L["date"]):%b} {int(L["date"][8:])}, {L["date"][:4]}</p>\n' + out
 
 def healing(data):
     out = ''

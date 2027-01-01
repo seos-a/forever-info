@@ -1013,7 +1013,7 @@ html{overflow-y:scroll}
   color:#ffd100!important;border:calc(1px / .684) solid #000;border-radius:calc(2px / .684);background:linear-gradient(180deg,#9a1610,#86110b 55%,#740d08)!important;
   box-shadow:inset 0 0 calc(2px / .684) #000a,0 0 0 calc(1px / .684) #7a5618,0 0 0 calc(2px / .684) #000!important;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000!important}
 #app .side .status .ctrls>button:hover{color:#ffe14d!important;background:linear-gradient(180deg,#b31d15,#9d1810 55%,#88130c)!important}
-#app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px}
+#app .side .status .cl-msg{grid-column:1/-1;order:9;text-align:center;font-size:13px;white-space:normal;overflow-wrap:anywhere}
 #app .side .status .cl-msg:empty{display:none}
 #app[data-mode="legacy"] .side .status .cls-only{display:none}
 .cl-msg{color:#ffd100;font-size:12px;white-space:nowrap}
@@ -2119,7 +2119,9 @@ try{ const v=localStorage.getItem("fta-talented"); if(v) $("talented").value=v; 
 $("resetAll").onclick=()=>{ cur.all.forEach(t=>t.pts=0); cur.order=[]; render(); };
 // Copy Link, as the Raid page's: the address is the build
 function copyMsg(m){ $("copyMsg").textContent=m; clearTimeout(copyMsg.t); copyMsg.t=setTimeout(()=>{ $("copyMsg").textContent=""; },2200); }
-$("copyLink").onclick=async()=>{ const u=location.href; try{ await navigator.clipboard.writeText(u); copyMsg("Link copied"); }catch(e){ copyMsg(u); } };
+// the button itself says "Copied" for two seconds, at its own width, with no line of text under it (owner, 2026-12-31); the message line only shows the address when the browser refuses to copy
+$("copyLink").onclick=async()=>{ const u=location.href, b=$("copyLink"); try{ await navigator.clipboard.writeText(u); }catch(e){ copyMsg(u); return; }
+  copyMsg(""); if(!b.style.width) b.style.width=getComputedStyle(b).width; b.textContent="Copied"; clearTimeout(copyMsg.b); copyMsg.b=setTimeout(()=>{ b.textContent="Copy Link"; b.style.width=""; },2000); };
 
 document.body.classList.add("has-bg");   // the background picture (body.has-bg)
 // Landing row: alphabetical, icons and names in class colors

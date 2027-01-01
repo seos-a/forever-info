@@ -457,8 +457,9 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .cz-card.collapsed .cz-ltools { display: none; }
   #czListCount { font-size: 13.5px; line-height: 24px; }   /* the count at the title's size, as the other boxes' (.cz-crumbs) */
   #czListCount .cz-count { margin-left: .1em; }
-  .cz input[type="search"] { font: inherit; font-size: var(--ui-font-size-caption); padding: 1px var(--ui-pad-sm); line-height: 17px; border: 1px solid var(--color-border-line);
+  .cz input[type="search"] { font: inherit; font-size: 10px; padding: 1px var(--ui-pad-sm); line-height: 14px; border: 1px solid var(--color-border-line);
     border-radius: 6px; background: var(--color-bg); color: var(--color-fg); width: 12rem; max-width: 100%; }
+  @media (max-width: 600px) { .cz input[type="search"] { font-size: 11px; line-height: 26px; } }   /* the search box in the type of the switch beside it: 10px, 11px on a phone (owner, 2026-12-31) */
   /* drawn as the Sims page's Sims vs Logs table (owner, 2026-12-13): gold headings (the sorted one brighter), values
      centred, rows 3px above and below, no shading on % of all, the 7-day change a green / red cell, stronger the more it moved */
   .cz-list th, .cz-list td { text-align: center; }
@@ -1652,7 +1653,8 @@ draw();
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
-.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), the Tanks measures last */
+.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-gear{margin-inline:auto}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), centred there (2026-12-31), the Tanks measures last */
+:is(.rr-card,.hr-card) .lg-tools{flex:none;width:auto;margin-left:auto}   /* the logs' date stays on the title's row */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}

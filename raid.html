@@ -287,8 +287,10 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-slot.on .rc-sn { cursor: text; }
   .rc-sn.edit { outline: none; text-overflow: clip; caret-color: #fff; user-select: text; -webkit-user-select: text; }
   /* the remove button over the name's end, shown under the pointer, so a long spec name keeps the slot's width */
-  .rc-x { position: absolute; right: 4px; top: 4px; width: 15px; height: 15px; padding: 0; border: 1px solid #000; border-radius: 2px; background: var(--btn-red); color: var(--gold-text); font: 700 12px/13px Verdana, Tahoma, sans-serif; cursor: pointer; opacity: 0;
-    box-shadow: inset 0 0 2px #000a, 0 0 0 1px #7a5618; text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000; }   /* the page's red buttons (.rr-reset), small (owner, 2026-12-06) */
+  .rc-x { position: absolute; right: 4px; top: 4px; width: 15px; height: 15px; padding: 0; border: 1px solid #000; border-radius: 2px; background: var(--btn-red); cursor: pointer; opacity: 0;
+    box-shadow: inset 0 0 2px #000a, 0 0 0 1px #7a5618; }   /* the page's red buttons (.rr-reset), small (owner, 2026-12-06) */
+  /* its x drawn, not typed: a typed one sat off centre, differently on each device (owner, 2026-12-31) */
+  .rc-x::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M3.5 3.5L9.5 9.5M9.5 3.5L3.5 9.5' stroke='%23000' stroke-width='3.6' stroke-linecap='square'/%3E%3Cpath d='M3.5 3.5L9.5 9.5M9.5 3.5L3.5 9.5' stroke='%23ffd100' stroke-width='1.8'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
   .rc-slot.on:hover .rc-x, .rc-x:focus-visible, .touch .rc-x { opacity: 1; }
   /* the sim's row: the scenarios on the left, fight length and the button on the right */
   .rc-res .rc-seg button { font-size: 10px; line-height: 14px; padding: 1px 7px; }
@@ -447,7 +449,7 @@ html,body,*{cursor:var(--cur)!important;cursor:-webkit-image-set(url(data:image/
   .rc-dlg .rc-cancel { margin: 9px auto 0; display: block; min-width: 90px; }
   @media (max-width: 600px) { .rc-res > .rc-cardhead > .rc-tools { justify-content: center; } }
   .rc-btn:disabled { opacity: .7; cursor: progress; }
-  .rc-x:hover { background: var(--btn-red-hi); color: var(--gold-hi); }
+  .rc-x:hover { background: var(--btn-red-hi); }
   /* a player's breakdown (click a bar): their abilities as the Sims page's breakdown */
   .rc-row { cursor: pointer; }
   .rc-card[hidden] { display: none; }
@@ -780,7 +782,7 @@ function rcRender() {
     members.forEach((si, j) => { const i = g * 5 + j;
       if (si < 0) { h += `<div class="rc-slot" data-i="${i}"></div>`; return; }
       const s = RC_SPECS[si];
-      h += `<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)}"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn" title="${canHover ? "Click to rename" : ""}">${esc(rcName[i] || s.name)}</span><button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}">×</button></div>`; });
+      h += `<div class="rc-slot on" draggable="true" data-i="${i}" data-si="${si}" style="--c:${rcCol(s.k)}"><span class="rc-si"><img src="${IMG(s.icon)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rc-sn" title="${canHover ? "Click to rename" : ""}">${esc(rcName[i] || s.name)}</span><button type="button" class="rc-x" aria-label="Remove ${esc(s.name)} ${esc(s.cls)}"></button></div>`; });
     // the group's own buffs and effects (party-only; raid-wide ones aren't repeated per group), with how many members
     // bring each; only what the members bring now, not what they could with a talent from another tree. Those a caster runs
     // one of at a time (a Paladin's aura, a Shaman's totem of each element) are one set, counted once per caster
@@ -2665,7 +2667,8 @@ if (rcGearOf(rcSimRes) === "bis") rcLoadBuilds("bis").then(rcShowRaidDps, () => 
 .rr-card .rr-seg:not([hidden]),.hr-card .hr-seg:not([hidden]),.cz-card .cz-seg:not([hidden]){display:flex;flex:0 0 calc(50% - 4px);box-sizing:border-box;flex-wrap:nowrap;min-width:0}
 .rr-card .lx-metric:not([hidden]),.rr-card .lx-measure:not([hidden]),.rr-card .lx-dmetric:not([hidden]),.hr-card .lx-metric:not([hidden]),.hr-card .lx-dmg:not([hidden]),.hr-card .lx-renc:not([hidden]),.cz-card #czMetric{flex-basis:100%}
 .rr-card .rr-bdbar .rr-seg:not([hidden]),.hr-card .hr-bdbar .hr-seg:not([hidden]){flex-basis:100%}   /* a breakdown's views (Abilities, Casts...): four names don't fit half the box */
-.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), the Tanks measures last */
+.rr-card .rr-tools :is(.lx-gear,.lx-gearmsg){order:1}.rr-card .rr-tools .lx-gear{margin-inline:auto}.rr-card .rr-tools .lx-measure{order:2}   /* the Gear switch under the targets and fight length (owner, 2026-12-26), centred there (2026-12-31), the Tanks measures last */
+:is(.rr-card,.hr-card) .lg-tools{flex:none;width:auto;margin-left:auto}   /* the logs' date stays on the title's row */
 .hr-card .hr-tools .lx-dmg{order:1}   /* the healer count and fight length share the first row, the damage levels under them */
 .rr-card .rr-seg button,.hr-card .hr-seg button,.cz-seg button{flex:1 1 auto;min-width:0;font-size:11px;line-height:16px;padding:6px 2px;white-space:nowrap}
 .cz-topr .cz-seg button{flex:none;padding:6px 10px}}

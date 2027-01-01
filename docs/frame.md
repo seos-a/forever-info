@@ -117,6 +117,7 @@ in its bottom corners** (owner, Dec 11, 2026): no theme buttons, stamp, footer, 
   buttons' size, words gold and numbers white. Talented is set with + and − buttons (`.tal-step`, that order; owner,
   Dec 7, 2026), the dropdown kept hidden and holding the value; no icon, so they have room; hovering shows the Legacy
   talent's tooltip at that rank. The + / − and each tree's reset x are 13px on screen (owner, Dec 22, 2026).
+- Copy Link says "Copied" on the button itself for two seconds, with no line of text under it (owner, Dec 31, 2026).
 - The top Search button, Copy Link and Reset All are the plain red of Raid / Sims / Census whatever the theme (owner,
   Dec 6 and 7, 2026).
 - The Legacy trees are as big as the class trees (owner, Dec 12, 2026).

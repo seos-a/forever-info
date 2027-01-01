@@ -127,7 +127,9 @@ Look and wording:
 - Races are portraits framed in their faction's colour; gain bars take the faction's colours. Bar values are regular weight, white.
 - Every table keeps its first column (race, spec or ability) in view when scrolled sideways (owner, Dec 27, 2026). That cell needs a
   solid background and can't be `display: flex` or see-through.
-- Race tables: Verdana, 11px, as the Census page's race and class table (Dec 12 and 14).
+- Race tables, Sim Results by Build and Sims vs Logs: Verdana, 11px, names and numbers alike, on a phone too (Dec 12, 14 and 31). On a phone
+  the race tables' spec names take two lines and a wide table scrolls; only on a narrow desktop window does the DPS one shrink.
+- No Timeline on a phone (up to 760px): the stacked damage was too squeezed to read (owner, Dec 31, 2026). Casts stays.
 - About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
   Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Builds, Logs (owner, Dec 24).
   DPS has Sim, Builds, Logs. No Gear note on either: its line is in Sim, and Sim and Logs keep the owner's wording (Dec 25);
@@ -136,7 +138,7 @@ Look and wording:
   (Dec 14 and 15).
 - Wider than a phone, the role tabs and the faction crests stand over the iron strip with no title box (Dec 6 mockup); on a phone,
   over the first box (Dec 12). Phones get taller bars, desktop doesn't (Dec 4). On a phone the Gear switch stands under the targets and
-  fight length (Dec 26).
+  fight length (Dec 26), centred (Dec 31).
 
 The comments marked "owner" in `tc/experiment/` and `tc/experiment.py` hold the exact sizes.
 
@@ -157,6 +159,7 @@ Each spec's rank in the sims beside its rank in Warcraft Logs' parses, and how m
 - 99th percentile only: the sims play perfectly. `logs.json` also holds the 95th; it isn't published.
 - The logs cover two weeks (owner, Dec 25, 2026: one week was considered). About the Data says, on all three tabs, that parses from
   before a patch or hotfix count until two weeks after it: the Dec 22 Mage buffs were in the sims at once, but not yet in most parses.
+- "Logs updated Dec 31, 2026" stands right of the title, from `logs.json`'s date, so visitors see how fresh the logs are (owner, Dec 31, 2026).
 - A spec under 300 parses is greyed. Healers are compared by solo healing per second at the raid's size, tanks by DPS. Always
   pre-raid sims, whatever the Gear switch says.
 - The title is a breadcrumb with a raid menu ("Sims vs Logs › 20-man"); all specs in view with no scrolling; a plain hyphen for
