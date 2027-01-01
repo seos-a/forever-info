@@ -139,7 +139,7 @@ a{color:#1E4378;font-weight:bold;text-decoration:underline;background-color:tran
 a:hover,a:focus-visible{color:#C60000}
 @media (max-width:520px){.row{flex-direction:column;gap:12px}}
 </style>
-<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:pixelated}@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>
+<style>.of-iron .xmas{position:absolute;left:0;z-index:1;pointer-events:none;image-rendering:pixelated}.of-statue canvas{display:block;image-rendering:pixelated}#snow{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;image-rendering:pixelated}@media(max-width:820px){#snow{z-index:38;opacity:.5}}</style>
 <script>
 (function(){
 // Dec 15 to Jan 2, both days included, every year (owner, Dec 25, 2026): lights along the two iron bars and falling snow (no
@@ -148,7 +148,7 @@ a:hover,a:focus-visible{color:#C60000}
 function season(ms){ var d=new Date(ms-5*36e5), m=d.getUTCMonth(), n=d.getUTCDate(); return m===11&&n>=15||m===0&&n<=2; }
 if(!season(Date.now())) return;
 var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-function start(){ document.querySelectorAll(".of-iron").forEach(lights); if(!still) snow(); }
+function start(){ document.querySelectorAll(".of-iron").forEach(lights); if(!still){ snow(); settle(); } }
 
 // ---- the lights: a cord strung along the bar with bulbs on it, drawn as an old GIF would be (owner, Dec 25, 2026:
 // "slightly lower quality, like a 2005 site"): whole pixels, a few flat colours, a speckled glow. The bulbs are a cartoon's
@@ -249,6 +249,42 @@ function snow(){
     size=function(a,b){ w.postMessage({w:a,h:b}); }; }
   else{ size=flurry(c,function(n){ var a=document.createElement("canvas"); a.width=a.height=n; return a; }); size(innerWidth,innerHeight); }
   addEventListener("resize",function(){ size(innerWidth,innerHeight); });
+}
+// ---- the snow that settles: on the bottom iron bar and on the statue's ledges, thin at first, full in SETTLE minutes, then no
+// more (owner, Jan 1, 2027). The visit's first page starts the clock (sessionStorage), so it goes on from page to page ----
+var SETTLE=8, LEDGES=[   // the statue's (420x420, as shown): the depth at most, then x,y along each ledge, left to right
+  [8,143,54,147,51,152,48,157,46,180,47,201,49],[6,202,36,204,32,214,29,220,26,228,20,232,22,238,27,245,36],   // shoulder, hood
+  [5,197,88,215,89,236,92,244,95],[4,250,78,263,78],[4,257,95,272,98,281,108],   // forearm, sword's pommel, hand
+  [5,264,138,273,142,282,152,290,163],[5,282,117,290,125,297,134],   // sword's guard, the cloak behind
+  [4,53,358,59,355,64,359],[3,60,377,66,374,71,388],[5,70,409,107,410,130,412],[4,112,384,124,384],[4,124,382,132,382],   // the ruins
+  [5,131,386,147,384,165,377,176,388],[6,225,391,235,388,254,388,275,396,305,409,322,415]];   // the feet
+function settle(){
+  var t0=Date.now(), J=[], bar=document.querySelector(".of-iron.b"), st=document.querySelector(".of-statue");
+  try{ t0=+sessionStorage.getItem("snowT")||t0; sessionStorage.setItem("snowT",t0); }catch(e){}
+  function rand(s){ return function(){ s=(s*16807)%2147483647; return (s%10000)/10000; }; }   // the same drifts on every page
+  // a pile: cols are [x, the surface's y, depth at most, how far it hangs over the edge, when its grains land]
+  function pile(c){ var g=c.getContext("2d"), P={cols:[],had:[],draw:function(a){ P.cols.forEach(function(k,i){
+      var h=Math.floor(k[2]*a+k[4]), d=h?Math.round(k[3]*a):0, n=h+d, y=k[1]-h, j; if(P.had[i]===n) return;
+      P.had[i]=n;
+      for(j=0;j<n;j++){ g.fillStyle=j===n-1&&n>2?"#8fa3b8":j>=n-2&&n>3?"#b9c9d9":j?"#dfe9f3":"#fff"; g.fillRect(k[0],y+j,1,1); } }); }};
+    J.push(P); return P; }
+  function wave(r,step){ var A=[]; return function(x){ var i=Math.floor(x/step), f=x/step-i; while(A.length<i+2) A.push(r()); f=f*f*(3-2*f); return A[i]+(A[i+1]-A[i])*f; }; }   // smooth ups and downs, 0 to 1
+  function canvas(w,h){ var c=document.createElement("canvas"); c.width=w; c.height=h; c.setAttribute("aria-hidden","true"); return c; }
+  if(st){ var sc=canvas(420,420), sp=pile(sc), r=rand(11); st.appendChild(sc);
+    LEDGES.forEach(function(L){ var a=L[1], b=L[L.length-2], up=wave(r,7), lip=wave(r,4), i, x;
+      for(i=1;i<L.length-2;i+=2) for(x=L[i];x<L[i+2];x++){
+        var m=(L[i+3]-L[i+1])/(L[i+2]-L[i]), end=Math.min(1,(Math.min(x-a,b-x)+1)/5);   // less on a slope, and towards the ends
+        sp.cols.push([x,Math.round(L[i+1]+m*(x-L[i])),L[0]*end*Math.max(.3,1-Math.abs(m)*.45)*(.7+.3*up(x-a)),1+2*lip(x-a)*end,.15+r()*.6]); } }); }
+  if(bar){ var bc=canvas(1,14), bp=pile(bc), W=0;
+    bc.className="xmas"; bc.style.top="-9px"; bar.insertBefore(bc,bar.firstChild);   // under the lights
+    var fit=function(){ var w=bar.clientWidth, r=rand(5), big=wave(rand(3),90), mid=wave(rand(8),19), lip=wave(rand(21),6), x; if(!w||w===W) return;
+      W=bc.width=w; bp.cols=[]; bp.had=[];
+      for(x=0;x<w;x++) bp.cols.push([x,9,3+3.5*big(x)+1.7*mid(x),.5+3.5*lip(x),.15+r()*.6]);
+      tick(); };
+    new ResizeObserver(fit).observe(bar); }
+  function tick(){ var t=Math.max(0,Math.min(1,(Date.now()-t0)/(SETTLE*6e4))), a=1-Math.pow(1-t,1.5);
+    J.forEach(function(P){ P.draw(a); }); return t<1; }
+  if(tick()) var iv=setInterval(function(){ if(!tick()) clearInterval(iv); },1000);
 }
 if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
 })();

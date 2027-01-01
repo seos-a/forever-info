@@ -88,6 +88,9 @@ The cord is one plain dark green and hangs from uneven hooks, sagging as a real 
 They hide where the bars do: the home page and phones. With the device's reduced
 motion setting on there is no snow. The snow is drawn in a worker, a thread of its own, so it keeps falling while the page is
 busy (owner, same day); a browser without `OffscreenCanvas` draws it in the page.
+Snow also settles on the bottom iron bar, under the lights, and on the statue's ledges (owner, Jan 1, 2027): slowly, full after 8 minutes
+(`SETTLE`), then no more. It goes on from page to page (sessionStorage `snowT`) and starts over in a new tab. The ledges (`LEDGES`) are traced by hand
+from `statue-full.jpg`: trace them again if that picture changes. None on phones, the home page or with reduced motion.
 
 ## The main page (`tc/template2.html`)
 
