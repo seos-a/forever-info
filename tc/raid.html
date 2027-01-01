@@ -408,10 +408,11 @@
     /* the switches and red buttons as the Sims and Census pages' on a phone (experiment.SKIN): taller, in 11px type */
     .rc .rc-seg button { font-size: 11px; line-height: 16px; padding: 6px 6px; white-space: nowrap; }   /* .rc: ahead of experiment.SKIN, which comes after this page's styles */
     .rc-btn { font-size: 11px; line-height: 16px; padding: 6px 10px; }
-    /* the sim box: the scenarios, then the fight lengths filling the rest of the row; Sim Raid centred under them, larger */
+    /* the sim box (owner, 2026-12-31): the scenarios across the first row, the gear and the fight lengths half each of the second; Sim Raid centred under them, larger */
     .rc-res > .rc-cardhead > .rc-lead { width: 100%; flex-wrap: wrap; gap: 6px; }
-    #rcGear { flex: 1 0 100%; } #rcGear button { flex: 1 1 0; }   /* the gear on a row of its own */
-    #rcFight { flex: 1; } #rcFight button { flex: 1 1 0; padding: 6px 2px; }
+    #rcScen { flex: 1 1 100%; } #rcScen button { flex: 1 1 auto; }
+    #rcGear, #rcFight { flex: 1 1 0; min-width: 0; } #rcFight { order: 1; }
+    .rc :is(#rcGear, #rcFight) button { flex: 1 1 auto; padding: 6px 2px; }
     .rc-res > .rc-cardhead > .rc-tools { justify-content: center; gap: 8px; }
     .rc-simbtn { min-width: 150px; font-size: 12px; padding: 7px 14px; }
     /* (owner's mockup, 2026-12-12) Sim Raid further below the switches, the "Select a raid composition" line just under it */
