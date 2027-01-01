@@ -65,11 +65,13 @@ Druid.
   2026: don't bring it back.
 - A spec WoWSims has no raid set for stays at the bottom of the ranking, greyed, "No raid set from WoWSims yet" (owner's choice;
   `addPreRaid`). Its opened breakdown says the same. None does since Dec 30, 2026.
-- **Cat's and Bear's raid sets are drafts** (owner, Dec 29, 2026: "Sim the draft", "sim the bear draft too"): the Phase 1 gear (and Cat's talents) of WoWSims' unreleased
-  https://github.com/wowsims/forever/pull/1754 (commit `65507f0`). They were simmed on `4226019`; `30d602a` gives the same numbers.
-  (Protection Paladin's was one until WoWSims released it unchanged on Dec 30, 2026: pull request 1855.) The ranking's tooltip
-  (`BIS_DRAFT` in `page.html`, once per tab) and the Setup's Gear line say it is a draft. Once WoWSims releases it, rerun what changed
-  and take those out. Harness work folders `work/dec29-cat-bis/` and `work/dec29-bear-bis/`. Cat's Hybrid build has none.
+- **Bear's raid set is a draft** (owner, Dec 29, 2026: "sim the bear draft too"): the Phase 1 gear of WoWSims' unreleased
+  https://github.com/wowsims/forever/pull/1754, unchanged from commit `65507f0` to `a580931` (checked Dec 31, 2026). The ranking's tooltip
+  (`BIS_DRAFT` in `page.html`, once per tab) and the Setup's Gear line say it is a draft. Once WoWSims releases it, take those out (and
+  rerun it if it changed). Cat's and Protection Paladin's are WoWSims' released sets since Dec 31, 2026: Cat's Phase 1 set isn't the
+  draft's, which it wore here for two days and which did about 4% more. Cat's Hybrid build has none.
+- Protection Paladin's pre-raid set is WoWSims' "Pre-BiS" (Balanced; owner, Dec 31, 2026), not its "Default", a placeholder the site used until
+  then: about 16% more damage and 20% more threat. The data still calls the build "Default".
 - **Every race wears the same gear** (owner, Dec 24, 2026). A Dwarf's +1% hit past the hit cap used to be traded for Agility or crit;
   don't bring that back, nor Dwarf-only sets: WoWSims makes none. Where Dwarf lands below no racials (only there), its asterisk and
   tooltip on the Racial Bonus chart say on which builds the hit is over the cap: `HIT_CAPPED`, and the Tanks tab's `cappedNote`. Recheck them at each rerun.
@@ -192,10 +194,10 @@ needs nothing more. A change to the sums, rounding or tooltips in `page.html`, `
 
 ## A sims rerun
 
-The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `30d602a`,
-Dec 30, 2026: only the builds that version changed were rerun (SV Melee, Subtlety Death Mark, Fury, Arms, Fury 2H, Enhancement,
-Protection Warrior, and Protection Paladin on WoWSims' new 0/35/16 talents). The rest keep their Dec 24 rows, checked to come out
-identical on it. Afterwards:
+The harness README has the steps: "Next rerun", then the newest dated section. The run in use is WoWSims `66acb1d`,
+Dec 31, 2026: only the builds that version changed were rerun (Hunters, Combat Rogues, Arcane Fire, Frostfire, Fire, Cat, Hybrid, Arms, Fire
+Brand Demonology, Destruction, Elemental, Enhancement, Protection Paladin). The rest keep their Dec 24 and 30 rows, checked to
+come out the same on it, or within 0.15%, which is chance. Afterwards:
 
 1. Copy the new datasets into `tc/experiment/data/`, both gears.
 2. Update `SIMS_BUILD`, `SIMS_DATE` in `experiment.py` (healing: `HEAL_BUILD`, `HEAL_DATE`); they show bottom left. About the Data's Sim note on the

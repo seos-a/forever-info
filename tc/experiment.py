@@ -540,7 +540,7 @@ SCROLL_JS = """<script>(() => {
 
 # The WoWSims Forever commit the DPS and tank sims ran on, and its date (shown bottom left). WoWSims has no release
 # number for it: its version tags stop at v0.0.140 (September), on another line of history.
-SIMS_BUILD, SIMS_DATE = '30d602a', 'Dec 30 2026'
+SIMS_BUILD, SIMS_DATE = '66acb1d', 'Dec 31 2026'
 # The Healing tab's sim (ForeverHealing-TC): the game build its data is from and the day that data was updated, shown in
 # the same corner while the Healing tab is open.
 HEAL_BUILD, HEAL_DATE = '71091 + Dec 15 tuning', 'Dec 25 2026'

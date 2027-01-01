@@ -712,7 +712,7 @@ rrTitleSet();
   <section class="rr-card" id="notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever 30d602a (29 Dec), game build 71619 with hotfixes to 25 Dec. Level 63 Boss. 10,000 runs with every race on the same seed. All specs/builds use WoWSims presets, with some rotations adjusted by us, mostly for packs, and every race wears the same gear.</p></div>
+      <div><b>Sim</b><p>WoWSims Forever 66acb1d (31 Dec), game build 71619 with hotfixes to 25 Dec. Level 63 Boss. 10,000 runs with every race on the same seed. All specs/builds use WoWSims presets, with some rotations adjusted by us, mostly for packs, and every race wears the same gear.</p></div>
       <div><b>Builds</b><p>The <a class="rr-jump" href="#speccmp">Damage Per Second</a> chart and <a class="rr-jump" href="#logs">Sims vs Logs</a> table use each spec's best single-target build at every target count, to keep them consistent. Some specs (Arcane, Demonology) have AoE builds that do better on packs. <a class="rr-jump" href="#detail">Sim Results by Build</a> shows every build at any target count.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#logs">Sims vs Logs</a> uses data from <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>. 99th percentile parses, single-target bosses, over a range of two weeks only. Specs are ranked by their percentage of the best spec's damage, and the "+/-" column shows how many places each one moves from the sims to the logs. For two weeks after a patch or hotfix, parses from before it still count, so a spec's log rank may not fully reflect its current state.</p></div>
     </div>
@@ -916,7 +916,7 @@ rrTitleSet();
   <section class="rr-card" id="t-notes" data-fold>
     <div class="rr-cardhead"><h2>About the Data</h2></div>
     <div class="rr-notes">
-      <div><b>Sim</b><p>WoWSims Forever 30d602a (29 Dec), game build 71619 with hotfixes to 25 Dec, with Forever's threat and rage changes. Level 63 Boss hitting every 2 seconds against each spec's default healing, so no tank dies. 10,000 runs with every race on the same seed. All specs/builds use WoWSims presets, and every race wears the same gear.</p></div>
+      <div><b>Sim</b><p>WoWSims Forever 66acb1d (31 Dec), game build 71619 with hotfixes to 25 Dec, with Forever's threat and rage changes. Level 63 Boss hitting every 2 seconds against each spec's default healing, so no tank dies. 10,000 runs with every race on the same seed. All specs/builds use WoWSims presets, and every race wears the same gear.</p></div>
       <div><b>Builds</b><p>All builds use the buffs, debuffs and consumables their WoWSims pages start with. The charts use each tank's best single-target build at every target count, to keep them consistent. <a class="rr-jump" href="#t-detail">Sim Results by Build</a> shows every build at any target count.</p></div>
       <div><b>Measures</b><p>For Threat and Damage Per Second, the higher the better. For Damage Taken and Spikes, the lower the better. Spikes are the worst bursts against the tank's health.</p></div>
       <div><b>Logs</b><p><a class="rr-jump" href="#t-logs">Sims vs Logs</a> uses data from <a class="rr-ext" href="https://forever.warcraftlogs.com" target="_blank" rel="noopener">Warcraft Logs</a>. 99th percentile parses, single-target bosses, over a range of two weeks only. Specs are ranked by their percentage of the best spec's damage, and the "+/-" column shows how many places each one moves from the sims to the logs. For two weeks after a patch or hotfix, parses from before it still count, so a spec's log rank may not fully reflect its current state.</p></div>
@@ -1200,6 +1200,9 @@ const BELOW = {
   'Marksmanship Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
   'Survival Hunter|Tauren': 'Tauren racials provide no value to Hunter DPS, and its innate −5 Agility is all that shows.',
   'Shadow Priest|Troll': 'Troll’s innate −4 Intellect costs a little spell crit. Berserking (10% faster casting for 10 sec) only about makes up for it, so Troll lands around zero.',
+  // 1 target, 1 minute only (WoWSims 66acb1d, both gears): 1 more Lightning Bolt lands, the bolts' damage is the same within 0.3%,
+  // and Flame Shock lands 1 tick less (-3.4 DPS). At 2 to 5 minutes the same haste is worth 2% or more.
+  'Elemental Shaman|(H) Skyborne': 'On a 1 minute fight its haste fits in one more Lightning Bolt, but in WoWSims’ rotation the bolts together deal no more damage and Flame Shock ticks once less. It’s a matter of timing: on longer fights Skyborne comes out ahead.',
   // At 2 to 5 targets (the Racial Bonus box's target switch): Chain Lightning runs Elemental's mana down after the first minute.
   'Elemental Shaman|Tauren|aoe': 'Tauren racials provide no value to Elemental DPS. At more targets Chain Lightning runs the mana pool down on fights of 2 minutes or more, so its innate −5 Intellect (less mana, a sliver of spell crit) costs more than on one target.',
   // SV Weave at 2 to 5 targets: Troll at 2 min, 4 targets: Explosive Trap 205 -> 172 DPS, the trap's hits 148 -> 123 (Dec 12).
@@ -1587,8 +1590,8 @@ function drawLines(p, rows) {
 const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(--rr-up)' : v < 0 ? 'var(--rr-down)' : 'var(--color-fg-muted)');
 // Builds whose WoWSims preset gear is at (or within 0.1% of) the 8% hit cap before Dwarf's +1% hit racial: where Dwarf lands below
 // no racials, its tooltip on the Racial Bonus chart says so (only then: owner, Dec 24, 2026). Every race wears the same gear: a Dwarf's hit was traded for other stats
-// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the list at each sims rerun, in both gears (WoWSims 30d602a: raid Arms is at 7.7%, and its Dwarf never lands below).
-const HIT_CAPPED = { 'Survival Hunter': ['SV', 'SV Weave', 'SV Melee'], 'Marksmanship Hunter': ['MM'], 'Beast Mastery Hunter': ['BM'], 'Arms Warrior': ['Arms'], 'Fury Warrior': ['Fury 2H'], 'Retribution Paladin': ['Unsealed Wrath', 'Holy Shock'] };
+// on these builds from Nov 2 to Dec 24, 2026, removed as special treatment (owner). Recheck the list at each sims rerun, in both gears (WoWSims 66acb1d: raid Arms is at 7.7%, and its Dwarf never lands below; Enhancement is at the cap in raid gear only, 7% in pre-raid, where its Dwarf gains).
+const HIT_CAPPED = { 'Survival Hunter': ['SV', 'SV Weave', 'SV Melee'], 'Marksmanship Hunter': ['MM'], 'Beast Mastery Hunter': ['BM'], 'Arms Warrior': ['Arms'], 'Fury Warrior': ['Fury 2H'], 'Retribution Paladin': ['Unsealed Wrath', 'Holy Shock'], 'Enhancement Shaman': ['Enhancement'] };
 function cappedNote(p) {
   const b = HIT_CAPPED[p.spec];
   return b ? `Its +1% hit is over the cap on ${b.length > 1 ? b.slice(0, -1).join(', ') + ' and ' + b.at(-1) : b[0]}, so its innate −4 Agility is what shows.` : null;
@@ -2259,8 +2262,8 @@ function drawSetup(p, item, race, minH, headTo) {
 const CMP_MIN_H = 0;
 // Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
 // and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
-// BIS_DRAFT: specs whose raid set is one WoWSims hasn't released yet (its pull request #1754, Dec 28, 2026). Their Setup says so too.
-const BIS_DRAFT = ['Feral Druid'];
+// BIS_DRAFT: specs whose raid set is one WoWSims hasn't released yet; their Setup says so too. None since Dec 31, 2026 (Cat's is released).
+const BIS_DRAFT = [];
 function addPreRaid(sp, items, scoped, targets) {
   if (sp.gear !== 'bis') return;
   const one = specItems(sp, scoped('pre')), T = targets('pre');
@@ -3144,8 +3147,9 @@ const GAIN_COLOR = (v, top) => (top && v > 0 ? 'var(--rr-gold)' : v > 0 ? 'var(-
 // Prot Warrior's builds at the 8% melee hit cap before Dwarf's +1% hit racial (pre-raid: Balanced 8.3%, Offensive 8.0%; raid BiS:
 // Offensive 8.5%, Balanced 7.3%): Dwarf's tooltip says so where its threat or damage lands below no racials. Every race wears the same gear (as
 // the DPS tab's HIT_CAPPED; a re-geared Dwarf was shown until Dec 24, 2026).
-const cappedNote = (p) => (p.spec !== 'Protection Warrior' || (p.measure !== 'tps' && p.measure !== 'dps') ? null
-  : `Its +1% hit is over the cap on ${p.gear === 'bis' ? 'Offensive' : 'both builds'}, so its innate −4 Agility is what shows.`);
+// Prot Paladin's one build is at the cap too, in both gears (WoWSims 66acb1d).
+const cappedNote = (p) => ((p.spec !== 'Protection Warrior' && p.spec !== 'Protection Paladin') || (p.measure !== 'tps' && p.measure !== 'dps') ? null
+  : `Its +1% hit is over the cap${p.spec === 'Protection Paladin' ? '' : ` on ${p.gear === 'bis' ? 'Offensive' : 'both builds'}`}, so its innate −4 Agility is what shows.`);
 // the measure picked at the top of the tab, as the Racial Bonus and Race Standings notes name it
 const MEASURE_NAME = { dps: 'DPS', tps: 'threat (TPS)', dtps: 'damage taken (DTPS)', tmi: 'spikes (TMI)' };
 function drawGains(p, rows) {
@@ -3809,7 +3813,7 @@ function drawSetup(p, item, race, minH, headTo) {
 const CMP_MIN_H = 3 * 40 + 22;
 // Raid BiS (the Gear switch, Dec 19, 2026): each spec's pre-raid figure at the same filters, for the ranking's tooltip,
 // and the specs WoWSims has no raid set for, kept at the bottom of the ranking, greyed (owner's choice).
-const BIS_DRAFT = ['Feral Druid'];   // raid sets WoWSims hasn't released yet: the Bear's (as the DPS tab's Cat)
+const BIS_DRAFT = ['Feral Druid'];   // raid sets WoWSims hasn't released yet: the Bear's (its pull request #1754; Protection Paladin's is released)
 function addPreRaid(sp, items, scoped, targets) {
   if (sp.gear !== 'bis') return;
   const one = specItems(sp, scoped('pre')), T = targets('pre');
