@@ -488,10 +488,12 @@
   /* since 2026-12-14 (owner) the numbers too, as the Census table's: race names, headings and numbers all Verdana, 11px;
      DPS by Race and Spec as well. Sim Results by Build and Sims vs Logs are the same size, names and numbers, on a phone too
      (owner, 2026-12-31: two sizes one under the other looked wrong). matrix_fit.js steps the DPS table's 21 columns down on
-     a narrow desktop window, never on a phone: there the spec names take two lines and the table scrolls. */
+     a narrow desktop window, never on a phone: there a wide table scrolls. */
   :is(#matrix, #t-matrix, #h-matrix) .lx-matrix { font-family: Verdana, Tahoma, "DejaVu Sans", Geneva, sans-serif; font-size: 11px; }
   :is(#matrix, #t-matrix, #h-matrix) .lx-matrix :is(td, th) { font-family: inherit; font-size: inherit; }
   @media (max-width: 760px) { :is(#matrix, #t-matrix, #h-matrix) .lx-matrix th { vertical-align: bottom; } :is(#matrix, #t-matrix, #h-matrix) .lx-matrix th button { white-space: normal; } }
+  @media (max-width: 760px) { #t-matrix .lx-full { display: none; } #t-matrix .lx-matrix th button[data-short] { white-space: nowrap; } #t-matrix th button[data-short]::before { content: attr(data-short); }
+    #t-matrix th button[data-short]::after { display: inline-block; width: 0; } }   /* the sort arrow takes no width, so a heading keeps to one line */
   @media (min-width: 701px) {
     #t-matrix .lx-matrix, #h-matrix .lx-matrix { table-layout: fixed; width: 100%; }
     #t-matrix .lx-matrix th:first-child { width: 150px; }
@@ -3016,6 +3018,9 @@ function drawMatrix(p, rows, specs, overall) {
       Object.assign(td.dataset, { name: r.race, tipfa: r.faction, about: c.field });
       return td;
     });
+  // a phone's shorter headings, each on one line (owner, 2026-12-31); the page's styles show one or the other
+  const TANK_SHORT = { 'Feral Druid': 'Feral (Bear)', 'Protection Paladin': 'Prot Paladin', 'Protection Warrior': 'Prot Warrior' };
+  $('.lx-matrix').tHead.querySelectorAll('th:not(:first-child) button').forEach((b, i) => { b.dataset.short = TANK_SHORT[order[i]] || order[i]; b.replaceChildren(el('span', 'lx-full', b.textContent)); });
   // Picking a race clears the column sort, so its results alone order the table.
   // The rows stay where they are (their order kept in races), so only the columns move.
   const pick = (td) => { const races = [...body.querySelectorAll('td.lx-pickrace')].map((t) => t.dataset.race); colRace = colRace === td.dataset.race ? null : td.dataset.race; sorts.matrix = { field: null, dir: 'desc', races }; redraw(); };

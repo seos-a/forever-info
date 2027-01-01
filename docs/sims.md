@@ -128,7 +128,9 @@ Look and wording:
 - Every table keeps its first column (race, spec or ability) in view when scrolled sideways (owner, Dec 27, 2026). That cell needs a
   solid background and can't be `display: flex` or see-through.
 - Race tables, Sim Results by Build and Sims vs Logs: Verdana, 11px, names and numbers alike, on a phone too (Dec 12, 14 and 31). On a phone
-  the race tables' spec names take two lines and a wide table scrolls; only on a narrow desktop window does the DPS one shrink.
+  a wide table scrolls, and the Tanks race table's headings are "Feral (Bear)", "Prot Paladin", "Prot Warrior" (Dec 31); only on a narrow desktop window does the DPS one shrink.
+- On a phone a title fills its first line before taking a second. Sim Results by Build has the targets on the left and Talents on the right, the same
+  size; its three measures keep their own widths, as equal ones would need 9px type (owner, Dec 31, 2026).
 - No Timeline on a phone (up to 760px): the stacked damage was too squeezed to read (owner, Dec 31, 2026). Casts stays.
 - About the Data: headings and text no larger than the box's title, two notes a row, one on a phone (Dec 6, 7 and 14). DPS and
   Tanks share wording where they can. Tanks' left side: Sim, Measures, Targets; right: Builds, Logs (owner, Dec 24).

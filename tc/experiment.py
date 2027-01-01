@@ -386,6 +386,13 @@ SKIN = """
   background:var(--btn-red);border:1px solid #000;border-radius:2px;box-shadow:0 0 0 1px #7a5618,0 0 0 2px #000,inset 0 0 0 1px #b8913f59,inset 0 1px 0 #ff7a5a33;margin:0 2px}   /* red, as a picked switch button (owner, 2026-12-12) */
 .rr-card a.lx-dtal b{color:inherit;font-weight:700}
 .rr-card a.lx-dtal:hover{background:var(--btn-red-hi);color:var(--gold-hi)}
+/* on a phone: the titles fill their first line before a second (the browser evened the two out), the targets on the left as in the
+   other boxes, the talents beside them on the right, the same width and height (owner, 2026-12-31) */
+@media (max-width:600px){.rr-cardhead h2,.hr-cardhead h2{text-wrap:wrap}
+.rr-cardhead .rr-filters:has(.lx-dtal){gap:8px;width:100%}
+.rr-card a.lx-dtal:not([hidden]){order:1;flex:0 0 calc(50% - 4px);box-sizing:border-box;justify-content:center;margin:0;padding:6px 2px;font-size:11px;line-height:16px;white-space:nowrap}
+.rr-card .lx-dmetric{order:2}
+#t-matrix .rr-tools .lx-fight{margin-left:auto}}   /* the Tanks race table has no target buttons: its fight length on the right all the same, as in the other boxes (owner, 2026-12-31) */
 /* its column headings in the site's gold (owner, 2026-12-12), the sorted one brighter */
 .rr .lx-detail th button,.rr .lx-detail th button:hover,.rr .lg-table th button,.rr .lg-table th button:hover,.hr .lg-table th button,.hr .lg-table th button:hover{color:var(--gold-text)}
 .rr .lx-detail th[aria-sort] button,.rr .lg-table th[aria-sort] button,.hr .lg-table th[aria-sort] button{color:var(--gold-hi)}
