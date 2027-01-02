@@ -1687,7 +1687,7 @@ const canHover=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 // Data most visits never look at is a file of its own, so the page itself is small (owner, 2026-12-25): the spellbook (SB), the
 // Class Changes (CHANGES) and the Advanced tooltips (ADV). Each is null until its file is here. They load by themselves
 // once the page is idle, or at once when a section asks (need); one that fails is asked for again the next time.
-const PARTS={"spells": "/spells.json?v=9bf8ccacb9", "changes": "/changes.json?v=c6ae48a433", "tips": "/adv-tips.json?v=3695e51b38"};
+const PARTS={"spells": "/spells.json?v=9bf8ccacb9", "changes": "/changes.json?v=179877c6e9", "tips": "/adv-tips.json?v=3695e51b38"};
 let SB=null, CHANGES=null, ADV=null;
 const partGot={spells:d=>{ SB=d; },changes:d=>{ CHANGES=d; },tips:d=>{ ADV=d; }}, partP={};
 const need=k=>partP[k]||(partP[k]=fetch(PARTS[k]).then(r=>{ if(!r.ok) throw new Error(k+" "+r.status); return r.json(); }).then(partGot[k])
